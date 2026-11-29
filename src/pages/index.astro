@@ -78,6 +78,7 @@ const jsonLd = {
 <nav class="nav">
 	<a href={`${base}/`} class="nav-logo"><span>mem</span>to<span>mem</span></a>
 	<div class="nav-links">
+		<a href="#try-stm">STM demo</a>
 		<a href="#architecture">Architecture</a>
 		<a href="https://github.com/memtomem/memtomem">GitHub</a>
 		<span class="nav-lang"><a href={`${base}/ko/`}>KO</a></span>
@@ -163,6 +164,23 @@ const jsonLd = {
 		</div>
 	</div>
 	<p class="sr-only" id="copy-status" aria-live="polite"></p>
+</section>
+
+<section class="section stm-trial" id="try-stm" aria-labelledby="stm-trial-title">
+	<div class="section-inner">
+		<h2 class="section-head" id="stm-trial-title">Try a long MCP response</h2>
+		<p>Read a bundled issue and retrieve its final decision and evidence. This is output from the local STM preview.</p>
+		<div class="hero-install">
+			<span class="dollar" aria-hidden="true">$</span>
+			<code id="stm-try-command">mms try</code>
+			<button type="button" class="copy-btn" data-copy="stm-try-command" data-label="Copy" data-done="Copied" data-fail="Select it" hidden>Copy</button>
+		</div>
+		<pre><code>Direct MCP: 10,036 text characters
+STM: 1,494 text characters including follow-up responses
+Follow-up calls: 1
+Ship the SQLite cache with a one-hour TTL. The replay returned identical results on all 120 read-only requests.</code></pre>
+		<a class="btn-small" href={`${base}/stm/first-proxy/`}>Try it with your MCP server →</a>
+	</div>
 </section>
 
 <section class="section">

@@ -13,6 +13,23 @@ Use STM when you already have an MCP server and want response compression, cachi
 
 Calls through built-in client tools such as `Read`, `Bash`, or `apply_patch` do not cross the MCP proxy. This guide verifies an actual proxied MCP alias.
 
+## Try compression before connecting a client
+
+From a source checkout containing `mms try`, run `uv sync --frozen`, then
+`uv run mms try`. With that build already installed, run `mms try`. The local
+comparison needs no API key. It measures the original issue thread and the
+text delivered through STM including follow-ups, then checks the decision and
+supporting evidence.
+
+To continue on your own server, select one entry with `mms add --import`,
+register and restart your client, then paste the suggested question. Compare
+`mms stats --week --source mcp` before and after to verify a call on that server.
+
+For a stdio server defined only in Codex TOML, follow the
+[project routing guide](https://github.com/memtomem/memtomem-stm/blob/main/docs/guides/project-scoped-mcps.md)
+from `mms import --from codex` through `mms project route --apply`, then run
+`mms register --client codex`.
+
 ## 1. Install and Run the Local Demo
 
 ```bash

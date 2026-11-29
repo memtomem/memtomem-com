@@ -13,6 +13,22 @@ description: 내장 데모로 STM 프록시를 확인한 뒤 실제 MCP 서버�
 
 클라이언트 내장 `Read`, `Bash`, `apply_patch` 호출은 MCP 프록시를 거치지 않습니다. 이 가이드에서는 실제 STM MCP 별칭 도구를 호출해 프록시 경로를 검증합니다.
 
+## 내 설정을 바꾸기 전에 압축 체험하기
+
+`mms try`가 포함된 STM 소스 체크아웃에서 `uv sync --frozen`을 실행한 뒤
+`uv run mms try`를 실행하세요. 해당 빌드가 이미 설치되어 있다면 `mms try`만
+실행하면 됩니다. API 키 없이 예제 이슈의 원본과 후속 응답을 포함한 전달 문자
+수를 비교하고, 결정과 근거 문장이 남았는지 확인합니다.
+
+내 서버로 이어가려면 `mms add --import`에서 하나를 선택하고 등록할 클라이언트를
+재시작하세요. 안내된 질문을 붙여 넣고 `mms stats --week --source mcp`에서 해당
+서버의 호출 수가 증가했는지 확인합니다.
+
+Codex TOML에만 등록한 stdio 서버는
+[프로젝트 라우팅 가이드](https://github.com/memtomem/memtomem-stm/blob/main/docs/guides/project-scoped-mcps.md)에
+따라 `mms import --from codex`부터 `mms project route --apply`까지 진행한 뒤
+`mms register --client codex`를 실행하세요.
+
 ## 1. 설치하고 로컬 데모 실행
 
 ```bash
