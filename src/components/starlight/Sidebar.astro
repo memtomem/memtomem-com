@@ -1,0 +1,12 @@
+---
+// Replaces starlight-sidebar-topics' sidebar override: the product tabs (shown
+// below 72rem, where the header has no room for them) above Starlight's sidebar, which the plugin has
+// already narrowed to the current topic.
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import ProductSwitch from '../chrome/ProductSwitch.astro';
+
+// Pages the plugin excludes from every topic keep their own sidebar without tabs.
+const { isPageWithTopic } = Astro.locals.starlightSidebarTopics;
+---
+{isPageWithTopic && <ProductSwitch placement="sidebar" />}
+<Default><slot /></Default>

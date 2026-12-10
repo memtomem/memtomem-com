@@ -1,0 +1,104 @@
+// Site navigation: the product tabs (sidebar topics) and the sidebar inside each.
+// The single source for starlight-sidebar-topics (astro.config.mjs) and for the
+// sidebar coverage check in scripts/check-doc-contract.mjs.
+
+/**
+ * @typedef {{ label: string, slug: string, translations?: Record<string, string> }} SidebarLink
+ * @typedef {{ label: string, translations?: Record<string, string>, items: SidebarItem[] }} SidebarGroup
+ * @typedef {SidebarLink | SidebarGroup} SidebarItem
+ * @typedef {{ id: string, label: { en: string, ko: string }, link: string, items: SidebarItem[] }} Topic
+ */
+
+/** @type {Topic[]} */
+export const topics = [
+	{
+		id: 'guides',
+		label: { en: 'Guides', ko: '가이드' },
+		link: '/guides/quickstart/',
+		items: [
+			{
+				label: 'Get Started',
+				translations: { ko: '시작하기' },
+				items: [
+					{ label: 'Quick Start', slug: 'guides/quickstart', translations: { ko: '빠른 시작' } },
+					{ label: 'Connect an AI Client', slug: 'guides/connect-ai-client', translations: { ko: 'AI 클라이언트 연결' } },
+					{ label: 'Installation', slug: 'guides/installation', translations: { ko: '설치' } },
+					{ label: 'Choose Your Path', slug: 'guides/choose-your-path', translations: { ko: '목적에 맞는 시작 경로' } },
+				],
+			},
+			{
+				label: 'Help',
+				translations: { ko: '도움말' },
+				items: [
+					{ label: 'Local-First & Privacy', slug: 'guides/privacy', translations: { ko: '로컬 우선 · 정보 보호' } },
+					{ label: 'Troubleshooting', slug: 'guides/troubleshooting', translations: { ko: '문제 해결' } },
+					{ label: 'Use These Docs', slug: 'guides/use-these-docs', translations: { ko: '문서를 MCP로 사용하기' } },
+				],
+			},
+		],
+	},
+	{
+		id: 'ltm',
+		label: { en: 'LTM', ko: 'LTM' },
+		link: '/ltm/overview/',
+		items: [
+			{ label: 'Overview', slug: 'ltm/overview', translations: { ko: '개요' } },
+			{ label: 'Memory Across Sessions', slug: 'ltm/memory-persistence', translations: { ko: '세션을 넘나드는 기억' } },
+			{ label: 'Project Workflows', slug: 'ltm/project-workflows', translations: { ko: '프로젝트 워크플로' } },
+			{ label: 'Index & Import Content', slug: 'ltm/index-and-import', translations: { ko: '기존 자료 색인·가져오기' } },
+			{ label: 'Multi-Agent Collaboration', slug: 'ltm/multi-agent', translations: { ko: '멀티 에이전트 협업' } },
+			{ label: 'Context Gateway', slug: 'ltm/context-gateway' },
+			{ label: 'Hybrid Search', slug: 'ltm/hybrid-search', translations: { ko: '하이브리드 검색' } },
+			{ label: 'Pinned Context', slug: 'ltm/pinned-context', translations: { ko: '고정 컨텍스트' } },
+			{
+				label: 'Reference',
+				translations: { ko: '레퍼런스' },
+				items: [
+					{ label: 'MCP Tools', slug: 'ltm/mcp-tools', translations: { ko: 'MCP 도구' } },
+					{ label: 'CLI', slug: 'ltm/cli', translations: { ko: 'CLI' } },
+					{ label: 'Environment Variables', slug: 'ltm/configuration', translations: { ko: '환경 변수' } },
+					{ label: 'Operations & API', slug: 'ltm/operations', translations: { ko: '운영 및 API' } },
+				],
+			},
+		],
+	},
+	{
+		id: 'stm',
+		label: { en: 'STM', ko: 'STM' },
+		link: '/stm/overview/',
+		items: [
+			{ label: 'Overview', slug: 'stm/overview', translations: { ko: '개요' } },
+			{ label: 'Add STM to an MCP Server', slug: 'stm/first-proxy', translations: { ko: 'MCP 서버에 STM 추가' } },
+			{ label: 'Proactive Surfacing', slug: 'stm/surfacing', translations: { ko: '능동적 서피싱' } },
+			{ label: 'Compression Strategies', slug: 'stm/compression', translations: { ko: '압축 전략' } },
+			{
+				label: 'Reference',
+				translations: { ko: '레퍼런스' },
+				items: [
+					{ label: 'MCP Tools', slug: 'stm/mcp-tools', translations: { ko: 'MCP 도구' } },
+					{ label: 'CLI', slug: 'stm/cli', translations: { ko: 'CLI' } },
+					{ label: 'Environment Variables', slug: 'stm/configuration', translations: { ko: '환경 변수' } },
+				],
+			},
+		],
+	},
+	{
+		id: 'use-cases',
+		label: { en: 'Use Cases', ko: '활용 사례' },
+		link: '/use-cases/vibe-coding/',
+		items: [
+			{ label: 'Coding Agent', slug: 'use-cases/vibe-coding', translations: { ko: '코딩 에이전트' } },
+			{ label: 'LangGraph Beginner Labs', slug: 'use-cases/langgraph', translations: { ko: 'LangGraph 입문 실습' } },
+		],
+	},
+];
+
+/**
+ * Every slug in the topics' sidebars, in order, with the topic it belongs to.
+ * @returns {{ slug: string, topic: string }[]}
+ */
+export function topicSlugs() {
+	/** @param {SidebarItem[]} items @param {string} topic @returns {{ slug: string, topic: string }[]} */
+	const walk = (items, topic) => items.flatMap((item) => 'slug' in item ? [{ slug: item.slug, topic }] : walk(item.items, topic));
+	return topics.flatMap((topic) => walk(topic.items, topic.id));
+}

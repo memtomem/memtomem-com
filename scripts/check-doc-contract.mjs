@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { parse as parseToml } from 'smol-toml';
 import { validateUpstream, STALE_VERSIONS, staleVersionPattern } from './upstream-contract.mjs';
@@ -25,6 +26,7 @@ const docs = allFiles.filter((file) => /\.mdx?$/.test(file));
 const englishDocs = docs.filter((file) => !file.includes(`${path.sep}ko${path.sep}`));
 const koreanDocs = docs.filter((file) => file.includes(`${path.sep}ko${path.sep}`));
 const sidebarFile = path.join(root, 'astro.config.mjs');
+const siteNavFile = path.join(root, 'src/data/site-nav.mjs');
 // Landing pages are assembled from pages, components, a layout, helpers and the
 // copy JSON; every file of them is scanned for stale version pins.
 const landingSourceDirs = ['src/pages', 'src/components', 'src/layouts', 'src/lib', 'src/content/landing'];
@@ -35,7 +37,8 @@ const landingSources = (await Promise.all(landingSourceDirs.map((dir) => walk(pa
 const siteSources = [
   ...docs,
   ...landingSources,
-  sidebarFile
+  sidebarFile,
+  siteNavFile
 ];
 const sourceText = new Map(await Promise.all(siteSources.map(async (file) => [file, await readFile(file, 'utf8')])));
 
@@ -99,10 +102,27 @@ for (const file of koreanDocs) {
   if (!sourceText.has(enFile)) errors.push(`${relative(file)}: missing English mirror ${relative(enFile)}`);
 }
 
-const sidebar = sourceText.get(sidebarFile);
-for (const file of englishDocs) {
-  const slug = path.relative(docsRoot, file).replace(/\.mdx?$/, '').split(path.sep).join('/');
-  if (!sidebar.includes(`slug: '${slug}'`)) errors.push(`${relative(file)}: missing sidebar entry for ${slug}`);
+// Every document is in exactly one product tab's sidebar, read from the nav
+// structure itself (imported from the checked tree, which tests point at a copy).
+const { topicSlugs } = await import(pathToFileURL(siteNavFile).href);
+const navSlugs = topicSlugs();
+const docSlugs = new Set(englishDocs.map((file) => path.relative(docsRoot, file).replace(/\.mdx?$/, '').split(path.sep).join('/')));
+for (const slug of docSlugs) {
+  const tabs = navSlugs.filter((entry) => entry.slug === slug).map((entry) => entry.topic);
+  if (tabs.length !== 1) errors.push(`src/data/site-nav.mjs: ${slug} must be in exactly one tab's sidebar; found ${tabs.join(', ') || 'none'}`);
+}
+for (const { slug, topic } of navSlugs) {
+  if (!docSlugs.has(slug)) errors.push(`src/data/site-nav.mjs: ${topic} sidebar links to ${slug}, which has no document`);
+}
+// A tab opens a document of its own sidebar, so it cannot send readers to another product.
+const { topics: navTopics } = await import(pathToFileURL(siteNavFile).href);
+const topicIds = navTopics.map((topic) => topic.id);
+for (const id of new Set(topicIds.filter((id, index) => topicIds.indexOf(id) !== index))) {
+  errors.push(`src/data/site-nav.mjs: tab id ${id} is used more than once`);
+}
+for (const topic of navTopics) {
+  const own = navSlugs.filter((entry) => entry.topic === topic.id).map((entry) => `/${entry.slug}/`);
+  if (!own.includes(topic.link)) errors.push(`src/data/site-nav.mjs: ${topic.id} tab links to ${topic.link}, which is not in its own sidebar`);
 }
 
 const combined = [...sourceText.values()].join('\n');

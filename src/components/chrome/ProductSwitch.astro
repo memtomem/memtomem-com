@@ -1,0 +1,20 @@
+---
+// Product tabs: one link per sidebar topic (src/data/site-nav.mjs). The header
+// shows them from 72rem up; below that they sit at the top of the sidebar.
+interface Props {
+	placement: 'header' | 'sidebar';
+}
+
+const { placement } = Astro.props;
+const { topics } = Astro.locals.starlightSidebarTopics;
+const label = Astro.locals.starlightRoute.lang === 'ko' ? '제품' : 'Products';
+---
+<nav class={`product-switch product-switch--${placement}`} aria-label={label}>
+	<ul>
+		{topics.map((topic) => (
+			<li>
+				<a href={topic.link} aria-current={topic.isCurrent ? 'true' : undefined}>{topic.label}</a>
+			</li>
+		))}
+	</ul>
+</nav>
