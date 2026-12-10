@@ -36,7 +36,7 @@ by a successful local build.
    For a just-published tag, a 404 may require a later workflow rerun after
    confirming the tag and file are available. Immediate failure favors fast
    feedback for missing assets over waiting for publication propagation.
-3. Run `npm test` and `npm run build`. For unpublished local review, use
+3. Run `npm run check:types`, `npm test` and `npm run build`. For unpublished local review, use
    `node scripts/check-onboarding-assets.mjs --core-root /path/to/core`.
    Local mode validates the contract version and link refs too, then compares
    local file bytes. It is not publication proof and is not used by deployment CI.

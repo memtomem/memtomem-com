@@ -4,12 +4,13 @@ Public bilingual documentation site for [memtomem](https://github.com/memtomem/m
 
 ## Local development
 
-Node.js 22.12 or newer is required.
+Node.js 22.23.4 or newer is required; `.nvmrc` names the major version CI uses.
 
 ```bash
 npm install
 npm run dev
 npm run check:docs
+npm run check:types
 npm test
 npm run build
 ```
@@ -30,7 +31,7 @@ npm run build
 1. Verify the Core and STM versions and supported surfaces against reviewed upstream checkouts.
 2. Update `src/data/docs-contract.json`, then synchronize every affected English/Korean page.
 3. Add the superseded Core and STM versions to the `STALE_VERSIONS` list in `scripts/upstream-contract.mjs` (both checkers use it). Keep this list explicit: a site-wide lower-semver rule would reject valid historical notes and independently versioned integrations.
-4. Run `npm test` and `npm run build` to check mutation regressions, the contract, generated site, search index, routes, and fragments.
+4. Run `npm run check:types`, `npm test` and `npm run build` to check types, mutation regressions, the contract, generated site, search index, routes, and fragments.
 5. Update every EN/KO Core file and directory link to `v<core.version>`, including the unpinned configuration-guide link after confirming the guide still exists at that tag (see `ONBOARDING-RELEASE.md`). Then run `node scripts/check-onboarding-assets.mjs` to verify the link refs and seven published assets from that tag. Review the tagged source before updating any asset hashes, and include links and hashes in the version-bump PR.
 
 ### Reproducing source evidence
@@ -52,7 +53,7 @@ The smoke test uses a temporary home, no remote models, and the bundled STM
 demo. It verifies keyword storage/search, force-indexing, MCP proxying and
 durable metrics; it does not validate embedding downloads or remote services.
 
-Every PR targeting `main` runs tests, the build, and the published onboarding
+Every PR targeting `main` runs tests, the type check, the build, and the published onboarding
 asset gate, regardless of which files changed. The gate uses the documented
 Core release tag; moving Core's `main` does not change its fetch target.
 The deployment job permits only non-PR events on

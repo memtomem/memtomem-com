@@ -2,11 +2,15 @@
   "name": "memtomem-com",
   "type": "module",
   "version": "0.1.0",
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "test": "node --test scripts/*.test.mjs",
     "dev": "astro dev",
     "start": "astro dev",
     "check:docs": "node scripts/check-doc-contract.mjs",
+    "check:types": "astro check",
     "check:links": "node scripts/check-built-links.mjs",
     "check:landing": "node scripts/check-built-landing.mjs",
     "check:cdn": "node scripts/check-built-cdn.mjs",
@@ -21,12 +25,19 @@
     "sharp": "^0.34.2"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "hast-util-from-html": "^2.0.3",
     "mdast-util-from-markdown": "^2.0.3",
     "mdast-util-gfm-table": "^2.0.0",
     "micromark-extension-gfm-table": "^2.1.1",
     "pagefind": "^1.5.2",
     "smol-toml": "^1.6.1",
-    "starlight-llms-txt": "^0.10.0"
+    "starlight-llms-txt": "^0.10.0",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "@astrojs/astro2tsx": {
+      "@emnapi/runtime": "2.0.0-beta.3"
+    }
   }
 }
