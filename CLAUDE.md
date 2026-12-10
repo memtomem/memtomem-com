@@ -34,23 +34,26 @@ src/
   pages/ko/index.astro    # Korean landing-page shell
   content/landing/        # Landing copy: en.json, ko.json (strict schema in lib/landing-schema.ts)
   components/landing/     # Landing sections; hrefs, ids, commands and tags live here, not in the copy
-  components/chrome/      # SiteFooter (landing footer)
+  components/chrome/      # SiteFooter (landing footer), ProductSwitch (product tabs)
+  components/starlight/   # Starlight overrides: SiteTitle (header tabs), Sidebar (tabs in the sidebar below 72rem)
   layouts/LandingDocument.astro  # Temporary landing <html>/<head>/nav shell
   lib/landing.ts          # Locale routes and copy loader
   data/docs-contract.json # Reviewed upstream versions/counts/hashes
+  data/site-nav.mjs       # Product tabs and each tab's sidebar
   content/docs/           # Starlight docs pages (Markdown)
     guides/               # Product-neutral: Get Started + Help pages
     ltm/                  # memtomem (LTM): guides, concepts, reference (incl. configuration)
     stm/                  # memtomem-stm (STM): guides, concepts, reference (incl. configuration)
     use-cases/            # Scenario walkthroughs
   styles/custom.css       # Starlight theme overrides + brand tokens
+  styles/chrome.css       # Product tab styles
   assets/                 # Logo SVGs
 public/guides/, public/reference/, public/ko/…  # Hash-preserving redirects for moved doc URLs
 ```
 
 **Key distinction**: the landing (`src/pages/index.astro`, `src/pages/ko/index.astro`) is a standalone Astro page with its own HTML/CSS (not a Starlight doc), assembled from `LandingDocument`, the landing components and the copy JSON. All other pages under `src/content/docs/` use the Starlight docs layout with sidebar, search, and table of contents.
 
-Sidebar structure is configured in `astro.config.mjs` — slugs must match file paths under `src/content/docs/`.
+Navigation is configured in `src/data/site-nav.mjs`: four product tabs (Guides, LTM, STM, Use Cases), each with its own sidebar, passed to `starlight-sidebar-topics` in `astro.config.mjs`. Slugs must match file paths under `src/content/docs/`, and every document belongs to exactly one tab (`npm run check:docs` enforces both).
 
 ## Brand
 

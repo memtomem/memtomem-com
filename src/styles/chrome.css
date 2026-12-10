@@ -1,0 +1,82 @@
+/* Product tabs (src/components/chrome/ProductSwitch.astro). */
+.product-switch ul {
+	display: flex;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.product-switch a {
+	display: block;
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-sm);
+	font-weight: 500;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.product-switch a:hover,
+.product-switch a:focus-visible {
+	color: var(--sl-color-white);
+}
+
+.product-switch a[aria-current='true'] {
+	color: var(--sl-color-white);
+	font-weight: 600;
+}
+
+/* Header: a row after the logo, from 72rem up. Narrower headers would squeeze the
+   search box (to under 100px at 820px), so the tabs move into the sidebar instead. */
+.product-switch--header {
+	display: none;
+	margin-inline-start: 1.5rem;
+}
+
+.product-switch--header ul {
+	gap: 1.25rem;
+	align-items: center;
+}
+
+.product-switch--header a {
+	padding: 0.25rem 0;
+	border-bottom: 2px solid transparent;
+}
+
+.product-switch--header a[aria-current='true'] {
+	border-bottom-color: var(--sl-color-accent);
+}
+
+/* Sidebar: a segmented row above the sidebar list, below 72rem (the mobile menu
+   under 50rem, the desktop sidebar between 50rem and 72rem). */
+.product-switch--sidebar {
+	margin-bottom: 1rem;
+	padding-bottom: 1rem;
+	border-bottom: 1px solid var(--sl-color-hairline-light);
+}
+
+.product-switch--sidebar ul {
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.product-switch--sidebar a {
+	padding: 0.25rem 0.75rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 999px;
+}
+
+.product-switch--sidebar a[aria-current='true'] {
+	border-color: var(--sl-color-accent);
+	background: var(--sl-color-accent-low);
+}
+
+@media (min-width: 72rem) {
+	.product-switch--header {
+		display: flex;
+		align-items: center;
+	}
+
+	.product-switch--sidebar {
+		display: none;
+	}
+}
