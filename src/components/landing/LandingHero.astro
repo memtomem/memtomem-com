@@ -1,0 +1,20 @@
+---
+import SessionLoop from './SessionLoop.astro';
+import InstallTabs from './InstallTabs.astro';
+import { landingCopy, type Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { hero } = await landingCopy(locale);
+---
+<section class="hero">
+	<div class="hero-badge">{hero.badge}</div>
+	<h1 set:html={hero.titleHtml} />
+	<p class="hero-sub">{hero.sub}</p>
+	<SessionLoop locale={locale} />
+	<InstallTabs locale={locale} />
+	<p class="sr-only" id="copy-status" aria-live="polite"></p>
+</section>

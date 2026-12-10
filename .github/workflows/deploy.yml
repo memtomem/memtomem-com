@@ -27,6 +27,8 @@ jobs:
       - run: npm test
       - run: npm run check:types
       - run: npm run build
+      # Tests that read the built site (dist/).
+      - run: npm run test:built
       # Check the documented Core release on every PR and main build.
       - run: node scripts/check-onboarding-assets.mjs
       # Pull requests verify assets but do not upload deployment artifacts.

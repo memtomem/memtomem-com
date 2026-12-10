@@ -25,10 +25,16 @@ const docs = allFiles.filter((file) => /\.mdx?$/.test(file));
 const englishDocs = docs.filter((file) => !file.includes(`${path.sep}ko${path.sep}`));
 const koreanDocs = docs.filter((file) => file.includes(`${path.sep}ko${path.sep}`));
 const sidebarFile = path.join(root, 'astro.config.mjs');
+// Landing pages are assembled from pages, components, a layout, helpers and the
+// copy JSON; every file of them is scanned for stale version pins.
+const landingSourceDirs = ['src/pages', 'src/components', 'src/layouts', 'src/lib', 'src/content/landing'];
+const landingSources = (await Promise.all(landingSourceDirs.map((dir) => walk(path.join(root, dir)))))
+  .flat()
+  .filter((file) => /\.(astro|ts|mjs|json)$/.test(file))
+  .sort();
 const siteSources = [
   ...docs,
-  path.join(root, 'src/pages/index.astro'),
-  path.join(root, 'src/pages/ko/index.astro'),
+  ...landingSources,
   sidebarFile
 ];
 const sourceText = new Map(await Promise.all(siteSources.map(async (file) => [file, await readFile(file, 'utf8')])));
@@ -366,14 +372,6 @@ for (const slug of [...contract.guides.pairedTaskSlugs, 'guides/quickstart']) {
   }
 }
 
-const landingPages = [path.join(root, 'src/pages/index.astro'), path.join(root, 'src/pages/ko/index.astro')];
-for (const [index, file] of landingPages.entries()) {
-  for (const slug of contract.guides.landingTaskSlugs) {
-    const route = index === 0 ? `/${slug}/` : `/ko/${slug}/`;
-    assertContains(file, route, `landing task route ${route}`);
-  }
-}
-
 // The landing hero's plugin install commands (checked on the built page by
 // check-built-landing.mjs) must also be lines of the first code block in the
 // same client's section of the client guide, so the hero and the guide's
@@ -492,10 +490,6 @@ for (const file of docs) {
   if (unterminated && (unterminated.language === 'json' || unterminated.language === 'toml')) {
     errors.push(`${relative(file)}:${unterminated.line}: unterminated ${unterminated.language} fence`);
   }
-}
-
-for (const file of [path.join(root, 'src/pages/index.astro'), path.join(root, 'src/pages/ko/index.astro')]) {
-  assertContains(file, 'docs-contract.json', 'shared docs contract import');
 }
 
 const snapshot = JSON.parse(await readFile(path.join(root, 'src/data/upstream-snapshot.json'), 'utf8'));

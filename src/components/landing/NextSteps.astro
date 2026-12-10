@@ -1,0 +1,32 @@
+---
+import { landingCopy, route, type Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { nextSteps } = await landingCopy(locale);
+// Display order and links live here; the copy supplies title, body and tag text by card id.
+const { cards: copy } = nextSteps;
+const cards = [
+	{ ...copy.quickstart, path: '/guides/quickstart/', tone: 'guide' },
+	{ ...copy.connectClient, path: '/guides/connect-ai-client/', tone: 'guide' },
+	{ ...copy.vibeCoding, path: '/use-cases/vibe-coding/', tone: 'ltm' },
+	{ ...copy.langgraph, path: '/use-cases/langgraph/', tone: 'ltm' },
+];
+// A map renders no whitespace between items, so each card starts with the space
+// the hand-written markup had between cards.
+---
+<section class="section">
+	<div class="section-inner">
+		<h2 class="section-head"><span class="lead">{nextSteps.lead}</span> {nextSteps.text}</h2>
+		<div class="next-grid">{cards.map((card) => (
+			<>{' '}<a href={route(locale, card.path)} class="doc-card">
+				<h3>{card.title}</h3>
+				<p set:html={card.bodyHtml} />
+				<span class={`tag tag-${card.tone}`}>{card.tag}</span>
+			</a></>
+		))} </div>
+	</div>
+</section>

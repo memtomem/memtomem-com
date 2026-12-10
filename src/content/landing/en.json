@@ -1,0 +1,135 @@
+{
+	"head": {
+		"title": "memtomem — Long & Short-Term Memory Infrastructure for AI Agents",
+		"description": "Turn your notes, docs, and code into searchable, local-first memory that MCP-compatible AI agents can use across sessions and agents.",
+		"structuredDescription": "MCP-native memory infrastructure for AI agents. STM + LTM separated architecture for cross-session, cross-agent knowledge sharing."
+	},
+	"nav": {
+		"architecture": "Architecture",
+		"getStarted": "Get started"
+	},
+	"hero": {
+		"badge": "Memory infrastructure for AI agents · Apache 2.0",
+		"titleHtml": "Yesterday's work in <span class=\"nowrap\">Claude Code</span>,<br><em>picked up in Codex today</em>",
+		"sub": "Whether you return to the same tool or switch to another, your project's memory stays in Markdown files you own. Each step below runs only when you invoke it."
+	},
+	"loop": {
+		"save": {
+			"when": "End of a session · Claude Code",
+			"bodyHtml": "Writes one checkpoint record into the project's <code>.memtomem/memories.local</code>."
+		},
+		"resume": {
+			"when": "Next session · Codex CLI",
+			"bodyHtml": "Lists active handoffs, then loads one and checks it against the live commit."
+		},
+		"update": {
+			"when": "After a few commits · Claude Code",
+			"bodyHtml": "Saves decisions, bug causes, and preferences back into the same files."
+		}
+	},
+	"install": {
+		"tablistLabel": "Install",
+		"copy": {
+			"label": "Copy",
+			"done": "Copied",
+			"fail": "Select it"
+		},
+		"cliLead": "Install",
+		"quickStartLink": "10-minute Quick Start →",
+		"codexLead": "New thread",
+		"prerequisiteLink": "Before you start →",
+		"pluginNoteHtml": "Install the CLI first, then run <code>mm mem init --scope project_local</code> once from your repository root."
+	},
+	"features": {
+		"lead": "A memory layer.",
+		"text": "Tools have MCP, safety has Guardrails, observability has Langfuse. Memory needs a layer of its own.",
+		"cards": {
+			"hybridSearch": {
+				"title": "Searchable Long-Term Memory",
+				"bodyHtml": "Finds exact identifiers and meaning-based matches across your notes, docs, and code. The minimal preset searches by keyword; enable embeddings to fuse BM25 with dense vectors."
+			},
+			"projectWorkflows": {
+				"title": "Memory Across Sessions & Agents",
+				"bodyHtml": "Carry work between Claude Code, Codex, and Antigravity CLI with <code>handoff</code>, <code>brief</code>, and <code>update</code>. Namespaces scope searches; they are not access-control boundaries."
+			},
+			"contextGateway": {
+				"title": "Context Gateway",
+				"bodyHtml": "Keep master skills, commands, and subagents in the <code>.memtomem/</code> Store. Pull runtime copies in after a preview, then Push the reviewed version to selected runtimes."
+			},
+			"surfacing": {
+				"title": "Proactive Surfacing",
+				"bodyHtml": "The optional STM proxy can attach relevant memories to the MCP tool responses it routes. Each item carries an id, so your agent can rate or invalidate it."
+			},
+			"compression": {
+				"title": "Token-Aware Compression",
+				"bodyHtml": "STM can compress responses from the MCP tools it routes before they reach your agent. Configured budgets and gates decide when, and actual savings depend on the response."
+			},
+			"privacy": {
+				"title": "Local-First & Private",
+				"bodyHtml": "SQLite storage and local ONNX inference need no GPU or cloud account. Ollama, OpenAI-compatible, Cohere, and Langfuse integrations are optional and can contact the services you configure."
+			}
+		}
+	},
+	"architecture": {
+		"lead": "Two layers.",
+		"text": "A long-term memory server and an optional STM proxy, connected over MCP.",
+		"ltmOverview": "LTM Overview",
+		"stmOverview": "STM Overview",
+		"clientsLabel": "Core AI Runtimes / Others",
+		"otherClients": "Other MCP clients",
+		"stmRole": "STM Proxy",
+		"surfacing": "Surfacing",
+		"ltmRole": "LTM Server",
+		"ltmTools": "9 core MCP Tools",
+		"upstream": "Upstream MCP Servers",
+		"caption": "Other MCP clients and framework adapters connect through the same MCP standard."
+	},
+	"nextSteps": {
+		"lead": "Next steps.",
+		"text": "Start with the ten-minute check, then expand to the task you need.",
+		"cards": {
+			"quickstart": {
+				"title": "Quick Start",
+				"bodyHtml": "Install LTM, save one memory, and find it again.",
+				"tag": "Getting Started"
+			},
+			"connectClient": {
+				"title": "Connect an AI Client",
+				"bodyHtml": "Connect Claude Code, Codex, or another MCP client and verify <code>mem_status</code>.",
+				"tag": "Connection"
+			},
+			"vibeCoding": {
+				"title": "Recover a coding decision and its source",
+				"bodyHtml": "Retrieve a saved reason and its ADR source in a new session.",
+				"tag": "Use case"
+			},
+			"langgraph": {
+				"title": "Build LangGraph memory without a model",
+				"bodyHtml": "Start with two beginner notebooks that run without an API key.",
+				"tag": "Use case"
+			}
+		}
+	},
+	"footer": {
+		"tagline": "MCP-native memory infrastructure for AI agents",
+		"start": {
+			"heading": "Get started",
+			"links": {
+				"quickstart": "Quick Start",
+				"connectClient": "Connect an AI Client",
+				"installation": "Installation",
+				"choosePath": "Choose Your Path"
+			}
+		},
+		"guides": {
+			"heading": "Guides",
+			"links": {
+				"memoryPersistence": "Memory Across Sessions",
+				"indexAndImport": "Index & Import Content",
+				"firstProxy": "Add STM to an MCP Server",
+				"troubleshooting": "Troubleshooting"
+			}
+		},
+		"project": "Project"
+	}
+}

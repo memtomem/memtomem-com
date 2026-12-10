@@ -7,6 +7,7 @@
   },
   "scripts": {
     "test": "node --test scripts/*.test.mjs",
+    "test:built": "node --test scripts/built/*.test.mjs",
     "dev": "astro dev",
     "start": "astro dev",
     "check:docs": "node scripts/check-doc-contract.mjs",
@@ -27,6 +28,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "hast-util-from-html": "^2.0.3",
+    "hast-util-select": "^6.0.5",
+    "hast-util-to-html": "^9.0.7",
     "mdast-util-from-markdown": "^2.0.3",
     "mdast-util-gfm-table": "^2.0.0",
     "micromark-extension-gfm-table": "^2.1.1",

@@ -22,6 +22,7 @@ npm run check:docs   # versions, CLI/config surface, EN/KO, code fences
 npm run check:types  # astro check (TypeScript in .astro and src/**/*.ts)
 npm test             # node --test scripts/*.test.mjs
 npm run build        # production build → dist/
+npm run test:built   # node --test scripts/built/*.test.mjs (reads dist/; run after build)
 npm run preview      # preview production build locally
 ```
 
@@ -29,8 +30,13 @@ npm run preview      # preview production build locally
 
 ```
 src/
-  pages/index.astro       # Custom landing page (NOT Starlight layout)
-  pages/ko/index.astro    # Korean landing-page mirror
+  pages/index.astro       # Landing page shell (NOT Starlight layout): <LandingDocument> + <Landing>
+  pages/ko/index.astro    # Korean landing-page shell
+  content/landing/        # Landing copy: en.json, ko.json (strict schema in lib/landing-schema.ts)
+  components/landing/     # Landing sections; hrefs, ids, commands and tags live here, not in the copy
+  components/chrome/      # SiteFooter (landing footer)
+  layouts/LandingDocument.astro  # Temporary landing <html>/<head>/nav shell
+  lib/landing.ts          # Locale routes and copy loader
   data/docs-contract.json # Reviewed upstream versions/counts/hashes
   content/docs/           # Starlight docs pages (Markdown)
     guides/               # Product-neutral: Get Started + Help pages
@@ -42,7 +48,7 @@ src/
 public/guides/, public/reference/, public/ko/…  # Hash-preserving redirects for moved doc URLs
 ```
 
-**Key distinction**: `src/pages/index.astro` is a standalone Astro page with its own HTML/CSS (not a Starlight doc). All other pages under `src/content/docs/` use the Starlight docs layout with sidebar, search, and table of contents.
+**Key distinction**: the landing (`src/pages/index.astro`, `src/pages/ko/index.astro`) is a standalone Astro page with its own HTML/CSS (not a Starlight doc), assembled from `LandingDocument`, the landing components and the copy JSON. All other pages under `src/content/docs/` use the Starlight docs layout with sidebar, search, and table of contents.
 
 Sidebar structure is configured in `astro.config.mjs` — slugs must match file paths under `src/content/docs/`.
 
@@ -50,11 +56,11 @@ Sidebar structure is configured in `astro.config.mjs` — slugs must match file 
 
 - Accent: `#534AB7`, Teal: `#1D9E75`, Coral: `#D85A30`
 - Font: Pretendard Variable (self-hosted via the npm `pretendard` package, bundled by Vite under `dist/_astro/`), system fallback on docs
-- CSS tokens defined in `src/styles/custom.css` (Starlight overrides) and inline in `index.astro`
+- CSS tokens defined in `src/styles/custom.css` (Starlight overrides) and `src/styles/landing.css` (landing)
 
 ## Language
 
-The root locale is **English** and `/ko/` is its Korean mirror. Every English document must keep the same-path Korean document in sync. Landing pages are also paired (`src/pages/index.astro`, `src/pages/ko/index.astro`).
+The root locale is **English** and `/ko/` is its Korean mirror. Every English document must keep the same-path Korean document in sync. Landing copy is also paired (`src/content/landing/en.json`, `src/content/landing/ko.json`); `scripts/landing-copy.test.mjs` keeps their keys, inline markup and code identical.
 
 ## Documentation Contract
 
