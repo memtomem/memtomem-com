@@ -1,0 +1,28 @@
+---
+import { landingCopy, type Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { save, resume, update } = (await landingCopy(locale)).loop;
+---
+<ol class="loop" role="list">
+	<li class="loop-step accent">
+		<div class="loop-when">{save.when}</div>
+		<code class="loop-cmd">/memtomem:handoff save</code>
+		<p set:html={save.bodyHtml} />
+	</li>
+	<li class="loop-step teal">
+		<div class="loop-when">{resume.when}</div>
+		<code class="loop-cmd">$memtomem-brief</code>
+		<code class="loop-cmd">$memtomem-handoff resume</code>
+		<p set:html={resume.bodyHtml} />
+	</li>
+	<li class="loop-step coral">
+		<div class="loop-when">{update.when}</div>
+		<code class="loop-cmd">/memtomem:update</code>
+		<p set:html={update.bodyHtml} />
+	</li>
+</ol>

@@ -1,0 +1,67 @@
+---
+import docsContract from '../../data/docs-contract.json';
+import { landingCopy, route, sitePath, type Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { install } = await landingCopy(locale);
+const prerequisite = sitePath(docsContract.guides.landingPluginInstall.prerequisiteRoute[locale]);
+const copy = { 'data-label': install.copy.label, 'data-done': install.copy.done, 'data-fail': install.copy.fail };
+---
+<div class="install" id="install" data-install-tabs data-tablist-label={install.tablistLabel}>
+	<div class="install-panel" id="install-panel-cli" data-tab-label="CLI">
+		<p class="install-label">CLI</p>
+		<div class="hero-install">
+			<span class="dollar" aria-hidden="true">$</span>
+			<code id="install-cmd">uv tool install --python 3.12 'memtomem[all]'</code>
+			<button type="button" class="copy-btn" data-copy="install-cmd" {...copy} hidden>{install.copy.label}</button>
+		</div>
+		<p class="install-steps">
+			<span>{install.cliLead}</span><span class="step-sep" aria-hidden="true"></span><code>mm init</code><span class="step-sep" aria-hidden="true"></span><code>mm add</code><span class="step-sep" aria-hidden="true"></span><code>mm search</code>
+			<a href={route(locale, '/guides/quickstart/')}>{install.quickStartLink}</a>
+		</p>
+	</div>
+	<div class="install-panel" id="install-panel-claude" data-tab-label="Claude Code">
+		<p class="install-label">Claude Code</p>
+		<div class="install-rows">
+			<div class="hero-install">
+				<span class="dollar" aria-hidden="true">›</span>
+				<code id="install-claude-marketplace">/plugin marketplace add memtomem/memtomem</code>
+				<button type="button" class="copy-btn" data-copy="install-claude-marketplace" {...copy} hidden>{install.copy.label}</button>
+			</div>
+			<div class="hero-install">
+				<span class="dollar" aria-hidden="true">›</span>
+				<code id="install-claude-plugin">/plugin install memtomem@memtomem</code>
+				<button type="button" class="copy-btn" data-copy="install-claude-plugin" {...copy} hidden>{install.copy.label}</button>
+			</div>
+		</div>
+		<p class="install-steps">
+			<code>/reload-plugins</code><span class="step-sep" aria-hidden="true"></span><code>mm mem init --scope project_local</code><span class="step-sep" aria-hidden="true"></span><code>/memtomem:handoff save</code>
+			<a href={prerequisite}>{install.prerequisiteLink}</a>
+		</p>
+		<p class="install-note" set:html={install.pluginNoteHtml} />
+	</div>
+	<div class="install-panel" id="install-panel-codex" data-tab-label="Codex CLI">
+		<p class="install-label">Codex CLI</p>
+		<div class="install-rows">
+			<div class="hero-install">
+				<span class="dollar" aria-hidden="true">$</span>
+				<code id="install-codex-marketplace">codex plugin marketplace add memtomem/memtomem</code>
+				<button type="button" class="copy-btn" data-copy="install-codex-marketplace" {...copy} hidden>{install.copy.label}</button>
+			</div>
+			<div class="hero-install">
+				<span class="dollar" aria-hidden="true">$</span>
+				<code id="install-codex-plugin">codex plugin add memtomem@memtomem</code>
+				<button type="button" class="copy-btn" data-copy="install-codex-plugin" {...copy} hidden>{install.copy.label}</button>
+			</div>
+		</div>
+		<p class="install-steps">
+			<span>{install.codexLead}</span><span class="step-sep" aria-hidden="true"></span><code>mm mem init --scope project_local</code><span class="step-sep" aria-hidden="true"></span><code>$memtomem-brief</code>
+			<a href={prerequisite}>{install.prerequisiteLink}</a>
+		</p>
+		<p class="install-note" set:html={install.pluginNoteHtml} />
+	</div>
+</div>

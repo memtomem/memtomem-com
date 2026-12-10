@@ -1,0 +1,52 @@
+---
+import { landingCopy, route, type Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { architecture: a } = await landingCopy(locale);
+---
+<section class="section" id="architecture">
+	<div class="section-inner">
+		<h2 class="section-head"><span class="lead">{a.lead}</span> {a.text}</h2>
+		<div class="section-actions">
+			<a class="btn-small" href={route(locale, '/ltm/overview/')}>{a.ltmOverview}</a>
+			<a class="btn-small ghost" href={route(locale, '/stm/overview/')}>{a.stmOverview}</a>
+		</div>
+		<div class="arch-diagram">
+			<div class="arch-tier-label">{a.clientsLabel}</div>
+			<div class="arch-row">
+				<div class="arch-node">Claude Code</div>
+				<div class="arch-node">Codex CLI</div>
+				<div class="arch-node">Antigravity CLI</div>
+				<div class="arch-node">{a.otherClients}</div>
+			</div>
+			<div class="arch-connector"><span>MCP</span></div>
+			<div class="arch-row">
+				<div class="arch-node teal arch-node-wide">
+					<div class="arch-node-title">memtomem-stm</div>
+					<div class="arch-node-sub">{a.stmRole}</div>
+					<div class="arch-node-detail">CLEAN &rarr; COMPRESS &rarr; SURFACE</div>
+				</div>
+			</div>
+			<div class="arch-connector-pair">
+				<div class="arch-connector"><span>{a.surfacing}</span></div>
+				<div class="arch-connector"><span>MCP</span></div>
+			</div>
+			<div class="arch-row">
+				<div class="arch-node accent arch-node-half">
+					<div class="arch-node-title">memtomem</div>
+					<div class="arch-node-sub">{a.ltmRole}</div>
+					<div class="arch-node-detail">{a.ltmTools}</div>
+				</div>
+				<div class="arch-node arch-node-half">
+					<div class="arch-node-title">{a.upstream}</div>
+					<div class="arch-node-detail">filesystem, GitHub, …</div>
+				</div>
+			</div>
+		</div>
+		<p class="arch-caption">{a.caption}</p>
+	</div>
+</section>

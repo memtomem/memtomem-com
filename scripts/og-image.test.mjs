@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { fromHtml } from 'hast-util-from-html';
 
 const root = process.cwd();
 const source = 'design/og-image.html';
@@ -16,11 +17,13 @@ const sha256 = async (file) => {
 	const content = file.endsWith('.html') ? bytes.toString('utf8').replace(/\r\n/g, '\n') : bytes;
 	return createHash('sha256').update(content).digest('hex');
 };
-const text = (html) => html
-	.replace(/<br\s*\/?>/gi, ' ')
-	.replace(/<[^>]+>/g, '')
-	.replace(/\s+/g, ' ')
-	.trim();
+// Visible text of a markup fragment, parsed so entity spellings do not matter; <br> reads as a space.
+const text = (html) => {
+	const flatten = (node) => node.type === 'text' ? node.value
+		: node.type === 'element' && node.tagName === 'br' ? ' '
+			: (node.children ?? []).map(flatten).join('');
+	return flatten(fromHtml(html, { fragment: true })).replace(/\s+/g, ' ').trim();
+};
 const body = (html) => html
 	.replace(/<!--[\s\S]*?-->/g, '')
 	.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, '')
@@ -38,16 +41,16 @@ function card(html, lang) {
 }
 
 const cards = [
-	{ lang: 'en', landing: 'src/pages/index.astro', png: 'public/og-image.png' },
-	{ lang: 'ko', landing: 'src/pages/ko/index.astro', png: 'public/og-image-ko.png' },
+	{ lang: 'en', landing: 'src/content/landing/en.json', png: 'public/og-image.png' },
+	{ lang: 'ko', landing: 'src/content/landing/ko.json', png: 'public/og-image-ko.png' },
 ];
 
 for (const { lang, landing, png } of cards) {
 	test(`${lang} card headline matches the landing h1`, async () => {
 		const headlines = [...card(await read(source), lang).matchAll(/<h1>([\s\S]*?)<\/h1>/g)];
 		assert.equal(headlines.length, 1, `${lang} card needs exactly one h1`);
-		const landingH1 = (await read(landing)).match(/<h1>([\s\S]*?)<\/h1>/)?.[1];
-		assert.ok(landingH1, `${landing} has no h1`);
+		const landingH1 = JSON.parse(await read(landing)).hero?.titleHtml;
+		assert.ok(landingH1, `${landing} has no hero.titleHtml`);
 		assert.equal(text(headlines[0][1]), text(landingH1),
 			`update the ${lang} card in ${source} to the landing h1, then re-render ${png}`);
 	});

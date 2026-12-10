@@ -1,0 +1,42 @@
+---
+import docsContract from '../../data/docs-contract.json';
+import { landingCopy, route, type Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { footer } = await landingCopy(locale);
+const start = footer.start.links;
+const guides = footer.guides.links;
+---
+<footer class="footer">
+	<div class="footer-cols">
+		<div class="footer-brand">
+			<a href={route(locale, '/')} class="nav-logo"><span>mem</span>to<span>mem</span></a>
+			<p>{footer.tagline}</p>
+		</div>
+		<nav class="footer-col" aria-label={footer.start.heading}>
+			<h2>{footer.start.heading}</h2>
+			<a href={route(locale, '/guides/quickstart/')}>{start.quickstart}</a>
+			<a href={route(locale, '/guides/connect-ai-client/')}>{start.connectClient}</a>
+			<a href={route(locale, '/guides/installation/')}>{start.installation}</a>
+			<a href={route(locale, '/guides/choose-your-path/')}>{start.choosePath}</a>
+		</nav>
+		<nav class="footer-col" aria-label={footer.guides.heading}>
+			<h2>{footer.guides.heading}</h2>
+			<a href={route(locale, '/ltm/memory-persistence/')}>{guides.memoryPersistence}</a>
+			<a href={route(locale, '/ltm/index-and-import/')}>{guides.indexAndImport}</a>
+			<a href={route(locale, '/stm/first-proxy/')}>{guides.firstProxy}</a>
+			<a href={route(locale, '/guides/troubleshooting/')}>{guides.troubleshooting}</a>
+		</nav>
+		<nav class="footer-col" aria-label={footer.project}>
+			<h2>{footer.project}</h2>
+			<a href="https://github.com/memtomem/memtomem">GitHub (LTM)</a>
+			<a href="https://github.com/memtomem/memtomem-stm">GitHub (STM)</a>
+			<a href="https://pypi.org/project/memtomem/">PyPI</a>
+		</nav>
+	</div>
+	<div class="footer-bottom">DAPADA Inc. — Apache 2.0 · memtomem v{docsContract.core.version} · memtomem-stm v{docsContract.stm.version}</div>
+</footer>

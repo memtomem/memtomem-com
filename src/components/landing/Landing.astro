@@ -1,0 +1,26 @@
+---
+import LandingHero from './LandingHero.astro';
+import FeatureGrid from './FeatureGrid.astro';
+import Architecture from './Architecture.astro';
+import NextSteps from './NextSteps.astro';
+import SiteFooter from '../chrome/SiteFooter.astro';
+import type { Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+<main>
+<LandingHero locale={locale} />
+
+<FeatureGrid locale={locale} />
+
+<Architecture locale={locale} />
+
+<NextSteps locale={locale} />
+
+</main>
+
+<SiteFooter locale={locale} />
