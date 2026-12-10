@@ -11,7 +11,7 @@ Deployed via **GitHub Pages** using GitHub Actions (`.github/workflows/deploy.ym
 ## Tech Stack
 
 - **Astro + Starlight** — static site generator with docs framework
-- **Node.js 22.12+**, npm
+- **Node.js 22.23.4+** (`.nvmrc` pins the CI major), npm
 
 ## Commands
 
@@ -19,6 +19,8 @@ Deployed via **GitHub Pages** using GitHub Actions (`.github/workflows/deploy.ym
 npm install          # install dependencies
 npm run dev          # dev server (localhost:4321)
 npm run check:docs   # versions, CLI/config surface, EN/KO, code fences
+npm run check:types  # astro check (TypeScript in .astro and src/**/*.ts)
+npm test             # node --test scripts/*.test.mjs
 npm run build        # production build → dist/
 npm run preview      # preview production build locally
 ```

@@ -2,10 +2,19 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLlmsTxt from 'starlight-llms-txt';
+import { unified } from '@astrojs/markdown-remark';
 
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://memtomem.com',
+	// Astro 7 renders Markdown with Sätteri by default; the remark pipeline keeps heading ids and
+	// table markup as they were until the switch is compared on its own.
+	markdown: { processor: unified() },
+	// Astro 7's default ('jsx') drops the line-break whitespace between inline elements in .astro files.
+	compressHTML: true,
+	// Starlight 0.43 no longer forces 'where'; under 'attribute' its Tabs links start matching
+	// the a:not([class]) rules in src/styles/custom.css.
+	scopedStyleStrategy: 'where',
 	integrations: [
 		starlight({
 			title: 'memtomem',

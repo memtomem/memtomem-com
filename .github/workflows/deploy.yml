@@ -21,10 +21,11 @@ jobs:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: npm run check:types
       - run: npm run build
       # Check the documented Core release on every PR and main build.
       - run: node scripts/check-onboarding-assets.mjs
