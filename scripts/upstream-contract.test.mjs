@@ -65,12 +65,15 @@ for (const [text, flagged] of [
 // No other package on the site takes a numeric --version; one that does needs its own rule.
 ['hermes update --version 0.21.5', ['--version 0.21.5']],
 ['memtomem==0.7.10.post1', ['memtomem==0.7.10.post1']],
+// The superseded STM release stays out of STALE_VERSIONS, so its pins and tagged links must fail here.
+['uvx --from memtomem-stm==0.7.10 mms', ['memtomem-stm==0.7.10']],
+['https://github.com/memtomem/memtomem-stm/blob/v0.7.10/docs/cli.md', ['github.com/memtomem/memtomem-stm/blob/v0.7.10']],
 // Current pins, unversioned links, prose, and other packages pass.
 ["uv tool install 'memtomem[all]==0.7.13'", []],
-['uvx --from memtomem-stm==0.7.10 mms', []],
+['uvx --from memtomem-stm==0.8.0 mms', []],
 ['{"plugin": ["opencode-memtomem@0.3.40"]}', []],
 ['https://github.com/memtomem/memtomem-stm/blob/main/docs/configuration.md', []],
-['https://github.com/memtomem/memtomem-stm/blob/v0.7.10/docs/cli.md', []],
+['https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md', []],
 ['Added in 0.6.8; requires memtomem 0.6.8 or later.', []],
 ['an exact `memtomem==` pin', []],
 ['/plugin install memtomem@memtomem', []],

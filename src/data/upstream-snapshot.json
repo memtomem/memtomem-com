@@ -1261,6 +1261,7 @@
         "stats",
         "status",
         "surfacing",
+        "try",
         "tune",
         "version"
       ],
@@ -1301,9 +1302,10 @@
         "replay"
       ]
     },
-    "commit": "979356c580e13c31f73b5969e001956b064cfbaa",
+    "commit": "a5219be91f6305f87c22008e018e5aa6cbc0bf68",
     "environment": {
       "MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS": false,
+      "MEMTOMEM_STM_ALWAYS_LOAD_FEEDBACK_TOOL": false,
       "MEMTOMEM_STM_DAEMON__ALLOW_NON_LOOPBACK": false,
       "MEMTOMEM_STM_DAEMON__HOST": "127.0.0.1",
       "MEMTOMEM_STM_DAEMON__IDLE_TIMEOUT_SECONDS": 900.0,
@@ -1426,6 +1428,7 @@
       "MEMTOMEM_STM_PROXY__TOOLGRAPH__SOURCE": "stdio",
       "MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS": 5.0,
       "MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__ENABLED": true,
+      "MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__RANKER": "bm25",
       "MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__TOP_N": 20,
       "MEMTOMEM_STM_PROXY__UPSTREAM_SERVERS": {},
       "MEMTOMEM_STM_SURFACING__AUTO_TUNE_ENABLED": true,
@@ -1524,17 +1527,23 @@
         "--json"
       ],
       "daemon": [],
-      "daemon restart": [],
+      "daemon restart": [
+        "--hook-command"
+      ],
       "daemon run": [
         "--detached",
         "--foreground"
       ],
-      "daemon start": [],
+      "daemon start": [
+        "--hook-command"
+      ],
       "daemon status": [
+        "--hook-command",
         "--json"
       ],
       "daemon stop": [
-        "--all"
+        "--all",
+        "--hook-command"
       ],
       "doctor": [
         "--config",
@@ -1710,7 +1719,8 @@
         "--config",
         "--json",
         "--source",
-        "--tool"
+        "--tool",
+        "--week"
       ],
       "status": [
         "--config",
@@ -1719,6 +1729,7 @@
       "surfacing": [
         "--config"
       ],
+      "try": [],
       "tune": [
         "--apply",
         "--config",
@@ -1731,6 +1742,7 @@
     },
     "registeredFunctions": [],
     "tools": [
+      "demo_issue_thread",
       "demo_search",
       "stm_compression_feedback",
       "stm_proxy_describe_tool",
