@@ -33,7 +33,7 @@ description: 여러 AI 클라이언트를 쓰는 사용자를 위한 가상 결�
 
 - **데이터베이스 경로가 다르게 보임:** 클라이언트마다 서버를 띄우는 환경(`HOME`, `MEMTOMEM_*` 환경 변수, 설정 파일)이 다를 수 있습니다. [연결 전 확인](/ko/guides/connect-ai-client/#연결-전-확인)부터 점검합니다.
 - **에이전트 세션의 기록:** 이름 있는 `agent_id`로 세션을 시작하면, 네임스페이스를 따로 지정하지 않은 `mem_add`는 기본적으로 `agent-runtime:<id>` 네임스페이스로 가고(예약된 `agent_id="default"`는 에이전트를 묶지 않음), 기본 `mem_search`는 이 네임스페이스를 읽지 않습니다. 다른 에이전트와 나누려면 `shared`(전역 공유 네임스페이스)로 복사합니다. 자세한 흐름은 [멀티 에이전트 협업](/ko/ltm/multi-agent/)에 있습니다.
-- **Codex 비대화형 실행:** `codex exec`처럼 승인을 물을 수 없는 실행에서는 도구 승인이 필요한 MCP 호출이 거부됩니다. `config.toml`에서 사용할 도구마다 `[mcp_servers.memtomem.tools.<도구 이름>]` 아래에 `approval_mode = "approve"`를 둡니다.
+- **Codex 비대화형 실행:** `codex exec` 같은 비대화형 실행은 사용자에게 승인을 요청할 수 없으므로, 사용자 승인이 필요한 MCP 호출을 실행하지 않습니다. 도구별 설정은 [Codex CLI](/ko/guides/connect-ai-client/#codex-cli)를 참고하세요.
 
 ## 성공 판단
 

@@ -148,6 +148,18 @@ env = { MEMTOMEM_EXTRA_TOOLS = "mem_update_coverage" }
 supports_parallel_tool_calls = true
 ```
 
+`codex exec` 같은 비대화형 실행은 사용자에게 승인을 요청할 수 없으므로, 사용자 승인이 필요한 MCP 호출을 실행하지 않습니다. 이런 실행에서 memtomem 호출을 허용하려면 위 항목 아래에 도구별 테이블을 추가합니다.
+
+```toml
+[mcp_servers.memtomem.tools.mem_search]
+approval_mode = "approve"
+
+[mcp_servers.memtomem.tools.mem_add]
+approval_mode = "approve"
+```
+
+이 테이블은 위 항목을 확장하는 설정이므로 그 항목의 `command` 줄이 필요합니다. 실행에 필요한 다른 도구가 있으면 같은 형식의 테이블을 추가합니다. `approve`로 설정한 도구는 대화형 세션에서도 일반 승인 확인을 생략합니다.
+
 파일을 수정한 뒤 Codex를 다시 시작합니다.
 
 Codex는 MCP 서버 이름을 기준으로 판정합니다. 플러그인이 함께 설치되어 있어도 수동 `[mcp_servers.memtomem]` 항목이 우선하므로 서버 하나만 실행합니다. 따라서 플러그인의 `memtomem-update` 스킬을 `topic` 이외의 모드로 실행하려면 이 항목에 위의 `env` 줄이 필요합니다. 플러그인에 포함된 고정 버전 서버로 전환하려면 수동 항목을 제거하세요. 수동 항목의 이름을 `[mcp_servers.memtomem-local]`로 바꾸면 중복 제거되지 않아 서버 두 개가 실행되므로 정확히 `memtomem`이라는 이름을 사용합니다. 최종 적용 결과는 `codex mcp list`로 확인합니다.
