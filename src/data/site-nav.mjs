@@ -90,6 +90,7 @@ export const topics = [
 			{ label: 'Coding Agent', slug: 'use-cases/vibe-coding', translations: { ko: '코딩 에이전트' } },
 			{ label: 'LangGraph Beginner Labs', slug: 'use-cases/langgraph', translations: { ko: 'LangGraph 입문 실습' } },
 			{ label: 'Hermes Agent Recall', slug: 'use-cases/hermes-agent', translations: { ko: 'Hermes Agent 기억 자동 불러오기' } },
+			{ label: 'Large Tool Output (STM)', slug: 'use-cases/large-tool-output', translations: { ko: '긴 도구 응답 (STM)' } },
 		],
 	},
 ];

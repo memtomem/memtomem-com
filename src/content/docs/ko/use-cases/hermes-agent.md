@@ -73,4 +73,4 @@ Hermes Agent v1.0.1, memtomem 0.7.13, Hermes 플러그인 0.1.28, 메모리 제�
 
 이 데모는 자동 대화 수집(불러오기는 아무것도 저장하지 않음), 프로젝트 단위 워크플로(플러그인 서버는 프로젝트 밖에서 시작), 다른 컴퓨터와의 동기화를 입증하지 않습니다. 검색이 기본 300ms 안에 끝나지 않으면 그 턴에는 기억이 추가되지 않습니다. 설정 항목과 제약은 [memory provider 절](/ko/guides/connect-ai-client/#턴마다-기억-불러오기memory-provider)에, 진행이 막힌 단계는 [문제 해결](/ko/guides/troubleshooting/)에 있습니다.
 
-**다음:** [세션을 넘나드는 기억](/ko/ltm/memory-persistence/) 또는 [코딩 에이전트 활용](/ko/use-cases/vibe-coding/).
+**다음:** [세션을 넘나드는 기억](/ko/ltm/memory-persistence/), [코딩 에이전트 활용](/ko/use-cases/vibe-coding/) 또는 [긴 도구 응답 (STM)](/ko/use-cases/large-tool-output/).
