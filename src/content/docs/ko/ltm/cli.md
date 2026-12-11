@@ -88,7 +88,7 @@ mm init --advanced                   # 프리셋 선택 생략, 10단계 전체 
 mm init --fresh                      # 누적 설정 일괄 정리 후 마법사 재실행
 ```
 
-재설치 후 `mm init`을 실행하면 기존 `~/.memtomem/memtomem.db`에 저장된 임베딩 제공자·모델·차원이 새 프리셋과 맞는지 검사합니다. 값이 다르면 대화형 모드에서는 벡터 인덱스(`chunks_vec`)를 다시 만드는 방법을 안내합니다. `--non-interactive`에서는 `mm embedding-reset --mode apply-current`를 안내합니다. 청크 테이블은 그대로 남으므로 이후 `mm index --force <path>`로 다시 색인하면 검색 데이터를 복구할 수 있습니다.
+프리셋을 적용하면(프리셋 선택 화면, `--preset`, `--non-interactive` 모두) `~/.memtomem/config.json`의 `storage.sqlite_path`가 기본값 `~/.memtomem/memtomem.db`로 바뀝니다. 저장소를 다른 경로에 두었다면 같은 명령에 `--db-path <db-file>`을 함께 지정하세요. `mm init`은 설정을 저장한 뒤 그 경로에 데이터베이스가 있으면 새 설정과 임베딩이 일치하는지 검사합니다. 값이 다르면 대화형 모드에서는 벡터 인덱스(`chunks_vec`)를 다시 만드는 방법을 안내합니다. `--non-interactive`에서는 `mm embedding-reset --mode apply-current`를 안내합니다. 청크 테이블은 그대로 남으므로 이후 `mm index --force <path>`로 다시 색인하면 검색 데이터를 복구할 수 있습니다.
 
 `--fresh`는 마법사가 다루지 않는 표준 설정을 기본값으로 되돌립니다. 사용자 정의 키·자격증명·엔드포인트·직접 관리하는 목록은 보존하며, 실제로 키를 제거할 때만 기존 설정을 백업합니다.
 

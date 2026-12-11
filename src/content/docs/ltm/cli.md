@@ -109,7 +109,7 @@ mm init --advanced                   # skip picker, run full 10-step wizard
 mm init --fresh                      # bulk-clean accumulated config, then re-run wizard
 ```
 
-On a reinstall path, `mm init` compares the embedding provider / model / dimension stored in the existing `~/.memtomem/memtomem.db` against the new preset. On mismatch, the interactive wizard offers an in-place rebuild of the vector index (`chunks_vec`); under `--non-interactive`, it prints a recovery hint pointing at `mm embedding-reset --mode apply-current`. The chunks table itself is preserved, so re-running `mm index --force <path>` afterwards restores the working set.
+Applying a preset — from the picker, `--preset`, or `--non-interactive` — sets `storage.sqlite_path` in `~/.memtomem/config.json` back to the default `~/.memtomem/memtomem.db`. If your store is somewhere else, pass `--db-path <db-file>` on the same command. After writing the config, when a database exists at that path, `mm init` checks it for an embedding mismatch with the new settings. On mismatch, the interactive wizard offers an in-place rebuild of the vector index (`chunks_vec`); under `--non-interactive`, it prints a recovery hint pointing at `mm embedding-reset --mode apply-current`. The chunks table itself is preserved, so re-running `mm index --force <path>` afterwards restores the working set.
 
 `--fresh` resets wizard-untouched canonical settings to built-in defaults. It preserves custom keys, credentials, endpoints and user-curated lists; a backup is written only when keys are actually dropped.
 
