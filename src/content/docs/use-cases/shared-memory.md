@@ -33,7 +33,7 @@ This is a **synthetic demonstration**, not a customer testimonial or a measured 
 
 - **The database paths look different:** each client may start the server with a different environment (`HOME`, `MEMTOMEM_*` variables, config files). Start with [Before You Connect](/guides/connect-ai-client/#before-you-connect).
 - **Records from an agent session:** in a session started with a named `agent_id`, `mem_add` calls without an explicit namespace go to the `agent-runtime:<id>` namespace by default (the reserved `agent_id="default"` binds no agent), which a default `mem_search` does not read. To share with other agents, copy to `shared`, the global shared namespace. The full flow is in [Multi-Agent Collaboration](/ltm/multi-agent/).
-- **Codex non-interactive runs:** in a run that cannot ask for approval, such as `codex exec`, an MCP call that needs tool approval is refused. In `config.toml`, set `approval_mode = "approve"` under `[mcp_servers.memtomem.tools.<tool name>]` for each tool you use.
+- **Codex non-interactive runs:** a non-interactive run such as `codex exec` cannot prompt you, so it does not run an MCP call that needs your approval. See [Codex CLI](/guides/connect-ai-client/#codex-cli) for the per-tool setting.
 
 ## What counts as success?
 

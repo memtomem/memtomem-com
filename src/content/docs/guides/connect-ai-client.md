@@ -148,6 +148,18 @@ env = { MEMTOMEM_EXTRA_TOOLS = "mem_update_coverage" }
 supports_parallel_tool_calls = true
 ```
 
+A non-interactive run such as `codex exec` cannot prompt you, so it does not run an MCP call that needs your approval. To allow memtomem calls there, add one table per tool below the entry above:
+
+```toml
+[mcp_servers.memtomem.tools.mem_search]
+approval_mode = "approve"
+
+[mcp_servers.memtomem.tools.mem_add]
+approval_mode = "approve"
+```
+
+The tables extend that entry and need its `command` line. Add the same kind of table for any other tool the run needs. `approve` also skips the ordinary per-tool approval check in interactive sessions.
+
 Restart Codex after changing the file.
 
 Codex resolves MCP servers by name. If the plugin is also installed, the manual `[mcp_servers.memtomem]` section wins and only one server runs, so the section needs the `env` line above for the plugin's `memtomem-update` skill outside `topic` mode. Remove that section to switch to the plugin's pinned server. Do not rename the manual section to `[mcp_servers.memtomem-local]`: a different name is not deduplicated, so both servers run. Confirm the resolved entry with `codex mcp list`.
