@@ -11,6 +11,8 @@ description: Verify the STM proxy with the bundled demo, route a real MCP server
 
 Use STM when you already have an MCP server and want response compression, caching, or proactive LTM memory surfacing. You do not need STM to store or search durable memory.
 
+Surfacing also depends on how your LTM store searches. With the default settings, ordinary keyword hits from a Minimal-[preset](/guides/installation/#preset-choice) store are not surfaced, so use the English or Korean-optimized preset. See [score filtering](/stm/surfacing/#relevance-gating).
+
 Calls through built-in client tools such as `Read`, `Bash`, or `apply_patch` do not cross the MCP proxy. This guide verifies an actual proxied MCP alias.
 
 ## 1. Install and Run the Local Demo
@@ -23,7 +25,7 @@ mms init --demo --client auto
 mms doctor
 ```
 
-The bundled demo is deterministic, read-only, and needs no Node.js or network. `mms doctor` is successful when it exits 0; WARNs are allowed. An LTM warning only disables proactive surfacing, not proxying, compression, or caching.
+The bundled demo is deterministic, read-only, and needs no Node.js or network. `mms doctor` is successful when it exits 0; WARNs are allowed. An LTM warning concerns only proactive surfacing, not proxying, compression, or caching.
 
 If automatic client detection did not register STM, choose one:
 
@@ -133,7 +135,7 @@ mms remove demo
 - **No proxied tools are listed:** run `mms health --names`. It reports connectivity and lists tools omitted because their composed names exceed 64 characters.
 - **A tool disappears:** shorten both the STM server name and upstream prefix; the final composed name must stay within 64 characters.
 - **Metrics stay empty:** confirm the client called the MCP alias, not a built-in tool.
-- **Only LTM surfacing fails:** run `mms health`; proxying can remain healthy while the optional LTM link is unavailable.
+- **Only LTM surfacing fails:** run `mms health`; proxying can remain healthy while the optional LTM link is unavailable. If the link is up but nothing is surfaced from a Minimal-preset store, see [score filtering](/stm/surfacing/#relevance-gating).
 
 ## Next
 

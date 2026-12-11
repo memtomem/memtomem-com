@@ -180,6 +180,8 @@ The client probably used a built-in tool instead of an STM MCP alias. Ask it to 
 
 `mms health` must report the optional LTM link as connected and the LTM server must expose `mem_search`. If only LTM is unavailable, proxying, compression, and caching can still work.
 
+On a store made with the Minimal preset (keyword search only), the default `min_score` removes ordinary search hits. See [score filtering](/stm/surfacing/#relevance-gating).
+
 If the link is connected but a call still injects nothing, check four filters added in 0.7.7 and 0.7.8:
 
 - **Repository scope:** by default, a Claude Code built-in tool call (`mms hook`) with no pinned namespace searches only the namespaces of the repository that holds its `cwd`, plus `default`. This applies only when Claude Code has a project directory for that repository; otherwise the call searches every namespace.
