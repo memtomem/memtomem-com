@@ -54,7 +54,7 @@ Hermes는 자체 기억(`MEMORY.md`, `USER.md`)을 따로 가지고 있습니다
 
 4. 표식이 들어 있는 결과의 `Source:` 줄이 첫 번째 `memory_dirs` 아래의 `hermes-mirror/<프로필 해시>/memory.md`인지 확인합니다. 기본 표 형식은 긴 경로의 앞부분을 줄여 표시합니다. 미러 반영과 색인은 비동기로 진행되므로, 결과가 없으면 잠시 후 다시 검색합니다.
 
-이 파일은 memtomem이 Hermes의 기록을 렌더링한 사본입니다. 기준 저장소는 Hermes이며, 파일을 직접 수정하면 다음 쓰기 때 덮어씁니다. 미러의 제약과, 미러링을 비활성화하고 사본을 제거하는 방법은 [패키지 README](https://github.com/memtomem/memtomem/blob/v0.7.13/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory)를 참고하세요.
+이 파일은 memtomem이 Hermes의 기록을 렌더링한 사본입니다. 기준 저장소는 Hermes이며, 파일을 직접 수정하면 다음 쓰기 때 덮어씁니다. 미러의 제약과, 미러링을 비활성화하고 사본을 제거하는 방법은 [패키지 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory)를 참고하세요.
 
 ## 성공 판단
 

@@ -54,7 +54,7 @@ Hermes keeps its own memory (`MEMORY.md`, `USER.md`). With `mirror_writes: true`
 
 4. Check that the `Source:` line of the result holding the marker is `hermes-mirror/<profile hash>/memory.md` under the first `memory_dirs` directory. The default table format shortens the start of long paths. Mirroring and indexing run asynchronously, so if nothing is found, search again after a moment.
 
-That file is a copy memtomem renders from Hermes's records. Hermes stays authoritative, and edits made to the file are overwritten on the next write. For the mirror's limits and how to turn it off and remove it, see the [package README](https://github.com/memtomem/memtomem/blob/v0.7.13/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory).
+That file is a copy memtomem renders from Hermes's records. Hermes stays authoritative, and edits made to the file are overwritten on the next write. For the mirror's limits and how to turn it off and remove it, see the [package README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory).
 
 ## What counts as success?
 

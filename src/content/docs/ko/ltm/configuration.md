@@ -7,7 +7,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 
 값이 겹치면 CLI 옵션, 환경 변수, 설정 파일, 내장 기본값 순으로 앞의 값이 우선 적용됩니다.
 
-이 레퍼런스는 `memtomem` 0.7.13이 지원하는 설정을 빠짐없이 문서화합니다. 추천 항목만 추린 목록이 아니며, 업스트림이 제공하는 모든 옵션을 그대로 유지합니다. STM 설정(접두사 `MEMTOMEM_STM_`)은 [STM 환경 변수](/ko/stm/configuration/)에 정리되어 있습니다.
+이 레퍼런스는 `memtomem` 0.7.17이 지원하는 설정을 빠짐없이 문서화합니다. 추천 항목만 추린 목록이 아니며, 업스트림이 제공하는 모든 옵션을 그대로 유지합니다. STM 설정(접두사 `MEMTOMEM_STM_`)은 [STM 환경 변수](/ko/stm/configuration/)에 정리되어 있습니다.
 
 ## LTM (memtomem) — 접두사 `MEMTOMEM_`
 
@@ -225,7 +225,7 @@ Maximal Marginal Relevance 재정렬로, 상위 결과 간 중복을 줄이고 �
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core`(`mem_do` 라우터 포함 9개) / `standard`(`mem_do` 포함 39개) / `full`(현재 도구 94개, 폐기 예정 별칭 없음) | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core`(`mem_do` 라우터 포함 9개) / `standard`(`mem_do` 포함 39개) / `full`(현재 도구 95개, 폐기 예정 별칭 없음) | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | `MEMTOMEM_TOOL_MODE`와 별도로 개별 노출할 등록 도구 이름(쉼표 구분, 예: `mem_update_coverage`). 서버 시작 시 읽으며, 알 수 없는 이름은 로그에 기록하고 무시합니다 | `""` |
 
 ### Web UI
@@ -386,7 +386,7 @@ User 계층에 쓰려면 클라이언트에서 명시적으로 확인해야 합�
 | `ollama` | 불필요 | 무료 | Ollama 설치 필요. `ollama pull nomic-embed-text` |
 | `openai` | 불필요 | 유료 | API 키 필요 |
 
-> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.13/docs/guides/configuration.md)를 참고하세요.
+> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/configuration.md)를 참고하세요.
 
 ## 고정 소스 기준 기본값
 

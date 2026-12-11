@@ -13,7 +13,7 @@ MCP 클라이언트 설정의 `MEMTOMEM_TOOL_MODE`로 모드를 지정합니다.
 |---|---|---|
 | `core` (기본) | `mem_do` 포함 총 9개 | 대부분의 에이전트에 가장 좋은 기본값 |
 | `standard` | `mem_do` 포함 39개 | 자주 쓰는 관리 도구를 직접 노출하고 싶을 때 |
-| `full` | 현재 도구 94개 | 디버깅, 문서화, 많은 도구를 잘 다루는 클라이언트 |
+| `full` | 현재 도구 95개 | 디버깅, 문서화, 많은 도구를 잘 다루는 클라이언트 |
 
 다음 예시는 MCP 서버만 수동으로 연결할 때 사용합니다. 클라이언트 플러그인이 이미 memtomem을 제공한다면 항목을 추가하기 전에 [AI 클라이언트 연결](/ko/guides/connect-ai-client/)에서 해당 클라이언트의 공존 규칙을 확인하세요.
 
@@ -64,7 +64,7 @@ mem_do(action="version")
 
 설치된 버전에서 사용할 수 있는 액션은 MCP 클라이언트에서 `mem_do(action="help")`를 호출해 확인하세요.
 
-v0.7.13은 현재 도구 94개와 `mem_do` 액션 89개를 제공합니다. 0.7.11에서 `mem_dedup_remove`가 추가되었고, 0.7.9에서 Context Gateway 쓰기 도구 9개가 MCP에서 제거되어 쓰기 작업은 `mm context` CLI로 실행하며, MCP에는 읽기 전용 `context_detect`, `context_diff`, `context_compose`만 유지됩니다. 0.7.8에서 `hermes_mirror_apply` 액션이 추가되었고, 0.7.2에서 `mem_update_coverage`가 추가되었으며([업데이트 커버리지](#update-coverage)), 0.7.1에서 `mem_project_bind`가 추가되었습니다([프로젝트 바인딩](#project-binding)). Pinned Context(고정 컨텍스트)는 `mem_pinned_list/get/set/delete`와 `mem_context_compose`를 제공합니다. 검토 우선 흐름에는 `mem_formation_scan`과 `mem_candidate_propose/list/review/recover/evidence`가 있습니다. `full` 모드에는 Quality Lab에서 결정론적 재실행에 사용하는 `mem_quality_replay`도 포함됩니다. ID 기반 `edit`와 `delete`는 관리 디렉터리, 등록된 프로젝트 계층, `~/.memtomem/uploads` 밖에서 경로를 직접 지정해 색인한 청크를 `source_unmanaged`로 거부합니다(0.7.9).
+v0.7.17은 현재 도구 95개와 `mem_do` 액션 92개를 제공합니다. 0.7.16에서 `collection_list`·`collection_search` 액션, 0.7.15에서 `mem_decision_record`, 0.7.11에서 `mem_dedup_remove`가 추가되었고, 0.7.9에서 Context Gateway 쓰기 도구 9개가 MCP에서 제거되어 쓰기 작업은 `mm context` CLI로 실행하며, MCP에는 읽기 전용 `context_detect`, `context_diff`, `context_compose`만 유지됩니다. 0.7.8에서 `hermes_mirror_apply` 액션이 추가되었고, 0.7.2에서 `mem_update_coverage`가 추가되었으며([업데이트 커버리지](#update-coverage)), 0.7.1에서 `mem_project_bind`가 추가되었습니다([프로젝트 바인딩](#project-binding)). Pinned Context(고정 컨텍스트)는 `mem_pinned_list/get/set/delete`와 `mem_context_compose`를 제공합니다. 검토 우선 흐름에는 `mem_formation_scan`과 `mem_candidate_propose/list/review/recover/evidence`가 있습니다. `full` 모드에는 Quality Lab에서 결정론적 재실행에 사용하는 `mem_quality_replay`도 포함됩니다. ID 기반 `edit`와 `delete`는 관리 디렉터리, 등록된 프로젝트 계층, `~/.memtomem/uploads` 밖에서 경로를 직접 지정해 색인한 청크를 `source_unmanaged`로 거부합니다(0.7.9).
 
 `mem_do(action="version")`은 서버 버전, 기능 목록, 실제 임베딩·리랭커 실행 환경을 반환합니다. `runtime_profile`에는 빠진 선택 의존성이 표시되며 비밀값은 포함하지 않습니다.
 
@@ -204,7 +204,7 @@ AI 도구가 적절한 도구를 고르지 못하면 CLI에서 한 번 직접 �
 
 ## 전체 모드 도구 이름
 
-full 모드에서 제공하는 현재 도구 94개의 이름이며, 기본 core 모드에서 노출되는 도구 9개와는 구분됩니다.
+full 모드에서 제공하는 현재 도구 95개의 이름이며, 기본 core 모드에서 노출되는 도구 9개와는 구분됩니다.
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -231,6 +231,7 @@ full 모드에서 제공하는 현재 도구 94개의 이름이며, 기본 core 
 - `mem_context_diff`
 - `mem_decay_expire`
 - `mem_decay_scan`
+- `mem_decision_record`
 - `mem_dedup_merge`
 - `mem_dedup_remove`
 - `mem_dedup_scan`

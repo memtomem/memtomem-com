@@ -13,7 +13,7 @@ Set the mode with `MEMTOMEM_TOOL_MODE` in your MCP client config.
 |---|---|---|
 | `core` (default) | 9 total, including `mem_do` | Best default for most agents |
 | `standard` | 39, including `mem_do` | You want common management tools directly visible |
-| `full` | 94 current tools | You are debugging, documenting, or using a client that handles large tool lists well |
+| `full` | 95 current tools | You are debugging, documenting, or using a client that handles large tool lists well |
 
 The following example is for a manual MCP-only connection. If a client plugin
 already supplies memtomem, check that client's coexistence rule in
@@ -66,7 +66,7 @@ mem_do(action="version")
 
 Use `mem_do(action="help")` from your MCP client to see the action catalog for the installed version.
 
-The v0.7.13 registry has 94 current tools and 89 `mem_do` actions; 0.7.11 adds `mem_dedup_remove`, 0.7.9 removes the nine Context Gateway write tools from MCP (run them with `mm context` instead; read-only `context_detect`, `context_diff`, and `context_compose` remain), 0.7.8 adds the `hermes_mirror_apply` action, 0.7.2 added
+The v0.7.17 registry has 95 current tools and 92 `mem_do` actions; 0.7.16 adds the `collection_list` and `collection_search` actions, 0.7.15 adds `mem_decision_record`, 0.7.11 adds `mem_dedup_remove`, 0.7.9 removes the nine Context Gateway write tools from MCP (run them with `mm context` instead; read-only `context_detect`, `context_diff`, and `context_compose` remain), 0.7.8 adds the `hermes_mirror_apply` action, 0.7.2 added
 `mem_update_coverage` ([Update Coverage](#update-coverage)), and 0.7.1 added
 `mem_project_bind` ([Project Binding](#project-binding)). Pinned Context adds `mem_pinned_list/get/set/delete` and
 `mem_context_compose`; review-first formation adds
@@ -209,7 +209,7 @@ A sources page is `{"sources": [...], "page_size": N, "next": ...}`. `next` is t
 
 ## Full-mode tool names
 
-These are the 94 current names in full mode, distinct from the nine tools exposed by default in core mode.
+These are the 95 current names in full mode, distinct from the nine tools exposed by default in core mode.
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -236,6 +236,7 @@ These are the 94 current names in full mode, distinct from the nine tools expose
 - `mem_context_diff`
 - `mem_decay_expire`
 - `mem_decay_scan`
+- `mem_decision_record`
 - `mem_dedup_merge`
 - `mem_dedup_remove`
 - `mem_dedup_scan`

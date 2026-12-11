@@ -19,8 +19,10 @@ import assert from 'node:assert/strict';
 // is the current STM release, and the docs date features to all three
 // ("since 0.7.9", "0.7.8 or later", "From before 0.7.10"). stalePins() rejects
 // leftover Core 0.7.10 and STM 0.7.9 pins and tagged GitHub URLs.
-// 0.3.27 left the list when it became the current automation plugin version.
-export const STALE_VERSIONS = ['0.3.10', '0.3.12', '0.1.38', '0.1.39', '0.1.40', '0.1.41', '0.1.2', '0.3.3', '0.5.0', '0.4.0', '0.6.4', '0.5.2', '0.5.6', '0.3.6', '0.6.7', '0.5.9', '0.3.9', '0.6.1', '0.5.14', '0.3.11', '0.5.18', '0.3.15', '0.5.23', '0.3.20', '0.5.25', '0.3.22', '0.5.28', '0.3.25', '0.5.31', '0.3.19', '0.5.36', '0.3.23', '0.3.32', '0.5.37', '0.3.24', '0.3.33'];
+// 0.7.13 stays out: the docs date handoff `list` to it and record runs on it
+// ("(0.7.13)", "From before 0.7.13", "ran on … memtomem 0.7.13"); stalePins()
+// rejects leftover 0.7.13 pins and tagged GitHub URLs.
+export const STALE_VERSIONS = ['0.3.10', '0.3.12', '0.1.38', '0.1.39', '0.1.40', '0.1.41', '0.1.2', '0.3.3', '0.5.0', '0.4.0', '0.6.4', '0.5.2', '0.5.6', '0.3.6', '0.6.7', '0.5.9', '0.3.9', '0.6.1', '0.5.14', '0.3.11', '0.5.18', '0.3.15', '0.5.23', '0.3.20', '0.5.25', '0.3.22', '0.5.28', '0.3.25', '0.5.31', '0.3.19', '0.5.36', '0.3.23', '0.3.32', '0.5.37', '0.3.24', '0.3.33', '0.5.44', '0.3.40', '0.3.27'];
 
 export function staleVersionPattern(version) {
   return new RegExp(`(?<![\\d.])${version.replace(/\./g, '\\.')}(?!\\d|\\.\\d)`);

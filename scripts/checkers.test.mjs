@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 const root = process.cwd();
+const automationVersion = JSON.parse(await readFile(path.join(root, 'src/data/docs-contract.json'), 'utf8')).claudeAutomationPlugin.version;
 const hermesInstall = pkg => `hermes plugins install "https://github.com/memtomem/memtomem#packages/${pkg}" --ref `;
 const mutateHermesRef = (file, pkg, replace) => async d => { const sha=JSON.parse(await readFile(path.join(d,'src/data/docs-contract.json'),'utf8')).sourceSnapshots.coreMain; const p=path.join(d,file); const before=await readFile(p,'utf8'); const after=before.replace(hermesInstall(pkg)+sha, replace(hermesInstall(pkg), sha)); assert.notEqual(after,before); await writeFile(p,after); };
 const hermesRefMutations = [];
@@ -24,7 +25,7 @@ for (const [name, mutate, expected] of [
 ['STM setting on the LTM page', async d => { const p=path.join(d,'src/content/docs/ko/ltm/configuration.md'); await writeFile(p,(await readFile(p,'utf8'))+'\n| `MEMTOMEM_STM_PROXY__CACHE__ENABLED` | moved | `true` |\n'); }, /stm environment rows on the ltm page: MEMTOMEM_STM_PROXY__CACHE__ENABLED/],
 ...hermesRefMutations,
 ...['`--ref 0000000000000000000000000000000000000000`', "--ref '0000000000000000000000000000000000000000'", '--ref "0000000000000000000000000000000000000000"', '--ref=0000000000000000000000000000000000000000', '(--ref 0000000000000000000000000000000000000000)'].map(form => [`extra stale Hermes ref ${form}`, extraHermesRef(form), /Hermes commit 0{40} is not the release commit/]),
-...['src/content/docs/guides/connect-ai-client.md', 'src/content/docs/ko/guides/connect-ai-client.md'].map(file => [`longer Claude automation version in ${file}`, async d => { const p=path.join(d,file); const before=await readFile(p,'utf8'); const after=before.replaceAll('0.3.27', '0.3.270'); assert.notEqual(after, before); await writeFile(p, after); }, /Claude automation plugin version 0\.3\.27/]),
+...['src/content/docs/guides/connect-ai-client.md', 'src/content/docs/ko/guides/connect-ai-client.md'].map(file => [`longer Claude automation version in ${file}`, async d => { const p=path.join(d,file); const before=await readFile(p,'utf8'); const after=before.replaceAll(automationVersion, automationVersion + '0'); assert.notEqual(after, before); await writeFile(p, after); }, new RegExp(`Claude automation plugin version ${automationVersion.replaceAll('.', '\\.')}`)]),
 ['stale Claude automation Core in the contract', async d => { const p=path.join(d,'src/data/docs-contract.json'); const c=JSON.parse(await readFile(p,'utf8')); c.claudeAutomationPlugin.bundledCore='0.7.4'; await writeFile(p, JSON.stringify(c, null, 2)); }, /Claude automation plugin is reviewed for Core 0\.7\.4/],
 ['missing Hermes coexistence rule', async d => { const p=path.join(d,'src/content/docs/guides/connect-ai-client.md'); await writeFile(p,(await readFile(p,'utf8')).replaceAll('mcp_servers.memtomem-local','mcp_servers.other')); }],
 // Landing copy is JSON: the pin goes inside a string value so the file stays valid JSON.
