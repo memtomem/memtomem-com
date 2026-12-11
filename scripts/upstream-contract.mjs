@@ -55,6 +55,22 @@ export function stalePins(text, contract) {
   return found;
 }
 
+// Sentences that state the current Core release. Dated prose elsewhere may name
+// an older one (0.7.13 is kept out of STALE_VERSIONS for that), so these lines are
+// checked by position instead. The capture is the whole version token.
+const LABEL_VERSION = '([0-9][0-9A-Za-z._+-]*)';
+export const CURRENT_CORE_LABELS = [
+  ['ltm/cli.md', 'CLI reference target', new RegExp('^> [^\\n]*?memtomem v' + LABEL_VERSION, 'm')],
+  ['ltm/cli.md', 'installed binary', new RegExp('installed ' + LABEL_VERSION + ' binary')],
+  ['ltm/cli.md', '-y note', new RegExp('In v' + LABEL_VERSION + ', `-y` is accepted')],
+  ['ltm/overview.md', 'latest release', /\*\*Latest release\*\* \| `([^`]*)`/],
+  ['ltm/configuration.md', 'configuration surface', new RegExp('`memtomem` ' + LABEL_VERSION + ' configuration surface')],
+  ['ko/ltm/cli.md', 'CLI reference target', new RegExp('^> [^\\n]*?memtomem v' + LABEL_VERSION, 'm')],
+  ['ko/ltm/cli.md', '-y note', new RegExp('`-y`는 v' + LABEL_VERSION + '에서')],
+  ['ko/ltm/overview.md', 'latest release', /\*\*최신 릴리스\*\* \| `([^`]*)`/],
+  ['ko/ltm/configuration.md', 'configuration surface', new RegExp('`memtomem` ' + LABEL_VERSION + '이 지원하는')],
+];
+
 export function validateUpstream(snapshot, contract, sources) {
   const errors = [];
   const same = (actual, expected, label) => {
@@ -79,11 +95,10 @@ export function validateUpstream(snapshot, contract, sources) {
       }
     }
   }
-  for (const locale of ['', 'ko/']) {
-    const file = `src/content/docs/${locale}ltm/cli.md`;
-    // The reference's target line names the current release; dated prose elsewhere may name older ones.
-    const target = /^> [^\n]*?memtomem v([0-9][0-9A-Za-z._+-]*)/m.exec(sources[file] || '')?.[1]?.replace(/\.+$/, '');
-    if (target !== contract.core.version) errors.push(`${file}: CLI reference targets ${target ? 'v' + target : 'no release'}, not v${contract.core.version}`);
+  for (const [path, label, pattern] of CURRENT_CORE_LABELS) {
+    const file = `src/content/docs/${path}`;
+    const found = pattern.exec(sources[file] || '')?.[1]?.replace(/\.+$/, '');
+    if (found !== contract.core.version) errors.push(`${file}: ${label} names ${found ? 'v' + found : 'no release'}, not v${contract.core.version}`);
   }
   same(contract.core.toolNames, snapshot.core.tools, 'Core tool membership mismatch');
   same(contract.core.tools.fullCurrent, snapshot.core.tools.length, 'Core tool count mismatch');

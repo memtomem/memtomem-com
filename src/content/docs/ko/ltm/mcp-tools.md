@@ -113,6 +113,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 
 - memtomem에 로컬 stdio로 연결해야 합니다. 직접 연결하거나 같은 사용자의 공유 데몬을 거칠 수 있으며, HTTP·SSE 전송은 거부합니다.
 - 먼저 `mm collection connect`로 제공자를 연결합니다. macOS와 Linux에서는 MCP 서버가 실행되는 환경에 `collections` extra도 설치합니다.
+- 플러그인에 포함된 서버는 이 extra가 없는 `memtomem[onnx]`로 실행되므로, macOS와 Linux에서는 `mm` CLI에 extra가 있어도 이 서버의 `collection_search`가 `keyring_unavailable`을 반환합니다. 이런 환경에서 MCP로 컬렉션을 검색하려면 extra가 있는 환경에서 서버를 실행합니다. 예를 들어 `uvx --python 3.12 --from 'memtomem[onnx,collections]==0.7.17' memtomem-server`를 실행하는 수동 항목을 등록하고, 클라이언트마다 memtomem 서버는 하나만 둡니다(Claude Code에서는 [`--reconcile keep-manual`](/ko/guides/connect-ai-client/#claude-code)로 수동 항목을 유지하며, 다른 클라이언트는 같은 안내서의 해당 절을 참고하세요).
 - 검색할 때마다 검색어가 Notion이나 Slack으로 전송되며, 최대 10개의 결과를 JSON으로 반환합니다. Notion 검색 범위 규칙과 오류 코드는 [`mm collection`](/ko/ltm/cli/#mm-collection)을 참고하세요.
 
 <a id="duplicate-warning"></a>
@@ -139,7 +140,7 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 ```
 
 - `dedup_merge`는 색인 행만 삭제합니다. 파일에는 내용이 그대로 남아 있으므로 다음 색인 때 다시 나타납니다. `"dry_run": false`를 지정하지 않으면 병합을 미리보기만 합니다.
-- `dedup_remove`(0.7.11)는 `remove_id`에 해당하는 줄을 파일에서 삭제한 뒤, 파일이 있는 청크에 `mem_delete`를 실행할 때와 같은 방식으로 파일을 다시 색인합니다. 두 멤버의 파일이 모두 있어야 합니다. 원본 파일이 사라진 청크를 지우려면 `mem_delete(chunk_id=...)`를 사용합니다. 0.7.14부터 이 호출은 해당 색인 행만 제거하고 같은 파일의 다른 청크는 그대로 두며, `project_shared` 확인은 여전히 요구합니다. 먼저 두 청크를 모두 확인합니다. 각 청크의 파일과 저장된 행이 그 파일의 마지막 색인 기록(index receipt)과 일치해야 하고, 두 청크가 서로 다른 파일에 있어야 하며, 어느 파일도 다른 하드 링크 이름을 가지고 있지 않아야 합니다. 조건을 충족하지 않으면 해당 청크와 이유를 표시하고 아무것도 삭제하지 않습니다. 확인에 필요한 색인 기록은 일반 `mm index <file>`이 작성합니다. `mm index --force`, 메모리 쓰기가 실행하는 재색인, `indexing.enrich_chunk_context`나 `indexing.auto_summarize`를 켠 색인은 이 기록을 작성하지 않습니다. 두 청크의 내용이 같은지는 판단하지 않으므로 삭제하기 전에 두 청크를 모두 읽어 봅니다. `remove_id`가 `project_shared` 청크이면 `"confirm_project_shared": true`도 지정해야 합니다.
+- `dedup_remove`(0.7.11)는 `remove_id`에 해당하는 줄을 파일에서 삭제한 뒤, 파일이 있는 청크에 `mem_delete`를 실행할 때와 같은 방식으로 파일을 다시 색인합니다. 두 멤버의 파일이 모두 있어야 합니다. 원본 파일이 사라진 청크를 지우려면 `mem_delete(chunk_id=...)`를 사용합니다. 0.7.14부터 이 호출은 해당 색인 행만 제거하고 같은 파일의 다른 청크는 그대로 두며, 그 밖의 거부 조건(`project_shared` 확인, 읽기 전용·관리 대상 소스)도 그대로 적용합니다. `dedup_remove`는 쓰기 전에 두 청크를 모두 확인합니다. 각 청크의 파일과 저장된 행이 그 파일의 마지막 색인 기록(index receipt)과 일치해야 하고, 두 청크가 서로 다른 파일에 있어야 하며, 어느 파일도 다른 하드 링크 이름을 가지고 있지 않아야 합니다. 조건을 충족하지 않으면 해당 청크와 이유를 표시하고 아무것도 삭제하지 않습니다. 확인에 필요한 색인 기록은 일반 `mm index <file>`이 작성합니다. `mm index --force`, 메모리 쓰기가 실행하는 재색인, `indexing.enrich_chunk_context`나 `indexing.auto_summarize`를 켠 색인은 이 기록을 작성하지 않습니다. 두 청크의 내용이 같은지는 판단하지 않으므로 삭제하기 전에 두 청크를 모두 읽어 봅니다. `remove_id`가 `project_shared` 청크이면 `"confirm_project_shared": true`도 지정해야 합니다.
 
 <a id="project-binding"></a>
 

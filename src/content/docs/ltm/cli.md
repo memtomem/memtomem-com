@@ -170,7 +170,7 @@ mm search "캐시 무효화" --translate en   # also search the English translat
 
 ### `mm collection`
 
-Live search collections (0.7.16) search one connected app directly instead of the local index: Notion (your workspace) or Slack (public-channel messages). On macOS and Linux, install the `collections` extra in every environment that runs them, the CLI and the MCP server alike (`[all]` includes it); on Windows memtomem uses Credential Manager through `pywin32`, which it already installs. Credentials are kept in the OS credential store (macOS Keychain, Windows Credential Manager, or Linux Secret Service with an unlocked login keyring), one account per provider.
+Live search collections (0.7.16) search one connected app directly instead of the local index: Notion (your workspace) or Slack (public-channel messages). On macOS and Linux, install the `collections` extra in every environment that runs them, the CLI and the MCP server alike (`[all]` includes it); on Windows memtomem uses Credential Manager through `pywin32`, which it already installs. The plugins' bundled MCP servers do not include the extra; see [Live Search Collections](/ltm/mcp-tools/#live-search-collections). Credentials are kept in the OS credential store (macOS Keychain, Windows Credential Manager, or Linux Secret Service with an unlocked login keyring), one account per provider.
 
 ```bash
 mm collection connect notion          # browser sign-in (PKCE) from a terminal

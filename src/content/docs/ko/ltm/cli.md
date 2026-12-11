@@ -150,7 +150,7 @@ mm search "캐시 무효화" --translate en   # 영어 번역문으로도 함께
 
 ### `mm collection`
 
-실시간 검색 컬렉션(live search collections, 0.7.16)은 로컬 색인 대신 연결한 앱 하나를 직접 검색합니다. Notion(워크스페이스)과 Slack(공개 채널 메시지)을 지원합니다. macOS와 Linux에서는 CLI와 MCP 서버를 실행하는 모든 환경에 `collections` extra를 설치해야 합니다(`[all]`에 포함). Windows에서는 memtomem이 이미 설치하는 `pywin32`로 자격 증명 관리자를 사용합니다. 자격 증명은 OS 자격 증명 저장소(macOS 키체인, Windows 자격 증명 관리자, 로그인 키링이 잠금 해제된 Linux Secret Service)에 보관하며, 제공자마다 계정 하나만 연결할 수 있습니다.
+실시간 검색 컬렉션(live search collections, 0.7.16)은 로컬 색인 대신 연결한 앱 하나를 직접 검색합니다. Notion(워크스페이스)과 Slack(공개 채널 메시지)을 지원합니다. macOS와 Linux에서는 CLI와 MCP 서버를 실행하는 모든 환경에 `collections` extra를 설치해야 합니다(`[all]`에 포함). Windows에서는 memtomem이 이미 설치하는 `pywin32`로 자격 증명 관리자를 사용합니다. 플러그인에 포함된 MCP 서버에는 이 extra가 없습니다. [실시간 검색 컬렉션](/ko/ltm/mcp-tools/#live-search-collections)을 참고하세요. 자격 증명은 OS 자격 증명 저장소(macOS 키체인, Windows 자격 증명 관리자, 로그인 키링이 잠금 해제된 Linux Secret Service)에 보관하며, 제공자마다 계정 하나만 연결할 수 있습니다.
 
 ```bash
 mm collection connect notion          # 터미널에서 브라우저 로그인(PKCE)

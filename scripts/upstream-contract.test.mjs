@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { validateUpstream, staleVersionPattern, stalePins, STALE_VERSIONS } from './upstream-contract.mjs';
+import { validateUpstream, staleVersionPattern, stalePins, STALE_VERSIONS, CURRENT_CORE_LABELS } from './upstream-contract.mjs';
 const snapshot = JSON.parse(await readFile('src/data/upstream-snapshot.json', 'utf8'));
 const contract = JSON.parse(await readFile('src/data/docs-contract.json', 'utf8'));
 const sources = {};
@@ -83,17 +83,19 @@ for (const [text, flagged] of [
 ['Name one operation (0.7.13).', []],
 ['mm --version', []],
 ]) test(`stale pins in ${text}`, () => assert.deepEqual(stalePins(text, contract), flagged));
-for (const file of ['src/content/docs/ltm/cli.md', 'src/content/docs/ko/ltm/cli.md']) {
-  test(`rejects an old release on the CLI target line of ${file}`, () => {
-    const d = { ...sources }; d[file] = d[file].replace(`memtomem v${contract.core.version}`, 'memtomem v0.7.13');
-    assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: CLI reference targets v0.7.13, not v${contract.core.version}`]);
+for (const [path, label, pattern] of CURRENT_CORE_LABELS) {
+  test(`rejects an old release in the ${label} of ${path}`, () => {
+    const file = `src/content/docs/${path}`; const d = { ...sources };
+    const m = pattern.exec(d[file]); assert.ok(m, 'label present');
+    d[file] = d[file].replace(m[0], m[0].replace(m[1], '0.7.13'));
+    assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: ${label} names v0.7.13, not v${contract.core.version}`]);
   });
 }
 for (const suffix of ['rc1', '.post1', '_rc1']) {
   test(`rejects a suffixed release on the CLI target line (${suffix})`, () => {
     const file = 'src/content/docs/ltm/cli.md'; const d = { ...sources };
     d[file] = d[file].replace(`memtomem v${contract.core.version}`, `memtomem v${contract.core.version}${suffix}`);
-    assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: CLI reference targets v${contract.core.version}${suffix}, not v${contract.core.version}`]);
+    assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: CLI reference target names v${contract.core.version}${suffix}, not v${contract.core.version}`]);
   });
 }
 test('accepts dated prose naming a superseded release', () => {
