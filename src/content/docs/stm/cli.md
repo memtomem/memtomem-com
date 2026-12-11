@@ -548,7 +548,7 @@ mms eject filesystem
 mms register --client claude
 ```
 
-Your MCP client now connects to `memtomem-stm` instead of each individual upstream. All upstream tools are available through the proxy, with automatic memory surfacing, response compression, and progressive delivery.
+Your MCP client now connects to `memtomem-stm` instead of each individual upstream. All upstream tools are available through the proxy, with automatic memory surfacing, response compression, and progressive delivery. With the default settings, surfacing does not attach ordinary keyword hits from a Minimal-preset store; see [score filtering](/stm/surfacing/#relevance-gating).
 
 > See [Installation](/guides/installation/) for setup details, and [Proactive Surfacing](/stm/surfacing/) for how surfacing works.
 
