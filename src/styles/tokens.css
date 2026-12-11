@@ -1,7 +1,7 @@
 /* Brand layer on top of Starlight's --sl-* tokens, loaded on every page (customCss).
    Pretendard is the site font, docs included.
-   One purple per theme: --sl-color-accent is #534AB7 (light) / #8B83E0 (dark).
-   #7F77DD (logo, OG card) and #A9A3EC (custom.css) fold into it. */
+   One purple per theme: --sl-color-accent is #534AB7 (light) / #8B83E0 (dark);
+   the logo SVGs use the same two, the dark OG cards (design/og-image.html) the dark one. */
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 :root {

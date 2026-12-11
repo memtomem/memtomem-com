@@ -37,7 +37,8 @@
     "pagefind": "^1.6.0",
     "smol-toml": "^1.6.1",
     "starlight-llms-txt": "^0.12.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "xast-util-from-xml": "^4.0.0"
   },
   "overrides": {
     "@astrojs/astro2tsx": {

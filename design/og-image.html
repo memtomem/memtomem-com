@@ -7,8 +7,12 @@
   design/og-image.json records the hashes of this file and both PNGs; it shows which files
   were reviewed together, not that the PNGs were rendered from this source, so look at them.
 
-  Render after `npm ci`, from the repository root (macOS: the install line uses SF Mono):
+  Render after `npm ci`, from the repository root. On macOS the card's `uv tool install` box
+  renders in SF Mono; elsewhere it falls back to Menlo or monospace.
+  The first line downloads the browser the pinned Playwright needs when it is not in the
+  user's Playwright cache yet:
 
+    npx -y playwright@1.64.0 install chromium-headless-shell
     npx -y playwright@1.64.0 screenshot --viewport-size=1200,630 --wait-for-timeout=500 \
       "file://$PWD/design/og-image.html#en" public/og-image.png
     npx -y playwright@1.64.0 screenshot --viewport-size=1200,630 --wait-for-timeout=500 \
@@ -24,83 +28,60 @@
 	src: url('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
 	font-weight: 45 920;
 }
-/* Card palette: the dark landing colors the cards were drawn with (the site tokens are in src/styles/tokens.css) */
+/* Card palette: the dark docs theme, from src/styles/custom.css and src/styles/tokens.css.
+   Same rules as the landing: one purple (--sl-color-accent), no glows or gradients. */
 :root {
 	--accent: #8B83E0;
-	--accent-glow: rgba(83, 74, 183, 0.15);
-	--accent-border: rgba(139, 131, 224, 0.28);
-	--teal: #3DDBA9;
-	--bg-0: #09090F;
-	--bg-2: #161822;
-	--text-1: #E4E4EA;
-	--text-2: rgba(255, 255, 255, 0.62);
-	--text-3: rgba(255, 255, 255, 0.36);
-	--border: rgba(255, 255, 255, 0.10);
+	--white: #E4E4EA;
+	--gray-2: #8A8B9E;
+	--gray-3: #5A5B70;
+	--gray-5: #1E2030;
+	--gray-6: #141620;
+	--black: #09090F;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--bg-0); }
+html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--black); }
 body {
 	font-family: 'Pretendard Variable', -apple-system, sans-serif;
-	color: var(--text-1);
+	color: var(--white);
 	position: relative;
-	display: flex; align-items: center; justify-content: center;
-	text-align: center;
 	-webkit-font-smoothing: antialiased;
+	word-break: keep-all;
 }
-body::before {
-	content: ''; position: absolute; inset: 0;
-	background:
-		radial-gradient(ellipse 900px 520px at 50% -8%, rgba(83, 74, 183, 0.32) 0%, transparent 70%),
-		radial-gradient(ellipse 560px 360px at 92% 108%, rgba(29, 158, 117, 0.16) 0%, transparent 70%);
-}
-body::after {
-	content: ''; position: absolute; inset: 0;
-	background-image:
-		linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-	background-size: 48px 48px;
-	mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 80%);
-}
-.card { position: relative; z-index: 1; display: none; flex-direction: column; align-items: center; }
+.card { position: absolute; inset: 0; padding: 72px 88px; display: none; flex-direction: column; }
 body[data-lang="en"] .card[lang="en"],
 body[data-lang="ko"] .card[lang="ko"] { display: flex; }
-.wordmark { font-size: 30px; font-weight: 600; letter-spacing: -0.8px; margin-bottom: 26px; }
-.wordmark .m { color: #7F77DD; }
-.wordmark .t { color: #e0e0e0; }
-.badge {
-	font-size: 17px; font-weight: 500; letter-spacing: 0.4px;
-	padding: 7px 18px; border-radius: 999px;
-	background: var(--accent-glow); color: var(--accent); border: 1px solid var(--accent-border);
-	margin-bottom: 30px;
-}
-h1 { font-size: 66px; font-weight: 700; line-height: 1.12; letter-spacing: -2px; }
-.card[lang="ko"] h1 { letter-spacing: -2.5px; }
-h1 em {
-	font-style: normal;
-	background: linear-gradient(135deg, var(--accent) 0%, var(--teal) 100%);
-	-webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-}
-.sub { font-size: 25px; color: var(--text-2); margin-top: 22px; letter-spacing: -0.3px; }
-.foot { margin-top: 40px; display: flex; gap: 14px; align-items: center; }
+.wordmark { font-size: 32px; font-weight: 600; letter-spacing: -0.8px; }
+.wordmark .m { color: var(--accent); }
+.wordmark .t { color: var(--white); }
+.main { margin-top: auto; margin-bottom: auto; }
+.badge { font-size: 20px; color: var(--gray-2); margin-bottom: 18px; }
+h1 { font-size: 64px; font-weight: 700; line-height: 1.16; letter-spacing: -1.3px; }
+.card[lang="ko"] h1 { letter-spacing: -1.6px; }
+h1 em { font-style: normal; color: var(--accent); }
+.sub { font-size: 25px; line-height: 1.5; color: var(--gray-2); margin-top: 22px; }
+.foot { display: flex; gap: 12px; align-items: center; }
 .install {
-	font-family: 'SF Mono', 'Menlo', monospace; font-size: 21px; color: var(--text-1);
-	background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px;
-	padding: 13px 24px;
+	font-family: 'SF Mono', 'Menlo', monospace; font-size: 20px; color: var(--white);
+	background: var(--gray-6); border: 1px solid var(--gray-5); border-radius: 8px;
+	padding: 12px 20px;
 }
-.install .d { color: var(--text-3); margin-right: 12px; }
+.install .d { color: var(--gray-3); margin-right: 12px; }
 .chip {
-	font-size: 19px; color: var(--text-2); padding: 10px 18px;
-	border: 1px solid var(--border); border-radius: 999px; background: rgba(255, 255, 255, 0.03);
+	font-size: 18px; color: var(--gray-2); padding: 9px 16px;
+	border: 1px solid var(--gray-5); border-radius: 8px;
 }
-.url { position: absolute; bottom: 30px; z-index: 1; font-size: 19px; color: var(--text-3); letter-spacing: 0.3px; }
+.url { position: absolute; right: 88px; bottom: 82px; z-index: 1; font-size: 20px; color: var(--gray-2); }
 </style>
 </head>
 <body data-lang="en">
 <div class="card" lang="en">
 	<div class="wordmark"><span class="m">mem</span><span class="t">to</span><span class="m">mem</span></div>
-	<div class="badge">Open source · MCP-native · Apache 2.0</div>
-	<h1>Yesterday's work in Claude Code,<br><em>picked up in Codex today</em></h1>
-	<p class="sub">Project memory as Markdown you own, carried to the next session and the next agent.</p>
+	<div class="main">
+		<div class="badge">Open source · MCP-native · Apache 2.0</div>
+		<h1>Yesterday's work in Claude Code,<br><em>picked up in Codex today</em></h1>
+		<p class="sub">Project memory as Markdown you own, carried to the next session and the next agent.</p>
+	</div>
 	<div class="foot">
 		<div class="install"><span class="d">$</span>uv tool install 'memtomem[all]'</div>
 		<div class="chip">Local by default</div>
@@ -109,9 +90,11 @@ h1 em {
 </div>
 <div class="card" lang="ko">
 	<div class="wordmark"><span class="m">mem</span><span class="t">to</span><span class="m">mem</span></div>
-	<div class="badge">오픈소스 · MCP 네이티브 · Apache 2.0</div>
-	<h1>어제 Claude Code에서 하던 작업을<br><em>오늘 Codex에서 이어 갑니다</em></h1>
-	<p class="sub">직접 소유하는 Markdown 프로젝트 기억은 세션과 AI 도구가 바뀌어도 남습니다</p>
+	<div class="main">
+		<div class="badge">오픈소스 · MCP 네이티브 · Apache 2.0</div>
+		<h1>어제 Claude Code에서 하던 작업을<br><em>오늘 Codex에서 이어 갑니다</em></h1>
+		<p class="sub">직접 소유하는 Markdown 프로젝트 기억은 세션과 AI 도구가 바뀌어도 남습니다</p>
+	</div>
 	<div class="foot">
 		<div class="install"><span class="d">$</span>uv tool install 'memtomem[all]'</div>
 		<div class="chip">기본 저장소는 로컬</div>
