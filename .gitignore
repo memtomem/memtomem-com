@@ -23,3 +23,10 @@ node_modules/
 
 # local Antigravity / MCP runtime state (machine-specific, never commit)
 .antigravitycli/
+
+# memtomem local artifacts (ADR-0011 project_local tier)
+.memtomem/*.local/
+.memtomem/.staging/
+
+# cross-review logs written by ask-reviewer.sh / ask-researcher.sh
+.dev-trio/
