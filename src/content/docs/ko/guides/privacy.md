@@ -14,9 +14,9 @@ memtomem은 로컬 우선으로 동작합니다. 기본 저장소와 검색 인�
 | 원격 Ollama, OpenAI 호환 임베딩·LLM, Cohere 리랭킹 | 직접 설정할 때만 사용 | 설정한 주소로 전송될 수 있음 |
 | 원격 MCP/LTM, 웹훅, Toolgraph, Langfuse | 직접 설정할 때만 사용 | 해당 연동 설정에 따라 전송될 수 있음 |
 | 실시간 검색 컬렉션(`mm collection`, `collection_search`, 0.7.16) | 검색할 때마다 직접 선택 | 연결된 컬렉션을 지정해 검색할 때마다 검색어가 Notion이나 Slack으로 전송됨 |
-| `mm search --translate en`(0.7.16) | 검색할 때마다 직접 선택 | 번역을 위해 검색어가 설정한 LLM 제공자로 전송됨 |
+| `mm search --translate en`(0.7.16) | 검색할 때마다 직접 선택 | LLM이 설정된 경우, 번역을 위해 검색어가 그 제공자로 전송됨 |
 
-실시간 검색 컬렉션은 연결된 컬렉션을 지정한 검색에서만 검색어를 전송합니다. Notion(`mcp.notion.com`)은 워크스페이스를, Slack(`slack.com/api`)은 공개 채널 메시지를 검색합니다. 연결할 때도 요청이 전송됩니다. `mm collection connect notion`은 OAuth로 로그인한 뒤 연결을 저장하기 전에 고정된 검색(`memtomem connection check`)을 한 번 실행하고, `mm collection connect slack`은 토큰을 Slack의 `auth.test`로 보냅니다. 제공자로 가는 모든 요청에는 자격 증명이 포함됩니다. Notion AI 검색이 노출된 Notion 연결은 검색어를 보내기 전에 거부합니다. 하지만 Notion이 워크스페이스 검색이 아닌 결과를 돌려주면 그 검색어는 이미 워크스페이스에 연결된 소스까지 전달되었을 수 있으며, memtomem은 연결을 최선 노력(best effort) 방식으로만 차단합니다([`mm collection`](/ko/ltm/cli/#mm-collection) 참고). 컬렉션 호출은 memtomem 자체의 검색 기록, 캐시, 웹훅을 거치지 않지만, MCP 클라이언트·셸·프록시는 각자 기록을 남길 수 있습니다. `mm uninstall`은 연결 자격 증명을 삭제하지 않습니다.
+실시간 검색 컬렉션은 연결된 컬렉션을 지정한 검색에서만 검색어를 전송합니다. Notion(`mcp.notion.com`)은 워크스페이스를, Slack(`slack.com/api`)은 공개 채널 메시지를 검색합니다. 연결할 때도 제공자와 통신합니다. Notion은 로그인과 고정된 확인 검색(`memtomem connection check`) 한 번, Slack은 토큰 확인입니다. Notion의 워크스페이스 필터가 작동하지 않으면 검색어가 워크스페이스에 연결된 소스까지 닿을 수 있으며, memtomem은 그 뒤 연결을 최선 노력(best effort) 방식으로 차단합니다([`mm collection`](/ko/ltm/cli/#mm-collection) 참고). 컬렉션 호출은 memtomem 자체의 검색 기록, 캐시, 웹훅을 거치지 않지만, MCP 클라이언트·셸·프록시는 각자 기록을 남길 수 있습니다. `mm uninstall`은 연결 자격 증명을 삭제하지 않습니다.
 
 ### 모델 다운로드
 

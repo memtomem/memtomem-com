@@ -50,7 +50,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 장기 실행 중인 `memtomem-server`가 파일 변경을 감지해 다시 색인할 디렉터리(JSON 목록). `MEMTOMEM_INDEXING__STARTUP_BACKFILL`을 켜지 않으면 시작할 때 있던 경로의 기존 파일은 자동으로 스캔하지 않으므로 `mm index <dir>`로 최초 1회 색인한 뒤 감시 기능을 사용하세요. 나중에 생기거나 다시 만들어진 경로는 감시와 스캔 대상이 됩니다(0.7.16). `mm init`에서 AI 에이전트 기억 등록을 선택하면 이 경로가 채워집니다. | `["~/.memtomem/memories"]` |
+| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 장기 실행 중인 `memtomem-server`가 파일 변경을 감지해 다시 색인할 디렉터리(JSON 목록). 감시기가 시작될 때 이미 있던 파일은 기본적으로 색인하지 않으므로 `mm index <dir>`로 최초 1회 색인하거나 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`을 켜세요. 나중에 생기거나 다시 만들어진 경로는 감시와 스캔 대상이 됩니다(0.7.16). `mm init`에서 AI 에이전트 기억 등록을 선택하면 이 경로가 채워집니다. | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | `.memtomem/memories` 또는 `.memtomem/memories.local` 아래에 있는 프로젝트 계층 기억의 루트 | `[]` |
 | `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | 색인과 검색에는 사용하지만 memtomem이 절대 다시 쓰지 않는 루트. 쓰기 가능한 루트와 겹치지 않아야 합니다. | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 다른 도구가 파일을 스스로 지우는 디렉터리(Claude Code plan, Codex memories 등). 색인된 청크가 유일한 사본이므로, 이 디렉터리 아래이면서 색인 루트 아래에 있는 원본 파일이 사라져도 보류(hold)되지 않고 계속 검색되며 삭제 대상으로도 제시되지 않습니다. 색인 루트 자체는 아니며, `redaction_blocked`나 `scan_unavailable`처럼 다른 이유로 보류된 출처는 그대로 보류됩니다. (JSON 목록, APPEND 병합) | `[]` |
@@ -70,7 +70,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 | `MEMTOMEM_INDEXING__ENRICH_CHUNK_CONTEXT` | 청크 컨텍스트에 캐시된 LLM 설명을 추가합니다. 하드 예산 모드가 필요합니다. | `false` |
 | `MEMTOMEM_INDEXING__STRUCTURED_CHUNK_MODE` | JSON/YAML/TOML 청킹 모드: `original` 또는 `recursive` | `"original"` |
 | `MEMTOMEM_INDEXING__PARAGRAPH_SPLIT_THRESHOLD` | 긴 산문을 문단 단위로 나누는 토큰 임계값 | `800` |
-| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | 감시기가 시작될 때(MCP 서버 또는 Web UI) 그 시점에 있는 `memory_dirs`를 한 번 스캔해, 꺼져 있던 동안 추가된 파일을 반영 | `false` |
+| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | 파일 감시기가 시작될 때(MCP 서버 또는 Web UI) 그 시점에 있는 색인 경로를 한 번 스캔해, 꺼져 있던 동안 추가된 파일을 반영 | `false` |
 | `MEMTOMEM_INDEXING__WATCHER_BACKEND` | 감시 백엔드. `auto`는 macOS에서 폴링을, 그 외 환경에서 네이티브 이벤트를 사용하며 `native` 또는 `polling`으로 지정할 수 있습니다. | `"auto"` |
 | `MEMTOMEM_INDEXING__WATCHER_POLL_INTERVAL_MS` | 폴링 백엔드가 감시 디렉터리를 다시 검사하는 간격(100–60000 ms). 네이티브 백엔드는 이 값을 사용하지 않습니다. 간격이 짧을수록 수정 사항을 빨리 반영하지만, 감시하는 모든 서버 프로세스에서 유휴 시 CPU 사용량이 늘어납니다. 두 검사 사이에 되돌려진 변경은 감지하지 않습니다. 변경 사항은 서버를 다시 시작해야 적용됩니다. | `10000` |
 | `MEMTOMEM_INDEXING__WATCHER_DEBOUNCE_MS` | 자동 재색인 전 대기하는 안정화 시간(1–30000 ms) | `5000` |

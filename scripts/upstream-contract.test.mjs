@@ -89,6 +89,13 @@ for (const file of ['src/content/docs/ltm/cli.md', 'src/content/docs/ko/ltm/cli.
     assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: CLI reference targets v0.7.13, not v${contract.core.version}`]);
   });
 }
+for (const suffix of ['rc1', '.post1']) {
+  test(`rejects a suffixed release on the CLI target line (${suffix})`, () => {
+    const file = 'src/content/docs/ltm/cli.md'; const d = { ...sources };
+    d[file] = d[file].replace(`memtomem v${contract.core.version}`, `memtomem v${contract.core.version}${suffix}`);
+    assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: CLI reference targets v${contract.core.version}${suffix}, not v${contract.core.version}`]);
+  });
+}
 test('accepts dated prose naming a superseded release', () => {
   const d = { ...sources }; const file = 'src/content/docs/ltm/project-workflows.md';
   d[file] += '\nName one operation (0.7.13). From before 0.7.13: ran on memtomem 0.7.13.';
