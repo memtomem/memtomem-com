@@ -65,4 +65,4 @@ The result should identify `/api/auth/legacy-callback`, older-client compatibili
 
 This does not demonstrate automatic conversation capture, cross-machine synchronization, or a measured reduction in coding errors. Agent subscriptions are separate from the no-API CLI sample. For a failed step, use [Troubleshooting](/guides/troubleshooting/).
 
-**Next:** [Index existing content](/ltm/index-and-import/) or [learn the LangGraph path](/use-cases/langgraph/).
+**Next:** [Index existing content](/ltm/index-and-import/), [learn the LangGraph path](/use-cases/langgraph/), or [let Hermes Agent recall decisions](/use-cases/hermes-agent/).

@@ -65,4 +65,4 @@ mm search "legacy callback" --format context
 
 이 데모는 자동 대화 수집·다른 컴퓨터와의 동기화·코딩 오류 감소율을 입증하지 않습니다. 코딩 에이전트 자체의 구독·인증은 API 키 없이 동작하는 CLI 샘플과 별개입니다. 진행이 막힌 단계는 [문제 해결](/ko/guides/troubleshooting/)에서 확인하세요.
 
-**다음:** [기존 자료 색인](/ko/ltm/index-and-import/) 또는 [LangGraph 활용](/ko/use-cases/langgraph/).
+**다음:** [기존 자료 색인](/ko/ltm/index-and-import/), [LangGraph 활용](/ko/use-cases/langgraph/) 또는 [Hermes Agent 기억 자동 불러오기](/ko/use-cases/hermes-agent/).
