@@ -12,7 +12,6 @@ const step = z.strictObject({ when: text, bodyHtml: text });
 
 export const landingSchema = z.strictObject({
 	head: z.strictObject({ title: text, description: text, structuredDescription: text }),
-	nav: z.strictObject({ architecture: text, getStarted: text }),
 	hero: z.strictObject({ badge: text, titleHtml: text, sub: text }),
 	loop: z.strictObject({ save: step, resume: step, update: step }),
 	install: z.strictObject({
@@ -62,14 +61,9 @@ export const landingSchema = z.strictObject({
 	}),
 	footer: z.strictObject({
 		tagline: text,
-		start: z.strictObject({
-			heading: text,
-			links: z.strictObject({ quickstart: text, connectClient: text, installation: text, choosePath: text }),
-		}),
-		guides: z.strictObject({
-			heading: text,
-			links: z.strictObject({ memoryPersistence: text, indexAndImport: text, firstProxy: text, troubleshooting: text }),
-		}),
+		// Link labels come from the sidebar labels in src/data/site-nav.mjs.
+		start: z.strictObject({ heading: text }),
+		guides: z.strictObject({ heading: text }),
 		project: text,
 	}),
 });

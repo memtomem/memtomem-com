@@ -1,0 +1,8 @@
+---
+// The landing passes `hero: {}` only so Starlight skips its page title; the landing
+// renders its own h1 (#_top, the skip link's target). Other hero pages (the 404)
+// keep Starlight's hero.
+import Default from '@astrojs/starlight/components/Hero.astro';
+import { landingLocale } from '../../lib/landing';
+---
+{!landingLocale(Astro.url.pathname) && <Default />}

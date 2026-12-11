@@ -20,3 +20,9 @@ export async function landingCopy(locale: Locale): Promise<LandingCopy> {
 	if (!entry) throw new Error(`src/content/landing/${locale}.json is missing`);
 	return entry.data;
 }
+
+/** The landing page's locale if `pathname` is a landing page, else undefined. */
+export function landingLocale(pathname: string): Locale | undefined {
+	const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
+	return (['en', 'ko'] as const).find((locale) => route(locale, '/') === path);
+}

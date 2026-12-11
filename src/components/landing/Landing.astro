@@ -1,9 +1,11 @@
 ---
+// The landing body, rendered inside <StarlightPage> (Starlight supplies <main>;
+// the footer goes in its footer slot). .not-content keeps Markdown typography out.
 import LandingHero from './LandingHero.astro';
 import FeatureGrid from './FeatureGrid.astro';
 import Architecture from './Architecture.astro';
 import NextSteps from './NextSteps.astro';
-import SiteFooter from '../chrome/SiteFooter.astro';
+import ProductSwitch from '../chrome/ProductSwitch.astro';
 import type { Locale } from '../../lib/landing';
 
 interface Props {
@@ -12,15 +14,10 @@ interface Props {
 
 const { locale } = Astro.props;
 ---
-<main>
-<LandingHero locale={locale} />
-
-<FeatureGrid locale={locale} />
-
-<Architecture locale={locale} />
-
-<NextSteps locale={locale} />
-
-</main>
-
-<SiteFooter locale={locale} />
+<div class="landing not-content">
+	<ProductSwitch placement="landing" />
+	<LandingHero locale={locale} />
+	<FeatureGrid locale={locale} />
+	<Architecture locale={locale} />
+	<NextSteps locale={locale} />
+</div>

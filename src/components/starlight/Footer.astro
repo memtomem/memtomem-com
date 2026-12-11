@@ -1,0 +1,13 @@
+---
+// The landing pages get the site footer; every other page keeps Starlight's.
+import Default from '@astrojs/starlight/components/Footer.astro';
+import SiteFooter from '../chrome/SiteFooter.astro';
+import { landingLocale } from '../../lib/landing';
+
+const locale = landingLocale(Astro.url.pathname);
+---
+{locale ? (
+	<div class="landing-footer"><SiteFooter locale={locale} /></div>
+) : (
+	<Default><slot /></Default>
+)}

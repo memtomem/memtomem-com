@@ -1,5 +1,7 @@
 ---
+// Landing footer, rendered in Starlight's footer slot (components/starlight/Footer.astro).
 import docsContract from '../../data/docs-contract.json';
+import { navLabel } from '../../data/site-nav.mjs';
 import { landingCopy, route, type Locale } from '../../lib/landing';
 
 interface Props {
@@ -8,28 +10,28 @@ interface Props {
 
 const { locale } = Astro.props;
 const { footer } = await landingCopy(locale);
-const start = footer.start.links;
-const guides = footer.guides.links;
+// A plain link to the other locale: the header's language select needs JavaScript.
+const other: Locale = locale === 'en' ? 'ko' : 'en';
+const otherName = { en: 'English', ko: '한국어' }[other];
+const column = (slugs: string[]) => slugs.map((slug) => ({ href: route(locale, `/${slug}/`), label: navLabel(slug, locale) }));
+const start = column(['guides/quickstart', 'guides/connect-ai-client', 'guides/installation', 'guides/choose-your-path']);
+// A map renders no whitespace between links; each starts with the space the text needs.
+const guides = column(['ltm/memory-persistence', 'ltm/index-and-import', 'stm/first-proxy', 'guides/troubleshooting']);
 ---
 <footer class="footer">
 	<div class="footer-cols">
 		<div class="footer-brand">
 			<a href={route(locale, '/')} class="nav-logo"><span>mem</span>to<span>mem</span></a>
 			<p>{footer.tagline}</p>
+			<p><a class="footer-lang" href={route(other, '/')} lang={other} hreflang={other}>{otherName}</a></p>
 		</div>
 		<nav class="footer-col" aria-label={footer.start.heading}>
 			<h2>{footer.start.heading}</h2>
-			<a href={route(locale, '/guides/quickstart/')}>{start.quickstart}</a>
-			<a href={route(locale, '/guides/connect-ai-client/')}>{start.connectClient}</a>
-			<a href={route(locale, '/guides/installation/')}>{start.installation}</a>
-			<a href={route(locale, '/guides/choose-your-path/')}>{start.choosePath}</a>
+			{start.map((link) => <>{' '}<a href={link.href}>{link.label}</a></>)}
 		</nav>
 		<nav class="footer-col" aria-label={footer.guides.heading}>
 			<h2>{footer.guides.heading}</h2>
-			<a href={route(locale, '/ltm/memory-persistence/')}>{guides.memoryPersistence}</a>
-			<a href={route(locale, '/ltm/index-and-import/')}>{guides.indexAndImport}</a>
-			<a href={route(locale, '/stm/first-proxy/')}>{guides.firstProxy}</a>
-			<a href={route(locale, '/guides/troubleshooting/')}>{guides.troubleshooting}</a>
+			{guides.map((link) => <>{' '}<a href={link.href}>{link.label}</a></>)}
 		</nav>
 		<nav class="footer-col" aria-label={footer.project}>
 			<h2>{footer.project}</h2>

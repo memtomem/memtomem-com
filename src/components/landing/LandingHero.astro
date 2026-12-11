@@ -12,7 +12,7 @@ const { hero } = await landingCopy(locale);
 ---
 <section class="hero">
 	<div class="hero-badge">{hero.badge}</div>
-	<h1 set:html={hero.titleHtml} />
+	<h1 id="_top" set:html={hero.titleHtml} />
 	<p class="hero-sub">{hero.sub}</p>
 	<SessionLoop locale={locale} />
 	<InstallTabs locale={locale} />

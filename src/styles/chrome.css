@@ -6,6 +6,11 @@
 	padding: 0;
 }
 
+/* custom.css spaces Markdown list items (li + li); the landing row sits in Markdown content. */
+.product-switch li + li {
+	margin-top: 0;
+}
+
 .product-switch a {
 	display: block;
 	color: var(--sl-color-gray-2);
@@ -46,6 +51,38 @@
 	border-bottom-color: var(--sl-color-accent);
 }
 
+/* Landing: the same segmented row at the top of the page, only from 50rem to
+   72rem, where the landing has neither a sidebar nor header tabs. */
+.product-switch--landing {
+	display: none;
+	margin-bottom: 0.5rem;
+}
+
+.product-switch--landing ul,
+.product-switch--sidebar ul {
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.product-switch--landing a,
+.product-switch--sidebar a {
+	padding: 0.25rem 0.75rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 999px;
+}
+
+.product-switch--landing a[aria-current='true'],
+.product-switch--sidebar a[aria-current='true'] {
+	border-color: var(--sl-color-accent);
+	background: var(--sl-color-accent-low);
+}
+
+@media (50rem <= width < 72rem) {
+	.product-switch--landing {
+		display: flex;
+	}
+}
+
 /* Sidebar: a segmented row above the sidebar list, below 72rem (the mobile menu
    under 50rem, the desktop sidebar between 50rem and 72rem). */
 .product-switch--sidebar {
@@ -54,21 +91,6 @@
 	border-bottom: 1px solid var(--sl-color-hairline-light);
 }
 
-.product-switch--sidebar ul {
-	flex-wrap: wrap;
-	gap: 0.5rem;
-}
-
-.product-switch--sidebar a {
-	padding: 0.25rem 0.75rem;
-	border: 1px solid var(--sl-color-gray-5);
-	border-radius: 999px;
-}
-
-.product-switch--sidebar a[aria-current='true'] {
-	border-color: var(--sl-color-accent);
-	background: var(--sl-color-accent-low);
-}
 
 @media (min-width: 72rem) {
 	.product-switch--header {
@@ -77,6 +99,20 @@
 	}
 
 	.product-switch--sidebar {
+		display: none;
+	}
+}
+
+/* Landing in the Starlight frame: its empty sidebar only provides the mobile menu
+   (language, theme, product tabs). From 50rem it is hidden and the content spans
+   the frame, as on a page without a sidebar. */
+@media (min-width: 50rem) {
+	:root:has(.landing)[data-has-sidebar] {
+		--sl-content-inline-start: 0rem;
+		--sl-content-width: 67.5rem;
+	}
+
+	:root:has(.landing) nav.sidebar {
 		display: none;
 	}
 }

@@ -1,5 +1,6 @@
 // Checks the built landing pages against the docs contract: the plugin install
-// panels, the task routes the page links to, and the release versions it shows.
+// panels, the task routes the page links to, the release versions it shows, and
+// the head and h1 it gets inside the Starlight frame.
 // It reads the rendered HTML through a real parser, so a check is scoped to an
 // element itself, whatever the attribute order or markup around it.
 import { readFile } from 'node:fs/promises';
@@ -49,7 +50,48 @@ export function checkLanding(html, locale, contract) {
     ...checkInstallPanels(tree, all, locale, contract.guides.landingPluginInstall),
     ...checkTaskRoutes(all, locale, contract.guides.landingTaskSlugs),
     ...checkVersions(all, locale, contract),
+    ...checkHead(all, locale),
   ];
+}
+
+// The landing renders in the Starlight frame: one title without the docs suffix,
+// one canonical and one link per hreflang, and one h1 that the skip link targets.
+function checkHead(all, locale) {
+  const errors = [];
+  const head = all.find((el) => el.tagName === 'head');
+  const inHead = head ? elements(head) : [];
+  const pageUrl = `https://memtomem.com${locale === 'en' ? '' : '/ko'}/`;
+  const titles = all.filter((el) => el.tagName === 'title').map(text);
+  if (titles.length !== inHead.filter((el) => el.tagName === 'title').length) errors.push(`${locale}: <title> outside <head>`);
+  if (titles.length !== 1 || !titles[0] || titles[0].includes(' | ')) {
+    errors.push(`${locale}: expected one <title> without a " | " suffix; found ${JSON.stringify(titles)}`);
+  }
+  const links = (rel, hreflang) => inHead.filter((el) => el.tagName === 'link'
+    && (el.properties.rel ?? []).includes(rel)
+    && (hreflang === undefined || el.properties.hrefLang === hreflang))
+    .map((el) => String(el.properties.href));
+  const expectOne = (label, found, href) => {
+    if (found.length !== 1 || found[0] !== href) errors.push(`${locale}: expected one ${label} to ${href}; found ${found.join(', ') || 'none'}`);
+  };
+  expectOne('canonical', links('canonical'), pageUrl);
+  expectOne('hreflang en', links('alternate', 'en'), 'https://memtomem.com/');
+  expectOne('hreflang ko', links('alternate', 'ko'), 'https://memtomem.com/ko/');
+  expectOne('hreflang x-default', links('alternate', 'x-default'), 'https://memtomem.com/');
+  const skips = all.filter((el) => el.tagName === 'a' && (el.properties.className ?? []).includes('sl-skip-link')).map((el) => String(el.properties.href));
+  if (skips.length !== 1 || skips[0] !== '#_top') errors.push(`${locale}: expected one skip link to #_top; found ${skips.join(', ') || 'none'}`);
+  const other = locale === 'en' ? 'ko' : 'en';
+  const langLinks = all.filter((el) => el.tagName === 'footer').flatMap((footer) => elements(footer))
+    .filter((el) => el.tagName === 'a' && el.properties.hrefLang === other).map((el) => String(el.properties.href));
+  const otherUrl = other === 'en' ? '/' : '/ko/';
+  if (langLinks.length !== 1 || langLinks[0] !== otherUrl) errors.push(`${locale}: footer needs one plain link to ${otherUrl} (hreflang ${other}); found ${langLinks.join(', ') || 'none'}`);
+  const headings = all.filter((el) => el.tagName === 'h1');
+  if (headings.length !== 1 || headings[0].properties.id !== '_top') {
+    errors.push(`${locale}: expected one h1#_top; found ${headings.map((el) => `h1#${el.properties.id ?? ''}`).join(', ') || 'none'}`);
+  }
+  // The skip link lands on the first #_top, so the h1 must hold the only one.
+  const tops = all.filter((el) => el.properties?.id === '_top');
+  if (tops.length !== 1 || tops[0].tagName !== 'h1') errors.push(`${locale}: expected #_top only on the h1; found ${tops.map((el) => el.tagName).join(', ') || 'none'}`);
+  return errors;
 }
 
 // Every task route must be linked from the landing body or its footer; header
@@ -153,5 +195,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     for (const error of errors) console.error(`- ${error}`);
     process.exit(1);
   }
-  console.log('Built landing check passed: install panels, task routes and versions match the contract.');
+  console.log('Built landing check passed: install panels, task routes, versions and head match the contract.');
 }

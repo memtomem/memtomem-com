@@ -4,10 +4,6 @@
 		"description": "Turn your notes, docs, and code into searchable, local-first memory that MCP-compatible AI agents can use across sessions and agents.",
 		"structuredDescription": "MCP-native memory infrastructure for AI agents. STM + LTM separated architecture for cross-session, cross-agent knowledge sharing."
 	},
-	"nav": {
-		"architecture": "Architecture",
-		"getStarted": "Get started"
-	},
 	"hero": {
 		"badge": "Memory infrastructure for AI agents · Apache 2.0",
 		"titleHtml": "Yesterday's work in <span class=\"nowrap\">Claude Code</span>,<br><em>picked up in Codex today</em>",
@@ -113,22 +109,10 @@
 	"footer": {
 		"tagline": "MCP-native memory infrastructure for AI agents",
 		"start": {
-			"heading": "Get started",
-			"links": {
-				"quickstart": "Quick Start",
-				"connectClient": "Connect an AI Client",
-				"installation": "Installation",
-				"choosePath": "Choose Your Path"
-			}
+			"heading": "Get started"
 		},
 		"guides": {
-			"heading": "Guides",
-			"links": {
-				"memoryPersistence": "Memory Across Sessions",
-				"indexAndImport": "Index & Import Content",
-				"firstProxy": "Add STM to an MCP Server",
-				"troubleshooting": "Troubleshooting"
-			}
+			"heading": "Guides"
 		},
 		"project": "Project"
 	}

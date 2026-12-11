@@ -1,8 +1,9 @@
 ---
 // Product tabs: one link per sidebar topic (src/data/site-nav.mjs). The header
-// shows them from 72rem up; below that they sit at the top of the sidebar.
+// shows them from 72rem up; below that they sit at the top of the sidebar. The
+// landing hides its sidebar from 50rem, so it shows its own row from 50 to 72rem.
 interface Props {
-	placement: 'header' | 'sidebar';
+	placement: 'header' | 'sidebar' | 'landing';
 }
 
 const { placement } = Astro.props;

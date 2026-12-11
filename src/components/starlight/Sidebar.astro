@@ -4,9 +4,12 @@
 // already narrowed to the current topic.
 import Default from '@astrojs/starlight/components/Sidebar.astro';
 import ProductSwitch from '../chrome/ProductSwitch.astro';
+import { landingLocale } from '../../lib/landing';
 
-// Pages the plugin excludes from every topic keep their own sidebar without tabs.
+// Pages the plugin excludes from every topic keep their own sidebar without tabs,
+// except the landing, whose empty sidebar exists only to give it the mobile menu.
 const { isPageWithTopic } = Astro.locals.starlightSidebarTopics;
+const isLanding = Boolean(landingLocale(Astro.url.pathname));
 ---
-{isPageWithTopic && <ProductSwitch placement="sidebar" />}
+{(isPageWithTopic || isLanding) && <ProductSwitch placement="sidebar" />}
 <Default><slot /></Default>
