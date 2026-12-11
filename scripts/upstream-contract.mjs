@@ -65,9 +65,11 @@ export const CURRENT_CORE_LABELS = [
   ['ltm/cli.md', '-y note', new RegExp('In v' + LABEL_VERSION + ', `-y` is accepted')],
   ['ltm/overview.md', 'latest release', /\*\*Latest release\*\* \| `([^`]*)`/],
   ['ltm/configuration.md', 'configuration surface', new RegExp('`memtomem` ' + LABEL_VERSION + ' configuration surface')],
+  ['ltm/mcp-tools.md', 'registry release', new RegExp('The v' + LABEL_VERSION + ' registry has')],
   ['ko/ltm/cli.md', 'CLI reference target', new RegExp('^> [^\\n]*?memtomem v' + LABEL_VERSION, 'm')],
   ['ko/ltm/cli.md', '-y note', new RegExp('`-y`는 v' + LABEL_VERSION + '에서')],
   ['ko/ltm/overview.md', 'latest release', /\*\*최신 릴리스\*\* \| `([^`]*)`/],
+  ['ko/ltm/mcp-tools.md', 'registry release', new RegExp('^v' + LABEL_VERSION + '은 현재 도구', 'm')],
   ['ko/ltm/configuration.md', 'configuration surface', new RegExp('`memtomem` ' + LABEL_VERSION + '이 지원하는')],
 ];
 
