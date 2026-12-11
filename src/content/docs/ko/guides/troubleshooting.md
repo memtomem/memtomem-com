@@ -11,9 +11,10 @@ description: Python·초기화부터 검색, MCP 클라이언트, Web UI, STM까
 
 ```bash
 python --version
+uv python find 3.12
 ```
 
-memtomem은 Python 3.12 이상이 필요합니다. Windows에서는 `py --version`도 확인하세요. 지원 버전을 설치하거나 선택한 뒤 [빠른 시작 → 설치·초기화](/ko/guides/quickstart/#2-초기-설정)로 돌아갑니다.
+memtomem은 Python 3.12 이상이 필요합니다. pipx나 pip으로 설치할 때는 `python --version`으로 확인합니다(Windows에서는 `py --version`). 이 사이트에서 `--python 3.12`를 지정하는 `uv tool install`·`uvx` 명령은 Python 3.12로 실행됩니다. uv는 찾은 3.12를 사용하고, 없으면 기본 설정에서 내려받습니다. uv가 Python을 직접 내려받을 수 없는 설정(`python-downloads = "never"` 또는 `"manual"`)이거나 오프라인이면, 더 새로운 Python만 있는 컴퓨터에서 `No interpreter found for Python 3.12`로 멈춥니다. 이때는 Python 3.12를 먼저 설치하거나(`uv python install 3.12`는 `"manual"`에서는 동작하지만 `"never"`에서는 동작하지 않습니다), 명령의 `3.12`를 설치된 Python 버전으로 바꿉니다(예: `--python 3.13`). 그다음 [빠른 시작 → 설치·초기화](/ko/guides/quickstart/#2-초기-설정)로 돌아갑니다.
 
 ### `uv: command not found`
 

@@ -10,13 +10,23 @@ memtomem is local-first: its default stores and search indexes live on your mach
 | Path | Default state | Can content leave this machine? |
 |---|---|---|
 | SQLite storage, BM25 search, local ONNX embedding/reranking | local | No, unless you separately synchronize or expose the files |
-| MCP `stdio`, STM cache/metrics, loopback Web UI | local | No, except for traffic to an upstream MCP server you chose |
+| MCP `stdio`, STM cache/metrics, loopback Web UI | local | No, except for traffic to an upstream MCP server you chose, and a `collection_search` call that names a connected collection (next row) |
 | Remote Ollama, OpenAI-compatible embedding/LLM, Cohere reranking | opt-in | Yes, to the configured endpoint |
 | Remote MCP/LTM, webhooks, Toolgraph, Langfuse | opt-in | Yes, according to that integration's configuration |
+| Live search collections (`mm collection`, `collection_search`; 0.7.16) | opt-in, per search | Yes: the query goes to Notion or Slack each time a search names that connected collection |
+| `mm search --translate en` (0.7.16) | opt-in, per search | Yes: the query goes to the configured LLM provider for translation |
+
+Live search collections send only the query you search with, and only when a search names a connected collection: Notion (`mcp.notion.com`) searches your workspace, Slack (`slack.com/api`) searches public-channel messages. On a Notion connection that gains AI search, a query can reach the sources connected to that workspace before memtomem detects it; memtomem then blocks the connection, but that block is best effort (see [`mm collection`](/ltm/cli/#mm-collection)). Collection calls skip memtomem's own search history, caching and webhooks; the MCP client, shell and any proxy keep their own histories. `mm uninstall` does not remove the connection credentials.
 
 ### Model Downloads
 
-Local ONNX embedding and reranking run on your machine, but their model files come from the network. When a model is needed and its Hugging Face snapshot is not in the cache, the files are downloaded from the Hugging Face Hub. If that download fails, fastembed can fall back to its own download URL. A model cached only through that fallback has no Hugging Face snapshot, so while online each load downloads from the Hub again and uses the fallback copy only if that fails. The exception is an embedding model with a non-`fp32` `embedding.onnx_variant`: it loads the locally exported artifact in `embedding.onnx_artifact_path` instead of downloading. Reranker models are unaffected and follow the rule above. What is fetched is model weights; no memory content is sent. memtomem turns huggingface_hub telemetry off for these downloads.
+Local ONNX embedding and reranking run on your machine, but their model files come from the network.
+
+- **Pinned models.** The `fp32` embedding models `intfloat/multilingual-e5-small` and `sentence-transformers/all-MiniLM-L6-v2`, and the multilingual reranker `onnx-community/gte-multilingual-reranker-base` (0.7.17), are fetched from a fixed Hugging Face revision: only the files fastembed opens (for the GTE reranker, also its model card and license files), each checked against a SHA-256 digest. There is no fastembed fallback URL for them. A verified cache of that revision loads without a Hub connection, and with `HF_HUB_OFFLINE=1` nothing is downloaded. A GTE reranker that cannot be loaded or fails its check is logged, and search continues without reranking.
+- **Other catalog models**, including the default `rerank.model` `Xenova/ms-marco-MiniLM-L-6-v2`: when a model is needed and its Hugging Face snapshot is not in the cache, the files are downloaded from the Hugging Face Hub. If that download fails, fastembed can fall back to its own download URL. A model cached only through that fallback has no Hugging Face snapshot, so while online each load downloads from the Hub again and uses the fallback copy only if that fails.
+- **Local artifacts.** An embedding model with a non-`fp32` `embedding.onnx_variant` loads the locally exported artifact in `embedding.onnx_artifact_path` instead of downloading.
+
+What is fetched is model weights; no memory content is sent. memtomem turns huggingface_hub telemetry off for these downloads.
 
 - fastembed models are cached in `~/.memtomem/cache/fastembed/` (created with mode `0700` on macOS and Linux when memtomem creates the default directory; existing caches keep their prior mode until `chmod 700 ~/.memtomem/cache/fastembed`, and custom `MEMTOMEM_FASTEMBED_CACHE` / `FASTEMBED_CACHE_PATH` paths or Windows permissions are unchanged). Move the cache with `MEMTOMEM_FASTEMBED_CACHE` (checked first) or `FASTEMBED_CACHE_PATH`. memtomem applies only `MEMTOMEM_*` keys from a `.env` file, so set `FASTEMBED_CACHE_PATH` in the shell environment or the client's `env`. `rerank.provider=local` (sentence-transformers) uses the default Hugging Face cache instead.
 - While online, `mm warmup` downloads and loads the configured local models ahead of time.

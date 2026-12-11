@@ -11,9 +11,10 @@ Start at the failed step. Each fix ends with the command or guide section to ret
 
 ```bash
 python --version
+uv python find 3.12
 ```
 
-memtomem requires Python 3.12 or later. On Windows, try `py --version`. Install or select a supported Python before retrying [Quick Start → Install and Initialize](/guides/quickstart/#2-run-setup).
+memtomem requires Python 3.12 or later; for pipx or pip, `python --version` is the check (on Windows, try `py --version`). The `uv tool install` and `uvx` commands on this site that pass `--python 3.12` run on Python 3.12: uv uses one it finds or, by default, downloads one. Where uv may not download Python (`python-downloads = "never"` or `"manual"` in its configuration) or is offline, they stop with `No interpreter found for Python 3.12` on a machine with only a newer Python. Install a Python 3.12 first (`uv python install 3.12` downloads one under `"manual"`, not under `"never"`), or change `3.12` in the command to the Python you have, for example `--python 3.13`. Then retry [Quick Start → Install and Initialize](/guides/quickstart/#2-run-setup).
 
 ### `uv: command not found`
 

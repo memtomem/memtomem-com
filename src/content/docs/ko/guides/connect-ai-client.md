@@ -104,7 +104,7 @@ uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server
 /plugin install memtomem-automation@memtomem
 ```
 
-이 플러그인의 hook은 `uv`로 실행되어 `mm` CLI를 호출하므로, Claude Code의 hook 실행 환경 `PATH`에 `uv`와 `mm`이 모두 포함되어 있어야 합니다.
+이 플러그인의 hook은 `uv`로 실행되어 `mm` CLI를 호출하므로, Claude Code의 hook 실행 환경 `PATH`에 `uv`와 `mm`이 모두 포함되어 있어야 합니다. hook 디스패처는 uv가 처음 찾은 Python으로 실행되며, 이는 오래된 시스템 Python일 수 있습니다. 디스패처에는 Python 3.8 이상이 필요하고, `mm` 자체에는 3.12가 필요합니다.
 
 - 앞뒤 공백을 제외하고 20자를 초과하는 프롬프트는 앞부분 500자로 검색하고(`mm search`, 상위 3개), 결과를 대화 맥락에 추가합니다.
 - Write나 Edit로 수정된 파일이 지원 형식이고 빌드·캐시·의존성 디렉터리 외부에 있으면 색인 대기열에 추가합니다.
@@ -119,7 +119,7 @@ mm upgrade --version 0.7.17
 mm --version
 ```
 
-`mm upgrade`는 기존 `uv tool` 설치에서 찾은 선택 기능(extras)을 유지합니다. 먼저 `mm upgrade --dry-run`의 `Extras:` 줄을 확인하세요([`mm upgrade`](/ko/ltm/cli/#mm-upgrade) 참고). 기존 `uv tool` 설치가 없다면 `uv tool install --python 3.12 'memtomem[all]==0.7.17'`로 설치합니다. 선택 기능 없이 `memtomem==0.7.17`만 설치하면 `mm init`의 영어·한국어 프리셋이 사용하는 ONNX 의존성이 포함되지 않아, 색인을 수행하는 대신 의존성 누락을 보고합니다. 다른 버전이거나 `mm`이 없으면 hook은 모든 프롬프트와 편집을 건너뜁니다. 세션 시작 시 플러그인이 감지한 버전을 Claude에 알리고, 건너뛸 때마다 `~/.claude/memtomem-automation/hook.log`(Claude Code가 `$CLAUDE_PLUGIN_DATA`를 설정하면 `$CLAUDE_PLUGIN_DATA/hook.log`)에 기록합니다.
+`mm upgrade`는 기존 `uv tool` 설치에서 찾은 선택 기능(extras)을 유지합니다. 먼저 `mm upgrade --dry-run`의 `Extras:` 줄을 확인하세요([`mm upgrade`](/ko/ltm/cli/#mm-upgrade) 참고). 기존 `uv tool` 설치가 없다면 `uv tool install --python 3.12 'memtomem[all]==0.7.17'`로 설치합니다(uv가 찾거나 내려받을 수 있는 Python 3.12가 필요합니다. [빠른 시작](/ko/guides/quickstart/#1-설치) 참고). 선택 기능 없이 `memtomem==0.7.17`만 설치하면 `mm init`의 영어·한국어 프리셋이 사용하는 ONNX 의존성이 포함되지 않아, 색인을 수행하는 대신 의존성 누락을 보고합니다. 다른 버전이거나 `mm`이 없으면 hook은 모든 프롬프트와 편집을 건너뜁니다. 세션 시작 시 플러그인이 감지한 버전을 Claude에 알리고, 건너뛸 때마다 `~/.claude/memtomem-automation/hook.log`(Claude Code가 `$CLAUDE_PLUGIN_DATA`를 설정하면 `$CLAUDE_PLUGIN_DATA/hook.log`)에 기록합니다.
 
 ## Codex CLI
 
@@ -208,7 +208,7 @@ Cursor 플러그인은 버전을 고정한 memtomem MCP 서버와, [Antigravity 
 
 - Cursor 3.27.22 이상(플러그인 검증 기준 버전)
 - Cursor가 MCP 서버를 시작할 때 참조하는 `PATH`에 포함된 `uv`. 플러그인은 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`로 서버를 시작합니다.
-- Python 3.12. `uv`가 Python 3.12를 찾지 못하면 첫 실행 시 자동으로 내려받습니다. 내려받을 수 없는 환경에서는 서버가 시작되지 않으므로 `uv python install 3.12`를 한 번 실행하세요.
+- Python 3.12. uv가 3.12를 찾지 못하면 첫 시작 때 내려받습니다. uv가 Python을 직접 내려받을 수 없는 설정(`python-downloads = "never"` 또는 `"manual"`)이거나 오프라인이면 서버가 시작되지 않습니다. 이때는 Python 3.12를 먼저 설치하거나(`uv python install 3.12`는 `"manual"`에서만 동작합니다), 플러그인 대신 설치된 Python으로 memtomem을 설치하고 `memtomem-server`를 수동으로 등록합니다.
 
 Cursor Marketplace에 등록되기 전까지는 0.7.17 릴리스에서 로컬 플러그인으로 설치합니다. Cursor는 심볼릭 링크(symlink)가 `~/.cursor/plugins/local` 내부를 가리킬 때만 로컬 플러그인으로 불러오므로 디렉터리를 직접 복사합니다.
 
@@ -272,7 +272,7 @@ OpenCode는 `mcp` 키의 정확한 이름으로 판정합니다. 기존 `mcp.mem
 - Hermes Agent 0.21.5 이상
 - Hermes 환경의 MCP 지원(`hermes-agent[mcp]`). 없으면 스킬만 로드되고 MCP 서버는 시작되지 않으며, 원인은 디버그 로그에만 남습니다.
 - `PATH`에 있는 `uv`. 아래의 0.7.17 commit으로 설치한 플러그인은 서버를 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' --with 'huggingface-hub>=1.20' memtomem-server`로 시작합니다. 카탈로그로 설치한 플러그인은 카탈로그가 고정한 commit의 릴리스로 시작하며, 이 릴리스는 더 이전일 수 있습니다.
-- Python 3.12. uv가 3.12를 찾지 못하면 첫 시작 때 내려받습니다. 오프라인이거나 uv의 Python 다운로드가 비활성화되어 있어 내려받을 수 없으면 서버가 시작되지 않으므로, 이때는 `uv python install 3.12`를 한 번 실행합니다.
+- Python 3.12. uv가 3.12를 찾지 못하면 첫 시작 때 내려받습니다. uv가 Python을 직접 내려받을 수 없는 설정(`python-downloads = "never"` 또는 `"manual"`)이거나 오프라인이면 서버가 시작되지 않습니다. 이때는 Python 3.12를 먼저 설치하거나(`uv python install 3.12`는 `"manual"`에서만 동작합니다), 플러그인 대신 설치된 Python으로 memtomem을 설치하고 `memtomem-server`를 수동으로 등록합니다.
 
 Hermes 플러그인 카탈로그에서 설치합니다.
 
@@ -288,7 +288,7 @@ hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-h
 
 다른 릴리스의 commit은 `git ls-remote --exit-code https://github.com/memtomem/memtomem "refs/tags/v<버전>" "refs/tags/v<버전>^{}"`로 확인합니다. 출력이 두 줄이면 `^{}`로 끝나는 줄의 SHA를 사용합니다. 이미 설치되어 있다면 `--force --ref <새 commit SHA>`로 다시 설치합니다.
 
-새 Hermes 세션을 시작한 뒤 memtomem 상태를 보여 달라고 요청하고, 표시된 데이터베이스 경로가 `mm status`와 같은지 확인합니다. 플러그인 서버는 한국어 형태소 분석기(tokenizer) 없이 `onnx` extra만으로 시작합니다. 저장소가 `search.tokenizer: kiwipiepy`(`mm init`의 한국어 최적화 프리셋)로 설정되어 있으면 상태에 `tokenizer_fallback` 경고가 표시되며, 조사나 어미가 붙은 한국어 검색어는 다른 방식으로 색인된 노트를 찾지 못합니다. 이 저장소를 여는 모든 memtomem 프로세스에 `korean` extra를 설치한 다음 키워드 색인을 다시 만들어야 합니다. [플러그인 README의 Korean keyword search 절차](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search)를 순서대로 따르세요.
+새 Hermes 세션을 시작한 뒤 memtomem 상태를 보여 달라고 요청하고, 표시된 데이터베이스 경로가 `mm status`와 같은지 확인합니다. 플러그인 서버는 한국어 형태소 분석기(tokenizer) 없이 `onnx` extra만으로 시작합니다. 저장소가 `search.tokenizer: kiwipiepy`(`mm init`의 한국어 최적화 프리셋)로 설정되어 있으면 상태에 `tokenizer_fallback` 경고가 표시되며(토크나이저 변경이 그 서버에 아직 반영되지 않았다면 대신 `tokenizer_switch_pending`), 조사나 어미가 붙은 한국어 검색어는 다른 방식으로 색인된 노트를 찾지 못합니다. 이 저장소를 여는 모든 memtomem 프로세스에 `korean` extra를 설치한 다음 키워드 색인을 다시 만들어야 합니다. [플러그인 README의 Korean keyword search 절차](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search)를 순서대로 따르세요.
 
 이 패키지는 memtomem을 **사용자 범위**로 실행합니다. 서버가 플러그인 디렉터리에서 시작하므로 프로젝트 컨텍스트가 없고, 색인할 경로는 절대 경로로 지정해야 합니다. 프로젝트가 필요한 [프로젝트 워크플로](/ko/ltm/project-workflows/)(handoff, brief, harvest)도 포함되지 않습니다. 포함된 워크플로는 프로젝트를 스스로 바인딩하지 않으며([`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding), 0.7.1에 추가), `remember` 워크플로는 항상 사용자 범위에 저장합니다. `~/.memtomem/config.json`의 저장소 경로는 절대 경로이거나 `~`로 시작해야 합니다. 상대 경로는 플러그인 디렉터리를 기준으로 해석되어 다른 저장소를 엽니다.
 
@@ -384,7 +384,7 @@ Antigravity CLI 플러그인은 버전이 고정된 memtomem MCP 서버와 기�
 
 - Antigravity CLI(`agy`) 1.4.7 이상
 - `PATH`에 있는 `uv`. 플러그인은 서버를 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`로 시작합니다.
-- Python 3.12. uv가 찾지 못하면 처음 시작할 때 내려받습니다. 내려받을 수 없으면 서버가 시작되지 않으므로 `uv python install 3.12`를 한 번 실행합니다.
+- Python 3.12. uv가 3.12를 찾지 못하면 첫 시작 때 내려받습니다. uv가 Python을 직접 내려받을 수 없는 설정(`python-downloads = "never"` 또는 `"manual"`)이거나 오프라인이면 서버가 시작되지 않습니다. 이때는 Python 3.12를 먼저 설치하거나(`uv python install 3.12`는 `"manual"`에서만 동작합니다), 플러그인 대신 설치된 Python으로 memtomem을 설치하고 `memtomem-server`를 수동으로 등록합니다.
 
 0.7.17 릴리스를 설치합니다.
 

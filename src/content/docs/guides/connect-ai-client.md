@@ -104,7 +104,7 @@ For MCP-only setup without the plugin's commands and skills, choose one Claude C
 /plugin install memtomem-automation@memtomem
 ```
 
-Its hooks run through `uv` and call the `mm` CLI, so both must be on the `PATH` Claude Code runs hooks with:
+Its hooks run through `uv` and call the `mm` CLI, so both must be on the `PATH` Claude Code runs hooks with. The hook dispatcher runs on the first Python uv finds, which may be an older system Python; it needs Python 3.8 or newer, while `mm` itself needs 3.12. The hooks do the following:
 
 - a prompt longer than 20 characters after trimming is searched with its first 500 characters (`mm search`, top 3), and the result is added to the conversation as context;
 - a file that Write or Edit changes is queued for indexing, if its type is supported and it is not under a build, cache or dependency directory;
@@ -119,7 +119,7 @@ mm upgrade --version 0.7.17
 mm --version
 ```
 
-`mm upgrade` keeps the extras it detects from the existing `uv tool` install; check the `Extras:` line of `mm upgrade --dry-run` first (see [`mm upgrade`](/ltm/cli/#mm-upgrade)). Without such an install, install `uv tool install --python 3.12 'memtomem[all]==0.7.17'`: a base-only `memtomem==0.7.17` lacks the ONNX dependencies that the `mm init` English and Korean presets use, and reports them missing instead of indexing. With any other version, or no `mm` at all, the hooks skip every prompt and edit; at session start the plugin tells Claude which version it found, and each skip is logged to `~/.claude/memtomem-automation/hook.log` (`$CLAUDE_PLUGIN_DATA/hook.log` when Claude Code sets it).
+`mm upgrade` keeps the extras it detects from the existing `uv tool` install; check the `Extras:` line of `mm upgrade --dry-run` first (see [`mm upgrade`](/ltm/cli/#mm-upgrade)). Without such an install, install `uv tool install --python 3.12 'memtomem[all]==0.7.17'` (it needs a Python 3.12 uv can find or download; see [Quick Start](/guides/quickstart/#1-install)): a base-only `memtomem==0.7.17` lacks the ONNX dependencies that the `mm init` English and Korean presets use, and reports them missing instead of indexing. With any other version, or no `mm` at all, the hooks skip every prompt and edit; at session start the plugin tells Claude which version it found, and each skip is logged to `~/.claude/memtomem-automation/hook.log` (`$CLAUDE_PLUGIN_DATA/hook.log` when Claude Code sets it).
 
 ## Codex CLI
 
@@ -208,7 +208,7 @@ The Cursor plugin bundles an exact-pinned memtomem MCP server and the nine memor
 
 - Cursor 3.27.22 or later, the version the plugin was verified against;
 - `uv` on the `PATH` Cursor starts MCP servers with. The plugin starts the server with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`;
-- Python 3.12. If uv cannot find one, it downloads one on first start. When that download is not possible, the server does not start; run `uv python install 3.12` once to fix it.
+- Python 3.12. If uv cannot find one, it downloads one on first start. Where uv may not download Python (`python-downloads = "never"` or `"manual"`) or is offline, the server does not start: install a Python 3.12 first (`uv python install 3.12` works under `"manual"`, not under `"never"`), or skip the plugin, install memtomem with the Python you have, and register `memtomem-server` manually.
 
 Until the plugin is listed in the Cursor Marketplace, install it as a local plugin from the 0.7.17 release. Cursor loads a symlinked local plugin only when the link resolves inside `~/.cursor/plugins/local`, so copy the directory:
 
@@ -272,7 +272,7 @@ The official plugin package provides the memtomem MCP server and six memory skil
 - Hermes Agent 0.21.5 or later;
 - MCP support in Hermes's environment (`hermes-agent[mcp]`). Without it, Hermes loads the skills but starts no MCP server, and logs the reason only at debug level;
 - `uv` on `PATH`. Installed at the 0.7.17 commit below, the plugin starts the server with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' --with 'huggingface-hub>=1.20' memtomem-server`. Installed from the catalog, it starts the release of the catalog's pinned commit, which can be older;
-- Python 3.12. If uv cannot find one, it downloads one on first start. When that download is not possible (offline, or uv's Python downloads turned off), the server does not start; run `uv python install 3.12` once to fix it.
+- Python 3.12. If uv cannot find one, it downloads one on first start. Where uv may not download Python (`python-downloads = "never"` or `"manual"`) or is offline, the server does not start: install a Python 3.12 first (`uv python install 3.12` works under `"manual"`, not under `"never"`), or skip the plugin, install memtomem with the Python you have, and register `memtomem-server` manually.
 
 Install it from the Hermes plugin catalog:
 
@@ -288,7 +288,7 @@ hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-h
 
 Look up another release's commit with `git ls-remote --exit-code https://github.com/memtomem/memtomem "refs/tags/v<version>" "refs/tags/v<version>^{}"`. If it prints two lines, use the SHA on the line that ends in `^{}`. If the plugin is already installed, reinstall with `--force --ref <new-commit-sha>`.
 
-Start a new Hermes session, ask it for memtomem status, and confirm the database path matches `mm status`. The plugin's server starts with the `onnx` extra only, without the Korean tokenizer: if the store is set to `search.tokenizer: kiwipiepy` (the `mm init` Korean-optimized preset), the status shows a `tokenizer_fallback` warning, and Korean queries with particles or endings miss notes indexed the other way. The repair gives the `korean` extra to every memtomem process that opens the store, then rebuilds the keyword index; follow the [plugin README's Korean keyword search steps](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search) in order.
+Start a new Hermes session, ask it for memtomem status, and confirm the database path matches `mm status`. The plugin's server starts with the `onnx` extra only, without the Korean tokenizer: if the store is set to `search.tokenizer: kiwipiepy` (the `mm init` Korean-optimized preset), the status shows a `tokenizer_fallback` warning (`tokenizer_switch_pending` instead while a tokenizer switch has not taken effect in that server), and Korean queries with particles or endings miss notes indexed the other way. The repair gives the `korean` extra to every memtomem process that opens the store, then rebuilds the keyword index; follow the [plugin README's Korean keyword search steps](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search) in order.
 
 The package runs memtomem at **user scope**. The server starts in the plugin directory, so it has no project context and paths given to indexing must be absolute. The [project workflows](/ltm/project-workflows/) (handoff, brief, harvest), which need a project, are not included. The bundled workflows do not bind a project on their own ([`mem_project_bind`](/ltm/mcp-tools/#project-binding), new in 0.7.1), and the `remember` workflow always saves at user scope. Storage paths in `~/.memtomem/config.json` must be absolute or start with `~`. A relative path resolves against the plugin directory and opens a different store.
 
@@ -384,7 +384,7 @@ The Antigravity CLI plugin bundles an exact-pinned memtomem MCP server and nine 
 
 - Antigravity CLI (`agy`) 1.4.7 or later;
 - `uv` on `PATH`. The plugin starts the server with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`;
-- Python 3.12. If uv cannot find one, it downloads one on first start. When that download is not possible, the server does not start; run `uv python install 3.12` once to fix it.
+- Python 3.12. If uv cannot find one, it downloads one on first start. Where uv may not download Python (`python-downloads = "never"` or `"manual"`) or is offline, the server does not start: install a Python 3.12 first (`uv python install 3.12` works under `"manual"`, not under `"never"`), or skip the plugin, install memtomem with the Python you have, and register `memtomem-server` manually.
 
 Install the 0.7.17 release:
 

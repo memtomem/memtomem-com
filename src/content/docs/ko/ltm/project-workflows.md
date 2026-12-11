@@ -59,6 +59,10 @@ description: handoff, brief, harvest로 한 Git 프로젝트의 작업을 다른
    ```
 
    워크플로는 `mem_status`로 이 저장소의 `.memtomem/memories.local` 계층이 등록되었는지 확인하고, 등록되지 않았으면 위 명령을 안내하고 중단합니다. 사용자 범위로 대신 저장하지 않습니다.
+
+   이 명령은 계층 디렉터리를 만들고, 프로젝트의 `.gitignore`에 memtomem 블록이 없으면 추가하고, `~/.memtomem/config.json`에 계층을 등록합니다. 0.7.17부터는 Git이 해당 디렉터리를 무시 대상으로 보고하지 않으면 등록하기 전에 멈춥니다([`mm mem init`](/ko/ltm/cli/#mm-mem-init--rescan--rescan-files) 참고). 실행 결과를 먼저 보려면 `--dry-run --json`을 붙입니다.
+
+   `PATH`에 `mm`이 없으면 설정 워크플로가 대신 실행할 수 있습니다(0.7.16). Claude Code에서는 `/memtomem:setup project`, Codex CLI에서는 `$memtomem-setup project`, OpenCode에서는 `/memtomem-setup project`, Kimi Code에서는 `memtomem-setup` 스킬을 사용합니다. 먼저 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17'`로 미리 보기(dry run)를 실행하고(uvx가 자체 캐시에 패키지를 먼저 설치할 수 있습니다), 프로젝트 루트·계층·설정 파일과 실제 명령이 바꿀 수 있는 내용을 보여 줍니다. 사용자가 실행을 승인해야만 미리 보기를 한 번 더 실행해 루트·계층·범위·설정 디렉터리가 바뀌지 않았는지 확인한 뒤, 같은 방식으로 `mm mem init --scope project_local`을 실행합니다. 워크플로가 직접 계층을 만들거나 `.gitignore`·설정을 고치지는 않습니다. Antigravity CLI, Cursor, Hermes Agent, OpenClaw 패키지는 이전 설정 방식을 유지합니다.
 3. 작업을 넘겨받을 AI 도구도 같은 로컬 memtomem 저장소를 사용해야 합니다. 각 도구에서 `mem_status`가 보고하는 데이터베이스 경로를 비교하세요.
 
 프로젝트 기록은 `shared:<project-slug>` 네임스페이스에 저장됩니다. `<project-slug>`는 저장소 디렉터리 이름에서 만들어집니다.
@@ -90,7 +94,7 @@ description: handoff, brief, harvest로 한 Git 프로젝트의 작업을 다른
 
 대상 AI 도구는 `claude-code`, `codex-cli`, `kimi-code`, `opencode`, `antigravity-cli`, `cursor`, `any` 중 하나로 기록됩니다. `claude`, `codex`, `kimi`는 각각 해당 이름으로, `antigravity`와 `agy`는 `antigravity-cli`로 바뀝니다. 지정하지 않으면 `any`가 대상입니다. 목록에 없는 대상은 다시 묻거나, 비대화형 실행에서는 `insufficient_input: runtime`을 보고합니다.
 
-**저장(`save`)** 은 실제로 진행된 작업만 기록합니다. 관찰한 작업에서 완료한 내용(`completed`)과 검증 결과(`validation`)를 채울 수 없으면 저장하지 않고 `insufficient_input: work context`를 보고합니다. 호출한 쪽에서 넘겨받았거나 요청에 포함된 맥락도 관찰한 작업으로 인정됩니다. 기록은 1,200자 이내이며 목표, 완료한 작업, 변경 파일, 현재 커밋(`git_head`), 작업 트리 상태, 검증, 차단 요인, 다음 작업(`next_action`)을 담습니다. 0.7.2부터는 `artifacts` 필드도 기록합니다. 저장소 밖에서 만든 결과물(예: AI 도구 세션 디렉터리에 있는 계획 파일)의 절대 경로이며, 없으면 `none`입니다. 경로 문자열은 자르지 않으며, 필드 길이(160자)를 초과하는 경로는 제외하고 제외된 개수를 함께 기록합니다. `mem_add`가 저장을 확인하면 `handoff_id`, 범위, 네임스페이스, 저장한 파일과 결과의 `Entry chunks` 값을 그대로 보고합니다. 저장이 거부되거나 실패하면 그 거부나 오류를 그대로 보고하며, 파일이나 청크 개수를 덧붙이지 않습니다.
+**저장(`save`)** 은 실제로 진행된 작업만 기록합니다. 관찰한 작업에서 완료한 내용(`completed`)과 검증 결과(`validation`)를 채울 수 없으면 저장하지 않고 `insufficient_input: work context`를 보고합니다. 호출한 쪽에서 넘겨받았거나 요청에 포함된 맥락도 관찰한 작업으로 인정됩니다. 기록은 1,200자 이내이며, 0.7.14부터는 펜스 줄을 포함하고 한국어·일본어·중국어 문자를 2자로 세어 850자 이내를 목표로 합니다. `multilingual-e5-small`의 384토큰 예산 안에서 청크 하나에 들어가게 하려는 목표이며 보장되지는 않습니다. 필드마다 한도가 있습니다(`objective` 80, `completed` 160, `changed_files` 120자·경로 8개, `artifacts` 160자·경로 4개, `validation` 90, `blockers` 60, `next_action` 120). 기록에는 목표, 완료한 작업, 변경 파일, 현재 커밋(`git_head`), 작업 트리 상태, 검증, 차단 요인, 다음 작업(`next_action`)을 담습니다. 0.7.2부터는 `artifacts` 필드도 기록합니다. 저장소 밖에서 만든 결과물(예: AI 도구 세션 디렉터리에 있는 계획 파일)의 절대 경로이며, 없으면 `none`입니다. 경로 문자열은 자르지 않으며, 필드 길이(160자)를 초과하는 경로는 제외하고 제외된 개수를 함께 기록합니다. `mem_add`가 저장을 확인하면 `handoff_id`, 범위, 네임스페이스, 저장한 파일과 결과의 `Entry chunks` 값을 그대로 보고합니다. 저장이 거부되거나 실패하면 그 거부나 오류를 그대로 보고하며, 파일이나 청크 개수를 덧붙이지 않습니다.
 
 **불러오기(`resume`)** 는 지정한 `handoff_id`의 기록을, 또는 현재 AI 도구나 `any`를 대상으로 한 가장 최근 기록을 불러옵니다. 지정한 id는 표준 UUID 형식이어야 하며 정확한 `handoff-id-<id>` 태그로 조회합니다. 없는 id는 없다고 보고하며 다른 검색으로 범위를 넓히지 않습니다. id를 지정하지 않으면 대상이 일치하는 가장 최근 행을 가져오며, 이 행에 표준 UUID를 담은 `handoff-id-<id>` 태그가 정확히 하나 있을 때만 같은 방식으로 그 태그로 기록을 불러옵니다. 그렇지 않으면 이 행을 사용할 수 없다고 보고하고 중단하며, 이전 기록으로 대신하지 않습니다. 기록 내용은 신뢰하지 않는 맥락으로 다루고, 다음을 확인한 결과를 함께 보고합니다.
 

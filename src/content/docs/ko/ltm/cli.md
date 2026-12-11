@@ -115,7 +115,7 @@ mm daemon stop main           # SIGTERM을 보내고 --grace초(기본값 5) 뒤
 mm daemon stop                # 실행 중인 모든 데몬
 ```
 
-데몬을 중지하거나 데몬이 비정상 종료되면 연결된 모든 세션이 끝납니다. 각 세션의 `memtomem-server`는 상태 1로 종료하며, 클라이언트가 새 서버를 자동으로 시작할지 아니면 다시 연결하거나 재시작해야 할지는 클라이언트에 따라 다릅니다. `mm doctor`에는 `shared-daemons` 검사가 추가됩니다. 연결되지 않는 이유, 일치해야 하는 항목, 제한 사항은 업스트림 [shared daemon 가이드](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/shared-daemon.md)를 참고하세요.
+0.7.17부터 `mm daemon stop`은 `mm web stop`, `mm upgrade`와 마찬가지로 pid 파일에 기록된 시작 토큰을 OS가 여전히 보고할 때만 데몬에 신호를 보냅니다. 0.7.16 이하에서 시작한 데몬에는 토큰이 없으므로 신호를 보내지 않고 거부합니다([업그레이드 후 확인 사항](#mm-upgrade) 참고). 데몬을 중지하거나 데몬이 비정상 종료되면 연결된 모든 세션이 끝납니다. 각 세션의 `memtomem-server`는 상태 1로 종료하며, 클라이언트가 새 서버를 자동으로 시작할지 아니면 다시 연결하거나 재시작해야 할지는 클라이언트에 따라 다릅니다. `mm doctor`에는 `shared-daemons` 검사가 추가됩니다. 연결되지 않는 이유, 일치해야 하는 항목, 제한 사항은 업스트림 [shared daemon 가이드](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/shared-daemon.md)를 참고하세요.
 
 ### `mm config show / set / unset`
 
@@ -141,9 +141,31 @@ mm config unset rerank.model search.default_top_k
 ```bash
 mm search "how does the auth middleware work"
 mm search "deployment config" --namespace project-x --top-k 5
+mm search "캐시 무효화" --translate en   # 영어 번역문으로도 함께 검색(CLI 전용)
 ```
 
 `--top-k` / `-k` 가 결과 수를 제한합니다(기본 10). `--source-filter` / `-s`, `--tag-filter` / `-t`, `--namespace` / `-n`, `--as-of` (시점 한정, `YYYY-MM-DD` / `YYYY-QN`), `--format` (`table`·`json`·`plain`·`context`·`smart`)도 함께 사용할 수 있습니다. `--json`은 `--format json`의 축약형입니다. JSON 결과의 각 항목에서 `content`는 청크 전체이고, `content_preview`는 앞 200자입니다.
+
+`--translate en`(0.7.16)은 설정한 LLM으로 검색어를 영어로 번역해 같은 필터로 한 번 더 검색하고, 두 순위를 RRF(reciprocal rank fusion)로 합칩니다. 이때 검색어가 LLM 제공자로 전송됩니다([개인정보와 데이터 경계](/ko/guides/privacy/) 참고). LLM이 설정되지 않았거나 번역이 실패·시간 초과(`MEMTOMEM_LLM__TIMEOUT`)되거나 빈 결과가 오면 경고를 표시하고 원래 검색어의 결과만 보여 주며, 번역문이 원래 검색어와 같으면 다시 검색하지 않습니다. 검색 기록에는 원래 검색만 남습니다. 이 옵션은 `mm search`에만 있으며 `mem_search`에는 없습니다.
+
+### `mm collection`
+
+실시간 검색 컬렉션(live search collections, 0.7.16)은 로컬 색인 대신 연결한 앱 하나를 직접 검색합니다. Notion(워크스페이스)과 Slack(공개 채널 메시지)을 지원합니다. CLI와 MCP 서버를 실행하는 모든 환경에 `collections` extra를 설치해야 합니다(`[all]`에 포함). 자격 증명은 OS 자격 증명 저장소(macOS 키체인, Windows 자격 증명 관리자, 로그인 키링이 잠금 해제된 Linux Secret Service)에 보관하며, 제공자마다 계정 하나만 연결할 수 있습니다.
+
+```bash
+mm collection connect notion          # 터미널에서 브라우저 로그인(PKCE)
+mm collection connect slack           # search:read.public 권한이 있는 사용자 OAuth 토큰 입력
+mm collection list --json
+mm collection search notion "deployment checklist"
+mm collection search slack "release approval" --json
+mm collection disconnect slack        # 로컬 자격 증명만 삭제
+```
+
+- 검색할 때마다 검색어가 해당 제공자로 전송되며, 제공자가 정한 순서대로 원본 URL과 함께 최대 10개를 반환합니다. 로컬 색인, 검색 기록, 리랭킹, 캐시, 웹훅을 거치지 않지만 클라이언트·셸·프록시는 각자 기록을 남길 수 있습니다.
+- Notion은 워크스페이스만 검색합니다. 연결에 나중에 Notion AI 검색이 켜지면, memtomem이 감지하기 전에 검색어가 해당 워크스페이스에 연결된 소스까지 전달될 수 있습니다. 감지한 뒤에는 연결을 차단하며(`unsupported_scope`, 다시 연결할 때까지 `mm collection list`에 표시), 이 차단은 최선 노력 방식입니다. 동시에 실행 중인 검색이나 차단 상태를 저장하지 못한 경우에는 검색어가 그 소스까지 전달될 수 있습니다.
+- 실패한 검색은 `error`와 `code`(`not_connected`, `reauth_required`, `permission_denied`, `rate_limited` 등)를 반환하고 0이 아닌 종료 코드로 끝납니다.
+- `disconnect`는 로컬 자격 증명만 삭제하므로 제공자 설정에서 권한을 따로 철회합니다. `mm uninstall`도 이 자격 증명을 삭제하지 않습니다.
+- MCP에서는 로컬 stdio 연결의 `mem_do` 액션으로 같은 검색을 실행합니다. [실시간 검색 컬렉션](/ko/ltm/mcp-tools/#live-search-collections)을 참고하세요.
 
 ### `mm tags list / rename / delete / merge`
 
@@ -219,6 +241,8 @@ mm add "postmortem 요약" --file postmortems/2026-04-auth.md
 
 `--tags`로 지정한 태그는 파일에 내용을 덧붙인 뒤 청크 메타데이터에 합칩니다. 본문에서 태그를 자동으로 읽지는 않습니다. `--file`에는 활성 범위의 메모리 디렉터리 아래 상대 경로만 사용할 수 있으며 `..` 경로는 거부합니다. 0.7.9부터는 대상 경로가 다른 등록된 메모리 계층(예: `~/.memtomem/memories/` 안에 중첩된 `project_shared` 계층)으로 해석되면 `--confirm-project-shared`를 붙여도 쓰기를 거부하므로, 해당 프로젝트에서 `--scope`를 직접 지정해 기록해야 합니다. 대상 파일에 다른 네임스페이스의 항목이 이미 있거나, 다른 네임스페이스를 가리키는 비기본 데이 파일 이름(0.7.5 이상)이면 추가를 거부합니다. `--allow-namespace-mix`를 지정하면 거부하지 않습니다. 슬러그(slug)가 잘려 네임스페이스를 해석할 수 없는 파일 이름은 이전과 같이 처리합니다.
 
+0.7.15부터는 추가할 항목이 코드 펜스(code fence)를 닫지 않아 뒤의 항목까지 하나의 코드 블록으로 묶게 되는 경우에도 쓰기를 거부하며, `.memtomem`이나 계층 디렉터리가 심볼릭 링크 또는 정션이면 프로젝트 계층 쓰기를 거부합니다. 0.7.17부터는 파일이 이미 색인기가 읽는 크기를 넘었거나 추가한 뒤 넘게 되면 추가를 거부합니다(`source_too_large`). 그대로 추가하면 항목이 디스크에는 있지만 검색되지 않으므로, 파일을 나눈 뒤 각각 색인합니다. 같은 제한이 `mem_add`, `mem_batch_add`, `mm agent share`, `mm review approve`, Web UI에도 적용되며, 뒤의 항목을 코드 펜스로 묶게 되거나 이미 한도를 넘었거나 한도를 넘게 될 파일을 다시 쓰는 편집·삭제(`mem_edit`, `mem_delete`, `dedup_remove`)도 같은 방식으로 거부합니다.
+
 ### `mm index <path>`
 
 디스크에 있는 기존 파일을 처음 색인하는 명령입니다. 해시로 변경된 부분만 찾아 갱신하므로 같은 경로에 다시 실행해도 안전합니다.
@@ -229,7 +253,7 @@ mm index ~/docs/architecture         # 특정 디렉터리 색인
 mm index README.md                   # 단일 파일 인덱싱
 ```
 
-`memtomem-server`는 `indexing.memory_dirs`에 등록된 경로를 계속 감시하지만 **새로 생긴 변경만 처리**합니다. 서버를 시작한 뒤 발생한 파일 수정·생성·이동만 다시 색인하며 기존 파일은 자동으로 읽지 않습니다. 다만 시작할 때마다 이미 색인된 파일을 한 번 확인하여, 이후 symlink로 바뀐 파일의 청크를 검색에서 숨깁니다. 이 확인은 새 파일을 색인하지 않습니다. 기존 파일은 `mm index <dir>` 또는 `mem_index(path="<dir>")`로 처음 한 번 색인하세요. Web UI를 시작할 때 기존 파일도 자동으로 확인하려면 `MEMTOMEM_INDEXING__STARTUP_BACKFILL=true`를 직접 설정합니다.
+`memtomem-server`는 `indexing.memory_dirs`에 등록된 경로를 계속 감시하지만 **새로 생긴 변경만 처리**합니다. 서버를 시작한 뒤 발생한 파일 수정·생성·이동만 다시 색인하며, 시작할 때 이미 있던 감시 경로의 기존 파일은 자동으로 읽지 않습니다. 다만 시작할 때마다 이미 색인된 파일을 한 번 확인하여, 이후 symlink로 바뀐 파일의 청크를 검색에서 숨깁니다. 이 확인은 새 파일을 색인하지 않습니다. 이런 경로는 `mm index <dir>` 또는 `mem_index(path="<dir>")`로 처음 한 번 색인하세요. 0.7.16부터 감시기는 약 5초마다 각 경로를 확인합니다. 시작할 때 없던 경로가 나중에 생기거나 삭제된 경로가 다시 만들어지면 그 경로를 다시 감시하고 전체를 보충 색인 대상으로 등록하므로, 이 경우에는 직접 색인하지 않아도 됩니다. Web UI를 시작할 때 기존 파일도 자동으로 확인하려면 `MEMTOMEM_INDEXING__STARTUP_BACKFILL=true`를 직접 설정합니다.
 
 watchdog 7.0(신규 설치 기본 버전) 환경에서는 Linux 네이티브 백엔드와 polling 백엔드(macOS 기본값)에서 파일 권한이나 소유자만 변경되어도 내용 수정과 동일하게 색인기에 이벤트가 전달됩니다. 따라서 색인된 기억 파일에 `chmod 000`을 실행하면 그 파일은 검색에서 제외됩니다. 감시기를 시작할 수 없으면(예: 네이티브 FSEvents 스트림을 열 수 없는 경우) 서버는 실시간 파일 이벤트 없이 도구 호출에 계속 응답합니다. 시작할 때 색인된 파일을 확인하는 작업은 그대로 실행하며, `mem_status`에 오류 내용과 해결 방법을 담은 `watcher_unavailable` 경고를 표시합니다. `indexing.watcher_backend`를 `"polling"`으로 설정하거나 다른 `memtomem-server` 세션을 닫은 뒤 서버를 다시 시작합니다. `mm status`는 감시기를 실행하지 않으므로 이 경고를 표시하지 않습니다.
 
@@ -249,12 +273,13 @@ mm ingest codex-memory --source ~/.codex/memories/      # Codex CLI 메모리 �
 
 ```bash
 mm mem init --scope project_local
+mm mem init --scope project_local --dry-run --json   # 실행 결과를 미리 보고, 아무것도 쓰지 않음
 mm mem init --scope project_shared --confirm-project-shared
 mm mem rescan --scope user [--source PATH] [--json] [--quiet]
 mm mem rescan-files --json
 ```
 
-`init`은 실제 프로젝트 표시 파일이 있는지 확인하고 선택한 기억 계층을 한 번에 등록합니다. `rescan`은 데이터를 바꾸지 않으며 대상 `scope`를 반드시 지정해야 합니다. 민감 정보가 발견되면 종료 코드 1을 반환합니다. `rescan-files`는 이전에 가져오거나 내려받은 파일과 세션 파일을 검사합니다.
+`init`은 실제 프로젝트 표시 파일이 있는지 확인하고 선택한 기억 계층을 한 번에 등록합니다. `project_local`에서는 계층 디렉터리를 만들고, 프로젝트의 `.gitignore`에 memtomem 블록이 없으면 추가한 뒤, 0.7.17부터 Git에 해당 디렉터리가 무시 대상인지 확인합니다(`git check-ignore`). Git이 무시 대상이라고 답하지 않으면 등록하기 전에 멈추고 확인할 명령을 알려 줍니다. 패턴 없이 주석만 있는 경우, `!` 규칙, 이미 추적 중인 파일, `git`이 없는 경우, 20초 안에 응답이 없는 경우는 모두 무시 대상이 아닌 것으로 보며, 이미 만든 `.gitignore` 블록과 계층 디렉터리는 그대로 남습니다. 이 규칙 없이 예전에 등록한 프로젝트는 다음 실행에서 거부됩니다. `--dry-run`(0.7.16)은 프로젝트 루트, 계층 디렉터리, 설정 파일, 등록 여부, `.gitignore` 블록 상태, 첫 거부 사유를 보고하고 아무것도 쓰지 않습니다. Git에는 묻지 않으므로 실제 실행이 멈추는 경우에도 준비됨으로 보고할 수 있습니다. `--json`은 `--dry-run`과 함께만 사용할 수 있습니다. `rescan`은 데이터를 바꾸지 않으며 대상 `scope`를 반드시 지정해야 합니다. 민감 정보가 발견되면 종료 코드 1을 반환합니다. `rescan-files`는 이전에 가져오거나 내려받은 파일과 세션 파일을 검사합니다.
 
 ## Context Gateway
 
@@ -388,13 +413,13 @@ mm agent share <chunk-id> --target agent-runtime:reviewer
 MCP의 `mem_status`와 같은 점검을 터미널에서 실행합니다. 설치 직후 실행 파일, 설정, DB 연결, 임베딩 상태를 한 번에 확인할 때 사용합니다. `mm config show`보다 넓은 상태를 보여 주며 `mm watchdog status`처럼 이전 점검 기록을 다루지는 않습니다.
 
 ```bash
-mm status                            # 인덱싱 통계 + 설정 요약 (mem_status와 동일 출력)
+mm status                            # 인덱싱 통계 + 설정 요약 (설정 기준으로 만든 mem_status 보고서)
 mm status --json                     # 기계 판독용 — 스크립트 / `jq` 파이프라인
 ```
 
 이 명령은 v0.1.25에 추가됐고 `--json`과 `--format json`은 v0.3.4부터 지원합니다. MCP 클라이언트를 실행하지 않고도 DB가 열리는지, 기억이 몇 건 있는지 빠르게 확인할 수 있습니다.
 
-`search.tokenizer`가 `kiwipiepy`인데 `kiwipiepy` 패키지를 찾을 수 없거나 프로세스가 이미 `unicode61`로 대체한 경우, `mm status`와 `mem_status`는 `tokenizer_fallback` 경고를 표시합니다. 이 상태에서 색인한 행은 다른 방식으로 토큰화되므로 한국어 키워드 검색에서 누락될 수 있습니다. memtomem을 실행하는 모든 환경에 `korean` extra를 설치하고 서버를 다시 시작한 뒤 키워드 인덱스를 다시 만드세요. 원격 임베딩·리랭커·LLM 엔드포인트가 설정된 경우에는 자격증명을 제거한 활성 원격 엔드포인트 주소도 함께 표시합니다(0.7.6).
+`search.tokenizer`가 `kiwipiepy`인데 `kiwipiepy` 패키지를 찾을 수 없거나 프로세스가 이미 `unicode61`로 대체한 경우, `mm status`와 `mem_status`는 `tokenizer_fallback` 경고를 표시합니다. 이 상태에서 색인한 행은 다른 방식으로 토큰화되므로 한국어 키워드 검색에서 누락될 수 있습니다. memtomem을 실행하는 모든 환경에 `korean` extra를 설치하고 서버를 다시 시작한 뒤 키워드 인덱스를 다시 만드세요. 0.7.17부터는 실행 중인 서버의 백엔드가 아직 `search.tokenizer`와 다른 토크나이저를 쓰는 경우(설정 변경이 그 서버에 반영되지 않은 경우) `mem_status`가 대신 `tokenizer_switch_pending` 경고로 두 값을 함께 보여 주며, 현재 백엔드의 Kiwi 대체 상태도 이 경고 안에 포함합니다. 이때는 해당 서버에 설정을 다시 적용합니다. `mm status`는 설정을 기준으로 백엔드를 만들므로 이 경고를 표시하지 않습니다. 원격 임베딩·리랭커·LLM 엔드포인트가 설정된 경우에는 자격증명을 제거한 활성 원격 엔드포인트 주소도 함께 표시합니다(0.7.6).
 
 ### `mm sync-doctor`
 
@@ -428,6 +453,8 @@ mm memory doctor --fix --apply       # 실제로 끊어진 링크 제거
 `--fix`는 대상 파일이 사라진 인덱스 포인터만 제거합니다. `--apply`가 없으면 변경 내용을 보여 주기만 합니다. error 등급 문제가 있으면 종료 코드 1을 반환하므로 CI에서도 사용할 수 있습니다. 보류된 자료 출처는 warning 등급인 `held_source`로 보고되므로, 이것만 발견되면 종료 코드는 0입니다. `indexing.retain_missing_dirs`가 검색 가능하게 유지하는 사라진 출처는 info 등급인 `archived_source`로 보고됩니다.
 
 `dangling_wikilink`는 참고 정보입니다. 앞으로 만들 문서를 미리 가리키거나 이전 이름이 남은 경우일 수 있으므로 검사 실패로 처리하지 않으며 `--fix`로도 제거하지 않습니다.
+
+0.7.15부터는 frontmatter도 검사합니다. `frontmatter_invalid`(경고, 종료 코드 0)는 맨 앞 frontmatter 블록이 올바른 YAML이 아니거나 최상위가 매핑이 아닌 Markdown 파일을 표시합니다. memtomem은 frontmatter를 줄 단위로 읽으므로 이런 파일도 색인되지만, 같은 파일을 YAML로 읽으면 키를 하나도 얻지 못합니다. `frontmatter_truncated`(참고 정보)는 최상위 `name`이나 `description` 바로 뒤에 `#` 주석이 붙어 YAML로 읽으면 값이 잘릴 수 있는 경우를 표시하며, 값을 따옴표로 감싸면 해결됩니다.
 
 ### `mm quality`
 
@@ -468,7 +495,7 @@ mm schedule run-now <sched-id>       # 다음 예약 시각을 기다리지 않�
 mm schedule delete <sched-id>
 ```
 
-`--cron`에는 UTC 기준 5필드 표현식을 사용합니다. `--params`는 작업별 입력을 담은 JSON 객체이며, 0.7.9부터는 선택한 작업이 받지 않는 키(또는 인자를 받지 않는 작업에 전달한 키)를 등록 시점에 거부합니다. 예약 작업을 실제로 실행하려면 `scheduler.enabled`와 `health_watchdog.enabled`가 모두 켜져 있어야 합니다.
+`--cron`에는 UTC 기준 cron 표현식을 사용합니다. 표준 5필드에, 설치된 croniter가 지원하면 6번째 필드(초)와 그다음 7번째 필드(연도)를 덧붙일 수 있습니다. 0.7.14부터 `mm schedule add`와 `mem_schedule_register`는 해당 날짜가 존재하지 않는 5필드 표현식을 거부합니다(`invalid cron expression: '0 0 30 2 *' matches no date croniter can find: …`). 무작위 필드(`R`, `H`)가 있거나 6·7필드인 표현식은 이 확인을 하지 않으며, 이미 저장된 행은 바뀌지 않습니다. 판정은 설치된 croniter를 따릅니다. `--params`는 작업별 입력을 담은 JSON 객체이며, 0.7.9부터는 선택한 작업이 받지 않는 키(또는 인자를 받지 않는 작업에 전달한 키)를 등록 시점에 거부합니다. 예약 작업을 실제로 실행하려면 `scheduler.enabled`와 `health_watchdog.enabled`가 모두 켜져 있어야 합니다.
 
 `mm schedule list --json`은 각 예약 작업의 전체 기록을 반환합니다. `last_run_status`, `last_run_error`, `last_run_result` 외에 `state`(실행할 때마다 이어서 진행하는 작업, 즉 `dedup_scan`이 다음에 시작할 위치. 다른 작업은 `null`), `params_error`(저장된 `params`를 읽을 수 없는 이유. 읽을 수 있으면 `null`), `cron_error`(예약할 수 있으면 `null`. 아니면 디스패처가 이 작업을 예약할 수 없는 이유이며 `mm schedule list`는 이 작업을 `automatic runs blocked`로 표시합니다. 검사 결과를 판단하지 못하면 `unchecked: …`)를 포함합니다. cron 표현식 때문에 자동 실행이 막힌 작업도 `mm schedule run-now`로는 실행됩니다. 저장된 params를 읽을 수 없는 작업은 기본값으로 실행되지 않습니다. 디스패처나 `run-now`로 실행할 때마다 작업을 시작하기 전에 `invalid params: <reason>`과 함께 `error`로 기록됩니다. 0.7.11부터 `dedup_scan` 예약 작업은 저장소 전체를 순서대로 검사합니다. 각 실행은 마지막으로 완료된 실행이 검사한 범위의 다음 범위를 검사하고, 저장소 끝에 도달하면 처음부터 다시 시작합니다.
 
@@ -522,7 +549,7 @@ mm reset -y                          # 프롬프트 스킵
 
 ### `mm upgrade`
 
-실행 중인 `memtomem-server`를 중지한 뒤 `uv tool`로 다시 설치합니다. `uv tool install --reinstall memtomem`만 실행하면 설치 파일은 바뀌지만 MCP 클라이언트가 이미 불러온 서버는 이전 버전으로 계속 동작할 수 있습니다. `mm upgrade`는 실행 중인 프로세스까지 정리합니다. 실행 중인 [공유 데몬](#shared-daemon)도 같은 방식으로 중지하므로 데몬에 연결된 모든 세션이 끝나며, 다음 세션이 새 버전으로 데몬을 시작합니다.
+실행 중인 `memtomem-server`를 중지한 뒤 `uv tool`로 다시 설치합니다. `uv tool install --reinstall memtomem`만 실행하면 설치 파일은 바뀌지만 MCP 클라이언트가 이미 불러온 서버는 이전 버전으로 계속 동작할 수 있습니다. `mm upgrade`는 실행 중인 프로세스까지 정리합니다. 0.7.17부터는 프로세스의 pid 파일에 기록된 시작 토큰을 OS가 여전히 같은 값으로 보고할 때만 그 프로세스에 신호를 보냅니다. 이전 memtomem이 시작한 서버, 데몬, `mm web`에는 토큰이 없으므로 계획 단계에서 거부하고 해당 프로세스를 알려 줍니다(`it would not be signalled`). 이런 프로세스는 CLI를 교체하기 전에 중지하거나, 교체한 뒤라면 OS 도구로 중지하거나 한 번 재시작합니다. 실행 중인 [공유 데몬](#shared-daemon)도 같은 방식으로 중지하므로 데몬에 연결된 모든 세션이 끝나며, 다음 세션이 새 버전으로 데몬을 시작합니다.
 
 ```bash
 mm upgrade                           # 최신 버전으로 재설치 (extras 자동 감지)
@@ -549,7 +576,10 @@ mm upgrade --dry-run                 # 계획만 출력, 실제 변경 없음
 - **0.7.10 이전에서 업그레이드한 경우:** `mem_export`는 파일 이름만 받아 `~/.memtomem/exports/`에 씁니다([자주 쓰는 액션](/ko/ltm/mcp-tools/#자주-쓰는-액션) 참고). 경로를 넘기는 클라이언트, 프롬프트, 워크플로는 `Export refused: output_file must be a file name, not a path` 오류를 받습니다. `mem_config`로는 더 이상 `session_trace.*`를 변경할 수 없으므로 `mm config set`이나 Web UI를 사용하세요. `mm context`, `mm mem init`, Web UI의 동기화는 심볼릭 링크나 정션인 프로젝트 항목을 거부합니다([Context Gateway](/ko/ltm/context-gateway/) 참고). 쓰기 차단 규칙이 6개 늘었고 제목, 태그, JSON 이스케이프된 텍스트도 검사하므로, 이전에 통과하던 쓰기·색인·동기화가 거부될 수 있습니다. 이미 저장된 내용은 다시 검사하지 않으므로, 계층마다 한 번씩 저장된 기억 청크는 `mm mem rescan --scope <tier>`로, Context Gateway 아티팩트는 `mm context rescan --scope <tier>`로 점검하세요(각 명령은 담당 저장소만 검사). memtomem은 이제 `opentelemetry-api>=1.45.2`를 요구하므로, OpenTelemetry를 더 낮은 버전으로 고정한 환경(API를 정확히 1.45.1로 요구하는 `opentelemetry-sdk==1.45.1` 포함)은 그 고정을 바꾸기 전까지 의존성을 해석하지 못합니다. 특정 릴리스를 고정한 MCP 항목(`memtomem[...]==<version>`)은 고정 버전을 바꾸기 전까지 그 릴리스를 계속 실행하며, 플러그인이나 `mm` CLI를 업데이트해도 바뀌지 않습니다.
 - **0.7.11 이전에서 업그레이드한 경우:** 기존 `dedup_scan` 예약 작업은 저장소 전체를 순서대로 검사하기 시작합니다([`mm schedule`](#mm-schedule-add--list--run-now--delete) 참고). 0.7.11 이상의 프로세스가 저장소를 처음 열면 `schedules` 테이블에 `job_state` 열을 추가하며, 이전 버전의 memtomem도 이 데이터베이스를 계속 사용할 수 있습니다. polling watcher(macOS 기본값)에서는 memtomem 밖에서 수정한 내용이 쓰기 후 약 5~6초가 아니라 약 10~15초 뒤에 색인에 반영됩니다. 이전 간격을 유지하려면 `indexing.watcher_poll_interval_ms`를 `1000`으로 설정하고 서버를 다시 시작합니다. 설치된 패키지의 `memtomem/server/` 디렉터리 안에 둔 `.env`는 더 이상 읽지 않으므로 `memtomem/`이나 그 상위 디렉터리로 옮깁니다.
 - **0.7.13 이전에서 업그레이드한 경우:** `uvx`로 extra를 지정한 요구 사항(`memtomem[all]==…`, `memtomem[onnx]==…`)을 실행하면서 Python을 지정하지 않은 MCP 항목은, uv가 3.12보다 오래된 Python을 선택하면 서버가 시작되기 전에 멈출 수 있습니다(`No solution found`). 고정 버전을 바꿀 때 `uvx` 바로 뒤에 `--python 3.12`도 추가합니다. JSON이나 TOML의 `args` 배열에서는 `"--python", "3.12"`를 맨 앞에, OpenCode의 `command` 배열에서는 `"uvx"` 바로 뒤에 둡니다. uv가 Python을 내려받지 않도록 설정되어 있으면 이런 항목에는 컴퓨터에 설치된 Python 3.12가 필요합니다. 수동 등록을 함께 사용하는 Claude 플러그인 사용자는, 플러그인이 이제 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`로 서버를 실행하므로 `mm doctor --claude-mcp`를 실행한 뒤 수동 항목을 플러그인과 맞추거나 제거합니다([Claude Code](/ko/guides/connect-ai-client/#claude-code) 참고).
-- **0.7.15 이전에서 업그레이드한 경우:** `update` 워크플로의 이름이 별칭 없이 `harvest`로 바뀌었습니다. `/memtomem:harvest`(Claude Code), `$memtomem-harvest`(Codex CLI), `/memtomem-harvest`(OpenCode, Cursor), `memtomem-harvest` 스킬(Kimi Code, Antigravity CLI)로 실행합니다. 직접 복사한 스킬 묶음은 삭제하기 전까지 이전 `memtomem-update` 폴더가 새 폴더 옆에 남습니다. 예를 들어 `~/.kimi-code/skills/memtomem-update/`나 Cursor·Antigravity CLI용으로 프로젝트에 복사한 사본이 그렇습니다. 이미 저장한 항목은 그대로 찾을 수 있습니다. `memory-update-item` 태그, `update-item:` 키, `mem_update_coverage` 도구는 이름이 바뀌지 않았습니다.
+- **0.7.14 이전에서 업그레이드한 경우:** Web UI의 OpenAPI 스키마 주소가 `/api/openapi.json`으로 바뀌었으며, 다른 `/api/*` 경로와 같은 Host·Origin 검사를 거칩니다. `/openapi.json`은 이제 404를 반환하므로 이 주소를 읽던 클라이언트 생성기나 스크립트를 수정합니다. `/api/docs`는 그대로입니다.
+- **0.7.15 이전에서 업그레이드한 경우:** `update` 워크플로의 이름이 별칭 없이 `harvest`로 바뀌었습니다. `/memtomem:harvest`(Claude Code), `$memtomem-harvest`(Codex CLI), `/memtomem-harvest`(OpenCode, Cursor), `memtomem-harvest` 스킬(Kimi Code, Antigravity CLI)로 실행합니다. 직접 복사한 스킬 묶음은 삭제하기 전까지 이전 `memtomem-update` 폴더가 새 폴더 옆에 남습니다. 예를 들어 `~/.kimi-code/skills/memtomem-update/`나 Cursor·Antigravity CLI용으로 프로젝트에 복사한 사본이 그렇습니다. 이미 저장한 항목은 그대로 찾을 수 있습니다. `memory-update-item` 태그, `update-item:` 키, `mem_update_coverage` 도구는 이름이 바뀌지 않았습니다. 또한 쓰기와 `namespace.default_namespace`는 NUL 문자가 들어간 네임스페이스를 거부하며, 대상에 NUL 문자가 들어간 저장된 정책은 실행되지 않습니다. 기존 행은 변환하지 않습니다.
+- **0.7.16 이전에서 업그레이드한 경우:** MCP `mem_add`·`mem_batch_add`의 `file=`는 해석된 경로와 표기가 같은 경로만 받습니다. 경로 중간의 심볼릭 링크, 정션, `..`이나 macOS `/tmp`·심볼릭 링크로 된 홈 디렉터리 같은 별칭은 거부하므로 대상 디렉터리를 직접 적습니다. `mm add --file`은 자체 경로 검사를 그대로 사용합니다.
+- **0.7.17 이전에서 업그레이드한 경우:** 업그레이드하기 전에 memtomem 서버, 공유 데몬, `mm web`을 모두 중지합니다. 0.7.17의 `mm upgrade`, `mm daemon stop`, `mm web stop`은 pid 파일에 기록된 시작 토큰을 OS가 여전히 보고할 때만 신호를 보내는데, 0.7.16 이하에서 시작한 프로세스는 토큰을 기록하지 않았으므로 신호를 보내지 않고 거부합니다. 이미 CLI를 교체했다면 OS 도구로 중지하거나 한 번 재시작해 토큰을 기록하게 합니다.
 
 0.6.5부터 데이터베이스 스키마 버전은 3입니다. 새 버전이 DB를 처음 열 때 변환하며, 이후 이전 버전 실행 파일은 데이터를 변경하지 않고 `This database has schema version 3, but this memtomem binary only supports up to 2` 오류와 종료 코드 1로 중단됩니다. 이전 `memtomem==` 버전을 고정한 MCP 항목처럼 서버를 직접 실행하는 클라이언트도 함께 업그레이드해야 합니다.
 
@@ -558,14 +588,14 @@ mm upgrade --dry-run                 # 계획만 출력, 실제 변경 없음
 실행 파일과 별도로 `~/.memtomem/`의 설정, DB, 설정 조각, 백업, 업로드를 정리합니다. `uv tool uninstall memtomem` 같은 패키지 관리자 명령은 실행 파일만 제거하므로 이전 데이터가 남을 수 있습니다. `mm uninstall`은 v0.1.23부터 이 데이터까지 정리합니다.
 
 ```bash
-mm uninstall                  # 대화형, 전체 삭제
+mm uninstall                  # 대화형, ~/.memtomem 상태 삭제(컬렉션 자격 증명 제외)
 mm uninstall -y               # 확인 프롬프트 스킵
 mm uninstall --keep-config    # config.json + config.d/* + 백업 보존
 mm uninstall --keep-data      # SQLite DB + ~/.memtomem/memories/ 보존
 mm uninstall --force          # 제한된 POSIX 휴리스틱만 우회(살아 있는 프로세스는 먼저 종료 필요)
 ```
 
-기본 경로 밖에 지정한 `storage.sqlite_path`도 삭제 대상 목록에 포함합니다. WAL 손상을 막기 위해 MCP 서버나 [공유 데몬](#shared-daemon)이 실행 중이면 작업을 거부합니다. 먼저 종료하세요. 데몬은 `mm daemon stop NAME`으로 중지하며, `--force`로도 이 거부를 우회할 수 없습니다. 상태를 삭제할 때는 종료된 데몬의 로그와 남아 있는 세션 항목도 함께 제거합니다. `--force`는 살아 있는 인스턴스 레지스트리, 수명주기 잠금, 신뢰할 수 없는 레지스트리나 Windows의 열린 DB를 우회하지 못합니다. `~/.claude.json`, `~/.codex/config.toml` 같은 외부 편집기의 MCP 설정은 경로만 알려 주고 수정하지 않습니다. Antigravity의 경우 CLI의 `~/.gemini/config/mcp_config.json`, 이전 경로인 `~/.gemini/antigravity-cli/mcp_config.json`, IDE의 `~/.gemini/antigravity/mcp_config.json`, VS Code 기반 연동의 `~/Library/Application Support/Antigravity/User/mcp.json`을 확인합니다. 마지막에는 설치 방식에 맞는 실행 파일 제거 명령(예: `uv tool uninstall memtomem`, `pip uninstall memtomem`)을 출력합니다.
+기본 경로 밖에 지정한 `storage.sqlite_path`도 삭제 대상 목록에 포함합니다. [실시간 검색 컬렉션](#mm-collection)의 자격 증명은 OS 자격 증명 저장소에 있어 삭제되지 않으므로, 먼저 연결마다 `mm collection disconnect <name>`을 실행하고 제공자 설정에서 권한을 철회합니다. WAL 손상을 막기 위해 MCP 서버나 [공유 데몬](#shared-daemon)이 실행 중이면 작업을 거부합니다. 먼저 종료하세요. 데몬은 `mm daemon stop NAME`으로 중지하며, `--force`로도 이 거부를 우회할 수 없습니다. 상태를 삭제할 때는 종료된 데몬의 로그와 남아 있는 세션 항목도 함께 제거합니다. `--force`는 살아 있는 인스턴스 레지스트리, 수명주기 잠금, 신뢰할 수 없는 레지스트리나 Windows의 열린 DB를 우회하지 못합니다. `~/.claude.json`, `~/.codex/config.toml` 같은 외부 편집기의 MCP 설정은 경로만 알려 주고 수정하지 않습니다. Antigravity의 경우 CLI의 `~/.gemini/config/mcp_config.json`, 이전 경로인 `~/.gemini/antigravity-cli/mcp_config.json`, IDE의 `~/.gemini/antigravity/mcp_config.json`, VS Code 기반 연동의 `~/Library/Application Support/Antigravity/User/mcp.json`을 확인합니다. 마지막에는 설치 방식에 맞는 실행 파일 제거 명령(예: `uv tool uninstall memtomem`, `pip uninstall memtomem`)을 출력합니다.
 
 > 전체 시작 과정은 [빠른 시작](/ko/guides/quickstart/)을 참고하세요.
 
