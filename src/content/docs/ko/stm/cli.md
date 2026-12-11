@@ -263,7 +263,7 @@ mms surfacing filesystem on          # 다시 활성화
 }
 ```
 
-`mms hook install --host claude --apply`는 `--host claude`와 데몬·제한 시간·검색어 원문 저장 플래그를 명시한 같은 역할의 처리기를 Claude Code의 사용자 설정(`$CLAUDE_CONFIG_DIR/settings.json`, 없으면 `~/.claude/settings.json`)에 작성하며, 프로젝트 설정이나 로컬 설정에는 작성하지 않습니다. install과 uninstall은 install이 작성한 처리기만 관리합니다. 즉 `hooks.PostToolUse[i].hooks[j]`에 있고 `args` 키가 없으며 `shell`이 없거나 `"bash"`인 `command` 처리기 중 명령 줄이 정확히 `memtomem-stm hook --host claude`(단독 또는 `uv run --directory <absolute dir>`(절대 경로) 뒤)이고, 그 뒤에 아무것도 없거나 install이 쓰는 순서대로 설정 단어가 붙은 것입니다. install은 이 처리기를 그 자리에서 갱신하며 데몬, 제한 시간, 검색어 원문 저장 설정을 유지합니다. 환경 변수 접두어나 install이 소유하지 않은 처리기에서는 설정을 읽지 않습니다. install이 소유한 처리기가 더 있으면 갱신하는 처리기 하나로 합치는데, install이 가져올 설정이 서로 다르면 거부합니다. 이때 `--apply` 여부와 관계없이 0이 아닌 종료 코드를 반환하고 설정을 그대로 두며, 오류에는 처리기 위치와 다른 설정의 이름만 표시하고 값은 표시하지 않습니다. `--daemon` / `--no-daemon`과 `--surfacing-timeout`은 해당 설정의 차이를 해소하고, `--inherit-runtime-env`는 설정 단어 없는 처리기 하나로 합칩니다. 그 밖의 경우에는 하나만 남기고 직접 삭제합니다. `mms hook --host claude`나 `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook`처럼 STM 훅과 비슷하기만 한 처리기는 두 명령 모두 그대로 두고, 명령 내용 없이 위치만 출력합니다. install은 그 옆에 자신의 처리기를 추가하므로, 이전 처리기를 남길 필요가 없으면 직접 삭제합니다. install은 훅이 유지할 수 없는 제한 시간(`inf`, `nan`, 또는 기록된 형태를 다시 읽으면 무한대가 되는 값)을 쓰지 않고 거부하며, 이는 `--surfacing-timeout`으로 준 값이든 STM 설정에서 정해진 값이든 마찬가지입니다. install이 쓰지 않는 제한 시간은 검사하지 않습니다. `--surfacing-timeout`은 설정된 관련 기억 검색 제한 시간을 대체하고, `--inherit-runtime-env`는 제한 시간을 쓰지 않습니다. 클라이언트별 정확한 판별 규칙은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#install--uninstall--per-host-registration)를 참고하세요. 기존 등록에 `--host claude`를 추가하려면 직접 수정합니다.
+`mms hook install --host claude --apply`는 `--host claude`와 데몬·제한 시간·검색어 원문 저장 플래그를 명시한 같은 역할의 처리기를 Claude Code의 사용자 설정(`$CLAUDE_CONFIG_DIR/settings.json`, 없으면 `~/.claude/settings.json`)에 작성하며, 프로젝트 설정이나 로컬 설정에는 작성하지 않습니다. install과 uninstall은 install이 작성한 처리기만 관리합니다. 즉 `hooks.PostToolUse[i].hooks[j]`에 있고 `args` 키가 없으며 `shell`이 없거나 `"bash"`인 `command` 처리기 중 명령 줄이 정확히 `memtomem-stm hook --host claude`(단독 또는 `uv run --directory <absolute dir>`(절대 경로) 뒤)이고, 그 뒤에 아무것도 없거나 install이 쓰는 순서대로 설정 단어가 붙은 것입니다. install은 이 처리기를 그 자리에서 갱신하며 데몬, 제한 시간, 검색어 원문 저장 설정을 유지합니다. 환경 변수 접두어나 install이 소유하지 않은 처리기에서는 설정을 읽지 않습니다. install이 소유한 처리기가 더 있으면 갱신하는 처리기 하나로 합치는데, install이 가져올 설정이 서로 다르면 거부합니다. 이때 `--apply` 여부와 관계없이 0이 아닌 종료 코드를 반환하고 설정을 그대로 두며, 오류에는 처리기 위치와 다른 설정의 이름만 표시하고 값은 표시하지 않습니다. `--daemon` / `--no-daemon`과 `--surfacing-timeout`은 해당 설정의 차이를 해소하고, `--inherit-runtime-env`는 설정 단어 없는 처리기 하나로 합칩니다. 그 밖의 경우에는 하나만 남기고 직접 삭제합니다. `mms hook --host claude`나 `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook`처럼 STM 훅과 비슷하기만 한 처리기는 두 명령 모두 그대로 두고, 명령 내용 없이 위치만 출력합니다. install은 그 옆에 자신의 처리기를 추가하므로, 이전 처리기를 남길 필요가 없으면 직접 삭제합니다. install은 `inf`나 `nan`처럼 훅이 유지할 수 없는 제한 시간을 거부합니다. 클라이언트별 정확한 판별 규칙은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#install--uninstall--per-host-registration)를 참고하세요. 기존 등록에 `--host claude`를 추가하려면 직접 수정합니다.
 
 훅은 항상 종료 코드 0으로 끝납니다. 관련 기억 검색, 데몬, 압축 중 어느 단계에서 문제가 생겨도 클라이언트 도구의 원래 출력은 바꾸지 않고 그대로 전달합니다.
 
@@ -359,7 +359,7 @@ mms config validate --config ./stm_proxy.json --json
 
 ### `mms stats`
 
-저장소를 새로 만들거나 이전하지 않고, 디스크에 기록된 압축·관련 기억 제시 통계를 읽습니다. 집계 대상은 전체 기간이 아니라 아직 보존된 행입니다. 압축 행은 소스(`mcp`, `hook`)별로 `proxy.metrics.max_history`개를 기준으로 정리되는데, 정리하는 프로세스의 값으로 일정량씩 삭제하므로 한 소스가 이 설정의 값을 넘을 수 있습니다. progressive 읽기와 관련 기억 제시 행은 각 보존 기간이 지나면 삭제됩니다. `mms hook`은 `metrics.db_path`와 `metrics.max_history`를 프록시 설정 파일이 아닌 자신의 환경에서만 읽습니다. 따라서 hook 행의 위치를 옮기려면 훅의 환경에도 `MEMTOMEM_STM_PROXY__METRICS__DB_PATH`를 설정해야 하며, 그렇지 않으면 `--source hook`은 훅이 쓰지 않는 파일을 읽습니다.
+저장소를 새로 만들거나 이전하지 않고, 디스크에 기록된 압축·관련 기억 제시 통계를 읽습니다. 압축, progressive 전달, 관련 기억 제시 통계의 집계 대상은 전체 기간이 아니라 아직 보존된 행입니다(예외인 캐시 블록은 아래 참고). 압축 행은 소스(`mcp`, `hook`)별로 `proxy.metrics.max_history`개를 기준으로 정리되는데, 정리하는 프로세스의 값으로 일정량씩 삭제하므로 한 소스가 이 설정의 값을 넘을 수 있습니다. progressive 읽기와 관련 기억 제시 행은 각 보존 기간이 지나면 삭제됩니다. `mms hook`은 `metrics.db_path`와 `metrics.max_history`를 프록시 설정 파일이 아닌 자신의 환경에서만 읽습니다. 따라서 hook 행의 위치를 옮기려면 훅의 환경에도 `MEMTOMEM_STM_PROXY__METRICS__DB_PATH`를 설정해야 하며, 그렇지 않으면 `--source hook`은 훅이 쓰지 않는 파일을 읽습니다.
 
 ```bash
 mms stats [--config PATH] [--tool TOOL] [--source mcp|hook] [--all-time | --week] [--json]
@@ -525,7 +525,7 @@ mms gateway explain server::tool [--config PATH] [--json]
 
 `mode`는 기본적으로 변경 계획만 보여 줍니다. `--apply`를 지정하면 번들 정책을 켜고 Toolgraph 조회 프로필과 STM 노출 정책을 한 번에 맞춥니다. `explain`은 번들에 기록된 특정 판단의 이유를 보여 줍니다.
 
-`status`와 `explain`은 서버가 시작할 때와 같은 방식으로, 즉 파일 위에 `MEMTOMEM_STM_*` 환경 변수를 적용해 설정을 읽으며, `--json` 문서에는 환경 변수가 지정한 게이트웨이 필드(`env_overrides`)를 표시합니다. `mode`는 표시하거나 기록할 필드를 환경 변수가 덮어쓰면 stderr에 경고하고, `--apply` 뒤에는 서버가 번들을 쓰지 못하게 되는 번들 경로와 프로필 문제를 경고합니다. 이때 `strict`에서는 프록시가 켜진 서버가 시작을 거부합니다. 결과별 조건은 업스트림 [게이트웨이 CLI 레퍼런스](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/reference/cli-gateway.md)를 참고하세요.
+`status`와 `explain`은 서버가 시작할 때처럼 파일 위에 `MEMTOMEM_STM_*` 환경 변수를 적용하지만, 스키마 검증에 실패한 파일은 `config_invalid`로 보고합니다(서버는 이때도 환경 변수와 기본값으로 시작할 수 있습니다). `--json` 문서에는 환경 변수가 지정한 게이트웨이 필드(`env_overrides`)를 표시합니다. `mode`는 표시하거나 기록할 필드를 환경 변수가 덮어쓰면 stderr에 경고하고, `--apply` 뒤에는 서버가 번들을 쓰지 못하게 되는 번들 경로와 프로필 문제를 경고합니다. 이때 `strict`에서는 프록시가 켜진 서버가 시작을 거부합니다. 결과별 조건은 업스트림 [게이트웨이 CLI 레퍼런스](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/reference/cli-gateway.md)를 참고하세요.
 
 ### `mms host`
 

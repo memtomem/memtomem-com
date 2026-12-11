@@ -356,7 +356,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_STM_HOOK__USE_DAEMON` | `mms hook`의 관련 기억 검색을 매번 새 프로세스에서 처리하지 않고 상주하는 로컬 데몬으로 처리 | `true` |
+| `MEMTOMEM_STM_HOOK__USE_DAEMON` | `mms hook`의 관련 기억 검색을 매번 새 프로세스에서 처리하지 않고 상주하는 로컬 데몬으로 처리. 훅 명령에 명시된 `--use-daemon`이나 `--no-daemon`(`mms hook install`이 기록)이 우선 | `true` |
 | `MEMTOMEM_STM_HOOK__DAEMON_TIMEOUT_SECONDS` | 훅과 데몬 사이 왕복 제한 시간 | `2.5` |
 | `MEMTOMEM_STM_HOOK__FALLBACK` | 데몬을 사용할 수 없을 때의 동작: `skip`(건너뜀) 또는 `cold`(현재 프로세스에서 처리). 데몬이 `busy`나 `expired`로 응답하면 이 값과 관계없이 건너뜀 | `"skip"` |
 | `MEMTOMEM_STM_HOOK__AUTO_SPAWN` | 조건을 충족하는 첫 훅 호출에서 응답을 기다리지 않고 데몬 시작 | `true` |

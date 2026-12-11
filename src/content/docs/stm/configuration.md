@@ -332,7 +332,7 @@ Surfacing applies only to calls routed through STM or supported host hooks. It i
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_STM_HOOK__USE_DAEMON` | Route `mms hook` surfacing through a resident local daemon instead of a fresh in-process path each call | `true` |
+| `MEMTOMEM_STM_HOOK__USE_DAEMON` | Route `mms hook` surfacing through a resident local daemon instead of a fresh in-process path each call. An explicit `--use-daemon` or `--no-daemon` on the hook command, which `mms hook install` writes, takes precedence | `true` |
 | `MEMTOMEM_STM_HOOK__DAEMON_TIMEOUT_SECONDS` | Hook-to-daemon round-trip timeout | `2.5` |
 | `MEMTOMEM_STM_HOOK__FALLBACK` | Behavior when daemon is unavailable: `skip` (skip surfacing) or `cold` (handle via the in-process path). A `busy` or `expired` daemon reply skips surfacing either way | `"skip"` |
 | `MEMTOMEM_STM_HOOK__AUTO_SPAWN` | Start a daemon asynchronously on the first eligible hook call (does not wait for it) | `true` |
