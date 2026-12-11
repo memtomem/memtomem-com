@@ -89,7 +89,7 @@ for (const file of ['src/content/docs/ltm/cli.md', 'src/content/docs/ko/ltm/cli.
     assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: CLI reference targets v0.7.13, not v${contract.core.version}`]);
   });
 }
-for (const suffix of ['rc1', '.post1']) {
+for (const suffix of ['rc1', '.post1', '_rc1']) {
   test(`rejects a suffixed release on the CLI target line (${suffix})`, () => {
     const file = 'src/content/docs/ltm/cli.md'; const d = { ...sources };
     d[file] = d[file].replace(`memtomem v${contract.core.version}`, `memtomem v${contract.core.version}${suffix}`);

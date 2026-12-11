@@ -14,9 +14,9 @@ memtomem is local-first: its default stores and search indexes live on your mach
 | Remote Ollama, OpenAI-compatible embedding/LLM, Cohere reranking | opt-in | Yes, to the configured endpoint |
 | Remote MCP/LTM, webhooks, Toolgraph, Langfuse | opt-in | Yes, according to that integration's configuration |
 | Live search collections (`mm collection`, `collection_search`; 0.7.16) | opt-in, per search | Yes: the query goes to Notion or Slack each time a search names that connected collection |
-| `mm search --translate en` (0.7.16) | opt-in, per search | Yes, when an LLM is configured: the query goes to that provider for translation |
+| `mm search --translate en` (0.7.16) | opt-in, per search | Yes, when the configured LLM endpoint is remote: the query goes to that endpoint for translation |
 
-Live search collections send your query only when a search names a connected collection: Notion (`mcp.notion.com`) searches your workspace, Slack (`slack.com/api`) searches public-channel messages. Connecting contacts the provider too: Notion's sign-in and one fixed check search (`memtomem connection check`), or Slack's token check. If Notion's workspace filter fails, a query can reach the sources connected to your workspace; memtomem blocks the connection afterwards on a best-effort basis (see [`mm collection`](/ltm/cli/#mm-collection)). Collection calls skip memtomem's own search history, caching and webhooks; the MCP client, shell and any proxy keep their own histories. `mm uninstall` does not remove the connection credentials.
+Live search collections send your query only when a search names a connected collection: Notion (`mcp.notion.com`) searches your workspace, Slack (`slack.com/api`) searches public-channel messages. Connecting contacts the provider too: Notion's sign-in and one fixed check search (`memtomem connection check`), or Slack's token check. If Notion's workspace filter fails, a query can reach the sources connected to your workspace; when memtomem detects that from Notion's answer, it blocks the connection on a best-effort basis (see [`mm collection`](/ltm/cli/#mm-collection)). Collection calls skip memtomem's own search history, caching and webhooks; the MCP client, shell and any proxy keep their own histories. `mm uninstall` does not remove the connection credentials.
 
 ### Model Downloads
 
