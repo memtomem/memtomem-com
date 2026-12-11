@@ -112,7 +112,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 ```
 
 - memtomem에 로컬 stdio로 연결해야 합니다. 직접 연결하거나 같은 사용자의 공유 데몬을 거칠 수 있으며, HTTP·SSE 전송은 거부합니다.
-- 먼저 `mm collection connect`로 제공자를 연결하고, MCP 서버가 실행되는 환경에 `collections` extra를 설치합니다.
+- 먼저 `mm collection connect`로 제공자를 연결합니다. macOS와 Linux에서는 MCP 서버가 실행되는 환경에 `collections` extra도 설치합니다.
 - 검색할 때마다 검색어가 Notion이나 Slack으로 전송되며, 최대 10개의 결과를 JSON으로 반환합니다. Notion 검색 범위 규칙과 오류 코드는 [`mm collection`](/ko/ltm/cli/#mm-collection)을 참고하세요.
 
 <a id="duplicate-warning"></a>
@@ -131,7 +131,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 mem_do(action="dedup_scan", params={"after": "<chunk-id>"})
 ```
 
-한 검사 범위에 `limit`(기본값 50, 최대 500)보다 많은 쌍이 있으면 마지막 줄에 잘린 개수가 표시됩니다. 잘린 쌍을 보려면 같은 위치에서 `limit`를 높여 다시 검사합니다. 한 범위에 500쌍보다 많으면 한 번의 호출로 모두 볼 수 없습니다. 0.7.14부터는 이때 마지막 줄에 `offset`이 표시되므로(`to see the next ones, scan again from the same position with offset=500`), 같은 `after`와 그 `offset`을 함께 넘겨 다음 페이지를 확인하고, `offset=N is past the last pair`가 표시될 때까지 반복합니다. 페이지는 매번 같은 목록이 나올 때만 이어집니다. 완전히 같은 사본은 안정적이지만, 벡터 기준선 근처의 유사 쌍은 순서가 보장되지 않습니다. 또한 나누어 검사하는 것은 저장소 전체를 한 번에 검사하는 것과 같지 않습니다. 내용 해시가 같은 정확한 중복은 한 검사 범위 안에서만 짝을 지으므로, 서로 다른 범위에 있는 중복은 유사 중복 검색으로만 찾을 수 있으며 키워드 전용 저장소는 이 검색을 실행하지 않습니다. 확인한 쌍은 다음 두 방법 중 하나로 처리합니다.
+한 검사 범위에 `limit`(기본값 50, 최대 500)보다 많은 쌍이 있으면 마지막 줄에 잘린 개수가 표시됩니다. 잘린 쌍을 보려면 같은 위치에서 `limit`를 높여 다시 검사합니다. 한 범위에 500쌍보다 많으면 한 번의 호출로 모두 볼 수 없습니다. 0.7.14부터는 이때 마지막 줄에 `offset`이 표시되므로(`to see the next ones, scan again from the same position with offset=500`), 같은 `after`와 그 `offset`을 함께 넘겨 다음 페이지를 확인하고, 마지막 줄에 다음 `offset`이 표시되지 않으면 멈춥니다(끝을 넘는 `offset`을 넘기면 `offset=N is past the last pair`가 표시됩니다). 페이지는 매번 같은 목록이 나올 때만 이어집니다. 완전히 같은 사본은 안정적이지만, 벡터 기준선 근처의 유사 쌍은 순서가 보장되지 않습니다. 또한 나누어 검사하는 것은 저장소 전체를 한 번에 검사하는 것과 같지 않습니다. 내용 해시가 같은 정확한 중복은 한 검사 범위 안에서만 짝을 지으므로, 서로 다른 범위에 있는 중복은 유사 중복 검색으로만 찾을 수 있으며 키워드 전용 저장소는 이 검색을 실행하지 않습니다. 확인한 쌍은 다음 두 방법 중 하나로 처리합니다.
 
 ```text
 mem_do(action="dedup_merge", params={"keep_id": "<chunk-id>", "delete_ids": ["<chunk-id>"], "dry_run": false})

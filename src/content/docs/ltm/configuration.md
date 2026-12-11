@@ -44,7 +44,7 @@ This public reference tracks the complete `memtomem` 0.7.17 configuration surfac
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_INDEXING__MEMORY_DIRS` | Directories reactively re-indexed by the long-running `memtomem-server` file watcher (JSON list). Pre-existing files are not auto-scanned — seed them once with `mm index <dir>`, then the watcher picks up further edits. Populated by `mm init` when you opt in to AI agent memory enrollment. | `["~/.memtomem/memories"]` |
+| `MEMTOMEM_INDEXING__MEMORY_DIRS` | Directories reactively re-indexed by the long-running `memtomem-server` file watcher (JSON list). Files already in a root present at startup are not auto-scanned unless `MEMTOMEM_INDEXING__STARTUP_BACKFILL` is on — seed them once with `mm index <dir>`, then the watcher picks up further edits. A root that appears or is recreated later is watched and scanned (0.7.16). Populated by `mm init` when you opt in to AI agent memory enrollment. | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | Project-tier memory roots under `.memtomem/memories` or `.memtomem/memories.local` | `[]` |
 | `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | Roots memtomem indexes and searches but never rewrites. Must be disjoint from the writable roots. | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | Directories whose files other tools delete on their own (Claude Code plans, Codex memories), where the indexed chunks are the only copy left. A missing source under one of these that is also under an index root stays searchable instead of being held, and is not offered for purge. Not an index root itself, and a source held for another reason (`redaction_blocked`, `scan_unavailable`) stays held. (JSON list, APPEND merge) | `[]` |
@@ -64,7 +64,7 @@ This public reference tracks the complete `memtomem` 0.7.17 configuration surfac
 | `MEMTOMEM_INDEXING__ENRICH_CHUNK_CONTEXT` | Add cached LLM descriptions to the chunk context. Requires hard-budget mode. | `false` |
 | `MEMTOMEM_INDEXING__STRUCTURED_CHUNK_MODE` | JSON/YAML/TOML chunking mode: `original` or `recursive` | `"original"` |
 | `MEMTOMEM_INDEXING__PARAGRAPH_SPLIT_THRESHOLD` | Split long prose into paragraphs above this token count | `800` |
-| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | On server start, run a one-shot scan over `memory_dirs` to catch files added while the server was down | `false` |
+| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | When the watcher starts (MCP server or Web UI), run a one-shot scan over the `memory_dirs` present then, to catch files added while it was down | `false` |
 | `MEMTOMEM_INDEXING__WATCHER_BACKEND` | Watch backend: `auto` polls on macOS and uses native events elsewhere; `native` or `polling` override it | `"auto"` |
 | `MEMTOMEM_INDEXING__WATCHER_POLL_INTERVAL_MS` | How often the polling backend rescans the watched directories, 100–60000 ms; the native backend ignores it. A shorter interval picks an edit up sooner and costs more CPU while idle, in every server process that watches. A change undone between two scans is not seen. Restart the server to apply a change | `10000` |
 | `MEMTOMEM_INDEXING__WATCHER_DEBOUNCE_MS` | Quiet period before automatic re-indexing, 1–30000 ms | `5000` |

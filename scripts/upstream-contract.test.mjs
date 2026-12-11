@@ -83,4 +83,15 @@ for (const [text, flagged] of [
 ['Name one operation (0.7.13).', []],
 ['mm --version', []],
 ]) test(`stale pins in ${text}`, () => assert.deepEqual(stalePins(text, contract), flagged));
+for (const file of ['src/content/docs/ltm/cli.md', 'src/content/docs/ko/ltm/cli.md']) {
+  test(`rejects an old release on the CLI target line of ${file}`, () => {
+    const d = { ...sources }; d[file] = d[file].replace(`memtomem v${contract.core.version}`, 'memtomem v0.7.13');
+    assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: CLI reference targets v0.7.13, not v${contract.core.version}`]);
+  });
+}
+test('accepts dated prose naming a superseded release', () => {
+  const d = { ...sources }; const file = 'src/content/docs/ltm/project-workflows.md';
+  d[file] += '\nName one operation (0.7.13). From before 0.7.13: ran on memtomem 0.7.13.';
+  assert.deepEqual(validateUpstream(snapshot, contract, d), []);
+});
 test('rejects a stale pin in a Korean doc', () => { const d = { ...sources }; const ko = 'src/content/docs/ko/stm/cli.md'; d[ko] += '\nuv tool install memtomem-stm==0.6.8'; assert.deepEqual(validateUpstream(snapshot, contract, d), [ko + ': stale pin memtomem-stm==0.6.8']); });

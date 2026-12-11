@@ -79,6 +79,12 @@ export function validateUpstream(snapshot, contract, sources) {
       }
     }
   }
+  for (const locale of ['', 'ko/']) {
+    const file = `src/content/docs/${locale}ltm/cli.md`;
+    // The reference's target line names the current release; dated prose elsewhere may name older ones.
+    const target = /^> [^\n]*?memtomem v(\d+\.\d+\.\d+)/m.exec(sources[file] || '')?.[1];
+    if (target !== contract.core.version) errors.push(`${file}: CLI reference targets ${target ? 'v' + target : 'no release'}, not v${contract.core.version}`);
+  }
   same(contract.core.toolNames, snapshot.core.tools, 'Core tool membership mismatch');
   same(contract.core.tools.fullCurrent, snapshot.core.tools.length, 'Core tool count mismatch');
   same(contract.core.tools.actions, snapshot.core.registeredFunctions.length, 'Core action count mismatch');

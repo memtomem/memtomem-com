@@ -163,7 +163,7 @@ It has four modes:
 
 In `incremental` and `full` mode, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) twice: before its first save, to learn which of the commits it read an earlier run already reviewed, and after every save of the run has returned, to record those commits, even when it saved nothing. When no commit message was read in full, neither call is made and the run reviews session outcomes only.
 
-`backfill` needs the tool before it reads any commit message: it checks each 10-commit slice in turn and reads the messages of the unreviewed commits only in the first slice that has some. When no slice has an unreviewed commit, or none of them can be read, it says so and records nothing. Otherwise it records exactly the commits of that slice whose messages it read.
+`backfill` needs the tool before it reads any commit message: it checks each 10-commit slice in turn and, in a slice with unreviewed commits, reads their messages. It stops at the first slice where at least one message could be read; when none could, it moves on to the next slice. When no slice has an unreviewed commit, or none of them can be read, it says so and records nothing. Otherwise it records exactly the commits of that slice whose messages it read.
 
 In every recording mode, if any save failed, nothing is recorded and the next run reviews those commits again. A recording reply that names another project root or whose counts do not add up is reported as `coverage: unconfirmed`; the items saved still stand. A review record older than 90 days counts as unreviewed. `topic` mode never reads or records coverage.
 

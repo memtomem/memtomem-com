@@ -123,7 +123,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 ```
 
 - They need a local stdio connection to memtomem, direct or through the same user's shared daemon; an HTTP or SSE transport is refused.
-- Connect each provider with `mm collection connect` first, and install the `collections` extra in the environment the MCP server runs in.
+- Connect each provider with `mm collection connect` first. On macOS and Linux, also install the `collections` extra in the environment the MCP server runs in.
 - Each search sends the query to Notion or Slack and returns JSON with up to ten matches; see [`mm collection`](/ltm/cli/#mm-collection) for the Notion scope rule and error codes.
 
 ## Duplicate Warning
@@ -140,7 +140,7 @@ To clean up, list candidate pairs with `mem_do(action="dedup_scan")`. One call s
 mem_do(action="dedup_scan", params={"after": "<chunk-id>"})
 ```
 
-When one pool holds more pairs than `limit` (default 50, at most 500), the last line says how many were cut; scan the same position again with a higher `limit` to see them. Past 500 pairs in one pool, no single call lists them all; since 0.7.14 the last line then names an `offset` (`to see the next ones, scan again from the same position with offset=500`), so pass the same `after` with that `offset` for the next page, until a page reads `offset=N is past the last pair`. Pages line up only while each scan gives the same list: exact copies are stable, but the order of near pairs at the vector cut is not promised. A walk in steps is also not one scan of the whole store: exact copies (same content hash) are paired only within a pool, so copies in different pools are found only by the near-duplicate search, which a keyword-only store does not run. Then handle a pair you confirm in one of two ways:
+When one pool holds more pairs than `limit` (default 50, at most 500), the last line says how many were cut; scan the same position again with a higher `limit` to see them. Past 500 pairs in one pool, no single call lists them all; since 0.7.14 the last line then names an `offset` (`to see the next ones, scan again from the same position with offset=500`), so pass the same `after` with that `offset` for the next page, and stop when the last line names no next `offset` (an `offset` past the end reads `offset=N is past the last pair`). Pages line up only while each scan gives the same list: exact copies are stable, but the order of near pairs at the vector cut is not promised. A walk in steps is also not one scan of the whole store: exact copies (same content hash) are paired only within a pool, so copies in different pools are found only by the near-duplicate search, which a keyword-only store does not run. Then handle a pair you confirm in one of two ways:
 
 ```text
 mem_do(action="dedup_merge", params={"keep_id": "<chunk-id>", "delete_ids": ["<chunk-id>"], "dry_run": false})
