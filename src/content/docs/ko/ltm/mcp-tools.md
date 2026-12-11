@@ -30,7 +30,7 @@ MCP 클라이언트 설정의 `MEMTOMEM_TOOL_MODE`로 모드를 지정합니다.
 }
 ```
 
-등록된 도구를 모드와 별도로 개별 노출하려면 `MEMTOMEM_EXTRA_TOOLS`에 쉼표로 구분해 지정합니다(예: `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`). 서버를 실행하는 환경에 설정해야 하며, 서버는 시작할 때 이 값을 읽으므로 변경한 뒤에는 서버를 재시작합니다. 서버에 등록되지 않은 이름은 로그에 기록되고 무시됩니다. 플러그인에 포함된 서버와 `mm init --mcp`가 작성하는 모든 등록은 [`update` 워크플로](/ko/ltm/project-workflows/#review-coverage)를 위해 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`를 설정합니다. 이 워크플로를 실행하는 클라이언트에 직접 작성하는 등록에도 같은 값이 필요합니다.
+등록된 도구를 모드와 별도로 개별 노출하려면 `MEMTOMEM_EXTRA_TOOLS`에 쉼표로 구분해 지정합니다(예: `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`). 서버를 실행하는 환경에 설정해야 하며, 서버는 시작할 때 이 값을 읽으므로 변경한 뒤에는 서버를 재시작합니다. 서버에 등록되지 않은 이름은 로그에 기록되고 무시됩니다. 플러그인에 포함된 서버와 `mm init --mcp`가 작성하는 모든 등록은 [`harvest` 워크플로](/ko/ltm/project-workflows/#review-coverage)를 위해 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`를 설정합니다. 이 워크플로를 실행하는 클라이언트에 직접 작성하는 등록에도 같은 값이 필요합니다.
 
 ## Core 모드
 
@@ -137,7 +137,7 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 - 바인딩은 MCP 세션마다 한 번만 설정되며 변경할 수 없습니다. 독립 실행되는 stdio 서버는 세션 하나만 처리하므로, 다른 프로젝트에 바인딩하려면 서버를 다시 시작해야 합니다. [공유 데몬](/ko/ltm/cli/#shared-daemon)에서는 클라이언트 연결마다 별도의 세션과 바인딩을 가지므로, 데몬을 중지하지 않고 새 연결에서 다른 프로젝트에 바인딩할 수 있습니다. 서버의 작업 디렉터리가 이미 다른 등록된 프로젝트 안에 있으면 거부됩니다.
 - 나중에 계층 등록을 해제하면 읽기는 바인딩된 프로젝트에 그대로 남고, 해당 계층에 대한 추가는 거부되며, Pinned Context는 서버를 다시 시작할 때까지 다시 확인하지 않습니다. 그동안 `mem_status`가 `bound_project_unregistered` 경고를 표시하므로 서버를 다시 시작하거나 `mm mem init`으로 계층을 다시 등록합니다.
 
-0.7.2부터 Antigravity CLI 플러그인의 프로젝트 워크플로(`handoff`, `brief`, `update`)는 실행 중인 저장소에 서버를 바인딩합니다. 자세한 내용은 [프로젝트 워크플로](/ko/ltm/project-workflows/#antigravity-cli)를 참고하세요. Hermes Agent 플러그인의 워크플로는 프로젝트를 바인딩하지 않으며, 두 플러그인 모두 `remember` 워크플로는 항상 사용자 범위에 저장합니다.
+0.7.2부터 Antigravity CLI 플러그인의 프로젝트 워크플로(`handoff`, `brief`, `harvest`)는 실행 중인 저장소에 서버를 바인딩합니다. 자세한 내용은 [프로젝트 워크플로](/ko/ltm/project-workflows/#antigravity-cli)를 참고하세요. Hermes Agent 플러그인의 워크플로는 프로젝트를 바인딩하지 않으며, 두 플러그인 모두 `remember` 워크플로는 항상 사용자 범위에 저장합니다.
 
 <a id="update-coverage"></a>
 
@@ -156,7 +156,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - 프로젝트 컨텍스트가 필요합니다. 계층이 등록된 프로젝트 안에서 서버를 시작하거나 [`mem_project_bind`](#project-binding)로 프로젝트를 바인딩합니다.
 - 커버리지는 SQLite 데이터베이스에만 저장됩니다. JSON 내보내기에는 포함되지 않고 가져오기로 추가되거나 삭제되지도 않으므로, 해당 프로젝트의 커버리지가 없는 저장소에 번들을 복원하면 그 커밋을 다시 검토하게 됩니다.
 - 이 도구는 읽기 전용이 아닌 도구로 표시되므로 캐싱 프록시가 이전 응답을 재사용하지 않습니다.
-- Core 0.7.13과 함께 배포된 플러그인의 `update` 워크플로는 `incremental`과 `full` 모드에서 이 도구를 `mem_do`를 거치지 않고 개별 도구 이름(`mem_update_coverage`)으로 직접 호출합니다. 자세한 내용은 [검토 기록](/ko/ltm/project-workflows/#review-coverage)을 참고하세요.
+- Core 0.7.17과 함께 배포된 플러그인의 `harvest` 워크플로(0.7.15 전 이름은 `update`)는 `incremental`, `full`, `backfill` 모드에서 이 도구를 `mem_do`를 거치지 않고 개별 도구 이름(`mem_update_coverage`)으로 직접 호출합니다. 자세한 내용은 [검토 기록](/ko/ltm/project-workflows/#review-coverage)을 참고하세요.
 
 <a id="언제-모드를-바꿀까"></a>
 

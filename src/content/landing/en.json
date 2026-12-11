@@ -18,7 +18,7 @@
 			"when": "Next session · Codex CLI",
 			"bodyHtml": "Lists active handoffs, then loads one and checks it against the live commit."
 		},
-		"update": {
+		"harvest": {
 			"when": "After a few commits · Claude Code",
 			"bodyHtml": "Saves decisions, bug causes, and preferences back into the same files."
 		}
@@ -46,7 +46,7 @@
 			},
 			"projectWorkflows": {
 				"title": "Memory Across Sessions & Agents",
-				"bodyHtml": "Carry work between Claude Code, Codex, and Antigravity CLI with <code>handoff</code>, <code>brief</code>, and <code>update</code>. Namespaces scope searches; they are not access-control boundaries."
+				"bodyHtml": "Carry work between Claude Code, Codex, and Antigravity CLI with <code>handoff</code>, <code>brief</code>, and <code>harvest</code>. Namespaces scope searches; they are not access-control boundaries."
 			},
 			"contextGateway": {
 				"title": "Context Gateway",

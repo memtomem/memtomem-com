@@ -6,7 +6,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const { save, resume, update } = (await landingCopy(locale)).loop;
+const { save, resume, harvest } = (await landingCopy(locale)).loop;
 ---
 <ol class="loop" role="list">
 	<li class="loop-step accent">
@@ -21,8 +21,8 @@ const { save, resume, update } = (await landingCopy(locale)).loop;
 		<p set:html={resume.bodyHtml} />
 	</li>
 	<li class="loop-step coral">
-		<div class="loop-when">{update.when}</div>
-		<code class="loop-cmd">/memtomem:update</code>
-		<p set:html={update.bodyHtml} />
+		<div class="loop-when">{harvest.when}</div>
+		<code class="loop-cmd">/memtomem:harvest</code>
+		<p set:html={harvest.bodyHtml} />
 	</li>
 </ol>

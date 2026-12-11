@@ -51,7 +51,7 @@ const isText = (el, name) => el.tagName === 'text' && classes(el).includes(name)
 const strongText = (node) => (node?.type === 'strong' ? node.children.map((child) => child.value).join('') : undefined);
 
 // The session-loop figure's commands, top to bottom; its description must name each one.
-const LOOP_COMMANDS = ['/memtomem:handoff save', '$memtomem-brief', '$memtomem-handoff resume', '/memtomem:update'];
+const LOOP_COMMANDS = ['/memtomem:handoff save', '$memtomem-brief', '$memtomem-handoff resume', '/memtomem:harvest'];
 
 // Each figure pins itself to the words the page around it already uses.
 const figures = [

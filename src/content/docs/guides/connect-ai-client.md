@@ -19,7 +19,7 @@ Keep the displayed database path. You will compare it with the client result.
 
 Manual MCP-only entries use the `memtomem-server` command. `memtomem` and `mm` are terminal CLIs and must not be used as MCP server commands. Official plugins may supply their own pinned launch command.
 
-For a client that runs memtomem's [`update` workflow](/ltm/project-workflows/#update) (Claude Code, Codex CLI, OpenCode, Kimi Code, Antigravity CLI), the manual entries below also set `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`. It is not a setting: it exposes the one tool the workflow needs outside `topic` mode, and the server reads it at launch, before any configuration, so `~/.memtomem/config.json` cannot provide it. Settings still come from that file. The entries for other clients leave it out. The [Cursor plugin](#cursor-plugin) runs the workflow too, and its bundled server already sets the variable.
+For a client that runs memtomem's [`harvest` workflow](/ltm/project-workflows/#harvest) (Claude Code, Codex CLI, OpenCode, Kimi Code, Antigravity CLI), the manual entries below also set `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`. It is not a setting: it exposes the one tool the workflow needs outside `topic` mode, and the server reads it at launch, before any configuration, so `~/.memtomem/config.json` cannot provide it. Settings still come from that file. The entries for other clients leave it out. The [Cursor plugin](#cursor-plugin) runs the workflow too, and its bundled server already sets the variable.
 
 Pick **one** client below. If that client already has both a plugin and a manual MCP entry, use its matching rule instead of assuming that one copy is always removed:
 
@@ -70,7 +70,7 @@ With that same signature, the manual registration wins and only one server runs 
   claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.7.17" memtomem-server
   ```
 
-  The manual entry wins together with its environment, so it needs the variable for the plugin's `update` workflow outside `topic` mode.
+  The manual entry wins together with its environment, so it needs the variable for the plugin's `harvest` workflow outside `topic` mode.
 
   Alternatively, keep your existing manual entry and suppress the plugin's bundled server instead: preview with `mm doctor --mcp-client claude --reconcile keep-manual`, close every Claude session, then rerun it with `--apply`. Updating or reinstalling the plugin can restore its bundled server, so run `mm doctor --mcp-client claude` again afterwards. See [`mm doctor`](/ltm/cli/#additional-diagnostics-and-review) for the backup and exit codes.
 
@@ -162,7 +162,7 @@ The tables extend that entry and need its `command` line. Add the same kind of t
 
 Restart Codex after changing the file.
 
-Codex resolves MCP servers by name. If the plugin is also installed, the manual `[mcp_servers.memtomem]` section wins and only one server runs, so the section needs the `env` line above for the plugin's `memtomem-update` skill outside `topic` mode. Remove that section to switch to the plugin's pinned server. Do not rename the manual section to `[mcp_servers.memtomem-local]`: a different name is not deduplicated, so both servers run. Confirm the resolved entry with `codex mcp list`.
+Codex resolves MCP servers by name. If the plugin is also installed, the manual `[mcp_servers.memtomem]` section wins and only one server runs, so the section needs the `env` line above for the plugin's `memtomem-harvest` skill outside `topic` mode. Remove that section to switch to the plugin's pinned server. Do not rename the manual section to `[mcp_servers.memtomem-local]`: a different name is not deduplicated, so both servers run. Confirm the resolved entry with `codex mcp list`.
 
 ## JSON-Based MCP Clients
 
@@ -188,7 +188,7 @@ Use this server entry unless a client-specific section below says otherwise:
 | Gemini CLI | `~/.gemini/settings.json` | restart the CLI; new setups should prefer Antigravity CLI |
 | Kimi Code | `~/.kimi-code/mcp.json`, or `mcp.json` under `$KIMI_CODE_HOME` | restart Kimi Code |
 
-Kimi Code runs the `update` workflow, so its entry also keeps `"env": {"MEMTOMEM_EXTRA_TOOLS": "mem_update_coverage"}` next to `"args"`. The setup wizard writes the entry with it:
+Kimi Code runs the `harvest` workflow, so its entry also keeps `"env": {"MEMTOMEM_EXTRA_TOOLS": "mem_update_coverage"}` next to `"args"`. The setup wizard writes the entry with it:
 
 ```bash
 mm init --mcp kimi
@@ -204,7 +204,7 @@ For an MCP-only entry, use the generic entry in [JSON-Based MCP Clients](#json-b
 
 ### Cursor Plugin
 
-The Cursor plugin bundles an exact-pinned memtomem MCP server and the nine memory skills the [Antigravity CLI plugin](#antigravity-cli-plugin) ships, including the three [project workflows](/ltm/project-workflows/) (handoff, brief, update). It is **experimental** since Core 0.7.4: its layout and skills can change without a deprecation window. It requires:
+The Cursor plugin bundles an exact-pinned memtomem MCP server and the nine memory skills the [Antigravity CLI plugin](#antigravity-cli-plugin) ships, including the three [project workflows](/ltm/project-workflows/) (handoff, brief, harvest). It is **experimental** since Core 0.7.4: its layout and skills can change without a deprecation window. It requires:
 
 - Cursor 3.27.22 or later, the version the plugin was verified against;
 - `uv` on the `PATH` Cursor starts MCP servers with. The plugin starts the server with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`;
@@ -253,7 +253,7 @@ For MCP tools only:
 }
 ```
 
-OpenCode applies the same-name rule to the `mcp` key. An existing `mcp.memtomem` entry wins over the plugin's default and only one server runs; the plugin keeps that entry instead of adding its own, so it needs the `MEMTOMEM_EXTRA_TOOLS` value above for the plugin's `update` command outside `topic` mode. Remove that entry to use the plugin server. A differently named key such as `mcp."memtomem-local"` is not deduplicated, so both servers run.
+OpenCode applies the same-name rule to the `mcp` key. An existing `mcp.memtomem` entry wins over the plugin's default and only one server runs; the plugin keeps that entry instead of adding its own, so it needs the `MEMTOMEM_EXTRA_TOOLS` value above for the plugin's `harvest` command outside `topic` mode. Remove that entry to use the plugin server. A differently named key such as `mcp."memtomem-local"` is not deduplicated, so both servers run.
 
 The plugin also merges default memtomem tool permissions into `permission`. The search, recall, status, stats, list, and read tools are allowed; the other tools, including `mem_add` and `mem_index`, ask each time; and `memtomem_mem_do` is denied. Because the plugin server runs in `core` mode, the actions routed through `mem_do` stay unavailable until you change that rule. A rule you set for the same key replaces the plugin default for that key, while the other defaults stay; a wildcard such as `memtomem_*` does not remove the exact-name defaults. To allow the dispatcher, set its exact key:
 
@@ -290,7 +290,7 @@ Look up another release's commit with `git ls-remote --exit-code https://github.
 
 Start a new Hermes session, ask it for memtomem status, and confirm the database path matches `mm status`. The plugin's server starts with the `onnx` extra only, without the Korean tokenizer: if the store is set to `search.tokenizer: kiwipiepy` (the `mm init` Korean-optimized preset), the status shows a `tokenizer_fallback` warning, and Korean queries with particles or endings miss notes indexed the other way. The repair gives the `korean` extra to every memtomem process that opens the store, then rebuilds the keyword index; follow the [plugin README's Korean keyword search steps](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search) in order.
 
-The package runs memtomem at **user scope**. The server starts in the plugin directory, so it has no project context and paths given to indexing must be absolute. The [project workflows](/ltm/project-workflows/) (handoff, brief, update), which need a project, are not included. The bundled workflows do not bind a project on their own ([`mem_project_bind`](/ltm/mcp-tools/#project-binding), new in 0.7.1), and the `remember` workflow always saves at user scope. Storage paths in `~/.memtomem/config.json` must be absolute or start with `~`. A relative path resolves against the plugin directory and opens a different store.
+The package runs memtomem at **user scope**. The server starts in the plugin directory, so it has no project context and paths given to indexing must be absolute. The [project workflows](/ltm/project-workflows/) (handoff, brief, harvest), which need a project, are not included. The bundled workflows do not bind a project on their own ([`mem_project_bind`](/ltm/mcp-tools/#project-binding), new in 0.7.1), and the `remember` workflow always saves at user scope. Storage paths in `~/.memtomem/config.json` must be absolute or start with `~`. A relative path resolves against the plugin directory and opens a different store.
 
 For MCP-only setup, add this entry to `~/.hermes/config.yaml`, then start a new session:
 
@@ -380,7 +380,7 @@ Restart the agent session after editing. Antigravity does not inherit MCP entrie
 
 ### Antigravity CLI Plugin
 
-The Antigravity CLI plugin bundles an exact-pinned memtomem MCP server and nine memory skills: six base skills (index, recall, remember, search, setup, status) and, since 0.7.2, the three [project workflows](/ltm/project-workflows/) (handoff, brief, update). It is **experimental** since 0.7.0: its layout and skills can change without a deprecation window. It requires:
+The Antigravity CLI plugin bundles an exact-pinned memtomem MCP server and nine memory skills: six base skills (index, recall, remember, search, setup, status) and, since 0.7.2, the three [project workflows](/ltm/project-workflows/) (handoff, brief, harvest). It is **experimental** since 0.7.0: its layout and skills can change without a deprecation window. It requires:
 
 - Antigravity CLI (`agy`) 1.4.7 or later;
 - `uv` on `PATH`. The plugin starts the server with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`;

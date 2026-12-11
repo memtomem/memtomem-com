@@ -136,7 +136,7 @@ command -v memtomem-server
 - **OpenCode:** 수동 항목을 정확한 `mcp.memtomem` 키로 유지하거나, 플러그인 서버를 사용하려면 제거합니다. `mcp."memtomem-local"`처럼 다른 키를 사용하면 서버 두 개가 실행됩니다.
 - **Antigravity CLI:** 플러그인 서버의 이름이 `memtomem_memtomem`이므로 직접 등록한 `memtomem` 항목은 항상 함께 실행됩니다. `agy mcp remove memtomem`으로 수동 항목을 제거하거나, 수동 항목을 유지하고 `mm doctor --mcp-client agy --reconcile keep-manual --apply`로 플러그인 서버를 비활성화합니다.
 
-수동 항목을 유지하면 플러그인의 명령과 스킬도 해당 서버를 사용하며, 수동 항목에 지정한 환경 변수가 그대로 우선 적용됩니다. 플러그인의 [`update` 워크플로](/ko/ltm/project-workflows/#review-coverage)를 `topic` 이외의 모드로 실행하려면 [수동 등록 예시](/ko/guides/connect-ai-client/#연결-전-확인)처럼 이 항목에 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`가 필요합니다. 없으면 검토 기록 호출이 필요한 시점에 `update`가 아무것도 쓰지 않고 멈춥니다.
+수동 항목을 유지하면 플러그인의 명령과 스킬도 해당 서버를 사용하며, 수동 항목에 지정한 환경 변수가 그대로 우선 적용됩니다. 플러그인의 [`harvest` 워크플로](/ko/ltm/project-workflows/#review-coverage)를 `topic` 이외의 모드로 실행하려면 [수동 등록 예시](/ko/guides/connect-ai-client/#연결-전-확인)처럼 이 항목에 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`가 필요합니다. 없으면 검토 기록 호출이 필요한 시점에 `update`가 아무것도 쓰지 않고 멈춥니다.
 
 Claude Code, Codex, Antigravity CLI에서는 `mm doctor --mcp-client claude`(또는 `codex`, `agy`)가 수동 등록과 플러그인이 함께 설정되어 서버 두 개가 실행되는지 보고합니다. `--reconcile keep-manual` 또는 `keep-plugin`은 복구안을 미리 보여 주고, `--apply`를 지정하면 수정한 파일의 백업을 남긴 채 반영합니다. 자세한 내용은 [`mm doctor`](/ko/ltm/cli/#추가-진단검토-명령)를 참고하세요.
 

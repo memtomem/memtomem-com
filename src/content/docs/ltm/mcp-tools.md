@@ -32,7 +32,7 @@ Example:
 }
 ```
 
-To expose a registered tool individually on top of the mode, list it in `MEMTOMEM_EXTRA_TOOLS` (comma-separated), for example `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`. Set it in the environment the server is launched with; the server reads it at startup, so restart the server after changing it. A name the server does not register is logged and ignored. The plugins' bundled servers and every registration `mm init --mcp` writes set `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` for the [`update` workflow](/ltm/project-workflows/#review-coverage); a registration you write by hand for a client that runs that workflow needs the same.
+To expose a registered tool individually on top of the mode, list it in `MEMTOMEM_EXTRA_TOOLS` (comma-separated), for example `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`. Set it in the environment the server is launched with; the server reads it at startup, so restart the server after changing it. A name the server does not register is logged and ignored. The plugins' bundled servers and every registration `mm init --mcp` writes set `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` for the [`harvest` workflow](/ltm/project-workflows/#review-coverage); a registration you write by hand for a client that runs that workflow needs the same.
 
 ## Core Mode
 
@@ -146,7 +146,7 @@ After binding, the memory tools that use the project context use that project: s
 - The binding is set once per MCP session and cannot be changed. A standalone stdio server serves one session, so binding another project needs a restart. On a [shared daemon](/ltm/cli/#shared-daemon), each client connection is its own session with its own binding, so a new connection can bind another project without stopping the daemon. It is refused when the server's working directory already lies in another registered project.
 - If the tier is unregistered later, reads stay on the bound project, adds to the tier are refused, and pinned context is not re-checked until the server restarts. Until then `mem_status` warns `bound_project_unregistered`; restart the server or register the tier again with `mm mem init`.
 
-Since 0.7.2, the Antigravity CLI plugin's project workflows (`handoff`, `brief`, `update`) bind the server to the repository they run in; see [Project Workflows](/ltm/project-workflows/#antigravity-cli). The Hermes Agent plugin's workflows do not bind a project, and in both plugins the `remember` workflow always saves at user scope.
+Since 0.7.2, the Antigravity CLI plugin's project workflows (`handoff`, `brief`, `harvest`) bind the server to the repository they run in; see [Project Workflows](/ltm/project-workflows/#antigravity-cli). The Hermes Agent plugin's workflows do not bind a project, and in both plugins the `remember` workflow always saves at user scope.
 
 ## Update Coverage
 
@@ -163,7 +163,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - It needs a project context: start the server inside a project with a registered tier, or bind one with [`mem_project_bind`](#project-binding).
 - Coverage is stored only in the SQLite database. A JSON export does not carry it, and an import neither adds nor clears it, so after a bundle is restored into a store without that project's coverage, those commits are reviewed again.
 - The tool is marked as not read-only, so a caching proxy does not replay an earlier answer.
-- The `update` workflow of the plugins released with Core 0.7.13 calls it in `incremental` and `full` mode, through its own tool name rather than `mem_do`; see [Review coverage](/ltm/project-workflows/#review-coverage).
+- The `harvest` workflow of the plugins released with Core 0.7.17 (named `update` before 0.7.15) calls it in `incremental`, `full`, and `backfill` mode, through its own tool name rather than `mem_do`; see [Review coverage](/ltm/project-workflows/#review-coverage).
 
 ## When to Change Modes
 
