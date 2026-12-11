@@ -7,13 +7,17 @@ description: memtomem-stm(STM)의 모든 환경 변수와 기본값을 정리합
 
 동일한 항목이 여러 곳에 지정되면 **CLI 옵션 > 환경 변수 > 설정 파일 > 내장 기본값** 순으로 우선 적용됩니다.
 
-이 레퍼런스는 `memtomem-stm` 0.7.10이 지원하는 전체 설정을 빠짐없이 다룹니다. 주요 항목만 추린 요약본이 아니라 업스트림의 공개 옵션을 모두 수록했으며, LTM 설정(접두사 `MEMTOMEM_`)은 [LTM 환경 변수](/ko/ltm/configuration/)에서 확인할 수 있습니다.
+이 레퍼런스는 `memtomem-stm` 0.8.0이 지원하는 전체 설정을 빠짐없이 다룹니다. 주요 항목만 추린 요약본이 아니라 업스트림의 공개 옵션을 모두 수록했으며, LTM 설정(접두사 `MEMTOMEM_`)은 [LTM 환경 변수](/ko/ltm/configuration/)에서 확인할 수 있습니다.
 
 ## STM (memtomem-stm) — 접두사 `MEMTOMEM_STM_`
 
 STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `HOOK__*`, `DAEMON__*`, `LANGFUSE__*`로 구성됩니다. 압축, 캐시, 지표, 자동 색인, 정보 추출 설정은 모두 **`PROXY__` 하위**에 속합니다.
 
 `~/.memtomem/stm_proxy.json`은 `ProxyConfig` 스키마만 읽습니다. 최상위 필드와 **서피싱**(관련 기억 자동 제시), 기억 형성, 훅, 데몬, Langfuse 설정은 환경 변수나 기본값으로만 지정할 수 있으며 JSON 파일에 넣어도 반영되지 않습니다(유일한 예외로 `proxy.consumer_model`은 서피싱 예산 계산에도 전달됩니다).
+
+0.8.0부터 다음 제한 시간은 유한한 수여야 하며, `inf`와 `nan`은 다른 잘못된 값과 마찬가지로 검증에 실패합니다: `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`, LLM 압축기의 `llm_timeout_seconds`, 업스트림별 `connect_timeout_seconds`, `call_timeout_seconds`, `overall_deadline_seconds`. 빈 `MEMTOMEM_STM_PROXY__CONFIG_PATH`는 지정하지 않은 것으로 처리하므로, 서버도 CLI와 마찬가지로 기본 경로를 사용합니다.
+
+0.8.0부터 `mms register`나 `mms init`이 작성하는 클라이언트 등록에는 `MEMTOMEM_STM_SERVER_FLAGS`도 들어갑니다. 서버는 이 값을 `MEMTOMEM_STM_SURFACING__USE_DAEMON`, `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`보다 우선 적용하므로, 등록에서 이 변수 중 하나만 수정하면 아무것도 바뀌지 않으며, 형식이 잘못되었거나 유효하지 않은 값이 있으면 서버가 시작하지 않습니다. [`mms register`](/ko/stm/cli/#mms-register)를 참고하세요.
 
 <a id="general"></a>
 
@@ -27,6 +31,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_LOG_DEPENDENCIES` | `memtomem_stm` 밖의 logger(MCP SDK, `httpx`, `httpcore`, `urllib3` 등)가 남기는 WARNING 미만 기록을 서버와 daemon 로그에 통과시킵니다. 이 기록에는 query string이 포함된 upstream URL, MCP session id, 응답 header, 도구 인자와 결과가 담긴 MCP 메시지가 들어 있어 기본값은 꺼짐입니다. 시작 시 읽습니다. | `false` |
 | `MEMTOMEM_STM_LOG_EXCEPTION_TEXT` | 서버와 daemon 로그의 traceback에 예외 메시지를 함께 기록합니다. 기본값에서는 frame과 예외 class·code만 남기고 메시지는 `[message withheld]`로 가립니다. upstream, LTM 서버, LLM provider가 쓴 메시지에 URL query, 도구 인자, header 일부가 들어갈 수 있기 때문입니다. 시작 시 읽습니다. | `false` |
 | `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS` | `true`이면 `stm_admin` 디스패처와 그 관찰·관리 액션 8개(`proxy_stats`, `proxy_health`, `proxy_cache_clear`, `surfacing_stats`, `selection_stats`, `compression_stats`, `progressive_stats`, `tuning_recommendations`)를 표시. `false`여도 모델용 도구 5개는 계속 표시 | `false` |
+| `MEMTOMEM_STM_ALWAYS_LOAD_FEEDBACK_TOOL` | `true`이면 `stm_surfacing_feedback`에 `_meta: {"anthropic/alwaysLoad": true}`를 붙여 표시. Claude Code 문서에 따르면 이 도구별 힌트가 있으면 도구 검색 뒤로 미루지 않고 스키마를 처음부터 불러옴. 다른 도구에는 붙이지 않으며, 도구 검색이 켜져 있을 때 STM 서버 항목에 `"alwaysLoad": false`가 있으면 여전히 지연 로딩됨. 서버 시작 시 한 번만 읽으므로 변경하면 재시작 필요 | `false` |
 | `MEMTOMEM_STM_FORMATION__ENABLED` | 선택형 `stm_memory_propose` 도구 표시. 표시 여부는 이 값만으로 결정하며, 연결한 LTM이 검토 후 저장 방식을 지원하는지는 호출할 때 확인. 지원하지 않으면 `formation_unsupported` 반환 | `false` |
 | `MEMTOMEM_STM_FORMATION__MAX_CONTENT_CHARS` | 검토 후 저장할 후보 내용의 최대 길이. 넘으면 제안을 거부 | `2000` |
 
@@ -114,7 +119,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 |---|---|---|
 | `MEMTOMEM_STM_PROXY__METRICS__ENABLED` | 호출 메트릭 기록 | `true` |
 | `MEMTOMEM_STM_PROXY__METRICS__DB_PATH` | 프록시 메트릭 SQLite 경로 | `"~/.memtomem/proxy_metrics.db"` |
-| `MEMTOMEM_STM_PROXY__METRICS__MAX_HISTORY` | 소스(`mcp`, `hook`)별 메트릭 행 보관 상한. 삭제된 행의 날짜별 집계값과 삭제된 hook 행의 처리 결과는 두 집계 테이블에 남으며 이 값으로 정리되지 않음 | `10000` |
+| `MEMTOMEM_STM_PROXY__METRICS__MAX_HISTORY` | 소스(`mcp`, `hook`)별 메트릭 행 보관 기준. 정리하는 프로세스의 값으로 일정량씩 삭제하므로 한 소스가 이 값을 넘을 수 있음. `mms hook`은 이 값과 `METRICS__DB_PATH`를 프록시 설정 파일이 아닌 자신의 환경에서만 읽음. 삭제된 행의 날짜별 집계값과 삭제된 hook 행의 처리 결과는 두 집계 테이블에 남으며 이 값으로 정리되지 않음 | `10000` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__SCORER` | 점수 계산 방식 | `"bm25"` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_PROVIDER` | 의미 기반 관련성 점수에 사용할 임베딩 제공자 | `"ollama"` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_MODEL` | 관련성 임베딩 모델 | `"nomic-embed-text"` |
@@ -158,6 +163,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_PROXY__SELECTION_TELEMETRY__MAX_BACKUPS` | 보관할 회전 파일 수 (`0`은 잘라내기) | `3` |
 | `MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__ENABLED` | 호출당 도구 BM25 랭킹 기록. `selection_telemetry`가 켜져 있어야 실제로 기록됨 | `true` |
 | `MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__TOP_N` | 선택 기록 하나에 남길 순위 후보 수 | `20` |
+| `MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__RANKER` | 랭킹 구현. 이 릴리스에는 `bm25`만 있음. 프록시 설정 파일의 `tool_relevance.ranker`로도 지정할 수 있으며 호출마다 읽음. 환경 변수가 파일보다 우선 | `"bm25"` |
 
 <a id="proxy--tool-graph-eligibility-외부-도구-그래프-선택"></a>
 
@@ -392,7 +398,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `truncate` | 다른 전략을 쓸 수 없을 때 길이 제한에 맞춰 자름 |
 | `none` | 압축하지 않고 그대로 전달 |
 
-> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.7.10/docs/configuration.md)를 참고하세요.
+> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/configuration.md)를 참고하세요.
 
 ## 고정 소스 기준 기본값
 

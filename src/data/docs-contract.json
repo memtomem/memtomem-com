@@ -107,7 +107,7 @@
     ]
   },
   "stm": {
-    "version": "0.7.10",
+    "version": "0.8.0",
     "python": ">=3.12",
     "tools": {
       "modelFacing": 5,
@@ -129,7 +129,7 @@
   },
   "sourceSnapshots": {
     "coreMain": "b020227a08ff7b75cb6a6d0648c0112b68d1e4d6",
-    "stmMain": "979356c580e13c31f73b5969e001956b064cfbaa"
+    "stmMain": "a5219be91f6305f87c22008e018e5aa6cbc0bf68"
   },
   "configuration": {
     "coreEnvironment": {
@@ -137,8 +137,8 @@
       "sha256": "6c212fb20b713a93ccc4366dcef35b700d45d86278ecf3b550eb3c6b310dd2b6"
     },
     "stmEnvironment": {
-      "count": 185,
-      "sha256": "f338f41e3ad8ca0a4dea8db30b69c4c680dc5a7d41a667ae70d40db31a054b0f"
+      "count": 187,
+      "sha256": "57dc51d1fcb7fa3343922e1f78f1ca54db08fcdfdb39e6c87d9afb520e751512"
     }
   },
   "guides": {
@@ -531,6 +531,7 @@
     "stats",
     "status",
     "surfacing",
+    "try",
     "tune",
     "version"
   ],
@@ -585,6 +586,7 @@
     "--from",
     "--from-clients",
     "--header",
+    "--hook-command",
     "--host",
     "--import",
     "--inherit-runtime-env",
@@ -632,7 +634,8 @@
     "--user-corrected",
     "--validate",
     "--version",
+    "--week",
     "--yes"
   ],
-  "reviewedOn": "2026-11-22"
+  "reviewedOn": "2026-12-11"
 }
