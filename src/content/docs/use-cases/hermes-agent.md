@@ -73,4 +73,4 @@ The flow above ran on Hermes Agent v1.0.1, memtomem 0.7.13, Hermes plugin 0.1.28
 
 This does not demonstrate automatic conversation capture (recall writes nothing), project workflows (the plugin's server starts outside a project), or cross-machine synchronization. A search that does not finish within the default 300 ms adds nothing to that turn. Settings and limits are in the [memory provider section](/guides/connect-ai-client/#per-turn-recall-memory-provider). For a failed step, use [Troubleshooting](/guides/troubleshooting/).
 
-**Next:** [Memory Across Sessions](/ltm/memory-persistence/) or [the coding-agent case](/use-cases/vibe-coding/).
+**Next:** [Memory Across Sessions](/ltm/memory-persistence/), [the coding-agent case](/use-cases/vibe-coding/), or [long tool output through STM](/use-cases/large-tool-output/).
