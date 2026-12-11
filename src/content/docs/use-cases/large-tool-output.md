@@ -118,4 +118,4 @@ The flow above ran on memtomem-stm 0.7.10 and memtomem 0.7.13 (English preset), 
 
 This does not demonstrate token savings in real work, that an agent picks the right section, or that surfaced memories are always relevant. For a failed step, use [Troubleshooting](/guides/troubleshooting/).
 
-**Next:** [STM Overview](/stm/overview/) or [Hermes Agent recall](/use-cases/hermes-agent/).
+**Next:** [STM Overview](/stm/overview/), [Hermes Agent recall](/use-cases/hermes-agent/), or [shared memory across clients](/use-cases/shared-memory/).

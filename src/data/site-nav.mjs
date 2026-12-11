@@ -91,6 +91,7 @@ export const topics = [
 			{ label: 'LangGraph Beginner Labs', slug: 'use-cases/langgraph', translations: { ko: 'LangGraph 입문 실습' } },
 			{ label: 'Hermes Agent Recall', slug: 'use-cases/hermes-agent', translations: { ko: 'Hermes Agent 기억 자동 불러오기' } },
 			{ label: 'Large Tool Output (STM)', slug: 'use-cases/large-tool-output', translations: { ko: '긴 도구 응답 (STM)' } },
+			{ label: 'Shared Memory Across Clients', slug: 'use-cases/shared-memory', translations: { ko: '클라이언트 간 기억 공유' } },
 		],
 	},
 ];

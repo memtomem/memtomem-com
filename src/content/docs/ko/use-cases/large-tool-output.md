@@ -118,4 +118,4 @@ memtomem-stm 0.7.10, memtomem 0.7.13(English 프리셋), 위의 결정 하나와
 
 이 데모는 실제 작업에서의 토큰 절감률, 에이전트가 올바른 섹션을 고르는지, 서피싱된 기억이 항상 관련 있는지를 입증하지 않습니다. 진행이 막힌 단계는 [문제 해결](/ko/guides/troubleshooting/)에서 확인하세요.
 
-**다음:** [STM 개요](/ko/stm/overview/) 또는 [Hermes Agent 기억 자동 불러오기](/ko/use-cases/hermes-agent/).
+**다음:** [STM 개요](/ko/stm/overview/), [Hermes Agent 기억 자동 불러오기](/ko/use-cases/hermes-agent/) 또는 [클라이언트 간 기억 공유](/ko/use-cases/shared-memory/).
