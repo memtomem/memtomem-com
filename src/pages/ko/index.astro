@@ -1,13 +1,30 @@
 ---
-// Landing page (Korean). Copy: src/content/landing/ko.json; markup: src/components/landing/.
-// The script stays in each page: two page-level modules keep the bundle an external file.
-import LandingDocument from '../../layouts/LandingDocument.astro';
+// Landing page (Korean) in the Starlight frame: the shared header, theme and
+// language switch. Copy: src/content/landing/ko.json; markup: src/components/landing/.
+// The empty sidebar gives the page Starlight's mobile menu (hidden from 50rem, chrome.css).
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import Landing from '../../components/landing/Landing.astro';
+import { landingCopy } from '../../lib/landing';
+import { landingHead } from '../../lib/seo';
+import '../../styles/landing.css';
+
+const copy = await landingCopy('ko');
 ---
-<LandingDocument locale="ko">
+<StarlightPage
+	frontmatter={{
+		title: copy.head.title,
+		description: copy.head.description,
+		template: 'splash',
+		hero: {},
+		pagefind: false,
+		head: landingHead('ko', copy),
+	}}
+	hasSidebar
+	sidebar={[]}
+>
 	<Landing locale="ko" />
 	<script>
 		import '../../scripts/copy-button';
 		import '../../scripts/install-tabs';
 	</script>
-</LandingDocument>
+</StarlightPage>

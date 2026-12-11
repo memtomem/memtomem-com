@@ -29,7 +29,7 @@ const sidebarFile = path.join(root, 'astro.config.mjs');
 const siteNavFile = path.join(root, 'src/data/site-nav.mjs');
 // Landing pages are assembled from pages, components, a layout, helpers and the
 // copy JSON; every file of them is scanned for stale version pins.
-const landingSourceDirs = ['src/pages', 'src/components', 'src/layouts', 'src/lib', 'src/content/landing'];
+const landingSourceDirs = ['src/pages', 'src/components', 'src/lib', 'src/content/landing'];
 const landingSources = (await Promise.all(landingSourceDirs.map((dir) => walk(path.join(root, dir)))))
   .flat()
   .filter((file) => /\.(astro|ts|mjs|json)$/.test(file))

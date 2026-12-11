@@ -68,21 +68,21 @@ nav.sidebar .group-label {
 	font-size: 2.2rem !important;
 	line-height: 1.2 !important;
 }
-.sl-markdown-content h2 {
+.sl-markdown-content h2:not(:where(.not-content *)) {
 	font-weight: 700;
 	letter-spacing: -0.3px;
 	margin-top: 2.5rem;
 	padding-bottom: 0.5rem;
 }
-:root[data-theme='dark'] .sl-markdown-content h2 {
+:root[data-theme='dark'] .sl-markdown-content h2:not(:where(.not-content *)) {
 	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
-.sl-markdown-content h3 {
+.sl-markdown-content h3:not(:where(.not-content *)) {
 	font-weight: 600;
 	letter-spacing: -0.2px;
 	margin-top: 1.75rem;
 }
-.sl-markdown-content p {
+.sl-markdown-content p:not(:where(.not-content *)) {
 	margin-bottom: 1.15rem;
 }
 .sl-markdown-content li + li {
@@ -115,18 +115,19 @@ nav.sidebar .group-label {
 }
 
 /* ── Inline code ─────────────────────────────────────────── */
-.sl-markdown-content :not(pre) > code {
+/* Markdown rules skip .not-content (the landing, Starlight components), as Starlight's own do. */
+.sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
 	border-radius: 5px;
 	padding: 0.15em 0.45em;
 	font-size: 0.85em;
 	font-weight: 500;
 }
-:root[data-theme='dark'] .sl-markdown-content :not(pre) > code {
+:root[data-theme='dark'] .sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
 	background: rgba(139, 131, 224, 0.1);
-	color: #A9A3EC;
+	color: var(--sl-color-accent);
 	border: 1px solid rgba(139, 131, 224, 0.12);
 }
-:root:not([data-theme='dark']) .sl-markdown-content :not(pre) > code {
+:root:not([data-theme='dark']) .sl-markdown-content :not(pre) > code:not(:where(.not-content *)) {
 	background: #EEEDFE;
 	color: #534AB7;
 	border: 1px solid #DDDCF4;
@@ -142,7 +143,9 @@ nav.sidebar .group-label {
 	border-collapse: separate;
 	border-spacing: 0;
 	border-radius: 10px;
-	overflow: hidden;
+	/* auto, not hidden: clips the rounded corners and keeps Starlight's sideways
+	   scroll for tables wider than the column (the env-var tables are ~1176px). */
+	overflow-x: auto;
 	width: 100%;
 	font-size: 0.9rem;
 }
@@ -213,12 +216,13 @@ nav.sidebar .group-label {
 }
 
 /* ── Links ───────────────────────────────────────────────── */
-.sl-markdown-content a:not([class]) {
+/* .not-content excluded: Starlight's Tabs links carry no class (only a scope attribute). */
+.sl-markdown-content a:not([class]):not(:where(.not-content *)) {
 	text-decoration-thickness: 1px;
 	text-underline-offset: 3px;
 	transition: color 0.15s, text-decoration-color 0.15s;
 }
-.sl-markdown-content a:not([class]):hover {
+.sl-markdown-content a:not([class]):not(:where(.not-content *)):hover {
 	text-decoration-thickness: 2px;
 }
 

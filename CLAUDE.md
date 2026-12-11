@@ -30,14 +30,14 @@ npm run preview      # preview production build locally
 
 ```
 src/
-  pages/index.astro       # Landing page shell (NOT Starlight layout): <LandingDocument> + <Landing>
-  pages/ko/index.astro    # Korean landing-page shell
+  pages/index.astro       # Landing page: <StarlightPage> (splash, empty sidebar) + <Landing>
+  pages/ko/index.astro    # Korean landing page
   content/landing/        # Landing copy: en.json, ko.json (strict schema in lib/landing-schema.ts)
   components/landing/     # Landing sections; hrefs, ids, commands and tags live here, not in the copy
   components/chrome/      # SiteFooter (landing footer), ProductSwitch (product tabs)
-  components/starlight/   # Starlight overrides: SiteTitle (header tabs), Sidebar (tabs in the sidebar below 72rem)
-  layouts/LandingDocument.astro  # Temporary landing <html>/<head>/nav shell
-  lib/landing.ts          # Locale routes and copy loader
+  components/starlight/   # Starlight overrides: SiteTitle (header tabs), Sidebar (tabs below 72rem), Hero and Footer (landing only)
+  lib/landing.ts          # Locale routes, landing detection, copy loader
+  lib/seo.ts              # Landing head entries added to Starlight's (title, JSON-LD, og:locale, twitter)
   data/docs-contract.json # Reviewed upstream versions/counts/hashes
   data/site-nav.mjs       # Product tabs and each tab's sidebar
   content/docs/           # Starlight docs pages (Markdown)
@@ -45,21 +45,24 @@ src/
     ltm/                  # memtomem (LTM): guides, concepts, reference (incl. configuration)
     stm/                  # memtomem-stm (STM): guides, concepts, reference (incl. configuration)
     use-cases/            # Scenario walkthroughs
-  styles/custom.css       # Starlight theme overrides + brand tokens
-  styles/chrome.css       # Product tab styles
+  styles/tokens.css       # Pretendard + --mm-* brand layer over Starlight's --sl-* tokens
+  styles/custom.css       # Starlight theme overrides (Markdown rules skip .not-content)
+  styles/chrome.css       # Product tabs; hides the landing's empty sidebar from 50rem
+  styles/landing.css      # Landing body (.landing), Starlight tokens only
   assets/                 # Logo SVGs
 public/guides/, public/reference/, public/ko/…  # Hash-preserving redirects for moved doc URLs
 ```
 
-**Key distinction**: the landing (`src/pages/index.astro`, `src/pages/ko/index.astro`) is a standalone Astro page with its own HTML/CSS (not a Starlight doc), assembled from `LandingDocument`, the landing components and the copy JSON. All other pages under `src/content/docs/` use the Starlight docs layout with sidebar, search, and table of contents.
+**Key distinction**: the landing (`src/pages/index.astro`, `src/pages/ko/index.astro`) is not a content-collection doc: it renders the landing components inside `<StarlightPage>`, so it shares the docs header, search, theme and language switch. Its body is `.landing.not-content`, outside Markdown typography. All other pages under `src/content/docs/` use the Starlight docs layout with sidebar, search, and table of contents.
 
 Navigation is configured in `src/data/site-nav.mjs`: four product tabs (Guides, LTM, STM, Use Cases), each with its own sidebar, passed to `starlight-sidebar-topics` in `astro.config.mjs`. Slugs must match file paths under `src/content/docs/`, and every document belongs to exactly one tab (`npm run check:docs` enforces both).
 
 ## Brand
 
 - Accent: `#534AB7`, Teal: `#1D9E75`, Coral: `#D85A30`
-- Font: Pretendard Variable (self-hosted via the npm `pretendard` package, bundled by Vite under `dist/_astro/`), system fallback on docs
-- CSS tokens defined in `src/styles/custom.css` (Starlight overrides) and `src/styles/landing.css` (landing)
+- One purple per theme: Starlight accent `#534AB7` (light) / `#8B83E0` (dark); use `--sl-color-accent`, not hex values
+- Font: Pretendard Variable on every page (self-hosted via the npm `pretendard` package, loaded by `src/styles/tokens.css`, bundled under `dist/_astro/`)
+- Tokens: Starlight's `--sl-*` plus the `--mm-*` layer in `src/styles/tokens.css`; the landing uses no colors of its own
 
 ## Language
 

@@ -102,3 +102,23 @@ export function topicSlugs() {
 	const walk = (items, topic) => items.flatMap((item) => 'slug' in item ? [{ slug: item.slug, topic }] : walk(item.items, topic));
 	return topics.flatMap((topic) => walk(topic.items, topic.id));
 }
+
+/**
+ * The sidebar label of a document in a locale, so other navigation (the landing
+ * footer) names a page exactly as the sidebar does.
+ * @param {string} slug
+ * @param {'en' | 'ko'} locale
+ */
+export function navLabel(slug, locale) {
+	/** @param {SidebarItem[]} items @returns {SidebarLink | undefined} */
+	const find = (items) => {
+		for (const item of items) {
+			const hit = 'slug' in item ? (item.slug === slug ? item : undefined) : find(item.items);
+			if (hit) return hit;
+		}
+		return undefined;
+	};
+	const link = topics.map((topic) => find(topic.items)).find(Boolean);
+	if (!link) throw new Error(`src/data/site-nav.mjs has no sidebar entry for ${slug}`);
+	return (locale === 'en' ? undefined : link.translations?.[locale]) ?? link.label;
+}

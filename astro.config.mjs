@@ -10,9 +10,6 @@ export default defineConfig({
 	site: 'https://memtomem.com',
 	// Astro 7's default ('jsx') drops the line-break whitespace between inline elements in .astro files.
 	compressHTML: true,
-	// Starlight 0.43 no longer forces 'where'; under 'attribute' its Tabs links start matching
-	// the a:not([class]) rules in src/styles/custom.css.
-	scopedStyleStrategy: 'where',
 	integrations: [
 		starlight({
 			title: 'memtomem',
@@ -73,15 +70,18 @@ export default defineConfig({
 			components: {
 				SiteTitle: './src/components/starlight/SiteTitle.astro',
 				Sidebar: './src/components/starlight/Sidebar.astro',
+				Hero: './src/components/starlight/Hero.astro',
+				Footer: './src/components/starlight/Footer.astro',
 			},
 			plugins: [
-				starlightSidebarTopics(topics),
+				// The landing pages render in the Starlight frame without a topic.
+				starlightSidebarTopics(topics, { exclude: ['/', '/ko'] }),
 				starlightLlmsTxt({
 					projectName: 'memtomem',
 					description: 'MCP-native long and short-term memory infrastructure for AI agents. LTM (memtomem) provides persistent storage and hybrid search; STM (memtomem-stm) adds proxy-time compression and proactive memory surfacing.',
 				}),
 			],
-			customCss: ['./src/styles/custom.css', './src/styles/chrome.css'],
+			customCss: ['./src/styles/tokens.css', './src/styles/custom.css', './src/styles/chrome.css'],
 		}),
 	],
 });

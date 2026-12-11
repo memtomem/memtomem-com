@@ -4,10 +4,6 @@
 		"description": "노트·문서·코드를 MCP 호환 AI 에이전트가 검색할 수 있는 로컬 우선 기억(메모리)으로 바꿉니다. 세션이나 에이전트가 바뀌어도 같은 기억을 이어서 사용합니다.",
 		"structuredDescription": "AI 도구를 위한 MCP 기반 기억 인프라입니다. STM과 LTM을 분리해 세션과 도구가 바뀌어도 기억을 이어서 사용할 수 있습니다."
 	},
-	"nav": {
-		"architecture": "구조",
-		"getStarted": "시작하기"
-	},
 	"hero": {
 		"badge": "AI 에이전트를 위한 기억 인프라 · Apache 2.0",
 		"titleHtml": "어제 <span class=\"nowrap\">Claude Code</span>에서 하던 작업을<br><em>오늘 Codex에서 이어 갑니다</em>",
@@ -113,22 +109,10 @@
 	"footer": {
 		"tagline": "AI 에이전트를 위한 MCP 기반 기억 인프라",
 		"start": {
-			"heading": "시작하기",
-			"links": {
-				"quickstart": "빠른 시작",
-				"connectClient": "AI 클라이언트 연결",
-				"installation": "설치",
-				"choosePath": "목적에 맞는 시작 경로"
-			}
+			"heading": "시작하기"
 		},
 		"guides": {
-			"heading": "가이드",
-			"links": {
-				"memoryPersistence": "세션을 넘나드는 기억",
-				"indexAndImport": "기존 자료 색인·가져오기",
-				"firstProxy": "MCP 서버에 STM 추가",
-				"troubleshooting": "문제 해결"
-			}
+			"heading": "가이드"
 		},
 		"project": "프로젝트"
 	}
