@@ -7,13 +7,17 @@ memtomem-stm (STM) uses [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 Resolution order (highest priority first): CLI flags → environment variables → config file → built-in defaults.
 
-This public reference tracks the complete `memtomem-stm` 0.7.10 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. LTM settings (prefix `MEMTOMEM_`) are listed in [LTM Environment Variables](/ltm/configuration/).
+This public reference tracks the complete `memtomem-stm` 0.8.0 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. LTM settings (prefix `MEMTOMEM_`) are listed in [LTM Environment Variables](/ltm/configuration/).
 
 ## STM (memtomem-stm) — prefix `MEMTOMEM_STM_`
 
 STM settings are organized into root fields plus `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `HOOK__*`, `DAEMON__*`, and `LANGFUSE__*`. Compression, caching, metrics, auto-indexing, and extraction all live **under `PROXY__`**.
 
 `~/.memtomem/stm_proxy.json` loads `ProxyConfig` only. Root, surfacing, formation, hook, daemon, and Langfuse settings are environment/default-only; placing those blocks in the JSON file has no effect. `proxy.consumer_model` propagation into surfacing budget resolution is the documented exception.
+
+Since 0.8.0 these deadlines must be finite numbers; `inf` and `nan` fail validation like any other invalid value: `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`, the LLM compressor's `llm_timeout_seconds`, and the per-upstream `connect_timeout_seconds`, `call_timeout_seconds` and `overall_deadline_seconds`. An empty `MEMTOMEM_STM_PROXY__CONFIG_PATH` reads as unset, so the server uses the default path, as the CLI does.
+
+A client registration that `mms register` or `mms init` writes since 0.8.0 also carries `MEMTOMEM_STM_SERVER_FLAGS`, which the server applies over `MEMTOMEM_STM_SURFACING__USE_DAEMON`, `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS` and `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`, so editing one of those variables alone in the registration changes nothing, and a malformed or invalid value stops startup. See [`mms register`](/stm/cli/#mms-register).
 
 ### General
 
@@ -25,6 +29,7 @@ STM settings are organized into root fields plus `PROXY__*`, `SURFACING__*`, `FO
 | `MEMTOMEM_STM_LOG_DEPENDENCIES` | Let records below WARNING from loggers outside `memtomem_stm` (the MCP SDK, `httpx`, `httpcore`, `urllib3` and others) through to the server and daemon logs. Off by default because those lines carry upstream URLs with their query strings, the MCP session id, response headers, and whole MCP messages including tool arguments and results. Read at startup. | `false` |
 | `MEMTOMEM_STM_LOG_EXCEPTION_TEXT` | Render logged tracebacks with their exception messages in the server and daemon logs. By default STM logs the frames and each exception's class and code and replaces the message with `[message withheld]`, because an upstream, the LTM server or an LLM provider writes that text and can quote a URL query, a tool argument or part of a header in it. Read at startup. | `false` |
 | `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS` | When `true`, advertises the `stm_admin` dispatcher and its eight observability/admin actions (`proxy_stats`, `proxy_cache_clear`, `proxy_health`, `surfacing_stats`, `selection_stats`, `compression_stats`, `progressive_stats`, `tuning_recommendations`). The five model-facing tools remain visible when false. | `false` |
+| `MEMTOMEM_STM_ALWAYS_LOAD_FEEDBACK_TOOL` | When `true`, advertises `stm_surfacing_feedback` with `_meta: {"anthropic/alwaysLoad": true}`, a per-tool hint that Claude Code documents as loading that tool's schema upfront instead of deferring it behind tool search. No other tool gets it, and with tool search active, `"alwaysLoad": false` on STM's server entry still keeps it deferred. Read once at server start, so a change needs a restart | `false` |
 | `MEMTOMEM_STM_FORMATION__ENABLED` | Advertise the opt-in `stm_memory_propose` tool. This flag alone controls advertisement; upstream LTM support for review-first proposals is checked at call time (an incompatible core returns `formation_unsupported`). | `false` |
 | `MEMTOMEM_STM_FORMATION__MAX_CONTENT_CHARS` | Maximum review-first candidate content size; larger proposals are rejected | `2000` |
 
@@ -102,7 +107,7 @@ The bundled `mms` server reads from LTM but, by design, does not write back to i
 |---|---|---|
 | `MEMTOMEM_STM_PROXY__METRICS__ENABLED` | Record call metrics | `true` |
 | `MEMTOMEM_STM_PROXY__METRICS__DB_PATH` | Proxy metrics SQLite path | `"~/.memtomem/proxy_metrics.db"` |
-| `MEMTOMEM_STM_PROXY__METRICS__MAX_HISTORY` | Maximum retained metrics rows per source (`mcp`, `hook`). Daily aggregates of trimmed rows, and the hook status of trimmed hook rows, are kept in two rollup tables that this setting does not prune | `10000` |
+| `MEMTOMEM_STM_PROXY__METRICS__MAX_HISTORY` | Retained metrics rows per source (`mcp`, `hook`), trimmed at the value of whichever process trims, in batches, so a source can exceed it. `mms hook` reads this and `METRICS__DB_PATH` from its environment only, not from the proxy config file. Daily aggregates of trimmed rows, and the hook status of trimmed hook rows, are kept in two rollup tables that this setting does not prune | `10000` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__SCORER` | Scorer backend | `"bm25"` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_PROVIDER` | Embedding provider for semantic relevance scoring | `"ollama"` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_MODEL` | Relevance embedding model | `"nomic-embed-text"` |
@@ -142,6 +147,7 @@ Records one selection + execution entry per proxied call as JSONL, and BM25-rank
 | `MEMTOMEM_STM_PROXY__SELECTION_TELEMETRY__MAX_BACKUPS` | Rotated files kept (`0` truncates instead) | `3` |
 | `MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__ENABLED` | Record per-call BM25 tool ranking; only takes effect when `selection_telemetry` is on | `true` |
 | `MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__TOP_N` | Ranked candidates recorded per selection event | `20` |
+| `MEMTOMEM_STM_PROXY__TOOL_RELEVANCE__RANKER` | Ranking implementation; `bm25` is the only one in this release. Also settable as `tool_relevance.ranker` in the proxy config file, read per call; the environment overrides the file | `"bm25"` |
 
 ### Proxy → Tool-graph eligibility (optional)
 
@@ -326,7 +332,7 @@ Surfacing applies only to calls routed through STM or supported host hooks. It i
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_STM_HOOK__USE_DAEMON` | Route `mms hook` surfacing through a resident local daemon instead of a fresh in-process path each call | `true` |
+| `MEMTOMEM_STM_HOOK__USE_DAEMON` | Route `mms hook` surfacing through a resident local daemon instead of a fresh in-process path each call. An explicit `--use-daemon` or `--no-daemon` on the hook command, which `mms hook install` writes, takes precedence | `true` |
 | `MEMTOMEM_STM_HOOK__DAEMON_TIMEOUT_SECONDS` | Hook-to-daemon round-trip timeout | `2.5` |
 | `MEMTOMEM_STM_HOOK__FALLBACK` | Behavior when daemon is unavailable: `skip` (skip surfacing) or `cold` (handle via the in-process path). A `busy` or `expired` daemon reply skips surfacing either way | `"skip"` |
 | `MEMTOMEM_STM_HOOK__AUTO_SPAWN` | Start a daemon asynchronously on the first eligible hook call (does not wait for it) | `true` |
@@ -368,7 +374,7 @@ Setting `MEMTOMEM_STM_LANGFUSE__ENABLED=true` without the `[langfuse]` extra ins
 | `truncate` | Fallback truncation |
 | `none` | Pass-through |
 
-> Full list: [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.7.10/docs/configuration.md) in the upstream repo.
+> Full list: [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/configuration.md) in the upstream repo.
 
 ## Defaults from pinned sources
 

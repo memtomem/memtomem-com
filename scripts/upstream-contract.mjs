@@ -15,10 +15,10 @@ import assert from 'node:assert/strict';
 // 0.7.5 and 0.7.7 stay out for the same package-agnostic historical-dating
 // reasons ("since 0.7.5", "From before 0.7.5", "Since 0.7.7"); stalePins()
 // rejects leftover 0.7.5/0.7.7 pins and tagged GitHub URLs.
-// 0.7.8, 0.7.9 and 0.7.10 stay out too: 0.7.10 (the superseded Core release)
-// is the current STM release, and the docs date features to all three
-// ("since 0.7.9", "0.7.8 or later", "From before 0.7.10"). stalePins() rejects
-// leftover Core 0.7.10 and STM 0.7.9 pins and tagged GitHub URLs.
+// 0.7.8, 0.7.9 and 0.7.10 stay out too: the docs date features to all three
+// ("since 0.7.9", "0.7.8 or later", "From before 0.7.10"), and a use case
+// records a run on STM 0.7.10. stalePins() rejects leftover Core 0.7.10 and
+// STM 0.7.10 pins and tagged GitHub URLs.
 // 0.7.13 stays out: the docs date handoff `list` to it and record runs on it
 // ("(0.7.13)", "From before 0.7.13", "ran on … memtomem 0.7.13"); stalePins()
 // rejects leftover 0.7.13 pins and tagged GitHub URLs.
