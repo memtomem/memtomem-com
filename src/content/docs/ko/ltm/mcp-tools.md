@@ -113,7 +113,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 
 - memtomem에 로컬 stdio로 연결해야 합니다. 직접 연결하거나 같은 사용자의 공유 데몬을 거칠 수 있으며, HTTP·SSE 전송은 거부합니다.
 - 먼저 `mm collection connect`로 제공자를 연결합니다. macOS와 Linux에서는 MCP 서버가 실행되는 환경에 `collections` extra도 설치합니다.
-- 플러그인에 포함된 서버는 이 extra가 없는 `memtomem[onnx]`로 실행되므로, macOS와 Linux에서는 `mm` CLI에 extra가 있어도 이 서버의 `collection_search`가 `keyring_unavailable`을 반환합니다. 이런 환경에서 MCP로 컬렉션을 검색하려면 [수동 등록](/ko/guides/connect-ai-client/#연결-전-확인)을 사용하고, 실행하는 extras에 `collections`를 추가합니다.
+- 플러그인에 포함된 서버는 이 extra가 없는 `memtomem[onnx]`로 실행되므로, macOS와 Linux에서는 `mm` CLI에 extra가 있어도 이 서버의 `collection_search`가 `keyring_unavailable`을 반환합니다. 이런 환경에서 플러그인을 사용한다면 컬렉션은 CLI로 검색합니다(`mm collection search`, `[all]` 설치에 포함).
 - 검색할 때마다 검색어가 Notion이나 Slack으로 전송되며, 최대 10개의 결과를 JSON으로 반환합니다. Notion 검색 범위 규칙과 오류 코드는 [`mm collection`](/ko/ltm/cli/#mm-collection)을 참고하세요.
 
 <a id="duplicate-warning"></a>

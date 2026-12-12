@@ -124,7 +124,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 
 - They need a local stdio connection to memtomem, direct or through the same user's shared daemon; an HTTP or SSE transport is refused.
 - Connect each provider with `mm collection connect` first. On macOS and Linux, also install the `collections` extra in the environment the MCP server runs in.
-- The plugins' bundled servers launch `memtomem[onnx]`, which does not include the extra, so on macOS and Linux their `collection_search` returns `keyring_unavailable` even when your `mm` CLI has it. To search collections from MCP there, use a [manual registration](/guides/connect-ai-client/#before-you-connect) and add `collections` to the extras it launches.
+- The plugins' bundled servers launch `memtomem[onnx]`, which does not include the extra, so on macOS and Linux their `collection_search` returns `keyring_unavailable` even when your `mm` CLI has it. With a plugin there, search collections from the CLI instead (`mm collection search`, included in an `[all]` install).
 - Each search sends the query to Notion or Slack and returns JSON with up to ten matches; see [`mm collection`](/ltm/cli/#mm-collection) for the Notion scope rule and error codes.
 
 ## Duplicate Warning
