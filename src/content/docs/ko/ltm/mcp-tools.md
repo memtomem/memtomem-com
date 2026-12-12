@@ -159,7 +159,7 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 - 바인딩은 MCP 세션마다 한 번만 설정되며 변경할 수 없습니다. 독립 실행되는 stdio 서버는 세션 하나만 처리하므로, 다른 프로젝트에 바인딩하려면 서버를 다시 시작해야 합니다. [공유 데몬](/ko/ltm/cli/#shared-daemon)에서는 클라이언트 연결마다 별도의 세션과 바인딩을 가지므로, 데몬을 중지하지 않고 새 연결에서 다른 프로젝트에 바인딩할 수 있습니다. 서버의 작업 디렉터리가 이미 다른 등록된 프로젝트 안에 있으면 거부됩니다.
 - 나중에 계층 등록을 해제하면 읽기는 바인딩된 프로젝트에 그대로 남고, 해당 계층에 대한 추가는 거부되며, Pinned Context는 서버를 다시 시작할 때까지 다시 확인하지 않습니다. 그동안 `mem_status`가 `bound_project_unregistered` 경고를 표시하므로 서버를 다시 시작하거나 `mm mem init`으로 계층을 다시 등록합니다.
 
-0.7.2부터 Antigravity CLI 플러그인의 프로젝트 워크플로(`handoff`, `brief`, `harvest`)는 실행 중인 저장소에 서버를 바인딩합니다. 자세한 내용은 [프로젝트 워크플로](/ko/ltm/project-workflows/#antigravity-cli)를 참고하세요. Hermes Agent 플러그인의 워크플로는 프로젝트를 바인딩하지 않으며, 두 플러그인 모두 `remember` 워크플로는 항상 사용자 범위에 저장합니다.
+0.7.2부터 Antigravity CLI 플러그인의 프로젝트 워크플로(`handoff`, `brief`, `harvest`)는 실행 중인 저장소에 서버를 바인딩합니다. 자세한 내용은 [프로젝트 워크플로](/ko/ltm/project-workflows/#antigravity-cli)를 참고하세요. 바인딩된 뒤 Antigravity의 `remember` 워크플로는 프로젝트 사실을 저장소의 `project_local` 계층에 저장하며, 등록된 계층이 없으면 거부합니다. Hermes Agent 플러그인의 워크플로는 프로젝트를 바인딩하지 않으며, `remember` 워크플로는 항상 사용자 범위에 저장합니다.
 
 <a id="update-coverage"></a>
 

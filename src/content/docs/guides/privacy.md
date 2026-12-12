@@ -10,7 +10,7 @@ memtomem is local-first: its default stores and search indexes live on your mach
 | Path | Default state | Can content leave this machine? |
 |---|---|---|
 | SQLite storage, BM25 search, local ONNX embedding/reranking | local | No, unless you separately synchronize or expose the files |
-| MCP `stdio`, STM cache/metrics, loopback Web UI | local | No, except for traffic to an upstream MCP server you chose, and a `collection_search` call that names a connected collection (next row) |
+| MCP `stdio`, STM cache/metrics, loopback Web UI | local | No, except for traffic to an upstream MCP server you chose, and a `collection_search` call that names a connected collection (see the live search collections row) |
 | Remote Ollama, OpenAI-compatible embedding/LLM, Cohere reranking | opt-in | Yes, to the configured endpoint |
 | Remote MCP/LTM, webhooks, Toolgraph, Langfuse | opt-in | Yes, according to that integration's configuration |
 | Live search collections (`mm collection`, `collection_search`; 0.7.16) | opt-in, per search | Yes: the query goes to Notion or Slack each time a search names that connected collection |

@@ -10,7 +10,7 @@ memtomem은 로컬 우선으로 동작합니다. 기본 저장소와 검색 인�
 | 경로 | 기본 상태 | 내용의 외부 전송 가능 여부 |
 |---|---|---|
 | SQLite 저장, BM25 검색, 로컬 ONNX 임베딩·리랭킹 | 로컬 | 파일을 별도로 동기화하거나 공개하지 않으면 전송되지 않음 |
-| MCP `stdio`, STM 캐시·지표, 루프백 Web UI | 로컬 | 사용자가 연결한 업스트림 MCP 서버와의 통신, 연결된 컬렉션을 지정한 `collection_search` 호출(다음 행)을 제외하면 전송되지 않음 |
+| MCP `stdio`, STM 캐시·지표, 루프백 Web UI | 로컬 | 사용자가 연결한 업스트림 MCP 서버와의 통신, 연결된 컬렉션을 지정한 `collection_search` 호출(실시간 검색 컬렉션 행 참고)을 제외하면 전송되지 않음 |
 | 원격 Ollama, OpenAI 호환 임베딩·LLM, Cohere 리랭킹 | 직접 설정할 때만 사용 | 설정한 주소로 전송될 수 있음 |
 | 원격 MCP/LTM, 웹훅, Toolgraph, Langfuse | 직접 설정할 때만 사용 | 해당 연동 설정에 따라 전송될 수 있음 |
 | 실시간 검색 컬렉션(`mm collection`, `collection_search`, 0.7.16) | 검색할 때마다 직접 선택 | 연결된 컬렉션을 지정해 검색할 때마다 검색어가 Notion이나 Slack으로 전송됨 |

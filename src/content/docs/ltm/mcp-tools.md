@@ -166,7 +166,7 @@ After binding, the memory tools that use the project context use that project: s
 - The binding is set once per MCP session and cannot be changed. A standalone stdio server serves one session, so binding another project needs a restart. On a [shared daemon](/ltm/cli/#shared-daemon), each client connection is its own session with its own binding, so a new connection can bind another project without stopping the daemon. It is refused when the server's working directory already lies in another registered project.
 - If the tier is unregistered later, reads stay on the bound project, adds to the tier are refused, and pinned context is not re-checked until the server restarts. Until then `mem_status` warns `bound_project_unregistered`; restart the server or register the tier again with `mm mem init`.
 
-Since 0.7.2, the Antigravity CLI plugin's project workflows (`handoff`, `brief`, `harvest`) bind the server to the repository they run in; see [Project Workflows](/ltm/project-workflows/#antigravity-cli). The Hermes Agent plugin's workflows do not bind a project, and in both plugins the `remember` workflow always saves at user scope.
+Since 0.7.2, the Antigravity CLI plugin's project workflows (`handoff`, `brief`, `harvest`) bind the server to the repository they run in; see [Project Workflows](/ltm/project-workflows/#antigravity-cli). Once bound, the Antigravity `remember` workflow saves a project fact to the repository's `project_local` tier and refuses one when no tier is registered. The Hermes Agent plugin's workflows do not bind a project, and its `remember` workflow always saves at user scope.
 
 ## Update Coverage
 
