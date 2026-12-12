@@ -474,6 +474,10 @@ for (const [locale, prefix] of [['en', ''], ['ko', 'ko/']]) {
     }
   }
 
+  const guideRoute = `/${prefix}stm/first-proxy/`;
+  if (stmTrial.guideRoute[locale] !== guideRoute) {
+    errors.push(`docs-contract.json: guides.landingStmTrial.guideRoute.${locale} is ${stmTrial.guideRoute[locale]}; expected ${guideRoute}`);
+  }
   const guide = path.join(docsRoot, `${prefix}stm/first-proxy.md`);
   const tree = fromMarkdown(sourceText.get(guide) ?? '');
   const lines = new Set(codeLines(tree));

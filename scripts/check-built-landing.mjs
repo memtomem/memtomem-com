@@ -179,7 +179,8 @@ function checkStmTrial(tree, all, locale, trial, labels) {
     errors.push(`${locale}: #${trial.commandId} is "${text(commands[0])}"; expected "${trial.command}"`);
   }
 
-  const buttons = inside.filter((el) => hasClass(el, 'copy-btn'));
+  // copy-button.ts wires every [data-copy] element, with or without the class.
+  const buttons = inside.filter((el) => hasClass(el, 'copy-btn') || el.properties.dataCopy !== undefined);
   if (buttons.length !== 1) {
     errors.push(`${locale}: expected one copy button in #try-stm, found ${buttons.length}`);
   } else {
@@ -192,7 +193,7 @@ function checkStmTrial(tree, all, locale, trial, labels) {
     }
     const found = [text(button), button.properties.dataLabel, button.properties.dataDone, button.properties.dataFail];
     const expected = [labels.label, labels.label, labels.done, labels.fail];
-    if (found.join('|') !== expected.join('|')) {
+    if (found.some((value, index) => value !== expected[index])) {
       errors.push(`${locale}: the #try-stm copy button text and labels are ${JSON.stringify(found)}; expected ${JSON.stringify(expected)}`);
     }
   }
@@ -208,6 +209,8 @@ function checkStmTrial(tree, all, locale, trial, labels) {
   } else {
     const mismatch = firstMismatch(text(outputs[0]).split('\n'), trial.output);
     if (mismatch) errors.push(`${locale}: #try-stm <pre> differs from guides.landingStmTrial.output at ${mismatch}`);
+    // CLI output is English on both landings.
+    if (outputs[0].properties.lang !== 'en') errors.push(`${locale}: #try-stm <pre> needs lang="en"; found ${outputs[0].properties.lang ?? 'none'}`);
   }
 
   const links = inside
