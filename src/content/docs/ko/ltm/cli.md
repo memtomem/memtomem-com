@@ -88,7 +88,11 @@ mm init --advanced                   # 프리셋 선택 생략, 10단계 전체 
 mm init --fresh                      # 누적 설정 일괄 정리 후 마법사 재실행
 ```
 
-프리셋을 적용하면(프리셋 선택 화면, `--preset`, `--non-interactive` 모두) `~/.memtomem/config.json`의 `storage.sqlite_path`가 기본값 `~/.memtomem/memtomem.db`로 바뀝니다. 저장소를 다른 경로에 두었다면 같은 명령에 `--db-path <db-file>`을 함께 지정하세요. `mm init`은 설정을 저장한 뒤 그 경로에 데이터베이스가 있으면 새 설정과 임베딩이 일치하는지 검사합니다. 값이 다르면 대화형 모드에서는 벡터 인덱스(`chunks_vec`)를 다시 만드는 방법을 안내합니다. `--non-interactive`에서는 `mm embedding-reset --mode apply-current`를 안내합니다. 청크 테이블은 그대로 남으므로 이후 `mm index --force <path>`로 다시 색인하면 검색 데이터를 복구할 수 있습니다.
+프리셋을 적용하면(프리셋 선택 화면, `--preset`, `--non-interactive` 모두) `~/.memtomem/config.json`의 `storage.sqlite_path`가 기본값 `~/.memtomem/memtomem.db`로 바뀝니다. 저장소를 다른 경로에 두었다면 같은 명령에 `--db-path <db-file>`을 함께 지정하세요. `mm init`은 설정을 저장한 뒤 그 경로에 데이터베이스가 있으면 새 설정과 임베딩이 일치하는지 검사합니다. 임베딩 설정이 일치하지 않으면 다음 순서로 복구합니다.
+
+1. 적용되는 설정을 확인합니다. 실행 시에는 `MEMTOMEM_STORAGE__SQLITE_PATH`, `MEMTOMEM_EMBEDDING__PROVIDER` 같은 환경 변수가 `~/.memtomem/config.json`보다 우선합니다. 아래 명령을 실행하기 전에 `mm config show`가 출력하는 `sqlite_path`가 `mm init`이 검사한 데이터베이스의 경로와 일치하는지, 임베딩의 `provider`·`model`·`dimension`이 `mm init`이 설정한 값과 일치하는지 확인하고, 다른 값으로 덮어쓰는 설정이 있으면 수정하세요.
+2. 벡터 인덱스(`chunks_vec`)를 새 설정에 맞게 초기화합니다. 대화형 마법사에서는 바로 초기화할지 묻습니다. 초기화하지 않았거나 `--non-interactive`로 실행했다면 `mm embedding-reset --mode apply-current`를 실행하고, 확인 메시지가 표시되면 `y`를 입력하세요(스크립트에서는 `--yes`로 확인을 생략합니다). 초기화는 청크 테이블을 유지하고 벡터만 삭제합니다. 마법사의 초기화는 저장된 임베딩 정책을 갱신하지 않으므로, 마법사로 초기화한 뒤에는 `mm embedding-reset`을 실행하고 불일치가 남아 있으면 `mm embedding-reset --mode apply-current`를 실행하세요.
+3. 검색을 복구합니다. 새 설정이 임베딩을 사용한다면 색인했던 파일이나 디렉터리마다 `mm index --force <source-path>`를 실행합니다. 키워드 검색 전용인 Minimal 프리셋으로 초기화했다면 기존 키워드 인덱스가 그대로 남으므로 키워드 검색을 위해 다시 색인할 필요가 없습니다.
 
 `--fresh`는 마법사가 다루지 않는 표준 설정을 기본값으로 되돌립니다. 사용자 정의 키·자격증명·엔드포인트·직접 관리하는 목록은 보존하며, 실제로 키를 제거할 때만 기존 설정을 백업합니다.
 
