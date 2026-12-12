@@ -12,6 +12,10 @@ import { checkLanding } from '../check-built-landing.mjs';
 
 const root = process.cwd();
 const contract = JSON.parse(await readFile(path.join(root, 'src/data/docs-contract.json'), 'utf8'));
+const copy = {
+  en: JSON.parse(await readFile(path.join(root, 'src/content/landing/en.json'), 'utf8')),
+  ko: JSON.parse(await readFile(path.join(root, 'src/content/landing/ko.json'), 'utf8')),
+};
 const built = {
   en: await readFile(path.join(root, 'dist/index.html'), 'utf8'),
   ko: await readFile(path.join(root, 'dist/ko/index.html'), 'utf8'),
@@ -51,7 +55,7 @@ const panelLink = (tree, panel) => one(tree, `#${panel} a[href]`);
 
 for (const locale of ['en', 'ko']) {
   test(`built landing check accepts the ${locale} landing`, () => {
-    assert.deepEqual(checkLanding(page(locale), locale, contract), []);
+    assert.deepEqual(checkLanding(page(locale), locale, contract, copy[locale]), []);
   });
 }
 
@@ -108,6 +112,67 @@ for (const [name, locale, change, expected] of [
   ['an extra link in a panel', 'en',
     (t) => { const link = panelLink(t, 'install-panel-claude'); const steps = parentOf(t, link); steps.children.splice(steps.children.indexOf(link), 0, fragment('<a href="/guides/quickstart/">Quick Start</a>')); },
     /#install-panel-claude needs exactly one link/],
+  ['a changed STM trial command', 'ko',
+    (t) => setText(one(t, '#stm-try-cmd'), 'mms tryout'),
+    /ko: #stm-try-cmd is "mms tryout"; expected "mms try"/],
+  ['a second STM trial command id', 'en',
+    (t) => { one(t, '#architecture').children.push(fragment('<code id="stm-try-cmd">mms try</code>')); },
+    /en: expected one <code id="stm-try-cmd"> in #try-stm, found 1 \(page 2\)/],
+  ['an STM trial copy button wired to another command', 'en',
+    (t) => { one(t, '#try-stm .copy-btn').properties.dataCopy = 'install-cmd'; },
+    /en: the #try-stm copy button copies #install-cmd; expected #stm-try-cmd/],
+  ['an STM trial copy button shown without JavaScript', 'ko',
+    (t) => { delete one(t, '#try-stm .copy-btn').properties.hidden; },
+    /ko: the #try-stm copy button must be a hidden <button type="button">/],
+  ['an STM trial copy button with another label', 'ko',
+    (t) => { one(t, '#try-stm .copy-btn').properties.dataDone = 'Copied'; },
+    /ko: the #try-stm copy button text and labels are \["복사","복사","Copied","직접 선택하세요"\]/],
+  ['an STM trial copy button with no text', 'en',
+    (t) => { one(t, '#try-stm .copy-btn').children = []; },
+    /en: the #try-stm copy button text and labels are \["","Copy","Copied","Select it"\]/],
+  ['English copy labels on the Korean landing', 'ko',
+    (t) => {
+      for (const button of selectAll('.copy-btn', t)) {
+        Object.assign(button.properties, { dataLabel: 'Copy', dataDone: 'Copied', dataFail: 'Select it' });
+        setText(button, 'Copy');
+      }
+    },
+    /ko: the #try-stm copy button text and labels are \["Copy","Copy","Copied","Select it"\]; expected \["복사","복사",/],
+  ['an STM trial without its prerequisite', 'en',
+    (t) => setText(one(t, '#try-stm .install-steps code'), 'uv tool install memtomem'),
+    /en: #try-stm needs one <code> equal to uv tool install memtomem-stm; found 0/],
+  ['an altered STM trial output line', 'ko',
+    (t) => { const code = one(t, '#try-stm pre code'); setText(code, code.children[0].value.replace('1,494', '1,400')); },
+    /ko: #try-stm <pre> differs from guides\.landingStmTrial\.output at line 3: found "STM: 1,400 text/],
+  ['an STM trial link to the other locale', 'en',
+    (t) => { one(t, '#try-stm a[href]').properties.href = '/ko/stm/first-proxy/'; },
+    /en: #try-stm needs exactly one link, to \/stm\/first-proxy\/; found \/ko\/stm\/first-proxy\//],
+  ['an extra STM trial link', 'ko',
+    (t) => { one(t, '#try-stm .install-note').children.push(fragment('<a href="/ko/stm/cli/#mms-try">CLI</a>')); },
+    /ko: #try-stm needs exactly one link, to \/ko\/stm\/first-proxy\/; found \/ko\/stm\/cli\/#mms-try, \/ko\/stm\/first-proxy\//],
+  ['a missing STM trial section', 'en',
+    (t) => detach(t, one(t, '#try-stm')),
+    /en: expected one element with id try-stm, found 0/],
+  ['an STM trial rendered as a div', 'ko',
+    (t) => { one(t, '#try-stm').tagName = 'div'; },
+    /ko: #try-stm is a <div>; expected a <section>/],
+  ['the STM trial and architecture moved into the feature section', 'en',
+    (t) => {
+      const section = one(t, '#try-stm');
+      const arch = one(t, '#architecture');
+      detach(t, section);
+      detach(t, arch);
+      const grid = one(t, '.feature-grid');
+      const inner = parentOf(t, grid);
+      inner.children.splice(inner.children.indexOf(grid) + 1, 0, section, arch);
+    },
+    /en: #try-stm must be a child of \.landing after the feature section and before #architecture/],
+  ['an STM trial section moved after the architecture', 'ko',
+    (t) => { const section = one(t, '#try-stm'); const arch = one(t, '#architecture'); detach(t, section); const parent = parentOf(t, arch); parent.children.splice(parent.children.indexOf(arch) + 1, 0, section); },
+    /ko: #try-stm must be a child of \.landing after the feature section and before #architecture/],
+  ['an STM trial section nested in the feature grid', 'en',
+    (t) => { const section = one(t, '#try-stm'); detach(t, section); one(t, '.feature-grid').children.unshift(section); },
+    /en: #try-stm must be a child of \.landing after the feature section and before #architecture/],
   ['a task route with no link', 'en',
     (t) => { for (const link of selectAll('a[href="/guides/troubleshooting/"]', t)) detach(t, link); },
     /en: no landing body or footer link to \/guides\/troubleshooting\/$/],
@@ -176,7 +241,7 @@ for (const [name, locale, change, expected] of [
     /ko: JSON-LD needs one SoftwareApplication with softwareVersion .*; found none$/],
 ]) {
   test(`built landing check rejects ${name}`, () => {
-    const errors = checkLanding(page(locale, change), locale, contract);
+    const errors = checkLanding(page(locale, change), locale, contract, copy[locale]);
     assert.ok(errors.some((e) => expected.test(e)), errors.join('\n') || 'no errors');
   });
 }
@@ -198,7 +263,7 @@ for (const [name, locale, change] of [
     }],
 ]) {
   test(`built landing check accepts ${name}`, () => {
-    assert.deepEqual(checkLanding(page(locale, change), locale, contract), []);
+    assert.deepEqual(checkLanding(page(locale, change), locale, contract, copy[locale]), []);
   });
 }
 

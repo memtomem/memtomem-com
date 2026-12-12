@@ -35,6 +35,7 @@ export const landingSchema = z.strictObject({
 			privacy: card,
 		}),
 	}),
+	stmTrial: z.strictObject({ lead: text, text, requires: text, note: text, guideLink: text }),
 	architecture: z.strictObject({
 		lead: text,
 		text,

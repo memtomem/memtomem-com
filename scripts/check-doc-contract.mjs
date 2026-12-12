@@ -427,6 +427,65 @@ for (const file of pairedGuideFiles('guides/connect-ai-client')) {
   }
 }
 
+// The landing's STM trial shows `mms try` and one sample of its output. That
+// sample must be the `text` block of the reference's `mms try` section (an H3,
+// up to the next heading of depth 3 or less), and the beginner guide must
+// install STM, run the command, and link its own locale's reference section.
+function codeBlocksInH3Section(markdown, heading) {
+  const blocks = [];
+  let inSection = false;
+  for (const node of fromMarkdown(markdown).children) {
+    if (node.type === 'heading' && node.depth <= 3) {
+      if (inSection) break;
+      inSection = node.depth === 3 && mdastText(node) === heading;
+    } else if (inSection && node.type === 'code') {
+      blocks.push(node);
+    }
+  }
+  return blocks;
+}
+
+function markdownLinks(node, found = []) {
+  if (node.type === 'link') found.push(node.url);
+  for (const child of node.children ?? []) markdownLinks(child, found);
+  return found;
+}
+
+function codeLines(node, found = []) {
+  if (node.type === 'code') found.push(...node.value.split('\n').map((line) => line.trim()));
+  for (const child of node.children ?? []) codeLines(child, found);
+  return found;
+}
+
+const stmTrial = contract.guides.landingStmTrial;
+for (const [locale, prefix] of [['en', ''], ['ko', 'ko/']]) {
+  const reference = path.join(docsRoot, `${prefix}stm/cli.md`);
+  const samples = codeBlocksInH3Section(sourceText.get(reference) ?? '', stmTrial.command)
+    .filter((node) => node.lang === 'text')
+    .map((node) => node.value);
+  if (samples.length !== 1) {
+    errors.push(`${relative(reference)}: the ${stmTrial.command} section needs one text block; found ${samples.length}`);
+  } else {
+    const found = samples[0].split('\n');
+    const line = Math.max(found.length, stmTrial.output.length);
+    const index = [...Array(line).keys()].find((i) => found[i] !== stmTrial.output[i]);
+    if (index !== undefined) {
+      errors.push(`${relative(reference)}: the ${stmTrial.command} text block differs from guides.landingStmTrial.output at line ${index + 1}: found ${JSON.stringify(found[index] ?? null)}, expected ${JSON.stringify(stmTrial.output[index] ?? null)}`);
+    }
+  }
+
+  const guide = path.join(docsRoot, `${prefix}stm/first-proxy.md`);
+  const tree = fromMarkdown(sourceText.get(guide) ?? '');
+  const lines = new Set(codeLines(tree));
+  for (const command of [stmTrial.installCommand, stmTrial.command]) {
+    if (!lines.has(command)) errors.push(`${relative(guide)}: no code line equal to ${command}`);
+  }
+  const referenceLink = `${locale === 'en' ? '' : '/ko'}/stm/cli/#mms-try`;
+  if (!markdownLinks(tree).includes(referenceLink)) {
+    errors.push(`${relative(guide)}: missing link to ${referenceLink}`);
+  }
+}
+
 const stmCliPairs = [path.join(docsRoot, 'stm/cli.md'), path.join(docsRoot, 'ko/stm/cli.md')];
 for (const file of stmCliPairs) {
   for (const command of contract.stmTopLevelCommands) {

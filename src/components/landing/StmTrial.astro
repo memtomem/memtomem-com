@@ -1,0 +1,31 @@
+---
+import docsContract from '../../data/docs-contract.json';
+import { landingCopy, sitePath, type Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { stmTrial: t, install } = await landingCopy(locale);
+// The command, its sample output (CLI output, English in both locales, so lang="en") and the
+// guide route come from the contract, which check:docs ties to the STM reference.
+const trial = docsContract.guides.landingStmTrial;
+const copy = { 'data-label': install.copy.label, 'data-done': install.copy.done, 'data-fail': install.copy.fail };
+---
+<section class="section stm-trial" id="try-stm">
+	<div class="section-inner">
+		<h2 class="section-head"><span class="lead">{t.lead}</span> {t.text}</h2>
+		<div class="hero-install">
+			<span class="dollar" aria-hidden="true">$</span>
+			<code id={trial.commandId}>{trial.command}</code>
+			<button type="button" class="copy-btn" data-copy={trial.commandId} {...copy} hidden>{install.copy.label}</button>
+		</div>
+		<p class="install-steps"><span>{t.requires}</span><code>{trial.installCommand}</code></p>
+		<pre class="stm-trial-output" lang="en"><code>{trial.output.join('\n')}</code></pre>
+		<p class="install-note">{t.note}</p>
+		<div class="section-actions stm-trial-actions">
+			<a class="btn-small" href={sitePath(trial.guideRoute[locale])}>{t.guideLink}</a>
+		</div>
+	</div>
+</section>

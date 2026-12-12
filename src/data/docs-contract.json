@@ -182,6 +182,23 @@
         "ko": "/ko/ltm/project-workflows/#시작하기-전에"
       }
     },
+    "landingStmTrial": {
+      "commandId": "stm-try-cmd",
+      "command": "mms try",
+      "output": [
+        "What was the final decision, and what evidence supported it?",
+        "Direct MCP: 10,036 text characters",
+        "STM: 1,494 text characters including follow-up responses",
+        "Follow-up calls: 1",
+        "Ship the SQLite cache with a one-hour TTL. The replay returned identical results on all 120 read-only requests.",
+        "Try your own MCP: mms add --import"
+      ],
+      "installCommand": "uv tool install memtomem-stm",
+      "guideRoute": {
+        "en": "/stm/first-proxy/",
+        "ko": "/ko/stm/first-proxy/"
+      }
+    },
     "quickstartSequence": [
       "mm init",
       "mm status",
