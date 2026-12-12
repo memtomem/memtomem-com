@@ -202,7 +202,7 @@ mms prune --all --dry-run            # 무엇을 지울지만 미리보기
 mms prune --all -y                   # 비대화 — 확인 프롬프트 생략
 ```
 
-제거하기 전에 각 항목은 `~/.memtomem/pruned_upstreams.json`에 백업되므로 작업을 되돌릴 수 있습니다 — 원본 클라이언트 등록으로 복원하려면 [`mms eject`](#mms-eject-name) 를 사용하세요. STM 자체 설정 파일(`~/.memtomem/stm_proxy.json`)은 변경하지 않습니다.
+제거하기 전에 각 항목은 `~/.memtomem/pruned_upstreams.json`에 백업되므로 작업을 되돌릴 수 있습니다 — 원본 클라이언트 등록으로 복원하려면 [`mms eject`](#mms-eject-name) 를 사용하세요. 업스트림 항목은 STM 프록시 설정(기본 `~/.memtomem/stm_proxy.json`)에 그대로 남으며, `origin` 메타데이터가 있는 항목이면 제거에 성공한 원본 출처마다 제거된 상태를 그 메타데이터에 기록합니다.
 
 ### `mms eject <name>`
 
