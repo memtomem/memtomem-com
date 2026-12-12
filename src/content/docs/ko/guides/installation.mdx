@@ -7,7 +7,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## 요구 사항
 
-- **Python 3.12+**
+- **Python 3.12+**(아래 `uv` 명령은 3.12를 지정합니다. 표 아래 설명 참고)
 - **pip**, **uv**, 또는 **pipx**
 - 의미 기반 검색에 사용할 임베딩 제공자 — `mm init`에서 선택합니다. 처음에는 선택하지 않아도 되며, 이 경우 키워드 검색만 사용합니다. 자세한 내용은 [임베딩 제공자](#임베딩-제공자)를 참고하세요.
 
@@ -20,7 +20,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 | 이미 pipx로 CLI를 관리 | `pipx install 'memtomem[all]'` | 기존 도구 관리 방식 유지 |
 | 프로젝트 의존성 또는 별도 가상 환경 | `pip install 'memtomem[all]'` | 해당 환경에서 패키지 버전 관리 |
 
-설치 전에 `python --version`과 `uv --version`을 확인하세요. Windows에서 `python`을 찾지 못하면 `py --version`을 사용합니다. 모델 다운로드 없이 가장 빠르게 확인하려면 먼저 [빠른 시작](/ko/guides/quickstart/)에서 Minimal 프리셋을 사용하세요.
+설치 전에 `uv --version`을 확인하고, pipx나 pip을 사용할 때는 `python --version`도 확인하세요(Windows에서 `python`을 찾지 못하면 `py --version`). 이 사이트에서 `--python 3.12`를 지정하는 `uv tool install`·`uvx` 명령은 Python 3.12로 실행됩니다. uv는 찾은 3.12를 사용하고, 없으면 기본 설정에서 내려받습니다. uv가 Python을 직접 내려받을 수 없는 설정(`python-downloads = "never"` 또는 `"manual"`)이거나 오프라인이면, 더 새로운 Python만 있는 컴퓨터에서 `No interpreter found for Python 3.12`로 멈춥니다. 이때는 Python 3.12를 먼저 설치하거나(`uv python install 3.12`는 `"manual"`에서는 동작하지만 `"never"`에서는 동작하지 않습니다), 명령의 `3.12`를 설치된 Python 버전으로 바꿉니다(예: `--python 3.13`). 모델 다운로드 없이 가장 빠르게 확인하려면 먼저 [빠른 시작](/ko/guides/quickstart/)에서 Minimal 프리셋을 사용하세요.
 
 ## LTM 서버 (memtomem)
 
@@ -42,7 +42,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
   </TabItem>
 </Tabs>
 
-`[all]`은 이 문서에서 권장하는 설치 방식입니다. 로컬 임베딩(ONNX), 한국어 토크나이저, Ollama / OpenAI 연동, 코드 분할기, 웹 UI, Langfuse 추적, LangGraph Store 어댑터를 포함합니다. 설치 용량을 줄이려면 선택 기능(extras)을 제외하고 BM25 전용으로 설치할 수 있습니다.
+`[all]`은 이 문서에서 권장하는 설치 방식입니다. 로컬 임베딩(ONNX), 한국어 토크나이저, Ollama / OpenAI 연동, 코드 분할기, 웹 UI, Langfuse 추적, LangGraph Store 어댑터, 실시간 검색 컬렉션(live search collections)을 포함합니다. 설치 용량을 줄이려면 선택 기능(extras)을 제외하고 BM25 전용으로 설치할 수 있습니다.
 
 ```bash
 uv tool install --python 3.12 memtomem      # extras 미포함 — 벡터 검색·Web UI·한국어 토크나이저는 별도 설치 필요
@@ -71,6 +71,7 @@ uv tool install 'memtomem[all]' --refresh
 | `web` | FastAPI + uvicorn 기반 Web UI | `pip install "memtomem[web]"` |
 | `langfuse` | Langfuse 관측성 트레이싱 | `pip install "memtomem[langfuse]"` |
 | `langgraph` | `MemtomemStore` 및 `MemtomemBaseStore` 어댑터 | `pip install "memtomem[langgraph]"` |
+| `collections` | [실시간 검색 컬렉션](/ko/ltm/cli/#mm-collection)용 OS 자격 증명 저장소(`keyring`)(0.7.16) | `pip install "memtomem[collections]"` |
 | `all` | 전체 | `pip install "memtomem[all]"` |
 
 ### `mm` CLI

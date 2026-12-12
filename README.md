@@ -33,7 +33,7 @@ The landing pages (`/`, `/ko/`) take their copy from `src/content/landing/{en,ko
 
 1. Verify the Core and STM versions and supported surfaces against reviewed upstream checkouts.
 2. Update `src/data/docs-contract.json`, then synchronize every affected English/Korean page.
-3. Add the superseded Core and STM versions to the `STALE_VERSIONS` list in `scripts/upstream-contract.mjs` (both checkers use it). Keep this list explicit: a site-wide lower-semver rule would reject valid historical notes and independently versioned integrations.
+3. Add the superseded Core and STM versions to the `STALE_VERSIONS` list in `scripts/upstream-contract.mjs` (both checkers use it). Leave one out when the docs date features or record runs to it, or when another package currently uses the same number; `stalePins()` still rejects its pins, and the comment above the list says why. Keep this list explicit: a site-wide lower-semver rule would reject valid historical notes and independently versioned integrations.
 4. Run `npm run check:types`, `npm test`, `npm run build` and `npm run test:built` to check types, mutation regressions, the contract, generated site, search index, routes, and fragments.
 5. Update every EN/KO Core file and directory link to `v<core.version>`, including the unpinned configuration-guide link after confirming the guide still exists at that tag (see `ONBOARDING-RELEASE.md`). Then run `node scripts/check-onboarding-assets.mjs` to verify the link refs and seven published assets from that tag. Review the tagged source before updating any asset hashes, and include links and hashes in the version-bump PR.
 

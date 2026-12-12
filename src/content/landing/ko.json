@@ -18,7 +18,7 @@
 			"when": "다음 세션 · Codex CLI",
 			"bodyHtml": "대기 중인 handoff를 확인합니다. 불러온 기록은 현재 커밋과 맞는지 검사합니다."
 		},
-		"update": {
+		"harvest": {
 			"when": "커밋 몇 건 이후 · Claude Code",
 			"bodyHtml": "결정, 버그 원인, 선호를 같은 파일에 다시 저장합니다."
 		}
@@ -46,7 +46,7 @@
 			},
 			"projectWorkflows": {
 				"title": "세션·에이전트 경계를 넘어",
-				"bodyHtml": "<code>handoff</code>, <code>brief</code>, <code>update</code>로 Claude Code, Codex, Antigravity CLI 사이에서 작업을 이어 갑니다. 네임스페이스는 검색 범위를 나눌 뿐, 접근 제어 경계는 아닙니다."
+				"bodyHtml": "<code>handoff</code>, <code>brief</code>, <code>harvest</code>로 Claude Code, Codex, Antigravity CLI 사이에서 작업을 이어 갑니다. 네임스페이스는 검색 범위를 나눌 뿐, 접근 제어 경계는 아닙니다."
 			},
 			"contextGateway": {
 				"title": "Context Gateway",

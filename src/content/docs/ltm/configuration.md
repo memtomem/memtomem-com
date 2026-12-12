@@ -7,7 +7,7 @@ memtomem (LTM) uses [pydantic-settings](https://docs.pydantic.dev/latest/concept
 
 Resolution order (highest priority first): CLI flags → environment variables → config file → built-in defaults.
 
-This public reference tracks the complete `memtomem` 0.7.13 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. STM settings (prefix `MEMTOMEM_STM_`) are listed in [STM Environment Variables](/stm/configuration/).
+This public reference tracks the complete `memtomem` 0.7.17 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. STM settings (prefix `MEMTOMEM_STM_`) are listed in [STM Environment Variables](/stm/configuration/).
 
 ## LTM (memtomem) — prefix `MEMTOMEM_`
 
@@ -44,7 +44,7 @@ This public reference tracks the complete `memtomem` 0.7.13 configuration surfac
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_INDEXING__MEMORY_DIRS` | Directories reactively re-indexed by the long-running `memtomem-server` file watcher (JSON list). Pre-existing files are not auto-scanned — seed them once with `mm index <dir>`, then the watcher picks up further edits. Populated by `mm init` when you opt in to AI agent memory enrollment. | `["~/.memtomem/memories"]` |
+| `MEMTOMEM_INDEXING__MEMORY_DIRS` | Directories reactively re-indexed by the long-running `memtomem-server` file watcher (JSON list). Files that already exist when the watcher starts are not indexed by default — seed them once with `mm index <dir>` or turn on `MEMTOMEM_INDEXING__STARTUP_BACKFILL`; a root that appears or is recreated later is picked up and scanned (0.7.16). Populated by `mm init` when you opt in to AI agent memory enrollment. | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | Project-tier memory roots under `.memtomem/memories` or `.memtomem/memories.local` | `[]` |
 | `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | Roots memtomem indexes and searches but never rewrites. Must be disjoint from the writable roots. | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | Directories whose files other tools delete on their own (Claude Code plans, Codex memories), where the indexed chunks are the only copy left. A missing source under one of these that is also under an index root stays searchable instead of being held, and is not offered for purge. Not an index root itself, and a source held for another reason (`redaction_blocked`, `scan_unavailable`) stays held. (JSON list, APPEND merge) | `[]` |
@@ -64,7 +64,7 @@ This public reference tracks the complete `memtomem` 0.7.13 configuration surfac
 | `MEMTOMEM_INDEXING__ENRICH_CHUNK_CONTEXT` | Add cached LLM descriptions to the chunk context. Requires hard-budget mode. | `false` |
 | `MEMTOMEM_INDEXING__STRUCTURED_CHUNK_MODE` | JSON/YAML/TOML chunking mode: `original` or `recursive` | `"original"` |
 | `MEMTOMEM_INDEXING__PARAGRAPH_SPLIT_THRESHOLD` | Split long prose into paragraphs above this token count | `800` |
-| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | On server start, run a one-shot scan over `memory_dirs` to catch files added while the server was down | `false` |
+| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | When the file watcher starts (MCP server or Web UI), scan the index roots present then once, to catch files added while it was down | `false` |
 | `MEMTOMEM_INDEXING__WATCHER_BACKEND` | Watch backend: `auto` polls on macOS and uses native events elsewhere; `native` or `polling` override it | `"auto"` |
 | `MEMTOMEM_INDEXING__WATCHER_POLL_INTERVAL_MS` | How often the polling backend rescans the watched directories, 100–60000 ms; the native backend ignores it. A shorter interval picks an edit up sooner and costs more CPU while idle, in every server process that watches. A change undone between two scans is not seen. Restart the server to apply a change | `10000` |
 | `MEMTOMEM_INDEXING__WATCHER_DEBOUNCE_MS` | Quiet period before automatic re-indexing, 1–30000 ms | `5000` |
@@ -101,7 +101,7 @@ Cross-encoder reranking runs fully locally by default — no external API requir
 |---|---|---|
 | `MEMTOMEM_RERANK__ENABLED` | Enable reranking of hybrid search results; runtime-mutable | `false` |
 | `MEMTOMEM_RERANK__PROVIDER` | `fastembed` (local ONNX) / `cohere` (external API) / `local` (sentence-transformers `CrossEncoder`, local). `local` needs `sentence-transformers` installed separately; no memtomem extra includes it. `MEMTOMEM_RERANK__MODEL` then takes a sentence-transformers model name (e.g. `cross-encoder/ms-marco-MiniLM-L-6-v2`). `fastembed` is usually preferable | `"fastembed"` |
-| `MEMTOMEM_RERANK__MODEL` | Model name; its form depends on the provider (a fastembed catalog ID, a Cohere Rerank model, or a sentence-transformers model name). With `fastembed`, for non-English content use `onnx-community/gte-multilingual-reranker-base` (341 MB; memtomem registers it with fastembed itself, so it needs no setup). `jinaai/jina-reranker-v2-base-multilingual` still works but is 1.1 GB and its model license (CC-BY-NC-4.0) does not allow commercial use. No `mm init` preset turns reranking on, so pair the model with `MEMTOMEM_RERANK__ENABLED=true` | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
+| `MEMTOMEM_RERANK__MODEL` | Model name; its form depends on the provider (a fastembed catalog ID, a Cohere Rerank model, or a sentence-transformers model name). With `fastembed`, for non-English content use `onnx-community/gte-multilingual-reranker-base` (341 MB; memtomem registers it with fastembed itself, so it needs no setup, and since 0.7.17 loads a pinned, checksum-verified revision; see [Model Downloads](/guides/privacy/#model-downloads)). `jinaai/jina-reranker-v2-base-multilingual` still works but is 1.1 GB and its model license (CC-BY-NC-4.0) does not allow commercial use. No `mm init` preset turns reranking on, so pair the model with `MEMTOMEM_RERANK__ENABLED=true` | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
 | `MEMTOMEM_RERANK__API_KEY` | Only required when `provider=cohere` | `""` |
 | `MEMTOMEM_RERANK__OVERSAMPLE` | Pool multiplier over `response_top_k`. Pool size is `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`. | `2` |
 | `MEMTOMEM_RERANK__MIN_POOL` | Floor — reranker never sees fewer candidates than this | `20` |
@@ -197,7 +197,7 @@ Shared LLM backend used by `query_expansion.strategy=llm`, consolidation summari
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core` (9 names incl. `mem_do`) / `standard` (39) / `full` (94 current tools; no deprecated aliases) | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core` (9 names incl. `mem_do`) / `standard` (39) / `full` (95 current tools; no deprecated aliases) | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | Comma-separated registered tool names to expose individually on top of `MEMTOMEM_TOOL_MODE`, e.g. `mem_update_coverage`. Read at server startup; unknown names are logged and ignored | `""` |
 
 ### Web UI
@@ -338,7 +338,7 @@ These process-level variables are not part of the layered `config.json` / `confi
 | `ollama` | No | Free | Requires Ollama. `ollama pull nomic-embed-text` |
 | `openai` | No | Paid | Requires API key |
 
-> Full list: [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.13/docs/guides/configuration.md) in the upstream repo.
+> Full list: [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/configuration.md) in the upstream repo.
 
 ## Defaults from pinned sources
 

@@ -31,7 +31,9 @@ reranker endpoints so non-local inference destinations remain visible.
 
 `mm upgrade` manages `uv tool` installs. Use `pipx upgrade memtomem` for pipx,
 update the lockfile and run `uv sync` for project dependencies, or update Git
-and run `uv sync --extra all` for a source checkout.
+and run `uv sync --dev` at the root of a source checkout (its `dev` group
+installs `memtomem[all]`; the workspace root defines no extras, so `--extra all`
+fails there).
 
 The Web UI binds to loopback by default and rejects browser cross-origin
 `/api/*` requests (`GET` and writes) with `403` when `Origin` (or `Referer` when

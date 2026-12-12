@@ -5,6 +5,7 @@
         "activity",
         "add",
         "agent",
+        "collection",
         "config",
         "context",
         "daemon",
@@ -48,6 +49,12 @@
         "register",
         "search",
         "share"
+      ],
+      "collection": [
+        "connect",
+        "disconnect",
+        "list",
+        "search"
       ],
       "config": [
         "set",
@@ -209,7 +216,7 @@
         "promote"
       ]
     },
-    "commit": "b020227a08ff7b75cb6a6d0648c0112b68d1e4d6",
+    "commit": "21cf401a7001dab869057cc0badbab2b2d2b1050",
     "environment": {
       "MEMTOMEM_ACCESS__ENABLED": false,
       "MEMTOMEM_ACCESS__MAX_BOOST": 1.5,
@@ -440,6 +447,15 @@
       "agent share": [
         "--force-unsafe",
         "--target"
+      ],
+      "collection": [],
+      "collection connect": [],
+      "collection disconnect": [],
+      "collection list": [
+        "--json"
+      ],
+      "collection search": [
+        "--json"
       ],
       "config": [],
       "config set": [],
@@ -698,6 +714,8 @@
       ],
       "mem init": [
         "--confirm-project-shared",
+        "--dry-run",
+        "--json",
         "--scope"
       ],
       "mem rescan": [
@@ -717,6 +735,8 @@
       ],
       "memory init": [
         "--confirm-project-shared",
+        "--dry-run",
+        "--json",
         "--scope"
       ],
       "memory rescan": [
@@ -873,7 +893,8 @@
         "--scope",
         "--source-filter",
         "--tag-filter",
-        "--top-k"
+        "--top-k",
+        "--translate"
       ],
       "serve": [
         "--shared"
@@ -1065,6 +1086,8 @@
       "mem_candidate_recover",
       "mem_candidate_review",
       "mem_cleanup_orphans",
+      "mem_collection_list",
+      "mem_collection_search",
       "mem_config",
       "mem_conflict_check",
       "mem_consolidate",
@@ -1074,6 +1097,7 @@
       "mem_context_diff",
       "mem_decay_expire",
       "mem_decay_scan",
+      "mem_decision_record",
       "mem_dedup_merge",
       "mem_dedup_remove",
       "mem_dedup_scan",
@@ -1166,6 +1190,7 @@
       "mem_context_diff",
       "mem_decay_expire",
       "mem_decay_scan",
+      "mem_decision_record",
       "mem_dedup_merge",
       "mem_dedup_remove",
       "mem_dedup_scan",

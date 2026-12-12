@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { validateUpstream, staleVersionPattern, stalePins, STALE_VERSIONS } from './upstream-contract.mjs';
+import { validateUpstream, staleVersionPattern, stalePins, STALE_VERSIONS, CURRENT_CORE_LABELS } from './upstream-contract.mjs';
 const snapshot = JSON.parse(await readFile('src/data/upstream-snapshot.json', 'utf8'));
 const contract = JSON.parse(await readFile('src/data/docs-contract.json', 'utf8'));
 const sources = {};
@@ -58,7 +58,7 @@ for (const [text, flagged] of [
 ['mm upgrade --version "0.6.8"', ['--version "0.6.8"']],
 ["mm upgrade --version='0.6.8'", ["--version='0.6.8'"]],
 ['mm upgrade --yes --version  0.6.8', ['--version  0.6.8']],
-['mm upgrade --version 0.7.13 --version 0.6.8', ['--version 0.6.8']],
+['mm upgrade --version 0.7.17 --version 0.6.8', ['--version 0.6.8']],
 ['mm upgrade --version \\\n  0.6.8', ['--version \\\n  0.6.8']],
 ['mm upgrade --version\n0.6.8', ['--version\n0.6.8']],
 ['mm upgrade \\\n  --version 0.6.8', ['--version 0.6.8']],
@@ -69,9 +69,9 @@ for (const [text, flagged] of [
 ['uvx --from memtomem-stm==0.7.10 mms', ['memtomem-stm==0.7.10']],
 ['https://github.com/memtomem/memtomem-stm/blob/v0.7.10/docs/cli.md', ['github.com/memtomem/memtomem-stm/blob/v0.7.10']],
 // Current pins, unversioned links, prose, and other packages pass.
-["uv tool install 'memtomem[all]==0.7.13'", []],
+["uv tool install 'memtomem[all]==0.7.17'", []],
 ['uvx --from memtomem-stm==0.8.0 mms', []],
-['{"plugin": ["opencode-memtomem@0.3.40"]}', []],
+['{"plugin": ["opencode-memtomem@0.3.47"]}', []],
 ['https://github.com/memtomem/memtomem-stm/blob/main/docs/configuration.md', []],
 ['https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md', []],
 ['Added in 0.6.8; requires memtomem 0.6.8 or later.', []],
@@ -80,7 +80,30 @@ for (const [text, flagged] of [
 ['uv tool install "hermes-agent[mcp]==0.21.5"', []],
 ['opencode-memtomem-extra@0.1.0 and mymemtomem==0.1.0', []],
 ['pip install other.memtomem==0.6.8', []],
-['mm upgrade --version 0.7.13', []],
+['mm upgrade --version 0.7.17', []],
+// A superseded Core version left out of STALE_VERSIONS: its pins fail, dated prose passes.
+['uv tool install memtomem==0.7.13', ['memtomem==0.7.13']],
+['Name one operation (0.7.13).', []],
 ['mm --version', []],
 ]) test(`stale pins in ${text}`, () => assert.deepEqual(stalePins(text, contract), flagged));
+for (const [path, label, pattern] of CURRENT_CORE_LABELS) {
+  test(`rejects an old release in the ${label} of ${path}`, () => {
+    const file = `src/content/docs/${path}`; const d = { ...sources };
+    const m = pattern.exec(d[file]); assert.ok(m, 'label present');
+    d[file] = d[file].replace(m[0], m[0].replace(m[1], '0.7.13'));
+    assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: ${label} names v0.7.13, not v${contract.core.version}`]);
+  });
+}
+for (const suffix of ['rc1', '.post1', '_rc1']) {
+  test(`rejects a suffixed release on the CLI target line (${suffix})`, () => {
+    const file = 'src/content/docs/ltm/cli.md'; const d = { ...sources };
+    d[file] = d[file].replace(`memtomem v${contract.core.version}`, `memtomem v${contract.core.version}${suffix}`);
+    assert.deepEqual(validateUpstream(snapshot, contract, d), [`${file}: CLI reference target names v${contract.core.version}${suffix}, not v${contract.core.version}`]);
+  });
+}
+test('accepts dated prose naming a superseded release', () => {
+  const d = { ...sources }; const file = 'src/content/docs/ltm/project-workflows.md';
+  d[file] += '\nName one operation (0.7.13). From before 0.7.13: ran on memtomem 0.7.13.';
+  assert.deepEqual(validateUpstream(snapshot, contract, d), []);
+});
 test('rejects a stale pin in a Korean doc', () => { const d = { ...sources }; const ko = 'src/content/docs/ko/stm/cli.md'; d[ko] += '\nuv tool install memtomem-stm==0.6.8'; assert.deepEqual(validateUpstream(snapshot, contract, d), [ko + ': stale pin memtomem-stm==0.6.8']); });

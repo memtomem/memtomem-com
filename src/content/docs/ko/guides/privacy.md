@@ -10,13 +10,23 @@ memtomem은 로컬 우선으로 동작합니다. 기본 저장소와 검색 인�
 | 경로 | 기본 상태 | 내용의 외부 전송 가능 여부 |
 |---|---|---|
 | SQLite 저장, BM25 검색, 로컬 ONNX 임베딩·리랭킹 | 로컬 | 파일을 별도로 동기화하거나 공개하지 않으면 전송되지 않음 |
-| MCP `stdio`, STM 캐시·지표, 루프백 Web UI | 로컬 | 사용자가 연결한 업스트림 MCP 서버와의 통신을 제외하면 전송되지 않음 |
+| MCP `stdio`, STM 캐시·지표, 루프백 Web UI | 로컬 | 사용자가 연결한 업스트림 MCP 서버와의 통신, 연결된 컬렉션을 지정한 `collection_search` 호출(실시간 검색 컬렉션 행 참고)을 제외하면 전송되지 않음 |
 | 원격 Ollama, OpenAI 호환 임베딩·LLM, Cohere 리랭킹 | 직접 설정할 때만 사용 | 설정한 주소로 전송될 수 있음 |
 | 원격 MCP/LTM, 웹훅, Toolgraph, Langfuse | 직접 설정할 때만 사용 | 해당 연동 설정에 따라 전송될 수 있음 |
+| 실시간 검색 컬렉션(`mm collection`, `collection_search`, 0.7.16) | 검색할 때마다 직접 선택 | 연결된 컬렉션을 지정해 검색할 때마다 검색어가 Notion이나 Slack으로 전송됨 |
+| `mm search --translate en`(0.7.16) | 검색할 때마다 직접 선택 | 설정한 LLM 엔드포인트가 원격이면, 번역을 위해 검색어가 그 엔드포인트로 전송됨 |
+
+실시간 검색 컬렉션은 연결된 컬렉션을 지정한 검색에서만 검색어를 전송합니다. Notion(`mcp.notion.com`)은 워크스페이스를, Slack(`slack.com/api`)은 공개 채널 메시지를 검색합니다. 연결할 때도 제공자와 통신합니다. Notion은 로그인과 고정된 확인 검색(`memtomem connection check`) 한 번, Slack은 토큰 확인입니다. Notion의 워크스페이스 필터가 작동하지 않으면 검색어가 워크스페이스에 연결된 소스까지 닿을 수 있으며, memtomem이 Notion의 응답에서 이를 감지하면 연결을 최선 노력(best effort) 방식으로 차단합니다([`mm collection`](/ko/ltm/cli/#mm-collection) 참고). 컬렉션 호출은 memtomem 자체의 검색 기록, 캐시, 웹훅을 거치지 않지만, MCP 클라이언트·셸·프록시는 각자 기록을 남길 수 있습니다. `mm uninstall`은 연결 자격 증명을 삭제하지 않습니다.
 
 ### 모델 다운로드
 
-로컬 ONNX 임베딩과 리랭킹은 로컬에서 실행되지만, 모델 파일은 네트워크에서 내려받습니다. 모델이 필요한 시점에 캐시에 해당 모델의 Hugging Face 스냅샷(snapshot)이 없으면 Hugging Face Hub에서 모델 파일을 내려받습니다. 다운로드가 실패하면 fastembed는 자체 대체 주소를 대신 사용할 수 있습니다. 단, 대체 경로로만 캐시된 모델에는 Hugging Face 스냅샷이 없으므로, 온라인 상태에서는 모델을 불러올 때마다 Hub 다운로드를 다시 시도하고 실패할 때만 대체 사본을 사용합니다. 예외적으로 `embedding.onnx_variant`가 `fp32`가 아닌 임베딩 모델은 내려받지 않고 `embedding.onnx_artifact_path`에 직접 내보낸(export) 로컬 artifact를 불러옵니다. 리랭커 모델은 이 예외에 해당하지 않으며 위 규칙을 따릅니다. 이때 내려받는 것은 모델 가중치이며, 기억 내용은 전송되지 않습니다. memtomem은 이 다운로드 동안 huggingface_hub의 telemetry를 비활성화합니다.
+로컬 ONNX 임베딩과 리랭킹은 로컬에서 실행되지만, 모델 파일은 네트워크에서 내려받습니다.
+
+- **고정된 모델** — `fp32` 임베딩 모델 `intfloat/multilingual-e5-small`과 `sentence-transformers/all-MiniLM-L6-v2`, 다국어 리랭커 `onnx-community/gte-multilingual-reranker-base`(0.7.17)는 고정된 Hugging Face 리비전에서 fastembed가 여는 파일만 내려받고, 실행에 쓰는 각 파일을 SHA-256 다이제스트로 검사합니다(GTE 리랭커는 모델 카드와 라이선스 파일도 함께 내려받지만 이 파일들은 검사하지 않습니다). 이 모델에는 fastembed 대체 주소를 사용하지 않습니다. 해당 리비전이 검증된 상태로 캐시되어 있으면 Hub에 연결하지 않고 불러오며, `HF_HUB_OFFLINE=1`이면 아무것도 내려받지 않습니다. GTE 리랭커를 불러오지 못하거나 검사에 실패하면 로그를 남기고 리랭킹 없이 검색을 계속합니다.
+- **그 밖의 카탈로그 모델**(기본 `rerank.model`인 `Xenova/ms-marco-MiniLM-L-6-v2` 포함) — 모델이 필요한 시점에 캐시에 해당 모델의 Hugging Face 스냅샷(snapshot)이 없으면 Hugging Face Hub에서 모델 파일을 내려받습니다. 다운로드가 실패하면 fastembed는 자체 대체 주소를 대신 사용할 수 있습니다. 단, 대체 경로로만 캐시된 모델에는 Hugging Face 스냅샷이 없으므로, 온라인 상태에서는 모델을 불러올 때마다 Hub 다운로드를 다시 시도하고 실패할 때만 대체 사본을 사용합니다.
+- **로컬 artifact** — `embedding.onnx_variant`가 `fp32`가 아닌 임베딩 모델은 내려받지 않고 `embedding.onnx_artifact_path`에 직접 내보낸(export) 로컬 artifact를 불러옵니다.
+
+이때 내려받는 것은 모델 파일(가중치, 토크나이저와 설정, GTE 리랭커는 모델 카드와 라이선스 파일)이며, 기억 내용은 전송되지 않습니다. memtomem은 이 다운로드 동안 huggingface_hub의 telemetry를 비활성화합니다.
 
 - fastembed 모델은 `~/.memtomem/cache/fastembed/`에 저장됩니다(macOS·Linux에서 기본 경로를 새로 만들 때는 `0700` 권한으로 생성되며, 기존 캐시는 `chmod 700 ~/.memtomem/cache/fastembed`를 실행하기 전까지 이전 권한을 유지하고, 사용자 지정 `MEMTOMEM_FASTEMBED_CACHE`·`FASTEMBED_CACHE_PATH` 경로나 Windows 권한은 변경하지 않음). `MEMTOMEM_FASTEMBED_CACHE`(우선) 또는 `FASTEMBED_CACHE_PATH`로 위치를 변경할 수 있습니다. memtomem은 `.env` 파일에서 `MEMTOMEM_*` 키만 적용하므로, `FASTEMBED_CACHE_PATH`는 셸 환경이나 클라이언트의 `env`에 지정해야 합니다. `rerank.provider=local`(sentence-transformers)은 Hugging Face의 기본 캐시를 사용합니다.
 - 네트워크에 연결된 상태에서 `mm warmup`을 실행하면 설정된 로컬 모델을 미리 내려받아 불러옵니다.
@@ -29,7 +39,7 @@ memtomem은 로컬 우선으로 동작합니다. 기본 저장소와 검색 인�
 - **저장소** — 기본 저장소는 로컬 SQLite(`~/.memtomem/`)입니다. MCP `stdio` 연결은 네트워크 포트를 열지 않습니다. `mm web`도 기본적으로 로컬 컴퓨터에서만 접속할 수 있는 루프백 주소에 연결됩니다.
 - **임베딩** — 키워드 전용 모드는 임베딩 서비스가 필요 없습니다. 내장 ONNX(fastembed)는 추론을 로컬에서 실행하고, 모델 파일은 [모델 다운로드](#모델-다운로드)에서 설명한 방식으로 내려받으며, Ollama와 OpenAI 호환 제공자는 선택적으로 설정하는 경계입니다.
 - **재정렬(리랭킹)** — 재정렬을 활성화하면 기본 제공자는 로컬 ONNX(fastembed)이므로 외부 API가 필요 없습니다.
-- **ONNX Runtime 원격 측정(telemetry)** — Linux와 macOS용 공식 ONNX Runtime 1.29 이상은 기본적으로 Microsoft에 텔레메트리를 전송합니다. `memtomem` 0.6.8부터는 패키지를 가져올(import) 때 `ORT_DISABLE_TELEMETRY=1`을 설정하므로 서버, `mm` CLI, 웹 UI 모두 이 전송이 꺼진 상태로 실행됩니다. 환경에 이미 값이 설정되어 있으면 그대로 유지하므로, 전송을 허용하려면 `ORT_DISABLE_TELEMETRY=0`을 직접 지정하세요. memtomem 0.7.13을 고정한 Claude Code, Codex, OpenCode, [Antigravity CLI](/ko/guides/connect-ai-client/#antigravity-cli-플러그인), [Cursor](/ko/guides/connect-ai-client/#cursor-플러그인) 플러그인과 0.7.13 commit으로 설치한 [Hermes 플러그인](/ko/guides/connect-ai-client/#hermes-agent)도 서버 실행 환경에 같은 값을 전달하며, 현재 Hermes 카탈로그가 고정한 commit도 마찬가지입니다. 0.6.8 이전 서버는 패키지를 가져올 때 이 값을 설정하지 않으므로, 그런 릴리스를 실행하는 수동 항목은 항목에 이 변수를 지정하지 않는 한 텔레메트리가 켜진 채로 실행됩니다. 단, `memtomem`보다 먼저 `onnxruntime`을 초기화한 프로그램에는 적용되지 않습니다. Windows의 ONNX Runtime은 이 변수를 읽지 않으며, 추적 세션이 수집 중일 때만 Windows가 기록하는 ETW 이벤트를 내보냅니다.
+- **ONNX Runtime 원격 측정(telemetry)** — Linux와 macOS용 공식 ONNX Runtime 1.29 이상은 기본적으로 Microsoft에 텔레메트리를 전송합니다. `memtomem` 0.6.8부터는 패키지를 가져올(import) 때 `ORT_DISABLE_TELEMETRY=1`을 설정하므로 서버, `mm` CLI, 웹 UI 모두 이 전송이 꺼진 상태로 실행됩니다. 환경에 이미 값이 설정되어 있으면 그대로 유지하므로, 전송을 허용하려면 `ORT_DISABLE_TELEMETRY=0`을 직접 지정하세요. memtomem 0.7.17을 고정한 Claude Code, Codex, OpenCode, [Antigravity CLI](/ko/guides/connect-ai-client/#antigravity-cli-플러그인), [Cursor](/ko/guides/connect-ai-client/#cursor-플러그인) 플러그인과 0.7.17 commit으로 설치한 [Hermes 플러그인](/ko/guides/connect-ai-client/#hermes-agent)도 서버 실행 환경에 같은 값을 전달하며, 현재 Hermes 카탈로그가 고정한 commit도 마찬가지입니다. 0.6.8 이전 서버는 패키지를 가져올 때 이 값을 설정하지 않으므로, 그런 릴리스를 실행하는 수동 항목은 항목에 이 변수를 지정하지 않는 한 텔레메트리가 켜진 채로 실행됩니다. 단, `memtomem`보다 먼저 `onnxruntime`을 초기화한 프로그램에는 적용되지 않습니다. Windows의 ONNX Runtime은 이 변수를 읽지 않으며, 추적 세션이 수집 중일 때만 Windows가 기록하는 ETW 이벤트를 내보냅니다.
 - **STM 프록시** — 기본 클라이언트 전송 방식은 `stdio`입니다. 응답 캐시·지표·피드백은 `~/.memtomem/` 아래 로컬 SQLite 파일에 저장되며, 연결한 업스트림 MCP 서버나 원격 LTM 전송 경로는 각자 설정된 네트워크 경계를 따릅니다.
 - **계정 불필요** — 로그인이나 회원 가입 없이 동작합니다.
 - **선택적 외부 연결** — OpenAI 호환 임베딩, Cohere 리랭킹, 외부 주소의 Ollama, 압축·추출용 외부 LLM, 원격 MCP/LTM, 웹훅, Toolgraph, Langfuse는 설정한 엔드포인트로 데이터를 전송할 수 있으며, `mm init`과 `mm status`는 설정된 원격 임베딩·LLM·리랭커 엔드포인트를 표시해 외부 전송 경계를 확인할 수 있게 합니다. STM의 외부 LLM 경로에서는 `privacy_scan_enabled`(기본 켜짐)가 호출 전에 자격증명을 검사해, 민감 정보가 감지되면 외부로 보내지 않고 로컬 처리로 대체합니다. 이 검사를 끄면 업스트림 응답이 검사 없이 외부로 전송될 수 있으며 시작 시 경고가 표시됩니다. 임베딩 관련성 점수 계산에는 별도의 `relevance_scorer.privacy_scan_enabled`(기본 켜짐)가 있어, 민감 정보가 감지되면 해당 회차를 BM25로 계산하고 아무것도 전송하지 않습니다.

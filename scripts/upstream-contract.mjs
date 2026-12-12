@@ -19,8 +19,10 @@ import assert from 'node:assert/strict';
 // ("since 0.7.9", "0.7.8 or later", "From before 0.7.10"), and a use case
 // records a run on STM 0.7.10. stalePins() rejects leftover Core 0.7.10 and
 // STM 0.7.10 pins and tagged GitHub URLs.
-// 0.3.27 left the list when it became the current automation plugin version.
-export const STALE_VERSIONS = ['0.3.10', '0.3.12', '0.1.38', '0.1.39', '0.1.40', '0.1.41', '0.1.2', '0.3.3', '0.5.0', '0.4.0', '0.6.4', '0.5.2', '0.5.6', '0.3.6', '0.6.7', '0.5.9', '0.3.9', '0.6.1', '0.5.14', '0.3.11', '0.5.18', '0.3.15', '0.5.23', '0.3.20', '0.5.25', '0.3.22', '0.5.28', '0.3.25', '0.5.31', '0.3.19', '0.5.36', '0.3.23', '0.3.32', '0.5.37', '0.3.24', '0.3.33'];
+// 0.7.13 stays out: the docs date handoff `list` to it and record runs on it
+// ("(0.7.13)", "From before 0.7.13", "ran on … memtomem 0.7.13"); stalePins()
+// rejects leftover 0.7.13 pins and tagged GitHub URLs.
+export const STALE_VERSIONS = ['0.3.10', '0.3.12', '0.1.38', '0.1.39', '0.1.40', '0.1.41', '0.1.2', '0.3.3', '0.5.0', '0.4.0', '0.6.4', '0.5.2', '0.5.6', '0.3.6', '0.6.7', '0.5.9', '0.3.9', '0.6.1', '0.5.14', '0.3.11', '0.5.18', '0.3.15', '0.5.23', '0.3.20', '0.5.25', '0.3.22', '0.5.28', '0.3.25', '0.5.31', '0.3.19', '0.5.36', '0.3.23', '0.3.32', '0.5.37', '0.3.24', '0.3.33', '0.5.44', '0.3.40', '0.3.27'];
 
 export function staleVersionPattern(version) {
   return new RegExp(`(?<![\\d.])${version.replace(/\./g, '\\.')}(?!\\d|\\.\\d)`);
@@ -53,6 +55,24 @@ export function stalePins(text, contract) {
   return found;
 }
 
+// Sentences that state the current Core release. Dated prose elsewhere may name
+// an older one (0.7.13 is kept out of STALE_VERSIONS for that), so these lines are
+// checked by position instead. The capture is the whole version token.
+const LABEL_VERSION = '([0-9][0-9A-Za-z._+-]*)';
+export const CURRENT_CORE_LABELS = [
+  ['ltm/cli.md', 'CLI reference target', new RegExp('^> [^\\n]*?memtomem v' + LABEL_VERSION, 'm')],
+  ['ltm/cli.md', 'installed binary', new RegExp('installed ' + LABEL_VERSION + ' binary')],
+  ['ltm/cli.md', '-y note', new RegExp('In v' + LABEL_VERSION + ', `-y` is accepted')],
+  ['ltm/overview.md', 'latest release', /\*\*Latest release\*\* \| `([^`]*)`/],
+  ['ltm/configuration.md', 'configuration surface', new RegExp('`memtomem` ' + LABEL_VERSION + ' configuration surface')],
+  ['ltm/mcp-tools.md', 'registry release', new RegExp('The v' + LABEL_VERSION + ' registry has')],
+  ['ko/ltm/cli.md', 'CLI reference target', new RegExp('^> [^\\n]*?memtomem v' + LABEL_VERSION, 'm')],
+  ['ko/ltm/cli.md', '-y note', new RegExp('`-y`는 v' + LABEL_VERSION + '에서')],
+  ['ko/ltm/overview.md', 'latest release', /\*\*최신 릴리스\*\* \| `([^`]*)`/],
+  ['ko/ltm/mcp-tools.md', 'registry release', new RegExp('^v' + LABEL_VERSION + '은 현재 도구', 'm')],
+  ['ko/ltm/configuration.md', 'configuration surface', new RegExp('`memtomem` ' + LABEL_VERSION + '이 지원하는')],
+];
+
 export function validateUpstream(snapshot, contract, sources) {
   const errors = [];
   const same = (actual, expected, label) => {
@@ -76,6 +96,11 @@ export function validateUpstream(snapshot, contract, sources) {
         if (!cli.includes(row)) errors.push(locale + name + ': option index mismatch');
       }
     }
+  }
+  for (const [path, label, pattern] of CURRENT_CORE_LABELS) {
+    const file = `src/content/docs/${path}`;
+    const found = pattern.exec(sources[file] || '')?.[1]?.replace(/\.+$/, '');
+    if (found !== contract.core.version) errors.push(`${file}: ${label} names ${found ? 'v' + found : 'no release'}, not v${contract.core.version}`);
   }
   same(contract.core.toolNames, snapshot.core.tools, 'Core tool membership mismatch');
   same(contract.core.tools.fullCurrent, snapshot.core.tools.length, 'Core tool count mismatch');

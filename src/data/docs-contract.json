@@ -1,13 +1,13 @@
 {
   "core": {
-    "version": "0.7.13",
+    "version": "0.7.17",
     "python": ">=3.12",
     "tools": {
       "core": 9,
       "standard": 39,
-      "fullCurrent": 94,
+      "fullCurrent": 95,
       "deprecatedAliases": 0,
-      "actions": 89
+      "actions": 92
     },
     "toolNames": [
       "mem_activity",
@@ -34,6 +34,7 @@
       "mem_context_diff",
       "mem_decay_expire",
       "mem_decay_scan",
+      "mem_decision_record",
       "mem_dedup_merge",
       "mem_dedup_remove",
       "mem_dedup_scan",
@@ -115,20 +116,20 @@
     }
   },
   "claudePlugin": {
-    "version": "0.5.44",
-    "bundledCore": "0.7.13",
-    "requirement": "memtomem[onnx]==0.7.13"
+    "version": "0.5.55",
+    "bundledCore": "0.7.17",
+    "requirement": "memtomem[onnx]==0.7.17"
   },
   "claudeAutomationPlugin": {
-    "version": "0.3.27",
-    "bundledCore": "0.7.13"
+    "version": "0.3.31",
+    "bundledCore": "0.7.17"
   },
   "opencode": {
-    "version": "0.3.40",
-    "bundledCore": "0.7.13"
+    "version": "0.3.47",
+    "bundledCore": "0.7.17"
   },
   "sourceSnapshots": {
-    "coreMain": "b020227a08ff7b75cb6a6d0648c0112b68d1e4d6",
+    "coreMain": "21cf401a7001dab869057cc0badbab2b2d2b1050",
     "stmMain": "a5219be91f6305f87c22008e018e5aa6cbc0bf68"
   },
   "configuration": {
@@ -321,6 +322,7 @@
     "activity",
     "add",
     "agent",
+    "collection",
     "config",
     "context",
     "daemon",
@@ -365,6 +367,12 @@
       "register",
       "search",
       "share"
+    ],
+    "collection": [
+      "connect",
+      "disconnect",
+      "list",
+      "search"
     ],
     "config": [
       "set",

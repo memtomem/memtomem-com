@@ -13,7 +13,7 @@ const step = z.strictObject({ when: text, bodyHtml: text });
 export const landingSchema = z.strictObject({
 	head: z.strictObject({ title: text, description: text, structuredDescription: text }),
 	hero: z.strictObject({ badge: text, titleHtml: text, sub: text }),
-	loop: z.strictObject({ save: step, resume: step, update: step }),
+	loop: z.strictObject({ save: step, resume: step, harvest: step }),
 	install: z.strictObject({
 		tablistLabel: text,
 		copy: z.strictObject({ label: text, done: text, fail: text }),
