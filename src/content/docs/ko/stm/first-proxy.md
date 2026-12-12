@@ -21,6 +21,14 @@ description: 내장 데모로 STM 프록시를 확인한 뒤 실제 MCP 서버�
 python --version
 uv tool install memtomem-stm
 mms --version
+mms try
+```
+
+`mms try`는 내장된 도구 응답 하나를 직접 읽을 때와 STM을 거칠 때 에이전트에 전달되는 문자 수를 비교하고, 두 경로 모두 최종 결정과 근거를 담고 있는지 확인합니다. 로컬에서 실행되므로 네트워크, LTM, 클라이언트 등록이 필요하지 않으며 설정을 변경하지 않습니다. `mms --version`은 동작하지만 `try` 하위 명령이 없다면 `uv tool upgrade memtomem-stm`으로 업그레이드하세요. 출력 마지막 줄의 `mms add --import`는 3단계에서 `--validate`와 함께 실행하는 `mms add --from-clients`의 별칭입니다. 동작 방식과 출력 예시는 [CLI 레퍼런스](/ko/stm/cli/#mms-try)를 참고하세요.
+
+이어서 내장 데모를 STM 프록시에 등록합니다.
+
+```bash
 mms init --demo --client auto
 mms doctor
 ```

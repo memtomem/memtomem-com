@@ -66,6 +66,13 @@
 			}
 		}
 	},
+	"stmTrial": {
+		"lead": "Try it on a long response.",
+		"text": "Read one bundled tool response directly and through STM, then compare how much reaches the agent.",
+		"requires": "Needs the STM package:",
+		"note": "Sample output from a bundled synthetic issue thread. The comparison runs locally, needs no network, LTM or client registration, and changes no configuration.",
+		"guideLink": "Connect your own MCP server →"
+	},
 	"architecture": {
 		"lead": "Two layers.",
 		"text": "A long-term memory server and an optional STM proxy, connected over MCP.",

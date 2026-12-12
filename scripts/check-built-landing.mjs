@@ -1,5 +1,5 @@
 // Checks the built landing pages against the docs contract: the plugin install
-// panels, the task routes the page links to, the release versions it shows, and
+// panels, the STM trial section, the task routes the page links to, the release versions it shows, and
 // the head and h1 it gets inside the Starlight frame.
 // It reads the rendered HTML through a real parser, so a check is scoped to an
 // element itself, whatever the attribute order or markup around it.
@@ -29,6 +29,17 @@ function text(node) {
   return (node.children ?? []).map(text).join('');
 }
 
+/** Where two line lists first differ, as text, or null when they are equal. */
+function firstMismatch(found, expected) {
+  const length = Math.max(found.length, expected.length);
+  for (let index = 0; index < length; index += 1) {
+    if (found[index] !== expected[index]) {
+      return `line ${index + 1}: found ${JSON.stringify(found[index] ?? null)}, expected ${JSON.stringify(expected[index] ?? null)}`;
+    }
+  }
+  return null;
+}
+
 function decode(href) {
   try {
     return decodeURI(href);
@@ -41,13 +52,15 @@ function decode(href) {
  * @param {string} html rendered landing page
  * @param {'en' | 'ko'} locale
  * @param {object} contract src/data/docs-contract.json
+ * @param {object} copy src/content/landing/<locale>.json
  * @returns {string[]} errors
  */
-export function checkLanding(html, locale, contract) {
+export function checkLanding(html, locale, contract, copy) {
   const tree = fromHtml(html);
   const all = elements(tree);
   return [
     ...checkInstallPanels(tree, all, locale, contract.guides.landingPluginInstall),
+    ...checkStmTrial(tree, all, locale, contract.guides.landingStmTrial, copy.install.copy),
     ...checkTaskRoutes(all, locale, contract.guides.landingTaskSlugs),
     ...checkVersions(all, locale, contract),
     ...checkHead(all, locale),
@@ -136,6 +149,79 @@ function checkVersions(all, locale, contract) {
   return errors;
 }
 
+// The STM trial section sits between the feature grid and the architecture
+// section and shows the contract's command, prerequisite and sample output, a
+// copy button wired to that command (hidden until copy-button.ts shows it, with
+// the locale's copy labels), and one link, to the STM guide.
+function checkStmTrial(tree, all, locale, trial, labels) {
+  const errors = [];
+  const sections = all.filter((el) => el.properties.id === 'try-stm');
+  if (sections.length !== 1) return [`${locale}: expected one element with id try-stm, found ${sections.length}`];
+  if (sections[0].tagName !== 'section') return [`${locale}: #try-stm is a <${sections[0].tagName}>; expected a <section>`];
+  const section = sections[0];
+  // Siblings in the landing body, so a section nested inside another one fails.
+  const parent = parentOf(tree, section);
+  const siblings = parent && hasClass(parent, 'landing') ? parent.children.filter((el) => el.type === 'element') : [];
+  const at = (test) => siblings.findIndex(test);
+  const features = at((el) => elements(el).some((child) => hasClass(child, 'feature-grid')));
+  const trialAt = siblings.indexOf(section);
+  const architecture = at((el) => el.properties.id === 'architecture');
+  if (features < 0 || architecture < 0 || !(features < trialAt && trialAt < architecture)) {
+    errors.push(`${locale}: #try-stm must be a child of .landing after the feature section and before #architecture`);
+  }
+  const inside = elements(section);
+
+  const onPage = all.filter((el) => el.properties.id === trial.commandId);
+  const commands = inside.filter((el) => el.tagName === 'code' && el.properties.id === trial.commandId);
+  if (onPage.length !== 1 || commands.length !== 1) {
+    errors.push(`${locale}: expected one <code id="${trial.commandId}"> in #try-stm, found ${commands.length} (page ${onPage.length})`);
+  } else if (text(commands[0]) !== trial.command) {
+    errors.push(`${locale}: #${trial.commandId} is "${text(commands[0])}"; expected "${trial.command}"`);
+  }
+
+  // copy-button.ts wires every [data-copy] element, with or without the class.
+  const buttons = inside.filter((el) => hasClass(el, 'copy-btn') || el.properties.dataCopy !== undefined);
+  if (buttons.length !== 1) {
+    errors.push(`${locale}: expected one copy button in #try-stm, found ${buttons.length}`);
+  } else {
+    const [button] = buttons;
+    if (button.tagName !== 'button' || button.properties.type !== 'button' || button.properties.hidden !== true) {
+      errors.push(`${locale}: the #try-stm copy button must be a hidden <button type="button">`);
+    }
+    if (button.properties.dataCopy !== trial.commandId) {
+      errors.push(`${locale}: the #try-stm copy button copies #${button.properties.dataCopy}; expected #${trial.commandId}`);
+    }
+    const found = [text(button), button.properties.dataLabel, button.properties.dataDone, button.properties.dataFail];
+    const expected = [labels.label, labels.label, labels.done, labels.fail];
+    if (found.some((value, index) => value !== expected[index])) {
+      errors.push(`${locale}: the #try-stm copy button text and labels are ${JSON.stringify(found)}; expected ${JSON.stringify(expected)}`);
+    }
+  }
+
+  const installs = inside.filter((el) => el.tagName === 'code' && text(el) === trial.installCommand);
+  if (installs.length !== 1) {
+    errors.push(`${locale}: #try-stm needs one <code> equal to ${trial.installCommand}; found ${installs.length}`);
+  }
+
+  const outputs = inside.filter((el) => el.tagName === 'pre');
+  if (outputs.length !== 1) {
+    errors.push(`${locale}: #try-stm needs one <pre>; found ${outputs.length}`);
+  } else {
+    const mismatch = firstMismatch(text(outputs[0]).split('\n'), trial.output);
+    if (mismatch) errors.push(`${locale}: #try-stm <pre> differs from guides.landingStmTrial.output at ${mismatch}`);
+    // CLI output is English on both landings.
+    if (outputs[0].properties.lang !== 'en') errors.push(`${locale}: #try-stm <pre> needs lang="en"; found ${outputs[0].properties.lang ?? 'none'}`);
+  }
+
+  const links = inside
+    .filter((el) => el.tagName === 'a' && el.properties.href !== undefined)
+    .map((el) => decode(String(el.properties.href)));
+  if (links.length !== 1 || links[0] !== trial.guideRoute[locale]) {
+    errors.push(`${locale}: #try-stm needs exactly one link, to ${trial.guideRoute[locale]}; found ${links.join(', ') || 'none'}`);
+  }
+  return errors;
+}
+
 function checkInstallPanels(tree, all, locale, install) {
   const errors = [];
   const route = install.prerequisiteRoute[locale];
@@ -188,12 +274,13 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const contract = JSON.parse(await readFile(path.join(root, 'src/data/docs-contract.json'), 'utf8'));
   const errors = [];
   for (const [locale, file] of [['en', 'dist/index.html'], ['ko', 'dist/ko/index.html']]) {
-    errors.push(...checkLanding(await readFile(path.join(root, file), 'utf8'), locale, contract));
+    const copy = JSON.parse(await readFile(path.join(root, `src/content/landing/${locale}.json`), 'utf8'));
+    errors.push(...checkLanding(await readFile(path.join(root, file), 'utf8'), locale, contract, copy));
   }
   if (errors.length) {
     console.error(`Built landing check failed (${errors.length}):`);
     for (const error of errors) console.error(`- ${error}`);
     process.exit(1);
   }
-  console.log('Built landing check passed: install panels, task routes, versions and head match the contract.');
+  console.log('Built landing check passed: install panels, STM trial, task routes, versions and head match the contract.');
 }
