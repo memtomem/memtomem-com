@@ -72,7 +72,7 @@ BM25 전용이거나 벡터가 없는 저장소에서는 비교 불가 상태가
 
 ## 설정
 
-`-y`는 v0.7.17에서 허용되지만 무시됩니다. 스크립트에는 명시적인 `--non-interactive`를 사용하세요. 임베딩 초기화는 벡터를 삭제하지만 파일 해시는 남기므로 복구할 때 `mm index --force <path>`가 필요합니다.
+`-y`는 v0.7.17에서 허용되지만 무시됩니다. 스크립트에는 명시적인 `--non-interactive`를 사용하세요. 임베딩 초기화 후 검색을 복구하는 방법은 [`mm init`](#mm-init)의 복구 절차 3단계를 참고하세요.
 
 ### `mm init`
 
@@ -525,11 +525,11 @@ DB에 저장된 임베딩 모델·차원과 현재 설정이 다를 때 상태�
 
 ```bash
 mm embedding-reset                            # --mode status (기본): DB 저장값 vs 현재 설정 비교
-mm embedding-reset --mode apply-current       # DB를 현재 설정으로 재설정 (파괴적 — 재인덱싱 필요)
+mm embedding-reset --mode apply-current       # DB를 현재 설정으로 재설정 (파괴적 — 모든 벡터 삭제)
 mm embedding-reset --mode revert-to-stored    # 실행 중인 임베더를 DB 저장값에 맞춤 (비파괴적)
 ```
 
-`apply-current`는 `chunks_vec`를 현재 설정의 차원으로 다시 만듭니다. 청크 테이블은 남지만 모든 벡터를 삭제하므로 이후 `mm index --force <path>`로 다시 색인해야 합니다. `revert-to-stored`는 설정 파일을 바꾸지 않고 실행 중인 임베더만 DB 값으로 되돌립니다. 이 상태를 계속 사용하려면 `~/.memtomem/config.json`의 임베딩 설정도 같은 값으로 바꾸세요.
+`apply-current`는 벡터 테이블(`chunks_vec`)을 삭제하고, 설정된 임베딩 차원이 0보다 크면 해당 차원의 빈 테이블로 다시 만듭니다. 청크 테이블은 남지만 모든 벡터가 삭제되므로, 새 설정이 임베딩을 사용한다면 초기화한 뒤에는 이전에 색인한 파일이나 디렉터리마다 `mm index --force <source-path>`를 실행해야 합니다. 키워드 검색 전용인 Minimal 프리셋으로 초기화했다면 복구할 벡터가 없으므로 강제 재색인이 필요하지 않습니다. `revert-to-stored`는 설정 파일을 바꾸지 않고 실행 중인 임베더만 DB 값으로 되돌립니다. 이 상태를 계속 사용하려면 `~/.memtomem/config.json`의 임베딩 설정도 같은 값으로 바꾸세요.
 
 ### `mm purge --matching-excluded`
 
@@ -549,7 +549,7 @@ mm reset                             # 확인 프롬프트 후 삭제
 mm reset -y                          # 프롬프트 스킵
 ```
 
-`mm embedding-reset --mode apply-current`는 벡터만 다시 만들지만 `mm reset`은 인덱스 전체를 비웁니다. 설정 파일은 바꾸지 않습니다. 설정도 초기화하려면 `mm init --fresh`나 `mm uninstall`을 사용하세요. [공유 데몬](#shared-daemon)이 실행 중이면 작업을 거부하고, 데몬을 중지하는 명령(`mm daemon stop NAME`)을 표시합니다.
+`mm embedding-reset --mode apply-current`는 청크를 유지하면서 벡터 인덱스와 저장된 임베딩 메타데이터만 초기화하지만 `mm reset`은 인덱스 전체를 비웁니다. 설정 파일은 바꾸지 않습니다. 설정도 초기화하려면 `mm init --fresh`나 `mm uninstall`을 사용하세요. [공유 데몬](#shared-daemon)이 실행 중이면 작업을 거부하고, 데몬을 중지하는 명령(`mm daemon stop NAME`)을 표시합니다.
 
 ### `mm upgrade`
 

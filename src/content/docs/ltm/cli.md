@@ -93,7 +93,7 @@ malformed matchers the status is then `incomplete`.
 
 ## Setup
 
-In v0.7.17, `-y` is accepted but ignored. Scripts must pass `--non-interactive` explicitly. Embedding reset deletes vectors but retains file hashes, so recovery requires `mm index --force <path>`.
+In v0.7.17, `-y` is accepted but ignored. Scripts must pass `--non-interactive` explicitly. To restore search after an embedding reset, follow step 3 of the recovery list under [`mm init`](#mm-init).
 
 ### `mm init`
 
@@ -544,11 +544,11 @@ Check or resolve mismatches between the embedding model/dimension stored in the 
 
 ```bash
 mm embedding-reset                            # --mode status (default): compare DB vs. config
-mm embedding-reset --mode apply-current       # reset DB to current config (destructive — re-index required)
+mm embedding-reset --mode apply-current       # reset DB to current config (destructive — deletes all vectors)
 mm embedding-reset --mode revert-to-stored    # switch runtime embedder to DB stored values (non-destructive)
 ```
 
-`apply-current` rebuilds `chunks_vec` at the current config's dimension. The chunks table itself is preserved, but all vectors are deleted — run `mm index --force <path>` afterwards to re-index. `revert-to-stored` only flips runtime state; to make it permanent, update the embedding fields in `~/.memtomem/config.json` accordingly.
+`apply-current` drops the vector table (`chunks_vec`) and, if the configured embedding dimension is greater than zero, recreates it empty at that dimension. The chunks table is kept, but all vectors are deleted: when the new settings use embeddings, run `mm index --force <source-path>` afterwards for each file or directory you had indexed. After a reset to the keyword-only Minimal preset there are no vectors to restore, so no forced re-index is needed. `revert-to-stored` only flips runtime state; to make it permanent, update the embedding fields in `~/.memtomem/config.json` accordingly.
 
 ### `mm purge --matching-excluded`
 
@@ -568,7 +568,7 @@ mm reset                             # confirm, then delete
 mm reset -y                          # skip prompt
 ```
 
-Where `mm embedding-reset --mode apply-current` rebuilds vectors only, `mm reset` drops the whole index. It doesn't touch the config file — for a full wipe, pair it with `mm init --fresh` or `mm uninstall`. It refuses while a [shared daemon](#shared-daemon) runs and names the command that stops it (`mm daemon stop NAME`).
+Where `mm embedding-reset --mode apply-current` keeps the chunks and resets only the vector index and the stored embedding metadata, `mm reset` drops the whole index. It doesn't touch the config file — for a full wipe, pair it with `mm init --fresh` or `mm uninstall`. It refuses while a [shared daemon](#shared-daemon) runs and names the command that stops it (`mm daemon stop NAME`).
 
 ### `mm upgrade`
 
