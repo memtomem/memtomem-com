@@ -547,10 +547,10 @@ Check or resolve mismatches between the embedding model/dimension stored in the 
 ```bash
 mm embedding-reset                            # --mode status (default): compare DB vs. config
 mm embedding-reset --mode apply-current       # reset DB to current config (destructive — deletes all vectors)
-mm embedding-reset --mode revert-to-stored    # switch runtime embedder to DB stored values (non-destructive)
+mm embedding-reset --mode revert-to-stored    # show recovery guidance without changing settings
 ```
 
-`apply-current` drops the vector table (`chunks_vec`) and, if the configured embedding dimension is greater than zero, recreates it empty at that dimension. The chunks table is kept, but all vectors are deleted: when the new settings use embeddings, run `mm index --force <source-path>` afterwards for each file or directory you had indexed. After a reset to the keyword-only Minimal preset there are no vectors to restore, so no forced re-index is needed. `revert-to-stored` only flips runtime state; to make it permanent, update the embedding fields in `~/.memtomem/config.json` accordingly.
+`apply-current` drops the vector table (`chunks_vec`) and, if the configured embedding dimension is greater than zero, recreates it empty at that dimension. The chunks table is kept, but all vectors are deleted: when the new settings use embeddings, run `mm index --force <source-path>` afterwards for each file or directory you had indexed. After a reset to the keyword-only Minimal preset there are no vectors to restore, so no forced re-index is needed. `revert-to-stored` only prints guidance: it changes no settings and no running server, though it may still create or initialize the database. With no mismatch it reports nothing to revert. With a mismatch and a complete stored embedding identity, it prints the embedding values the DB stores and two ways back: set them in the `embedding` section of `~/.memtomem/config.json`, check for `MEMTOMEM_*` environment overrides and verify the embedding policy settings, then restart the affected servers and confirm with `mm embedding-reset`; or ask one running MCP server to revert to the stored values, which, when it succeeds, switches only that server and does not write `config.json`. In the default `core` and in `standard` [tool mode](/ltm/mcp-tools/#tool-modes) that call is `mem_do(action="embedding_reset", params={"mode": "revert_to_stored"})`; `full` mode also lists `mem_embedding_reset(mode="revert_to_stored")` directly.
 
 ### `mm purge --matching-excluded`
 
