@@ -528,10 +528,10 @@ DB에 저장된 임베딩 모델·차원과 현재 설정이 다를 때 상태�
 ```bash
 mm embedding-reset                            # --mode status (기본): DB 저장값 vs 현재 설정 비교
 mm embedding-reset --mode apply-current       # DB를 현재 설정으로 재설정 (파괴적 — 모든 벡터 삭제)
-mm embedding-reset --mode revert-to-stored    # 실행 중인 임베더를 DB 저장값에 맞춤 (비파괴적)
+mm embedding-reset --mode revert-to-stored    # 설정을 바꾸지 않고 복구 방법만 출력
 ```
 
-`apply-current`는 벡터 테이블(`chunks_vec`)을 삭제하고, 설정된 임베딩 차원이 0보다 크면 해당 차원의 빈 테이블로 다시 만듭니다. 청크 테이블은 남지만 모든 벡터가 삭제되므로, 새 설정이 임베딩을 사용한다면 초기화한 뒤에는 이전에 색인한 파일이나 디렉터리마다 `mm index --force <source-path>`를 실행해야 합니다. 키워드 검색 전용인 Minimal 프리셋으로 초기화했다면 복구할 벡터가 없으므로 강제 재색인이 필요하지 않습니다. `revert-to-stored`는 설정 파일을 바꾸지 않고 실행 중인 임베더만 DB 값으로 되돌립니다. 이 상태를 계속 사용하려면 `~/.memtomem/config.json`의 임베딩 설정도 같은 값으로 바꾸세요.
+`apply-current`는 벡터 테이블(`chunks_vec`)을 삭제하고, 설정된 임베딩 차원이 0보다 크면 해당 차원의 빈 테이블로 다시 만듭니다. 청크 테이블은 남지만 모든 벡터가 삭제되므로, 새 설정이 임베딩을 사용한다면 초기화한 뒤에는 이전에 색인한 파일이나 디렉터리마다 `mm index --force <source-path>`를 실행해야 합니다. 키워드 검색 전용인 Minimal 프리셋으로 초기화했다면 복구할 벡터가 없으므로 강제 재색인이 필요하지 않습니다. `revert-to-stored`는 안내만 출력합니다. 설정과 실행 중인 서버는 바꾸지 않지만 데이터베이스를 생성하거나 초기화할 수는 있습니다. 불일치가 없으면 되돌릴 내용이 없다고 알립니다. 불일치가 있고 DB에 저장된 임베딩 식별 정보가 완전하면, DB에 저장된 임베딩 값과 두 가지 복구 방법을 출력합니다. 첫째, 그 값을 `~/.memtomem/config.json`의 `embedding` 섹션에 설정하고 `MEMTOMEM_*` 환경 변수의 재정의 여부와 임베딩 정책 설정을 확인한 뒤, 영향을 받는 서버를 재시작하고 `mm embedding-reset`으로 확인합니다. 둘째, 실행 중인 MCP 서버 하나에 저장값으로 되돌리도록 요청합니다. 요청이 성공하면 해당 서버만 전환되며 `config.json`에는 기록되지 않습니다. 기본 `core`와 `standard` [도구 모드](/ko/ltm/mcp-tools/#도구-모드)에서는 `mem_do(action="embedding_reset", params={"mode": "revert_to_stored"})`로 호출하고, `full` 모드에서는 `mem_embedding_reset(mode="revert_to_stored")`도 직접 노출됩니다.
 
 ### `mm purge --matching-excluded`
 
