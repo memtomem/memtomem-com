@@ -45,6 +45,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 **ONNX E5 프로필에서 실제로 적용되는 값.** `PROVIDER=onnx`이고 `MODEL`을 비워 두면 Core가 `multilingual-e5-small`을 선택하며, 별도로 지정하지 않은 항목에는 `DIMENSION=384`, `MAX_SEQUENCE_TOKENS=512`, `THREADS=2`, `ONNX_BATCH_SIZE=4`를 적용합니다. 위 표의 기본값은 스키마에 선언된 기본값으로, 이 프로필 밖에서 적용됩니다. 프로필 안에서는 `DIMENSION`이 `384`가 아니거나 `MAX_SEQUENCE_TOKENS`가 `512`가 아니면 값을 조정하지 않고 시작 시 거부합니다. 표에 적힌 `0`이나 `1024`를 명시적으로 지정한 경우도 마찬가지입니다.
 
 <a id="indexing"></a>
+<a id="색인"></a>
 
 ### 인덱싱
 
@@ -102,6 +103,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 ```
 
 <a id="reranking"></a>
+<a id="재순위"></a>
 
 ### 리랭킹
 
@@ -238,6 +240,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | `MEMTOMEM_WEB__CSRF_ENFORCE` | Web UI 변경 엔드포인트의 CSRF 보호를 강제합니다. 비활성화는 긴급 롤백에만 사용합니다. | `true` |
 
 <a id="lifecycle-policies--webhooks"></a>
+<a id="수명-주기-정책과-웹훅"></a>
 
 ### 라이프사이클 정책과 웹훅
 
@@ -387,6 +390,8 @@ User 계층에 쓰려면 클라이언트에서 명시적으로 확인해야 합�
 | `openai` | 불필요 | 유료 | API 키 필요 |
 
 > 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/configuration.md)를 참고하세요.
+
+<a id="고정-소스-기준-기본값"></a>
 
 ## 기준 릴리스 소스의 기본값
 
