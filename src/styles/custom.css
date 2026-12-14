@@ -303,3 +303,17 @@ starlight-toc {
 .flow-diagram .fd-arrow { fill: none; stroke: var(--sl-color-gray-2); stroke-width: 1.5; }
 .flow-diagram .fd-head { fill: var(--sl-color-gray-2); }
 .flow-diagram figcaption { margin-top: 0.5rem; text-align: center; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
+
+/* ── Korean line breaking ────────────────────────────────── */
+/* Break Korean only between words, as the landing does (landing.css), so docs text and
+   table cells never split a word mid-syllable. Long tokens such as paths still wrap. */
+:root[lang='ko'] body {
+	word-break: keep-all;
+	overflow-wrap: break-word;
+	line-break: strict;
+}
+/* Starlight renders an anchored heading inline inside .sl-heading-wrapper, so the wrapper
+   (the block that lays out the lines) is what balances. */
+:root[lang='ko'] .sl-markdown-content :is(.sl-heading-wrapper, h1, h2, h3, h4):not(:where(.not-content *)) {
+	text-wrap: balance;
+}

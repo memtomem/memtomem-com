@@ -410,7 +410,9 @@
 
 .landing .stm-compare-bar {
 	flex: none;
-	width: calc(var(--bar) * 0.8);
+	/* --bar is the count as a fraction of the direct count; the value label keeps the
+	   last 5rem of the row, so the full bar never pushes it past the card on a phone. */
+	width: calc((100% - 5rem) * var(--bar));
 	min-width: 0.375rem;
 	height: 0.625rem;
 	border-radius: 999px;
