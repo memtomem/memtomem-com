@@ -28,7 +28,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_DATA_DIR` | 데몬 연결 정보, 소유권 잠금, 백그라운드 실행 로그를 저장할 디렉터리. 데몬 fingerprint의 키인 `stm-discovery.key`도 이곳에 있음. 데몬 실행 중에 이 파일을 지우거나 바꾸면 해당 데몬이 foreign이 되므로 유지해야 함. 키가 없으면 하드 링크로 생성하므로, 하드 링크를 지원하지 않는 파일 시스템(FAT, exFAT, 일부 네트워크 마운트)에서는 키가 생길 때까지 데몬을 사용할 수 없음 | `"~/.memtomem"` |
 | `MEMTOMEM_STM_LOG_LEVEL` | 로그 레벨 | `"WARNING"` |
 | `MEMTOMEM_STM_LOG_FILE` | 선택적 회전 로그 파일. `0600` 권한, 2 MiB 회전, 백업 3개 사용 | `null` |
-| `MEMTOMEM_STM_LOG_DEPENDENCIES` | `memtomem_stm` 밖의 logger(MCP SDK, `httpx`, `httpcore`, `urllib3` 등)가 남기는 WARNING 미만 기록을 서버와 데몬 로그에 기록될 수 있도록 허용합니다. 이 기록에는 query string이 포함된 upstream URL, MCP session id, 응답 header, 도구 인자와 결과가 담긴 MCP 메시지가 들어 있어 기본값은 꺼짐입니다. 시작 시 읽습니다. | `false` |
+| `MEMTOMEM_STM_LOG_DEPENDENCIES` | `memtomem_stm` 밖의 logger(MCP SDK, `httpx`, `httpcore`, `urllib3` 등)가 남기는 WARNING 미만의 로그 메시지가 서버와 데몬 로그에 기록되도록 허용합니다. 이 기록에는 query string이 포함된 upstream URL, MCP session id, 응답 header, 도구 인자와 결과가 담긴 MCP 메시지가 들어 있어 기본값은 꺼짐입니다. 시작 시 읽습니다. | `false` |
 | `MEMTOMEM_STM_LOG_EXCEPTION_TEXT` | 서버와 daemon 로그의 traceback에 예외 메시지를 함께 기록합니다. 기본값에서는 frame과 예외 class·code만 남기고 메시지는 `[message withheld]`로 가립니다. upstream, LTM 서버, LLM provider가 쓴 메시지에 URL query, 도구 인자, header 일부가 들어갈 수 있기 때문입니다. 시작 시 읽습니다. | `false` |
 | `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS` | `true`이면 `stm_admin` 디스패처와 그 관찰·관리 액션 8개(`proxy_stats`, `proxy_health`, `proxy_cache_clear`, `surfacing_stats`, `selection_stats`, `compression_stats`, `progressive_stats`, `tuning_recommendations`)를 표시. `false`여도 모델용 도구 5개는 계속 표시 | `false` |
 | `MEMTOMEM_STM_ALWAYS_LOAD_FEEDBACK_TOOL` | `true`이면 `stm_surfacing_feedback`에 `_meta: {"anthropic/alwaysLoad": true}`를 붙여 표시. Claude Code 문서에 따르면 이 도구별 힌트가 있으면 도구 검색 뒤로 미루지 않고 스키마를 처음부터 불러옴. 다른 도구에는 붙이지 않으며, 도구 검색이 켜져 있을 때 STM 서버 항목에 `"alwaysLoad": false`가 있으면 여전히 지연 로딩됨. 서버 시작 시 한 번만 읽으므로 변경하면 재시작 필요 | `false` |
@@ -82,7 +82,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | 변수 | 설명 | 기본값 |
 |---|---|---|
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__ENABLED` | 도구 응답을 LTM에 인덱싱 | `false` |
-| `MEMTOMEM_STM_PROXY__AUTO_INDEX__BACKGROUND` | 요청 처리가 끝난 뒤 백그라운드에서 인덱싱 | `false` |
+| `MEMTOMEM_STM_PROXY__AUTO_INDEX__BACKGROUND` | 요청 처리와 별개로 백그라운드에서 인덱싱 | `false` |
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__MIN_CHARS` | 인덱싱할 응답의 최소 크기 | `2000` |
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__MEMORY_DIR` | 출력 디렉터리 | `"~/.memtomem/proxy_index"` |
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__NAMESPACE` | 자동 인덱싱 기억의 네임스페이스 | `"proxy-{server}"` |
