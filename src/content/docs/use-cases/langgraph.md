@@ -35,7 +35,7 @@ uv pip install --python .venv/bin/python "memtomem[langgraph]==0.7.17" jupyterla
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 
-On Windows, replace `.venv/bin/python` with `.venv/Scripts/python.exe`. Select that environment's Python kernel and run all cells. Initial package installation needs internet, but the required examples use no API key, embedding model download, or STM server.
+On Windows, replace `.venv/bin/python` with `.venv/Scripts/python.exe`. Select that environment's Python kernel and run all cells. Installing the packages needs internet access, but the required examples use no API key, embedding model download, or STM server.
 
 Each notebook should print six `PASS` markers. Notebook 06 additionally prints `SKIP LLM` by default.
 
@@ -78,7 +78,7 @@ The [PyPI release page](https://pypi.org/project/langchain-memtomem/0.2.1/) cove
 
 ## Optional: replace the draft node with an LLM
 
-Notebook 06 contains an opt-in OpenAI Responses API cell. It requires `RUN_LLM=True`, `OPENAI_API_KEY`, and an explicit `OPENAI_MODEL`. It sends only synthetic retrieved text, may incur API charges, and leaves the response as an unsaved draft. Missing configuration is a skip; an attempted request failure is an error.
+Notebook 06 contains an opt-in OpenAI Responses API cell. It requires `RUN_LLM=True`, `OPENAI_API_KEY`, and an explicit `OPENAI_MODEL`. It sends only synthetic retrieved text, may incur API charges, and leaves the response as an unsaved draft. The cell is skipped when configuration is missing; a request that is sent and fails raises an error.
 
 Model access, billing, remote tracing, production checkpoint recovery, and broad MCP-adapter compatibility are outside the default proof.
 

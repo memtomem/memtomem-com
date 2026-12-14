@@ -7,7 +7,7 @@ description: "A synthetic decision walkthrough for people who use more than one 
 
 ## The problem
 
-In the morning you settled with Claude Code how to shut down the order queue. In the afternoon you continue the same work in Codex, which knows nothing of that conversation. You explain or paste the decision and its reason again.
+In the morning you and Claude Code settled how to shut down the order queue. In the afternoon you continue the same work in Codex, which knows nothing of that conversation. You explain or paste the decision and its reason again.
 
 When both clients connect to the same memtomem store, a decision saved by one is found by a search in the other's new session. The clients are not linked to each other; both read and write the same store.
 
@@ -43,7 +43,7 @@ This is a **synthetic demonstration**, not a customer testimonial or a measured 
 
 ## Where this was verified
 
-The flow above ran in both directions on Claude Code 2.1.331, Codex CLI 0.172.0 and memtomem 0.7.13 (`mm init --preset minimal`). Both clients ran non-interactively (`claude -p`, `codex exec`), connected through manual MCP entries rather than the plugins, only to a memtomem entry pointing at a temporary store instead of the real one (`--strict-mcp-config`, `--ignore-user-config`). All writes were at user scope.
+The flow above ran in both directions on Claude Code 2.1.331, Codex CLI 0.172.0 and memtomem 0.7.13 (`mm init --preset minimal`). Both clients ran non-interactively (`claude -p`, `codex exec`), and each was connected through a manual MCP entry, not the plugin, and only to a memtomem entry that pointed at a temporary store instead of the real one (`--strict-mcp-config`, `--ignore-user-config`). All writes were at user scope.
 
 - The decision saved by Claude Code's `mem_add` was read back in the CLI as chunk `bb684dc1-…`, and a new Codex session returned the same chunk ID and source file through `mem_search`.
 - The decision saved by Codex's `mem_add` was read back as chunk `40beac60-…`, and a new Claude Code session returned the same chunk ID and source file.

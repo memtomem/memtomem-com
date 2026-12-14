@@ -5,7 +5,7 @@ description: What memtomem is — an MCP-native long-term memory server for AI a
 
 ## What is memtomem?
 
-memtomem gives your AI agent **memory that persists across sessions and across agents**. It runs as a local MCP server — your agent uses the same tool-calling it already does, and past information becomes searchable.
+memtomem gives your AI agent **memory that persists across sessions and across agents**. It runs as a local MCP server — your agent reaches it through the tool calling it already uses, and past information becomes searchable.
 
 ## Use It When
 
@@ -19,7 +19,7 @@ Install memtomem and verify storage and search in [Quick Start](/guides/quicksta
 
 ## Core Concepts
 
-- **Hybrid Search** — BM25 keyword + dense vector search merged via RRF, so exact identifiers and meaning-based queries both land. See [Hybrid Search](/ltm/hybrid-search/).
+- **Hybrid Search** — BM25 keyword + dense vector search merged via RRF, so both exact identifiers and meaning-based queries find matches. See [Hybrid Search](/ltm/hybrid-search/).
 - **Namespaces** — Per-agent routing scopes (`agent-runtime:{id}`) plus a `shared` scope for cross-agent knowledge. They organize retrieval and are not access-control boundaries. See [Multi-Agent Collaboration](/ltm/multi-agent/).
 - **Lifecycle Policies** — `auto_archive` / `auto_expire` / `auto_promote` / `auto_tag` run on a background scheduler, so memories are aged and promoted automatically.
 

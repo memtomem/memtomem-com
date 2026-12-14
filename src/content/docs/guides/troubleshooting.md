@@ -81,7 +81,7 @@ Return to [Quick Start → Verify a Memory Round Trip](/guides/quickstart/#3-ver
 ### `mm search` returns no results
 
 - Confirm `mm status` shows at least one chunk after add or index.
-- With Minimal preset, search words that appear exactly in the saved source.
+- With the Minimal preset, search for words that appear exactly in the saved source.
 - If a namespace was used, pass the same namespace or use the agent-specific search flow.
 - For external files, confirm the returned source count changed after `mm index` or import.
 
@@ -89,7 +89,7 @@ Return to [Quick Start → Verify a Memory Round Trip](/guides/quickstart/#3-ver
 mm search "EXACT_WORDS_FROM_THE_SOURCE"
 ```
 
-See [Index and Import Existing Content](/ltm/index-and-import/) for source and repeat-run checks. If MCP by-id chunk edits or deletes (`mem_edit`, `mem_delete`, or `mem_do` `edit`/`delete`) or the Web UI chunk routes return `source_unmanaged`, the chunk came from an explicit-path indexed file outside `indexing.memory_dirs` (`MEMTOMEM_INDEXING__MEMORY_DIRS`), registered project tiers, and `~/.memtomem/uploads`; edit or remove that external file directly and re-index instead.
+See [Index and Import Existing Content](/ltm/index-and-import/) for source and repeat-run checks. If MCP by-id chunk edits or deletes (`mem_edit`, `mem_delete`, or `mem_do` `edit`/`delete`) or the Web UI chunk routes return `source_unmanaged`, the chunk came from an explicit-path indexed file outside `indexing.memory_dirs` (`MEMTOMEM_INDEXING__MEMORY_DIRS`), registered project tiers, or `~/.memtomem/uploads`; edit or remove that external file directly and re-index instead.
 
 ## 4. Plugin and MCP Connection
 
@@ -129,14 +129,14 @@ Use that absolute path as the configured `command`, then fully restart the app. 
 
 ### MCP servers or tools appear twice
 
-This duplicates MCP server namespaces and tools, not necessarily the plugin's slash commands or skills. Resolve it according to the client:
+The duplication affects MCP server namespaces and tools, not necessarily the plugin's slash commands or skills. Resolve it according to the client:
 
 - **Claude Code:** run `/mcp`. The plugin signature is `uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server`; an exact manual match runs one server, while a different command runs both `mcp__memtomem__mem_*` and `mcp__plugin_memtomem_memtomem__mem_*`. Keep the plugin with `claude mcp remove memtomem`, or keep the manual server with `/plugin uninstall memtomem@memtomem`. You can also retain the plugin commands by giving the manual entry the exact plugin signature.
 - **Codex:** run `codex mcp list`. `[mcp_servers.memtomem]` takes precedence over the plugin and runs one server. A different name such as `[mcp_servers.memtomem-local]` runs both; rename it to `memtomem` or remove it to use the plugin server.
 - **OpenCode:** keep the manual entry at the exact `mcp.memtomem` key, or remove it to use the plugin server. A different key such as `mcp."memtomem-local"` runs both.
 - **Antigravity CLI:** the plugin's server is named `memtomem_memtomem`, so a hand-registered `memtomem` entry always runs beside it. Remove the manual entry with `agy mcp remove memtomem`, or keep it and suppress the plugin's server with `mm doctor --mcp-client agy --reconcile keep-manual --apply`.
 
-A manual entry you keep is the server the plugin's commands and skills talk to, and it wins with its own environment. For the plugin's [`harvest` workflow](/ltm/project-workflows/#review-coverage) outside `topic` mode it needs `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`, as the [manual registrations](/guides/connect-ai-client/#before-you-connect) show; without it, `harvest` stops before writing whenever a coverage call is due.
+If you keep a manual entry, it takes precedence: the plugin's commands and skills talk to that server, with the manual entry's environment. For the plugin's [`harvest` workflow](/ltm/project-workflows/#review-coverage) outside `topic` mode, that entry needs `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`, as the [manual registrations](/guides/connect-ai-client/#before-you-connect) show; without it, `harvest` stops before writing whenever a coverage call is due.
 
 For Claude Code, Codex and the Antigravity CLI, `mm doctor --mcp-client claude` (or `codex`, `agy`) reports whether a manual registration and the plugin would start two servers. `--reconcile keep-manual` or `keep-plugin` previews a repair and `--apply` makes it, keeping a backup of the edited file. See [`mm doctor`](/ltm/cli/#additional-diagnostics-and-review).
 

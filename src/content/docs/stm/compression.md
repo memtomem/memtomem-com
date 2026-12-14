@@ -5,7 +5,7 @@ description: 10 compression strategies, auto-selection logic, and query-aware bu
 
 > New here? Start with the [STM Overview](/stm/overview/) to see the full pipeline in context first.
 
-Every MCP tool response routed through STM passes through its compression gate before it reaches your agent. Direct upstream calls bypass STM. When a routed response exceeds its configured budget, STM compresses it — and the method depends on the content type.
+Every MCP tool response routed through STM passes through its compression gate before it reaches your agent. Direct upstream calls bypass STM. When a routed response exceeds its configured budget, STM compresses it with a method chosen by content type.
 
 **Exception — annotated multi-block responses:** when a successful (non-`isError`) response has more than one text block and any text block carries metadata (`annotations` or `_meta`), STM keeps the block boundaries instead of compressing the response as one string. Each text block is cleaned on its own, the raw text is capped at `max_upstream_chars`, and the cleaned text is cut to the tool's character budget (`max_result_chars`, or `max_result_tokens` when a token budget is set) with no retention floor. Block metadata, non-text content, `structuredContent` and `_meta` are kept, and the response is returned without compression, surfacing or caching (metrics strategy `none→metadata_bypass`). To receive more, raise the tool's budget, and `max_upstream_chars` if that is the lower limit. Under [structured delivery](#structured-chunk-delivery), the same path also takes any successful response that carries upstream `structuredContent` or non-text content.
 
@@ -74,7 +74,7 @@ The response cache uses key schema 8 and preserves the canonical MCP envelope, i
 ## Structured chunk delivery
 
 :::caution[Experimental]
-Structured chunk delivery (`delivery_format: "structured"`) is experimental since 0.7.0 and off by default. It works and is tested, but it has not yet seen enough real-world use to settle its behavior, so expect larger changes here than in the default `legacy` delivery.
+Structured chunk delivery (`delivery_format: "structured"`) has been experimental since 0.7.0 and is off by default. It works and is tested, but it has not yet seen enough real-world use to settle its behavior, so expect larger changes here than in the default `legacy` delivery.
 :::
 
 Set `delivery_format: "structured"` globally (`MEMTOMEM_STM_PROXY__DELIVERY_FORMAT`), on an upstream, or in a `tool_overrides` entry; the closest setting wins. A progressive, selective or hybrid key keeps the format it was published with, and the continuation tools can override it per call with `response_format` (`legacy` or `structured`).
@@ -99,7 +99,7 @@ progressive → hybrid → truncate
 Each tier checks the floor — if satisfied, that strategy's output is used. The char budget is raised to `len(response) * min_result_retention` before truncation when per-tool `max_result_chars` would otherwise drop more than the floor allows.
 
 - **Rounding the minimum:** the minimum is rounded up to a whole character and passed to plain-text truncation. Truncation picks a sentence or word boundary only at or above it, and otherwise cuts at the budget. This covers the `truncate` strategy, `llm_summary` without an LLM configured, the schema-pruning and skeleton plain-text fallbacks, store-error degradation and the terminal truncate tier.
-  - A plain-text cut that used to fall a few characters short of the floor, and switch to progressive delivery, now arrives as one truncated result of at least the floor.
+  - A plain-text cut arrives as one truncated result of at least the floor instead of switching to progressive delivery.
   - A result that still falls short, such as a structural cut, takes its fallback as before.
 - **Explicit `retention_floor`:** a tool `retention_floor` overrides a server one, which overrides the global ladder; `null` inherits and an explicit `0` opts that level out. An explicit `retention_floor` applies even with `min_result_retention: 0` (but not to the annotated multi-block exception above). A tool set to `1.0`, for example, is preserved in full rather than cut to its character budget.
 
@@ -116,6 +116,6 @@ This feedback loop is driven by the `stm_compression_feedback` tool; accumulated
 
 ## Recovery boundaries
 
-Progressive delivery retains the cleaned source after upstream limits, not an unlimited byte-for-byte copy of the original response. Pending selections are memory-backed by default; SQLite persistence is opt-in. With `pending_store: "sqlite"`, a SELECTIVE, HYBRID or PROGRESSIVE response that would be stored there and matches STM's credential patterns is not written to `pending_selections.db`: it comes back uncached as a boundary-aware truncation (SELECTIVE/HYBRID, `truncate_on_sensitive`) or as the full cleaned response (PROGRESSIVE, `passthrough_on_sensitive`). Email addresses do not trigger it. Entries expire under their TTL; `progressive.ttl_seconds: 0` expires immediately, delivering the first chunk with an expiry notice. An expired ID returns an error, not an automatic upstream refetch. Repeating an original read-only call is a separate, explicit action; do not replay a write just to recover content.
+Progressive delivery retains the cleaned source after upstream limits, not an unlimited byte-for-byte copy of the original response. Pending selections are memory-backed by default; SQLite persistence is opt-in. With `pending_store: "sqlite"`, a `selective`, `hybrid` or `progressive` response that would be stored there and matches STM's credential patterns is not written to `pending_selections.db`: it comes back uncached as a boundary-aware truncation (SELECTIVE/HYBRID, `truncate_on_sensitive`) or as the full cleaned response (PROGRESSIVE, `passthrough_on_sensitive`). Email addresses do not trigger it. Entries expire under their TTL; `progressive.ttl_seconds: 0` expires immediately, delivering the first chunk with an expiry notice. An expired ID returns an error, not an automatic upstream refetch. Repeating an original read-only call is a separate, explicit action; do not replay a write just to recover content.
 
 Cache key schema 8 uses length-prefixed key framing and Unicode serialization, binds a cached reply to the upstream's connection settings (URL, headers, transport, command), so editing them no longer replays the old connection's reply, and keys each row with an HMAC under a key file beside the database (its path plus `.key`, `proxy_cache.db.key` by default). Older cache rows are discarded on initialization (metrics and feedback are kept), so the response cache and the tool-graph consult cache start empty once after upgrading to 0.7.9; restart running proxies so no process from the previous release keeps writing unkeyed rows. This is separate from deleting LTM memories.

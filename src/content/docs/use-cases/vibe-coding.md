@@ -17,7 +17,7 @@ Our sample keeps an old authentication callback during a staged rollout. Its ADR
 
 1. Complete [Quick Start](/guides/quickstart/) and [Connect an AI Client](/guides/connect-ai-client/).
 2. Explicitly save the sample retry decision and reason.
-3. Open a genuinely new session and request memory search.
+3. Open a new session and ask the agent to search memory.
 4. Check the returned decision, reason, and original source path.
 
 Use [Memory Across Sessions](/ltm/memory-persistence/) for the full save/reopen/recall procedure. Claude Code and Codex have separate copyable instructions there; other clients can request `mem_add` and `mem_search` directly.
@@ -26,7 +26,7 @@ Use [Memory Across Sessions](/ltm/memory-persistence/) for the full save/reopen/
 
 [Open the sample project and Korean instructions](https://github.com/memtomem/memtomem/tree/v0.7.17/examples/onboarding/retry-policy)
 
-The isolated `demo.py` verifies an empty store, a saved decision, source-backed ADR retrieval, and cleanup. It uses no API key or embedding model, does not register a client, and leaves your normal memory store untouched. Initial package installation still needs internet.
+The isolated `demo.py` verifies an empty store, a saved decision, source-backed ADR retrieval, and cleanup. It uses no API key or embedding model, does not register a client, and leaves your normal memory store untouched. Installing the packages still needs internet access.
 
 Its four success markers are:
 
@@ -37,7 +37,7 @@ PASS adr-source
 PASS fixture-preserved-and-state-cleaned
 ```
 
-These markers prove CLI persistence, **not** that an AI client called memory in a new session. Perform that separate check yourself.
+These markers prove CLI persistence, **not** that an AI client called the memory tools in a new session. Perform that separate check yourself.
 
 ## A practical follow-up: consult the ADR before changing code
 

@@ -24,7 +24,7 @@ mms --version
 mms try
 ```
 
-`mms try` compares how many characters reach the agent when one bundled tool response is read directly and through STM, and checks that both paths carry the final decision and its evidence. It runs locally, needs no network, LTM or client registration, and changes no configuration. If `mms --version` works but the `try` subcommand is missing, upgrade with `uv tool upgrade memtomem-stm`. The `mms add --import` on its last line is an alias of `mms add --from-clients`, which step 3 runs with `--validate`. See the [CLI reference](/stm/cli/#mms-try) for how it works and a sample output.
+`mms try` compares how many characters reach the agent when one bundled tool response is read directly and through STM, and checks that both paths carry the final decision and its evidence. It runs locally, needs no network, no LTM, and no client registration, and changes no configuration. If `mms --version` works but the `try` subcommand is missing, upgrade with `uv tool upgrade memtomem-stm`. The `mms add --import` on its last line is an alias of `mms add --from-clients`, which step 3 runs with `--validate`. See the [CLI reference](/stm/cli/#mms-try) for how it works and a sample output.
 
 Then register the bundled demo with the STM proxy:
 

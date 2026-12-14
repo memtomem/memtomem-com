@@ -15,7 +15,7 @@ In your first agent session, say in plain language:
 
 > **"Remember this: our team paused the migration this quarter. Reason: waiting on legal review."**
 
-The agent calls `mem_add` under the hood. The result identifies the Markdown path, namespace, indexed chunk count, and source file so you can verify what was written. `- Chunks indexed` counts the whole file's re-index; since 0.7.11 `- Entry chunks` also reports how many indexed chunks the new entry's lines fall in (`unknown` when the chunk spans cannot say).
+The agent calls `mem_add` under the hood. The result identifies the Markdown path, namespace, indexed chunk count, and source file so you can verify what was written. `- Chunks indexed` counts the whole file's re-index; since 0.7.11 `- Entry chunks` also reports how many indexed chunks the new entry's lines fall in (`unknown` when the chunk spans are not available).
 
 If the agent does not choose the write tool, use the explicit path for your client:
 
@@ -83,6 +83,6 @@ The durable source is Markdown and retrieval runs against the local SQLite index
 
 ## Next Steps
 
-- [Hybrid Search](/ltm/hybrid-search/) — how to tune search when results don't land
+- [Hybrid Search](/ltm/hybrid-search/) — how to tune search when results miss
 - [STM Overview](/stm/overview/) — if you want memories injected without even having to ask, add the STM proxy. Adopting it is reversible (`mms eject` restores your original host MCP config).
 - [Multi-Agent Collaboration](/ltm/multi-agent/) — namespace design for sharing memory across several agents

@@ -71,7 +71,7 @@ The v0.7.17 registry has 95 current tools and 92 `mem_do` actions; 0.7.16 adds t
 `mem_update_coverage` ([Update Coverage](#update-coverage)), and 0.7.1 added
 `mem_project_bind` ([Project Binding](#project-binding)). Pinned Context adds `mem_pinned_list/get/set/delete` and
 `mem_context_compose`; review-first formation adds
-`mem_formation_scan` and `mem_candidate_propose/list/review/recover/evidence`. Full mode also includes `mem_quality_replay` for deterministic Quality Lab replays. By-id `edit` and `delete` refuse chunks indexed from explicit paths outside managed memory roots, registered project tiers, and `~/.memtomem/uploads` with `source_unmanaged` (0.7.9).
+`mem_formation_scan` and `mem_candidate_propose/list/review/recover/evidence`. Full mode also includes `mem_quality_replay` for deterministic Quality Lab replays. By-id `edit` and `delete` refuse chunks indexed from explicit paths outside managed memory roots, registered project tiers, or `~/.memtomem/uploads` with `source_unmanaged` (0.7.9).
 
 `mem_do(action="version")` returns the server version, capability map, and a
 secret-free `runtime_profile` describing the effective embedding/rerank runtime
@@ -79,7 +79,7 @@ and missing optional dependencies.
 
 `mem_candidate_propose` creates a privacy-scanned pending review item rather
 than durable memory. It requires `content`, `source`, `source_ref`, and an
-`idempotency_key`; approved candidates alone pass through the normal write
+`idempotency_key`; only approved candidates pass through the normal write
 path. Reusing a key with identical content returns the original pending
 candidate; reusing it with different content is rejected.
 
@@ -131,7 +131,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 
 After `mem_add` writes a note, it compares the stored vectors of the chunks that write created with existing chunks in the namespaces a default search sees. System namespaces such as `archive:*` are left out, and an active session's namespace does not narrow the check. When an existing chunk is close enough, the result ends with `⚠ Similar memories found:` and up to three of them, each with its storage similarity shown as `(dense 0.97)`, not a percentage. The note is saved either way. Since 0.7.2 the check uses these stored vectors instead of a search, so it no longer reports the note itself and works the same with or without a reranker.
 
-- Copied or paraphrased content may trigger the warning when its stored vectors reach the threshold. The score depends on the whole entry, including its title, and on the embedding model, and the threshold is provisional until it is calibrated across models. No warning does not mean the note is unique.
+- Copied or paraphrased content may trigger the warning when its stored vectors reach the threshold. The score depends on the whole entry, including its title, and on the embedding model, and the threshold is provisional until it is calibrated across models. The absence of a warning does not mean the note is unique.
 - The chunks the write created are excluded, including one that merged an earlier entry of the same file with the new note.
 - The check is skipped when the content, after any template expansion, is 20 characters or fewer, and on a store without vectors (keyword-only).
 

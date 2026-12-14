@@ -5,7 +5,7 @@ description: Define agents, skills, and commands once, then sync them across AI 
 
 You wrote a skill in Claude Code and want the same one in Codex and Cursor, or you want the same command set across several projects. Context Gateway keeps master copies in a **Store** (`.memtomem/` or the user Store), **Pushes** Store artifacts to selected runtimes, and **Pulls** runtime copies back into the Store through a preview-first flow.
 
-In LTM 0.3.0 the Context Gateway grew beyond a single-project, one-way model: it is now the central surface for moving and copying artifacts across projects and tiers, bulk-syncing many projects, and authoring a canonical wiki.
+The Context Gateway is not limited to a single project or one-way sync: it is the central surface for moving and copying artifacts across projects and tiers, bulk-syncing many projects, and authoring a canonical wiki.
 
 ## What It Solves
 
@@ -54,7 +54,7 @@ The `user` tier is a personal library reused across projects, and its files live
 
 `project_local` canonical files are gitignored and do not sync to runtime agent / skill / command paths.
 
-`project_shared` is git-tracked, so do not put secrets there. In 0.3.0 sync and transfer hard-refuse a `project_shared` write when a secret is detected, with no `--force` valve (because git history is permanent). The `user` and `project_local` tiers allow an override after review, but `project_shared` refuses in every case. Settings sync is stricter: the canonical `.memtomem/settings.json` is tracked by git whatever the target tier, so a canonical that holds a credential is refused at every tier, with no `--force-unsafe`. Remove the secret from the canonical, then run `mm context sync --include=settings` again.
+`project_shared` is git-tracked, so do not put secrets there. Sync and transfer hard-refuse a `project_shared` write when a secret is detected, with no `--force` override (because git history is permanent). The `user` and `project_local` tiers allow an override after review, but `project_shared` refuses in every case. Settings sync is stricter: the canonical `.memtomem/settings.json` is tracked by git whatever the target tier, so a canonical that holds a credential is refused at every tier, with no `--force-unsafe`. Remove the secret from the canonical, then run `mm context sync --include=settings` again.
 
 ## Common Recipes
 
@@ -102,7 +102,7 @@ If the Store already owns the artifact, add `--overwrite`; memtomem snapshots th
 
 ## Move or Copy Across Projects and Tiers
 
-0.3.0 goes beyond the one-way model with a transfer engine that moves or copies a single canonical artifact (`agents` / `commands` / `skills`) between tiers or between projects:
+Beyond one-way sync, a transfer engine moves or copies a single canonical artifact (`agents` / `commands` / `skills`) between tiers or between projects:
 
 ```bash
 # Move one skill to the user tier (source is cleaned up)
@@ -150,7 +150,7 @@ mm context sync --all-projects
 mm context status --all-projects
 ```
 
-Paused projects and projects not enrolled for sync are skipped. One project's failure does not abort the batch. In the web UI, opting a project into sync is shown as **Activate** ("Project activated for sync").
+Paused projects and projects not enrolled for sync are skipped. One project's failure does not abort the batch. In the Web UI, opting a project into sync is shown as **Activate** ("Project activated for sync").
 
 ## MCP Server Definitions
 

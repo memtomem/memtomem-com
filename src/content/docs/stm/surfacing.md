@@ -44,9 +44,9 @@ Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip
 
 ## Relevance Gating
 
-Once a query is extracted, surfaced memories are filtered further to ensure usefulness (context extraction already happened in the [step above](#5-level-context-extraction)):
+Once a query is extracted, candidate memories pass through these filters (context extraction already happened in the [step above](#5-level-context-extraction)):
 
-1. **LTM search** — Hybrid search for candidate memories. To keep latency low, surfacing asks the core to skip its rerank stage by default (`MEMTOMEM_STM_SURFACING__RERANK=false`). `true` asks for the core's configured reranker, and `none` sends no request and leaves the decision to the core's own configuration. The value is sent only to cores that advertise per-call rerank support; older cores follow their own configuration.
+1. **LTM search** — Hybrid search for candidate memories. To keep latency low, surfacing asks Core to skip its rerank stage by default (`MEMTOMEM_STM_SURFACING__RERANK=false`). `true` asks for the core's configured reranker, and `none` sends no request and leaves the decision to the core's own configuration. The value is sent only to cores that advertise per-call rerank support; older cores follow their own configuration.
 2. **Score filtering** — Remove results below `min_score`, a threshold on the RRF scale. With `scale_gated_min_score=true` (default), the global or auto-tuned `min_score` is not applied to a batch whose core-reported `score_scale` is a recognized non-RRF scale, such as reranker scores, because an RRF threshold has no meaning on that scale; the number of retrieved memories is still capped by `max_results`. A per-tool `context_tools.<tool>.min_score` always applies. A missing or unrecognized `score_scale` keeps the filter. Scores themselves are never rescaled.
 
    With Core's default RRF settings, one result list adds at most `1/61` (about 0.0164) to a hit's score, below the default `0.017`, so an ordinary hit passes only when both keyword and vector search find it. A Minimal-preset store has no embeddings, so its ordinary hits come from one keyword list alone and are removed. To use surfacing, switch to the English or Korean-optimized preset. An existing store also needs its vectors rebuilt (see [`mm init`](/ltm/cli/#mm-init)); afterwards, restart your AI client and any running daemons (see [`mms daemon`](/stm/cli/#mms-daemon)) so they pick up the new settings. A lower [`min_score`](/stm/configuration/#surfacing-stage-3) instead lets through the keyword hits that score at or above it.
@@ -67,7 +67,7 @@ Under the experimental [structured delivery](/stm/compression/#structured-chunk-
 
 ## Model-Aware Defaults
 
-Automatically scales based on the agent's context window size:
+STM scales these defaults to the agent's context window size:
 
 | Context window | Compression | Injection size | Result count |
 |---|---|---|---|
@@ -123,7 +123,7 @@ Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` limi
 
 The scope applies only when Claude Code has a project directory for one of those worktrees; otherwise the call keeps the unscoped search. A `default_namespace` or `context_tools.<tool>.namespace` takes precedence. Proxied calls are not scoped.
 
-`exclude_namespaces` applies to every call, scoped or not, hook or proxy: a retrieved result whose namespace matches one of its fnmatch patterns is not injected, and neither is a context-window neighbour from such a namespace. Pinned Context is exempt, even with `["*"]`. The defaults drop `claude-plans` (plans from earlier sessions) and `codex` (another host's index).
+`exclude_namespaces` applies to every call, scoped or not, hook or proxy: a retrieved result whose namespace matches one of its fnmatch patterns is not injected, and neither is a context-window neighbor from such a namespace. Pinned Context is exempt, even with `["*"]`. The defaults drop `claude-plans` (plans from earlier sessions) and `codex` (another host's index).
 
 ```bash
 # Inject plans and codex memories again, and search every namespace from hooks

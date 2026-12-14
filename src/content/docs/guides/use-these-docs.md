@@ -21,7 +21,7 @@ LLM-friendly documentation indexes, generated statically at build time.
 | [`/llms-full.txt`](https://memtomem.com/llms-full.txt) | The entire documentation in one file |
 | [`/llms-small.txt`](https://memtomem.com/llms-small.txt) | Abridged version for small context windows |
 
-Most tools — Claude, ChatGPT, Cursor — can fetch these URLs directly.
+Most tools, such as Claude, ChatGPT, and Cursor, can fetch these URLs directly.
 
 ## Local MCP server (mcpdoc)
 

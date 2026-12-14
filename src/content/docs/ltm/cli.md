@@ -5,7 +5,7 @@ description: mm CLI commands for memtomem LTM server management.
 
 The `mm` command is installed with the `memtomem` package. It provides setup, search, indexing, session tracking, and cross-project context sync. Run `mm --help` for the full command list or `mm --version` to print the installed version (the `mm version` subcommand also works).
 
-> This page targets memtomem v0.7.17. Commands are grouped by function, but it's a single reference — scan top to bottom.
+> This page targets memtomem v0.7.17. Commands are grouped by function on one page.
 
 ## Complete Command Index
 
@@ -209,7 +209,7 @@ Without `--apply`, each command first shows the affected chunk count and samples
 
 ### `mm recall`
 
-Browse recent memory chunks chronologically. Unlike `mm search`, no query needed — filter by date range, source path, or namespace instead.
+Browse recent memory chunks chronologically. Unlike `mm search`, it needs no query — filter by date range, source path, or namespace instead.
 
 ```bash
 mm recall                                    # most recent 20 chunks (default table)
@@ -240,7 +240,7 @@ mm web --mode dev                    # expose opt-in maintainer pages
 
 ### `mm shell`
 
-Start an interactive REPL — search, add, recall, tag counts, and index stats all from a single prompt. Handy for browsing memory from a terminal without an MCP client, or for a quick post-install feel-check of the DB.
+Start an interactive REPL — search, add, recall, tag counts, and index stats all from a single prompt. Handy for browsing memory from a terminal without an MCP client, or for a quick post-install sanity check of the database.
 
 ```bash
 mm shell
@@ -442,7 +442,7 @@ mm status                            # indexing stats + config summary (mem_stat
 mm status --json                     # machine-readable, for scripts / `jq` pipelines
 ```
 
-Added in v0.1.25; `--json` / `--format json` added in v0.3.4. Good fit for a one-liner "is the DB open and how many entries are in it" check before wiring an MCP client.
+Added in v0.1.25; `--json` / `--format json` added in v0.3.4. Useful as a one-line check of whether the database is open and how many entries it holds, before you connect an MCP client.
 
 When `search.tokenizer` is `kiwipiepy` but the `kiwipiepy` package cannot be found, or the process has already fallen back to `unicode61`, both `mm status` and `mem_status` list a `tokenizer_fallback` warning. Rows indexed during the fallback are tokenized differently, so Korean keyword search can miss them. Install the `korean` extra wherever memtomem runs, restart its servers, then rebuild the keyword index. Since 0.7.17, when a running server's backend still uses another tokenizer than `search.tokenizer` (a switch that has not taken effect in that server), `mem_status` reports `tokenizer_switch_pending` naming both values instead, with any Kiwi fallback of the live backend inside it; apply the setting to that server again. `mm status` builds its backend from the config, so it never shows that warning. When a remote embedding, reranker, or LLM endpoint is configured, both surfaces also report the active remote endpoint with credentials stripped (0.7.6).
 
@@ -588,7 +588,7 @@ Extras are auto-detected from the current uv-tool install by default, so a `memt
 Checks after upgrading from an earlier release:
 
 - **From before 0.6.9:** run `mm index` over your memory directories once. It judges every file with the redaction guard, so content the memory tools stored without that check is reported as blocked and held until the file is cleaned and re-indexed. Chunks whose text and context are unchanged keep their vectors, so `--force` is not needed.
-- **Private keys in PKCS#8 form** (`BEGIN PRIVATE KEY`, `BEGIN ENCRYPTED PRIVATE KEY`) pass the write guard before 0.6.12, and upgrading does not rescan what is already stored. Run `mm mem rescan --scope <tier> --json` to list stored chunks that carry a key, take the key out of each reported file, and run `mm index <dir>`. Re-run the rescan: it should report nothing. A source it still reports was not reindexed: a file you deleted, an excluded path, a file over 10 MB, or a file whose `mm index` run reported an error. The [advisory](https://github.com/memtomem/memtomem/security/advisories/GHSA-pfm2-fmvr-p8c8) lists how to remove those chunks. Rotate any key that reached a hosted service or a git history.
+- **Private keys in PKCS#8 form** (`BEGIN PRIVATE KEY`, `BEGIN ENCRYPTED PRIVATE KEY`) passed the write guard before 0.6.12, and upgrading does not rescan what is already stored. Run `mm mem rescan --scope <tier> --json` to list stored chunks that carry a key, take the key out of each reported file, and run `mm index <dir>`. Re-run the rescan: it should report nothing. A source it still reports was not reindexed: a file you deleted, an excluded path, a file over 10 MB, or a file whose `mm index` run reported an error. The [advisory](https://github.com/memtomem/memtomem/security/advisories/GHSA-pfm2-fmvr-p8c8) lists how to remove those chunks. Rotate any key that reached a hosted service or a git history.
 - **From before 0.7.0:** frontmatter in memory files, and in Context Gateway agent and command files, is read as YAML. After a re-index an unquoted ` #` suffix is a comment and is dropped with a warning, and a key needs a space after its colon; quote a literal hash. Back up again after upgrading: export now writes bundle v4, and only 0.7.0 or later restores it fully, because an earlier import ignores the scope, project and validity fields v4 adds.
 - **From before 0.7.1:** `namespace="!system"` now selects every namespace except the system ones, so a namespace literally named `!system` (possible in 0.7.0 through `mm index --namespace`, namespace rules or a raw `mem_add`) can no longer be selected by that name. On `mem_search`, `mem_recall`, `mm search` and `mm recall` a comma list that includes it, such as `"!system,work"`, is refused; drop it from saved filters. Find such a namespace with `mem_do(action="ns_list")`, move it with `mem_do(action="ns_rename", params={"old": "!system", "new": "<name>"})`, then change the rule or flag that produced it. On 0.7.1 a later re-index can write it again; from 0.7.2 the name is refused or skipped (next item).
 - **From before 0.7.2:** writes refuse a namespace that a search could not find by name: one that contains `,` or `*`, is `!system`, is whitespace only, or is an `agent-runtime:` name whose agent id the agent tools refuse (`agent-runtime:foo:bar`). An empty string still means no namespace was given. `mem_add`, `mem_batch_add`, `mem_fetch`, `mem_index`, `mem_import`, the Notion and Obsidian importers, `mm index --namespace` and the web add and index routes refuse such a name before writing. The check is narrower than the one `mm add --namespace` and the session and `mem_ns_*` tools apply, so rule-generated names such as `claude:-Users-me-project` keep working. The indexer skips such a name from a namespace rule, a folder name (`enable_auto_ns`) or `default_namespace` and moves on to the next rule, then `enable_auto_ns`, then `default_namespace`; a `default_namespace` that fails stores the chunks untagged (`default`). `mm config set`, `mem_config`, `mm init --namespace` and `mem_policy_add` refuse such a name. A value already in `config.json` or a `config.d` fragment still loads, but `namespace.rules` is written as a whole list, so fix such an entry before editing the rules through those surfaces. A lifecycle policy already stored with such a target moves nothing and reports an error when it runs. Rows already stored under such a name keep it, also on a plain or `--force` re-index: move them with `mem_do(action="ns_rename", ...)`, which refuses an empty source name, or fix the rule and run `mm index --reassign-namespaces`.

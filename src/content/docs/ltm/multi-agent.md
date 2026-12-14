@@ -6,7 +6,7 @@ description: Use namespaces, sessions, and explicit sharing to pass reviewed mem
 memtomem can route each agent's writes to a named namespace and copy selected memories into `shared`. This is useful when several AI clients or agent roles use the same local store but should not publish every intermediate result to one common space.
 
 :::caution[Experimental]
-Multi-agent memory (`mem_agent_register`, `mem_agent_search`, `mem_agent_share`, and per-agent session scopes from `mem_session_start` with `agent_id`) is experimental since 0.7.0: its behavior or format can change without a deprecation window.
+Multi-agent memory (`mem_agent_register`, `mem_agent_search`, `mem_agent_share`, and per-agent session scopes from `mem_session_start` with `agent_id`) has been experimental since 0.7.0: its behavior or format can change without a deprecation window.
 :::
 
 ## Namespace Structure
@@ -36,7 +36,7 @@ This returns the released action names and parameters before any state changes.
 mem_do(action="session_start", params={"agent_id": "analyzer"})
 ```
 
-The session namespace derives to `agent-runtime:analyzer`. Writes through `mem_add` or `mem_batch_add` inherit that scope while the session is bound. An unbound session does not redirect writes automatically.
+The session namespace is derived as `agent-runtime:analyzer`. Writes through `mem_add` or `mem_batch_add` inherit that scope while the session is bound. An unbound session does not redirect writes automatically.
 
 ### Step 3: Save and Search Agent Memory
 
@@ -52,7 +52,7 @@ mem_do(
 
 ### Step 4: Share a Reviewed Memory
 
-Use the chunk id returned by add or search:
+Use the chunk ID returned by add or search:
 
 ```text
 mem_do(
@@ -69,7 +69,7 @@ Before copying into the wider namespace, memtomem scans the content again for se
 mem_do(action="session_end", params={"summary": "Auth analysis complete"})
 ```
 
-Success means Agent A can find the item in its own scope, the item is not cross-agent by default, and Agent B can retrieve it only after the explicit share to `shared`.
+Success means Agent A can find the item in its own scope, the item is not shared with other agents by default, and Agent B can retrieve it only after the explicit share to `shared`.
 
 ## Tool-Mode Differences
 
