@@ -312,4 +312,4 @@ starlight-toc {
 	overflow-wrap: break-word;
 	line-break: strict;
 }
-:root[lang='ko'] .sl-markdown-content :is(h1, h2, h3, h4) { text-wrap: balance; }
+:root[lang='ko'] .sl-markdown-content :is(h1, h2, h3, h4):not(:where(.not-content *)) { text-wrap: balance; }
