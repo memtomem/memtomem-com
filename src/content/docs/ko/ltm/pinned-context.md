@@ -17,7 +17,7 @@ mm pinned delete response-style --scope user
 
 블록 하나에는 최대 2,000자까지 저장할 수 있습니다. 6,000자는 전체 저장 한도가 아니라 `compose` 1회 호출에서 고정 블록에 배정할 수 있는 최대 분량입니다. 전체 응답의 기본 한도는 12,000자이며 블록 중간을 자르지 않습니다.
 
-`mem_context_compose` 스키마 4는 검색 결과의 우선순위를 유지하면서 인접한 주변 맥락(context-window) 청크도 함께 반환합니다. 검색 결과가 있으면 `score_scale`(`rrf`, `bm25`, `dense`, `none`, `rerank`)을 표시하며, 재정렬한 결과에는 사용한 리랭커 모델 이름도 함께 포함됩니다.
+`mem_context_compose` 스키마 4는 검색 결과의 우선순위를 유지하면서 인접한 주변 맥락(context-window) 청크도 함께 반환합니다. 검색 결과가 있으면 `score_scale`(`rrf`, `bm25`, `dense`, `none`, `rerank`)을 표시하며, 리랭킹한 결과에는 사용한 리랭커 모델 이름도 함께 포함됩니다.
 
 ## 검토 우선 제안
 

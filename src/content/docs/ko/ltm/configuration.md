@@ -45,20 +45,21 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 **ONNX E5 프로필에서 실제로 적용되는 값.** `PROVIDER=onnx`이고 `MODEL`을 비워 두면 Core가 `multilingual-e5-small`을 선택하며, 별도로 지정하지 않은 항목에는 `DIMENSION=384`, `MAX_SEQUENCE_TOKENS=512`, `THREADS=2`, `ONNX_BATCH_SIZE=4`를 적용합니다. 위 표의 기본값은 스키마에 선언된 기본값으로, 이 프로필 밖에서 적용됩니다. 프로필 안에서는 `DIMENSION`이 `384`가 아니거나 `MAX_SEQUENCE_TOKENS`가 `512`가 아니면 값을 조정하지 않고 시작 시 거부합니다. 표에 적힌 `0`이나 `1024`를 명시적으로 지정한 경우도 마찬가지입니다.
 
 <a id="indexing"></a>
+<a id="색인"></a>
 
-### 색인
+### 인덱싱
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 장기 실행 중인 `memtomem-server`가 파일 변경을 감지해 다시 색인할 디렉터리(JSON 목록). 감시기가 시작될 때 이미 있던 파일은 기본적으로 색인하지 않으므로 `mm index <dir>`로 최초 1회 색인하거나 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`을 켜세요. 나중에 생기거나 다시 만들어진 경로는 감시와 스캔 대상이 됩니다(0.7.16). `mm init`에서 AI 에이전트 기억 등록을 선택하면 이 경로가 채워집니다. | `["~/.memtomem/memories"]` |
+| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 장기 실행 중인 `memtomem-server`가 파일 변경을 감지해 다시 인덱싱할 디렉터리(JSON 목록). 감시기가 시작될 때 이미 있던 파일은 기본적으로 인덱싱하지 않으므로 `mm index <dir>`로 최초 1회 인덱싱하거나 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`을 켜세요. 나중에 생기거나 다시 만들어진 경로는 감시와 스캔 대상이 됩니다(0.7.16). `mm init`에서 AI 에이전트 기억 등록을 선택하면 이 경로가 채워집니다. | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | `.memtomem/memories` 또는 `.memtomem/memories.local` 아래에 있는 프로젝트 계층 기억의 루트 | `[]` |
-| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | 색인과 검색에는 사용하지만 memtomem이 절대 다시 쓰지 않는 루트. 쓰기 가능한 루트와 겹치지 않아야 합니다. | `[]` |
-| `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 다른 도구가 파일을 스스로 지우는 디렉터리(Claude Code plan, Codex memories 등). 색인된 청크가 유일한 사본이므로, 이 디렉터리 아래이면서 색인 루트 아래에 있는 원본 파일이 사라져도 보류(hold)되지 않고 계속 검색되며 삭제 대상으로도 제시되지 않습니다. 색인 루트 자체는 아니며, `redaction_blocked`나 `scan_unavailable`처럼 다른 이유로 보류된 출처는 그대로 보류됩니다. (JSON 목록, APPEND 병합) | `[]` |
-| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 색인 대상 파일 확장자 (JSON 목록) | `[".js",".json",".jsx",".md",".py",".toml",".ts",".tsx",".yaml",".yml"]` |
+| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | 인덱싱과 검색에는 사용하지만 memtomem이 절대 다시 쓰지 않는 루트. 쓰기 가능한 루트와 겹치지 않아야 합니다. | `[]` |
+| `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 다른 도구가 파일을 스스로 지우는 디렉터리(Claude Code plan, Codex memories 등). 인덱싱된 청크가 유일한 사본이므로, 이 디렉터리 아래이면서 인덱스 루트 아래에 있는 원본 파일이 사라져도 보류(hold)되지 않고 계속 검색되며 삭제 대상으로도 제시되지 않습니다. 인덱스 루트 자체는 아니며, `redaction_blocked`나 `scan_unavailable`처럼 다른 이유로 보류된 출처는 그대로 보류됩니다. (JSON 목록, APPEND 병합) | `[]` |
+| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 인덱싱 대상 파일 확장자 (JSON 목록) | `[".js",".json",".jsx",".md",".py",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | 청크당 최대 토큰 수 | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | 짧은 청크 병합 임계값 | `128` |
 | `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 폐기 예정인 일회성 이전 기능. 기존 설정의 제공자 디렉터리를 명시적인 `memory_dirs`로 바꿔 저장한 뒤 이 값을 `false`로 변경합니다. 새 설치에서는 실행하지 않으며 새 설정에는 `mm init --include-provider ...`를 사용합니다. | `true` |
-| `MEMTOMEM_INDEXING__EXCLUDE_PATTERNS` | 기본 자격증명 제외 목록(`oauth_creds.json`, `credentials*`, `id_rsa*`, `*.pem`, `*.key`, `.ssh/**` 등)에 추가할 `.gitignore` 형식의 패턴(JSON 목록). 사용자 `!negation`으로 기본 패턴을 해제할 수 없음 | `[]` |
+| `MEMTOMEM_INDEXING__EXCLUDE_PATTERNS` | 기본 자격 증명 제외 목록(`oauth_creds.json`, `credentials*`, `id_rsa*`, `*.pem`, `*.key`, `.ssh/**` 등)에 추가할 `.gitignore` 형식의 패턴(JSON 목록). 사용자 `!negation`으로 기본 패턴을 해제할 수 없음 | `[]` |
 | `MEMTOMEM_INDEXING__INDEX_MASKING_MANIFEST_PATH` | 소유자가 검토한 마스킹 매니페스트 경로. 정확한 소스 경로와 콘텐츠 SHA-256, 완결된 블록의 줄 범위를 지정합니다. 소스가 바뀌었거나 매니페스트가 유효하지 않으면 일반 개인정보 보호 장치로 되돌아가며, 마스킹된 청크는 읽기 전용입니다. 자동 마스킹을 켜는 설정은 아닙니다. | `""` |
 | `MEMTOMEM_INDEXING__TARGET_CHUNK_TOKENS` | 짧은 형제 섹션을 결합할 때의 목표 토큰 수. `0` 설정 시 결합 단계 비활성화. | `384` |
 | `MEMTOMEM_INDEXING__CHUNK_OVERLAP_TOKENS` | 인접 청크 간 토큰 오버랩 | `0` |
@@ -70,10 +71,10 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 | `MEMTOMEM_INDEXING__ENRICH_CHUNK_CONTEXT` | 청크 컨텍스트에 캐시된 LLM 설명을 추가합니다. 하드 예산 모드가 필요합니다. | `false` |
 | `MEMTOMEM_INDEXING__STRUCTURED_CHUNK_MODE` | JSON/YAML/TOML 청킹 모드: `original` 또는 `recursive` | `"original"` |
 | `MEMTOMEM_INDEXING__PARAGRAPH_SPLIT_THRESHOLD` | 긴 산문을 문단 단위로 나누는 토큰 임계값 | `800` |
-| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | 파일 감시기가 시작될 때(MCP 서버 또는 Web UI) 그 시점에 있는 색인 경로를 한 번 스캔해, 꺼져 있던 동안 추가된 파일을 반영 | `false` |
+| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | 파일 감시기가 시작될 때(MCP 서버 또는 Web UI) 그 시점에 있는 인덱스 루트를 한 번 스캔해, 꺼져 있던 동안 추가된 파일을 반영 | `false` |
 | `MEMTOMEM_INDEXING__WATCHER_BACKEND` | 감시 백엔드. `auto`는 macOS에서 폴링을, 그 외 환경에서 네이티브 이벤트를 사용하며 `native` 또는 `polling`으로 지정할 수 있습니다. | `"auto"` |
 | `MEMTOMEM_INDEXING__WATCHER_POLL_INTERVAL_MS` | 폴링 백엔드가 감시 디렉터리를 다시 검사하는 간격(100–60000 ms). 네이티브 백엔드는 이 값을 사용하지 않습니다. 간격이 짧을수록 수정 사항을 빨리 반영하지만, 감시하는 모든 서버 프로세스에서 유휴 시 CPU 사용량이 늘어납니다. 두 검사 사이에 되돌려진 변경은 감지하지 않습니다. 변경 사항은 서버를 다시 시작해야 적용됩니다. | `10000` |
-| `MEMTOMEM_INDEXING__WATCHER_DEBOUNCE_MS` | 자동 재색인 전 대기하는 안정화 시간(1–30000 ms) | `5000` |
+| `MEMTOMEM_INDEXING__WATCHER_DEBOUNCE_MS` | 자동 재인덱싱 전 대기하는 안정화 시간(1–30000 ms) | `5000` |
 | `MEMTOMEM_INDEXING__WATCHER_MAX_WAIT_MS` | 편집이 계속되어도 이벤트를 모으는 최대 시간(1–30000 ms) | `30000` |
 | `MEMTOMEM_INDEXING__AUTO_SUMMARIZE` | LLM 설정 시 소스별 AI 요약 생성 | `false` |
 | `MEMTOMEM_INDEXING__SUMMARY_LANGUAGE` | AI 소스 요약 출력 언어 | `"en"` |
@@ -84,11 +85,11 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 
 ### 네임스페이스 규칙
 
-파일 경로 패턴을 네임스페이스에 연결하는 규칙입니다. 색인할 때 네임스페이스를 자동으로 정하므로 `mem_index`를 호출할 때마다 `namespace=`를 지정할 필요가 없습니다.
+파일 경로 패턴을 네임스페이스에 연결하는 규칙입니다. 인덱싱할 때 네임스페이스를 자동으로 정하므로 `mem_index`를 호출할 때마다 `namespace=`를 지정할 필요가 없습니다.
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_NAMESPACE__RULES` | `{path_glob, namespace}` 객체로 구성된 JSON 리스트. `pathspec.GitIgnoreSpec` 패턴, 대소문자 구분 없음. `{parent}`와 `{ancestor:N}` 플레이스홀더는 일치한 파일 경로에서 치환됨. 파일을 색인할 때의 해석 순서: 명시적 `namespace=` 인자 → 저장된 행이 공통으로 가진 네임스페이스 → day file 이름이 선언한 네임스페이스(0.7.5 이상) → 세션 바인딩 → 규칙(최초 매칭) → `enable_auto_ns` → `default_namespace`. 0.7.2부터 치환된 네임스페이스가 `,`나 `*`를 포함하거나, `!system`이거나, 비어 있거나, 에이전트 도구가 거부하는 `agent-runtime:` 이름인 규칙은 플레이스홀더가 빈 값으로 치환된 규칙처럼 건너뛰고 다음 단계로 넘어감. | `[]` |
+| `MEMTOMEM_NAMESPACE__RULES` | `{path_glob, namespace}` 객체로 구성된 JSON 리스트. `pathspec.GitIgnoreSpec` 패턴, 대소문자 구분 없음. `{parent}`와 `{ancestor:N}` 플레이스홀더는 일치한 파일 경로에서 치환됨. 파일을 인덱싱할 때의 해석 순서: 명시적 `namespace=` 인자 → 저장된 행이 공통으로 가진 네임스페이스 → day file 이름이 선언한 네임스페이스(0.7.5 이상) → 세션 바인딩 → 규칙(최초 매칭) → `enable_auto_ns` → `default_namespace`. 0.7.2부터 치환된 네임스페이스가 `,`나 `*`를 포함하거나, `!system`이거나, 비어 있거나, 에이전트 도구가 거부하는 `agent-runtime:` 이름인 규칙은 플레이스홀더가 빈 값으로 치환된 규칙처럼 건너뛰고 다음 단계로 넘어감. | `[]` |
 | `MEMTOMEM_NAMESPACE__DEFAULT_NAMESPACE` | 새 청크의 기본 네임스페이스. 0.7.2부터 같은 검사를 통과하지 못한 값이면 청크를 네임스페이스 없이(`default`) 저장하며, `mm config set`은 이 값을 거부함 | `"default"` |
 | `MEMTOMEM_NAMESPACE__ENABLE_AUTO_NS` | 명시 네임스페이스나 규칙이 없을 때 파일의 직계 부모 폴더명으로 네임스페이스 유도 | `false` |
 
@@ -102,14 +103,15 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 ```
 
 <a id="reranking"></a>
+<a id="재순위"></a>
 
-### 재순위
+### 리랭킹
 
-크로스 인코더 재정렬(리랭킹)은 기본적으로 로컬에서 동작하므로 외부 API를 호출하지 않습니다.
+크로스 인코더 리랭킹은 기본적으로 로컬에서 동작하므로 외부 API를 호출하지 않습니다.
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_RERANK__ENABLED` | 하이브리드 검색 결과 재정렬(리랭킹) 활성화. 실행 중에도 변경 가능 | `false` |
+| `MEMTOMEM_RERANK__ENABLED` | 하이브리드 검색 결과 리랭킹 활성화. 실행 중에도 변경 가능 | `false` |
 | `MEMTOMEM_RERANK__PROVIDER` | `fastembed`(로컬 ONNX) / `cohere`(외부 API) / `local`(sentence-transformers `CrossEncoder`, 로컬). `local`을 쓰려면 `sentence-transformers`를 별도로 설치해야 하며, memtomem extra에는 포함되어 있지 않습니다. 이때 `MEMTOMEM_RERANK__MODEL`에는 sentence-transformers 모델명(예: `cross-encoder/ms-marco-MiniLM-L-6-v2`)을 지정합니다. 일반적으로는 `fastembed`를 권장합니다 | `"fastembed"` |
 | `MEMTOMEM_RERANK__MODEL` | 모델명. 형식은 공급자에 따라 다릅니다(fastembed 카탈로그 ID, Cohere Rerank 모델, sentence-transformers 모델명). `fastembed`에서 비영어 콘텐츠에는 `onnx-community/gte-multilingual-reranker-base`(341 MB, memtomem이 fastembed에 직접 등록하므로 별도 설정 불필요. 0.7.17부터 체크섬을 검증한 고정 리비전을 불러옴. [모델 다운로드](/ko/guides/privacy/#모델-다운로드) 참고) 권장. 기존 `jinaai/jina-reranker-v2-base-multilingual`도 계속 동작하지만 1.1 GB이며 모델 라이선스(CC-BY-NC-4.0)가 상업적 사용을 허용하지 않음. 어떤 `mm init` 프리셋도 리랭커를 켜지 않으므로 `MEMTOMEM_RERANK__ENABLED=true`와 함께 지정 | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
 | `MEMTOMEM_RERANK__API_KEY` | `provider=cohere`일 때만 필요 | `""` |
@@ -148,13 +150,13 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 
 <a id="mmr-다양성-재순위"></a>
 
-### MMR 다양성 재순위
+### MMR 다양성 리랭킹
 
-Maximal Marginal Relevance 재정렬로, 상위 결과 간 중복을 줄이고 서로 다른 관점의 결과를 함께 반영합니다. 시간 감쇠와 점수 가중 뒤에 실행됩니다.
+Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이고 서로 다른 관점의 결과를 함께 반영합니다. 시간 감쇠와 점수 가중 뒤에 실행됩니다.
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_MMR__ENABLED` | MMR 다양성 재정렬 활성화 | `false` |
+| `MEMTOMEM_MMR__ENABLED` | MMR 다양성 리랭킹 활성화 | `false` |
 | `MEMTOMEM_MMR__LAMBDA_PARAM` | 0.0–1.0. `0.0`=다양성 최대, `1.0`=관련성 최대 | `0.7` |
 
 <a id="access-접근-빈도-가중"></a>
@@ -238,8 +240,9 @@ Maximal Marginal Relevance 재정렬로, 상위 결과 간 중복을 줄이고 �
 | `MEMTOMEM_WEB__CSRF_ENFORCE` | Web UI 변경 엔드포인트의 CSRF 보호를 강제합니다. 비활성화는 긴급 롤백에만 사용합니다. | `true` |
 
 <a id="lifecycle-policies--webhooks"></a>
+<a id="수명-주기-정책과-웹훅"></a>
 
-### 수명 주기 정책과 웹훅
+### 라이프사이클 정책과 웹훅
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -279,7 +282,7 @@ Maximal Marginal Relevance 재정렬로, 상위 결과 간 중복을 줄이고 �
 
 ### 상태 모니터
 
-상태 확인과 자동 유지보수를 주기적으로 수행하는 백그라운드 작업입니다. 원본이 사라진 자료 출처는 삭제하지 않고 보류하여 검색에서만 제외합니다(색인 루트와 `indexing.retain_missing_dirs` 양쪽 아래의 출처는 다른 이유로 보류되지 않은 한 계속 검색됩니다). 청크 삭제는 `mm gc orphan-sources --apply`로 직접 실행해야 합니다.
+상태 확인과 자동 유지보수를 주기적으로 수행하는 백그라운드 작업입니다. 원본이 사라진 자료 출처는 삭제하지 않고 보류하여 검색에서만 제외합니다(인덱스 루트와 `indexing.retain_missing_dirs` 양쪽 아래의 출처는 다른 이유로 보류되지 않은 한 계속 검색됩니다). 청크 삭제는 `mm gc orphan-sources --apply`로 직접 실행해야 합니다.
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -388,7 +391,9 @@ User 계층에 쓰려면 클라이언트에서 명시적으로 확인해야 합�
 
 > 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/configuration.md)를 참고하세요.
 
-## 고정 소스 기준 기본값
+<a id="고정-소스-기준-기본값"></a>
+
+## 기준 릴리스 소스의 기본값
 
 위 기본값은 초기화 프리셋을 적용하기 전의 스키마 선언값이며, `mm init`을 실행하면 제공자·차원·메모리 경로가 변경될 수 있습니다. OTLP와 Langfuse는 명시적으로 활성화(opt-in)해야 하며, 자식 MCP 프로세스에 환경 변수를 전달한 뒤 다시 연결해야 적용됩니다.
 
@@ -400,5 +405,5 @@ User 계층에 쓰려면 클라이언트에서 명시적으로 확인해야 합�
 | `MEMTOMEM_ENTITY_BOOST__MAX_BOOST` | 엔티티 점수 배율 상한 | `1.5` |
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | 엔티티 최소 신뢰도 | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | 질의 매칭에 사용할 엔티티 유형 | `["date","person","technology"]` |
-| `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | 색인 시 엔티티 추출 | `true` |
+| `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | 인덱싱 시 엔티티 추출 | `true` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | 리랭커 제한 시간(초) | `30` |

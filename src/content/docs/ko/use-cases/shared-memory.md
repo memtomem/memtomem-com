@@ -43,10 +43,10 @@ description: 여러 AI 클라이언트를 쓰는 사용자를 위한 가상 결�
 
 ## 검증한 환경
 
-Claude Code 2.1.331, Codex CLI 0.172.0, memtomem 0.7.13(`mm init --preset minimal`)으로 위 흐름을 양방향으로 실행했습니다. 두 클라이언트 모두 비대화형으로 실행했고(`claude -p`, `codex exec`), 플러그인이 아닌 수동 MCP 항목으로, 실제 저장소 대신 임시 저장소를 가리키는 memtomem 항목만 연결했습니다(`--strict-mcp-config`, `--ignore-user-config`). 저장은 모두 user 범위입니다.
+Claude Code 2.1.331, Codex CLI 0.172.0, memtomem 0.7.13(`mm init --preset minimal`)으로 위 흐름을 양방향으로 실행했습니다. 두 클라이언트 모두 비대화형으로 실행했고(`claude -p`, `codex exec`), 플러그인이 아닌 수동 MCP 항목으로, 실제 저장소 대신 임시 저장소를 가리키는 memtomem 항목만 연결했습니다(`--strict-mcp-config`, `--ignore-user-config`). 저장은 모두 사용자 범위입니다.
 
-- Claude Code의 `mem_add`가 저장한 결정은 CLI에서 chunk `bb684dc1-…`로 읽혔고, Codex의 새 세션이 `mem_search`로 같은 chunk ID와 원본 파일을 반환했습니다.
-- Codex의 `mem_add`가 저장한 결정은 chunk `40beac60-…`로 읽혔고, Claude Code의 새 세션이 같은 chunk ID와 원본 파일을 반환했습니다.
+- Claude Code의 `mem_add`가 저장한 결정은 CLI에서 chunk `bb684dc1-…`로 읽혔고, Codex의 새 세션이 `mem_search`로 같은 청크 ID와 원본 파일을 반환했습니다.
+- Codex의 `mem_add`가 저장한 결정은 chunk `40beac60-…`로 읽혔고, Claude Code의 새 세션이 같은 청크 ID와 원본 파일을 반환했습니다.
 - 도구별 `approval_mode`가 없을 때 `codex exec`의 `mem_search` 호출은 승인이 필요하다는 이유로 실행되지 않았습니다(`status: failed`).
 
 이 데모는 동시 쓰기, 다른 컴퓨터와의 동기화, 프로젝트 단위 저장(`project_shared`, `project_local`) 공유, 자동 대화 수집을 입증하지 않습니다. Hermes Agent도 같은 저장소를 쓸 수 있으며, 매 턴 자동으로 불러오는 방법은 [Hermes Agent 기억 자동 불러오기](/ko/use-cases/hermes-agent/)에 있습니다. 진행이 막힌 단계는 [문제 해결](/ko/guides/troubleshooting/)에서 확인하세요.

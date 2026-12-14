@@ -79,7 +79,7 @@ AI 도구가 문서 검색 도구를 자동으로 사용하지 않으면 규칙�
 
 ## memtomem으로 직접 기억하기
 
-문서를 내려받아 memtomem으로 색인하면 하이브리드 검색으로 필요한 내용을 찾을 수 있습니다.
+문서를 내려받아 memtomem으로 인덱싱하면 하이브리드 검색으로 필요한 내용을 찾을 수 있습니다.
 
 ```bash
 curl -sL https://memtomem.com/llms-full.txt -o memtomem-docs.md
