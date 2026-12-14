@@ -14,8 +14,10 @@ With the default settings, ordinary search hits from a store made with the Minim
 When an agent calls an MCP tool, the STM proxy runs this pipeline:
 
 ```
-Tool call → Context extraction → LTM search → Relevance gating → Inject into response
+Tool call → Size check → Context extraction → Relevance gate → LTM search → Result filtering → Inject into response
 ```
+
+A response shorter than `min_response_chars` skips surfacing unless the call carries an explicit `_context_query`, and so does every call while the circuit breaker is open. The relevance gate runs before LTM is called: it skips excluded and write tools, tools turned off in `context_tools`, calls over the rate limit, and queries too similar to a recent one (see [Safety Mechanisms](#safety-mechanisms)). Result filtering applies to what LTM returns.
 
 No agent code changes are needed, but the call must pass through STM or a supported host hook. Direct calls to an upstream MCP server bypass STM. For Claude Code built-in tools, register `mms hook --host claude` as a host hook (see [`mms hook`](/stm/cli/#mms-hook)); it uses a warm local daemon by default so repeated hook calls do not pay LTM cold-start cost.
 
@@ -26,25 +28,28 @@ No agent code changes are needed, but the call must pass through STM or a suppor
 | Direct upstream MCP call | Not surfaced |
 | Provider-native memory outside these paths | Not read or indexed automatically |
 
-## 5-Level Context Extraction
+<a id="5-level-context-extraction"></a>
 
-STM needs a search query before it can ask LTM for memories. Instead of relying on a single signal, it runs a five-pass pipeline — each pass tries a different source, and the first one that produces a usable query wins. That way a tool call with a clean `_context_query` argument is used directly, while a bare call like `fs__read_file(path=...)` still yields a usable search query.
+## Context Extraction
 
-| Priority | Method | Description |
+STM needs a search query before it can ask LTM for memories. A per-tool query template wins when one is set; otherwise an explicit `_context_query` is used as given. Without either, STM builds one query from all of the call's arguments, in key order, and adds the tool name when the arguments alone fall short of `min_query_tokens` (default `3`). A query still below that floor skips surfacing. That way a tool call with a clean `_context_query` argument is used directly, while a bare call like `fs__read_file(path=...)` still yields a usable search query.
+
+| Step | Source | Description |
 |---|---|---|
-| 1 | Tool-specific query template | Pre-defined query patterns mapped to tool names |
+| 1 | Tool-specific query template | Pre-defined query patterns mapped to tool names. When a template is set, it is the only source |
 | 2 | `_context_query` argument | Explicit search query passed by the agent |
-| 3 | Path arguments | Dedicated tokenization for `path` / `file` / `filepath` / `file_path` / `filename` keys (split on separators, drop extensions) |
-| 4 | Semantic keys | Keyword combination from `query` / `search` / `url` / `description` and similar argument values |
-| 5 | Tool name | Last resort for proxied calls — use the tool name itself as the query |
+| 3 | Call arguments, merged | Every argument contributes to one query: `path` / `file` / `filepath` / `file_path` / `filename` paths are tokenized (split on separators, extensions dropped) and so are `pattern` / `glob` values, other text contributes its first sentence, and short values of keys such as `query` / `search` / `url` / `name` / `title` / `description` count as they are |
+| 4 | Tool name | Added to the argument tokens when they fall short of `min_query_tokens` (proxied calls only) |
 
-Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip step 5. They build the query from the call's arguments (paths and shell commands) and skip surfacing when fewer than `min_query_tokens` remain — except queries made only of path-argument tokens (such as a bare `Read`), which require `max(1, min_query_tokens - 1)` tokens (`2` at the default `3`): a built-in `Read` of `tests/test_server_tools.py` (`server tools`) or `/etc/hosts` (`etc hosts`) surfaces, while `CHANGELOG.md` (`CHANGELOG`) does not. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the rules.
+Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip step 4. They build the query from the call's arguments (paths and shell commands) and skip surfacing when fewer than `min_query_tokens` remain — except queries made only of path-argument tokens (such as a bare `Read`), which require `max(1, min_query_tokens - 1)` tokens (`2` at the default `3`): a built-in `Read` of `tests/test_server_tools.py` (`server tools`) or `/etc/hosts` (`etc hosts`) surfaces, while `CHANGELOG.md` (`CHANGELOG`) does not. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the rules.
 
 `_context_query` is accepted by the proxy, but it is added to advertised upstream schemas only when `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true`. The default is `false`, so ordinary agents are not asked to synthesize this private hint.
 
-## Relevance Gating
+<a id="relevance-gating"></a>
 
-Once a query is extracted, surfaced memories are filtered further to ensure usefulness (context extraction already happened in the [step above](#5-level-context-extraction)):
+## Result Filtering
+
+Once the [relevance gate](#how-it-works) passes, STM searches LTM and filters what comes back:
 
 1. **LTM search** — Hybrid search for candidate memories. To keep latency low, surfacing asks Core to skip its rerank stage by default (`MEMTOMEM_STM_SURFACING__RERANK=false`). `true` asks for the core's configured reranker, and `none` sends no request and leaves the decision to the core's own configuration. The value is sent only to cores that advertise per-call rerank support; older cores follow their own configuration.
 2. **Score filtering** — Remove results below `min_score`, a threshold on the RRF scale. With `scale_gated_min_score=true` (default), the global or auto-tuned `min_score` is not applied to a batch whose core-reported `score_scale` is a recognized non-RRF scale, such as reranker scores, because an RRF threshold has no meaning on that scale; the number of retrieved memories is still capped by `max_results`. A per-tool `context_tools.<tool>.min_score` always applies. A missing or unrecognized `score_scale` keeps the filter. Scores themselves are never rescaled.

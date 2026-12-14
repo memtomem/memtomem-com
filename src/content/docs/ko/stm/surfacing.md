@@ -14,8 +14,10 @@ Minimal [프리셋](/ko/guides/installation/#프리셋-선택)(키워드 검색 
 에이전트가 MCP 도구를 호출하면 STM 프록시는 다음 파이프라인을 실행합니다.
 
 ```
-도구 호출 → 맥락 추출 → LTM 검색 → 관련성 검사 → 응답에 추가
+도구 호출 → 응답 크기 확인 → 맥락 추출 → 관련성 게이트 → LTM 검색 → 결과 필터링 → 응답에 추가
 ```
+
+응답이 `min_response_chars`보다 짧으면 명시적인 `_context_query`가 없는 한 서피싱을 건너뛰며, 회로 차단기가 열려 있는 동안에도 건너뜁니다. 관련성 게이트는 LTM을 호출하기 전에 동작합니다. 제외 도구와 쓰기 도구, `context_tools`에서 끈 도구, 호출 빈도 제한을 넘은 호출, 최근 검색어와 거의 같은 검색어는 이 단계에서 건너뜁니다([안전 장치](#안전-장치) 참고). 결과 필터링은 LTM이 반환한 결과에 적용됩니다.
 
 에이전트 코드를 수정할 필요는 없지만, 호출이 STM 프록시나 지원되는 호스트 훅(hook)을 거쳐야 합니다. 업스트림 MCP 서버를 직접 호출하면 STM을 우회합니다. Claude Code 내장 도구에는 `mms hook --host claude`를 호스트 훅으로 등록하세요([`mms hook`](/ko/stm/cli/#mms-hook) 참고). 기본적으로 로컬 데몬이 LTM 연결을 미리 열어 두므로, 훅 호출이 반복되어도 매번 LTM 초기 구동 비용이 들지 않습니다.
 
@@ -27,28 +29,29 @@ Minimal [프리셋](/ko/guides/installation/#프리셋-선택)(키워드 검색 
 | 위 경로 밖에서 각 제공자가 관리하는 기억 | 자동으로 읽거나 인덱싱하지 않음 |
 
 <a id="5단계-컨텍스트-추출"></a>
+<a id="5단계-맥락-추출"></a>
 
-## 5단계 맥락 추출
+## 맥락 추출
 
-STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 단일 신호에만 의존하지 않고 다섯 단계를 순서대로 시도하며, 유효한 검색어를 가장 먼저 만든 단계의 결과를 채택합니다. 따라서 명시적인 `_context_query` 인자가 있는 호출은 그 값을 바로 사용하고, `fs__read_file(path=...)`처럼 경로만 있는 호출에서도 검색어를 추출할 수 있습니다.
+STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 도구별 검색어 템플릿이 설정되어 있으면 템플릿을 사용하고, 없으면 명시적인 `_context_query`를 그대로 사용합니다. 둘 다 없으면 호출 인자 전체를 키 순서대로 합쳐 검색어 하나를 만들고, 인자만으로 `min_query_tokens`(기본값 `3`)개에 못 미치면 도구 이름을 덧붙입니다. 그래도 기준에 못 미치는 검색어는 서피싱을 건너뜁니다. 따라서 명시적인 `_context_query` 인자가 있는 호출은 그 값을 바로 사용하고, `fs__read_file(path=...)`처럼 경로만 있는 호출에서도 검색어를 추출할 수 있습니다.
 
-| 우선순위 | 추출 방법 | 설명 |
+| 단계 | 추출 방법 | 설명 |
 |---|---|---|
-| 1 | 도구별 검색어 템플릿 | 도구 이름에 매핑된 사전 정의 검색어 패턴 |
+| 1 | 도구별 검색어 템플릿 | 도구 이름에 매핑된 사전 정의 검색어 패턴. 템플릿이 설정되어 있으면 이것만 사용 |
 | 2 | `_context_query` 인자 | 에이전트가 명시적으로 전달한 검색어 |
-| 3 | 경로 인자 | `path` / `file` / `filepath` / `file_path` / `filename` 키 전용 토큰화(경로 구분자 분리, 확장자 제거) |
-| 4 | 시맨틱 키 | `query` / `search` / `url` / `description` 등 인자 값의 키워드 조합 |
-| 5 | 도구 이름 | 프록시 호출의 마지막 수단 — 도구 이름 자체를 검색어로 사용 |
+| 3 | 호출 인자 병합 | 모든 인자가 검색어 하나에 기여합니다. `path` / `file` / `filepath` / `file_path` / `filename` 경로는 토큰화하고(경로 구분자 분리, 확장자 제거) `pattern` / `glob` 값도 토큰화하며, 그 밖의 텍스트는 첫 문장을, `query` / `search` / `url` / `name` / `title` / `description` 같은 키의 짧은 값은 그대로 사용 |
+| 4 | 도구 이름 | 인자 토큰이 `min_query_tokens`에 못 미칠 때 덧붙임(프록시 호출만 해당) |
 
-0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 5단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
+0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 4단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
 
 프록시는 `_context_query` 인자를 항상 허용하지만, 업스트림 도구 스키마에는 `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true`일 때만 노출합니다. 기본값은 `false`이므로 일반 에이전트에 이 내부 힌트 생성을 요구하지 않습니다.
 
 <a id="관련성-게이팅"></a>
+<a id="관련성-검사"></a>
 
-## 관련성 검사
+## 결과 필터링
 
-[앞 단계](#5단계-컨텍스트-추출)에서 검색어를 추출한 뒤에는 조회된 기억 후보를 다음 네 단계로 걸러 실제로 유용한 항목만 남깁니다.
+[관련성 게이트](#동작-원리)를 통과하면 STM은 LTM을 검색하고, 반환된 결과를 다음 네 단계로 거릅니다.
 
 1. **LTM 검색** — 하이브리드 검색으로 기억 후보를 조회합니다. 지연 시간을 줄이기 위해 서피싱은 기본적으로 Core에 리랭킹 단계를 건너뛰도록 요청합니다(`MEMTOMEM_STM_SURFACING__RERANK=false`). `true`는 Core에 설정된 리랭커 사용을 요청하고, `none`은 별도 요청 없이 Core 자체 설정을 따릅니다. 이 옵션은 호출별 리랭킹 지원을 알리는 Core에만 전달되며, 이전 버전 Core는 자체 설정을 따릅니다.
 2. **점수 필터링** — 역순위 결합(Reciprocal Rank Fusion, RRF) 점수 척도 기준인 `min_score` 미만의 결과를 제거합니다. `scale_gated_min_score=true`(기본값)일 때 Core가 반환한 `score_scale`이 리랭커 점수처럼 RRF가 아닌 알려진 척도이면 전역 또는 자동 조정된 `min_score`를 적용하지 않습니다. 척도가 다르면 RRF 임계값은 의미가 없기 때문이며, 이때도 반환 개수는 `max_results`로 제한됩니다. 도구별 `context_tools.<tool>.min_score`는 항상 적용되며, `score_scale`이 없거나 인식할 수 없는 값이면 필터를 유지합니다. 점수 값 자체를 재환산하지는 않습니다.
