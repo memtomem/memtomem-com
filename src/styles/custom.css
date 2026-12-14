@@ -312,4 +312,8 @@ starlight-toc {
 	overflow-wrap: break-word;
 	line-break: strict;
 }
-:root[lang='ko'] .sl-markdown-content :is(h1, h2, h3, h4):not(:where(.not-content *)) { text-wrap: balance; }
+/* Starlight renders an anchored heading inline inside .sl-heading-wrapper, so the wrapper
+   (the block that lays out the lines) is what balances. */
+:root[lang='ko'] .sl-markdown-content :is(.sl-heading-wrapper, h1, h2, h3, h4):not(:where(.not-content *)) {
+	text-wrap: balance;
+}
