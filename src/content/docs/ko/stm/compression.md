@@ -120,7 +120,7 @@ progressive → hybrid → truncate
 - 에이전트가 **정보 손실을 보고**하면 → 해당 도구의 보존 비율 상향
 - 에이전트가 **응답이 너무 길다**고 하면 → 보존 비율 하향
 
-이 피드백은 `stm_compression_feedback` 도구로 전달되며, 누적된 피드백과 도구별 조정 현황은 `stm_admin(action="compression_stats")`으로 확인할 수 있습니다([MCP 도구](/ko/stm/mcp-tools/) 참고).
+이 피드백 루프는 `stm_compression_feedback` 도구를 통해 작동하며, 누적된 피드백과 도구별 조정 현황은 `stm_admin(action="compression_stats")`으로 확인할 수 있습니다([MCP 도구](/ko/stm/mcp-tools/) 참고).
 
 ## 복구 범위
 
