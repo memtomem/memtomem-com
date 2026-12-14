@@ -19,7 +19,7 @@ mm status
 
 MCP 서버만 수동으로 등록할 때는 `memtomem-server` 명령을 사용합니다. `memtomem`과 `mm`은 터미널용 CLI이므로 MCP 서버 명령으로 사용하면 안 됩니다. 공식 플러그인은 자체적으로 고정한 실행 명령을 사용할 수 있습니다.
 
-memtomem의 [`harvest` 워크플로](/ko/ltm/project-workflows/#harvest)를 실행하는 클라이언트(Claude Code, Codex CLI, OpenCode, Kimi Code, Antigravity CLI)의 수동 항목에는 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`도 함께 설정합니다. 이 변수는 일반 설정 파일 항목이 아닙니다. 워크플로가 `topic` 이외의 모드에서 사용하는 도구를 추가로 노출하는 환경 변수이며, 서버가 설정 파일을 로드하기 전에 읽으므로 `~/.memtomem/config.json`에서는 지정할 수 없습니다(나머지 일반 설정은 기존처럼 해당 파일에서 읽습니다). 이 워크플로를 사용하지 않는 다른 클라이언트의 항목에는 설정하지 않습니다. [Cursor 플러그인](#cursor-플러그인)도 이 워크플로를 실행하며, 플러그인에 포함된 서버가 이 변수를 이미 설정합니다.
+memtomem의 [`harvest` 워크플로](/ko/ltm/project-workflows/#harvest)를 실행하는 클라이언트(Claude Code, Codex CLI, OpenCode, Kimi Code, Antigravity CLI)의 수동 항목에는 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`도 함께 설정합니다. 이 변수는 일반 설정 파일 항목이 아닙니다. 워크플로의 `topic` 이외 모드에 필요한 도구를 추가로 노출하는 환경 변수이며, 서버가 설정 파일을 로드하기 전에 읽으므로 `~/.memtomem/config.json`에서는 지정할 수 없습니다(나머지 일반 설정은 기존처럼 해당 파일에서 읽습니다). 이 워크플로를 사용하지 않는 다른 클라이언트의 항목에는 설정하지 않습니다. [Cursor 플러그인](#cursor-플러그인)도 이 워크플로를 실행하며, 플러그인에 포함된 서버가 이 변수를 이미 설정합니다.
 
 아래에서 사용할 클라이언트 **하나만** 선택하세요. 플러그인과 수동 MCP 항목이 이미 함께 등록되어 있다면, 한쪽이 자동으로 제거된다고 가정하지 말고 클라이언트별 판정 기준을 확인합니다.
 

@@ -70,7 +70,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 | `MEMTOMEM_INDEXING__ENRICH_CHUNK_CONTEXT` | 청크 컨텍스트에 캐시된 LLM 설명을 추가합니다. 하드 예산 모드가 필요합니다. | `false` |
 | `MEMTOMEM_INDEXING__STRUCTURED_CHUNK_MODE` | JSON/YAML/TOML 청킹 모드: `original` 또는 `recursive` | `"original"` |
 | `MEMTOMEM_INDEXING__PARAGRAPH_SPLIT_THRESHOLD` | 긴 산문을 문단 단위로 나누는 토큰 임계값 | `800` |
-| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | 파일 감시기가 시작될 때(MCP 서버 또는 Web UI) 그 시점에 있는 인덱싱 경로를 한 번 스캔해, 꺼져 있던 동안 추가된 파일을 반영 | `false` |
+| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | 파일 감시기가 시작될 때(MCP 서버 또는 Web UI) 그 시점에 있는 인덱스 루트를 한 번 스캔해, 꺼져 있던 동안 추가된 파일을 반영 | `false` |
 | `MEMTOMEM_INDEXING__WATCHER_BACKEND` | 감시 백엔드. `auto`는 macOS에서 폴링을, 그 외 환경에서 네이티브 이벤트를 사용하며 `native` 또는 `polling`으로 지정할 수 있습니다. | `"auto"` |
 | `MEMTOMEM_INDEXING__WATCHER_POLL_INTERVAL_MS` | 폴링 백엔드가 감시 디렉터리를 다시 검사하는 간격(100–60000 ms). 네이티브 백엔드는 이 값을 사용하지 않습니다. 간격이 짧을수록 수정 사항을 빨리 반영하지만, 감시하는 모든 서버 프로세스에서 유휴 시 CPU 사용량이 늘어납니다. 두 검사 사이에 되돌려진 변경은 감지하지 않습니다. 변경 사항은 서버를 다시 시작해야 적용됩니다. | `10000` |
 | `MEMTOMEM_INDEXING__WATCHER_DEBOUNCE_MS` | 자동 재인덱싱 전 대기하는 안정화 시간(1–30000 ms) | `5000` |
