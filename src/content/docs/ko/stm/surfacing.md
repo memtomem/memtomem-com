@@ -33,13 +33,13 @@ Minimal [프리셋](/ko/guides/installation/#프리셋-선택)(키워드 검색 
 
 ## 맥락 추출
 
-STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 도구별 검색어 템플릿이 설정되어 있으면 템플릿을 사용하고, 없으면 명시적인 `_context_query`를 그대로 사용합니다. 둘 다 없으면 호출 인자를 키 순서대로 합쳐 검색어 하나를 만들고, 인자만으로 `min_query_tokens`(기본값 `3`)개에 못 미치면 도구 이름을 덧붙입니다. 그래도 기준에 못 미치는 검색어는 서피싱을 건너뜁니다. 따라서 템플릿이 없을 때 비어 있지 않은 `_context_query` 인자가 있는 호출은 그 값을 바로 사용하고, `fs__read_file(path=...)`처럼 경로만 있는 호출에서도 검색어를 추출할 수 있습니다.
+STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 도구별 검색어 템플릿이 설정되어 있으면 템플릿을 사용하고, 없으면 에이전트가 전달한 비어 있지 않은 `_context_query`를 사용합니다. 둘 다 없으면 호출 인자에서 쓸 만한 값을 모아 검색어 하나를 만들고, 프록시 호출이면 인자만으로 `min_query_tokens`(기본값 `3`)개에 못 미칠 때 도구 이름을 덧붙입니다. 그래도 기준에 못 미치는 검색어는 서피싱을 건너뜁니다. 따라서 `fs__read_file(path=...)`처럼 경로만 있는 호출에서도 충분한 검색어를 얻을 수 있습니다.
 
 | 단계 | 추출 방법 | 설명 |
 |---|---|---|
 | 1 | 도구별 검색어 템플릿 | 도구 이름에 매핑된 사전 정의 검색어 패턴. 템플릿이 설정되어 있으면 이것만 사용 |
 | 2 | `_context_query` 인자 | 에이전트가 명시적으로 전달한 검색어 |
-| 3 | 호출 인자 병합 | 사용할 수 있는 인자 값을 검색어 하나로 합칩니다. 경로 구분자가 있고 공백이 없는 `path` / `file` / `filepath` / `file_path` / `filename` 값은 단어로 나누고(`/src/auth/jwt_handler.py` → `src auth jwt handler py`), `pattern` / `glob` 값은 메타 문자 기준으로 나누며, 그 밖의 텍스트는 첫 문장을, `query` / `search` / `url` / `name` / `title` / `description` 같은 키의 짧은 값은 그대로 사용합니다. `_`로 시작하는 키, ID 형태의 문자열, 불리언, 중첩된 값은 건너뜀 |
+| 3 | 호출 인자 조합 | 쓸 만한 인자 값을 검색어 하나로 합칩니다. 경로와 검색 패턴은 단어로 나눌 수 있고(`/src/auth/jwt_handler.py` → `src auth jwt handler py`), 긴 텍스트는 첫 문장을, `query`·`name` 같은 키는 짧은 값도 사용합니다. 정확한 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고 |
 | 4 | 도구 이름 | 인자 토큰이 `min_query_tokens`에 못 미칠 때 덧붙임(프록시 호출만 해당) |
 
 0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 4단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
