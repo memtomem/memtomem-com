@@ -3,7 +3,7 @@ title: STM CLI 레퍼런스
 description: memtomem-stm 프록시를 관리하는 mms 명령 전체를 설정·등록, 서피싱·훅, 진단·튜닝, 프로젝트·호스트 순으로 정리하고 --json 실패 문서 형식을 설명합니다.
 ---
 
-`mms` 명령은 `memtomem-stm` v0.8.0 패키지와 함께 설치됩니다. 이 페이지에는 최상위 명령을 빠짐없이 정리했습니다. 설치된 버전의 정확한 옵션은 `mms <command> --help`, 버전 확인은 `mms --version` 또는 `mms version`으로 실행하세요.
+`mms` 명령은 `memtomem-stm` v0.8.0 패키지와 함께 설치됩니다. 이 페이지에는 최상위 명령을 빠짐없이 정리했습니다. 설치된 버전의 정확한 옵션은 `mms <command> --help`로, 버전은 `mms --version` 또는 `mms version`으로 확인하세요.
 
 STM으로 업스트림 서버 설정을 가져와도 원래 등록 정보는 그대로 보존되므로, 언제든 `mms eject`로 원래 MCP 클라이언트 설정에 복원할 수 있습니다.
 
@@ -103,7 +103,7 @@ mms add filesystem --command filesystem-server --prefix fs --validate
 | 플래그 | 설명 |
 |------|-------------|
 | `--command` | 실행할 서버 명령(stdio 연결) |
-| `--args` | 공백으로 구분된 인수 |
+| `--args` | 공백으로 구분된 인자 |
 | `--prefix` | 도구 네임스페이스 (`--from-clients` 사용 시에만 생략 가능). 도구는 `{prefix}__{tool}` 형태 |
 | `--transport` | `stdio` (기본), `sse`, `streamable_http` |
 | `--url` | `sse` / `streamable_http` 엔드포인트 URL |
@@ -202,7 +202,7 @@ mms prune --all --dry-run            # 무엇을 지울지만 미리보기
 mms prune --all -y                   # 비대화 — 확인 프롬프트 생략
 ```
 
-제거하기 전에 각 항목은 `~/.memtomem/pruned_upstreams.json`에 백업되므로 작업을 되돌릴 수 있습니다 — 원본 클라이언트 등록으로 복원하려면 [`mms eject`](#mms-eject-name) 를 사용하세요. 업스트림 항목은 STM 프록시 설정(기본 `~/.memtomem/stm_proxy.json`)에 그대로 남으며, `origin` 메타데이터가 있는 항목이면 제거에 성공한 원본 출처마다 제거된 상태를 그 메타데이터에 기록합니다.
+제거하기 전에 각 항목은 `~/.memtomem/pruned_upstreams.json`에 백업되므로 작업을 되돌릴 수 있습니다. 원본 클라이언트 등록으로 복원하려면 [`mms eject`](#mms-eject-name)를 사용하세요. 업스트림 항목은 STM 프록시 설정(기본 `~/.memtomem/stm_proxy.json`)에 그대로 남으며, `origin` 메타데이터가 있는 항목이면 제거에 성공한 원본 출처마다 제거된 상태를 그 메타데이터에 기록합니다.
 
 ### `mms eject <name>`
 
@@ -236,7 +236,7 @@ mms eject filesystem --yes           # 비대화 — 확인 프롬프트 생략
 
 ### `mms surfacing <server> [on|off]`
 
-특정 업스트림 서버의 **서피싱**(관련 기억 자동 제시)을 켜거나 끕니다. 상태 인수를 생략하면 현재 상태만 출력합니다.
+특정 업스트림 서버의 **서피싱**(관련 기억 자동 제시)을 켜거나 끕니다. 상태 인자를 생략하면 현재 상태만 출력합니다.
 
 ```bash
 mms surfacing filesystem             # 현재 상태 확인
@@ -263,7 +263,7 @@ mms surfacing filesystem on          # 다시 활성화
 }
 ```
 
-`mms hook install --host claude --apply`는 `--host claude`와 데몬·제한 시간·검색어 원문 저장 플래그를 명시한 같은 역할의 처리기를 Claude Code의 사용자 설정(`$CLAUDE_CONFIG_DIR/settings.json`, 없으면 `~/.claude/settings.json`)에 작성하며, 프로젝트 설정이나 로컬 설정에는 작성하지 않습니다. install과 uninstall은 install이 작성한 처리기만 관리합니다. 즉 `hooks.PostToolUse[i].hooks[j]`에 있고 `args` 키가 없으며 `shell`이 없거나 `"bash"`인 `command` 처리기 중 명령 줄이 정확히 `memtomem-stm hook --host claude`(단독 또는 `uv run --directory <absolute dir>`(절대 경로) 뒤)이고, 그 뒤에 아무것도 없거나 install이 쓰는 순서대로 설정 단어가 붙은 것입니다. install은 이 처리기를 그 자리에서 갱신하며 데몬, 제한 시간, 검색어 원문 저장 설정을 유지합니다. 환경 변수 접두어나 install이 소유하지 않은 처리기에서는 설정을 읽지 않습니다. install이 소유한 처리기가 더 있으면 갱신하는 처리기 하나로 합치는데, install이 가져올 설정이 서로 다르면 거부합니다. 이때 `--apply` 여부와 관계없이 0이 아닌 종료 코드를 반환하고 설정을 그대로 두며, 오류에는 처리기 위치와 다른 설정의 이름만 표시하고 값은 표시하지 않습니다. `--daemon` / `--no-daemon`과 `--surfacing-timeout`은 해당 설정의 차이를 해소하고, `--inherit-runtime-env`는 설정 단어 없는 처리기 하나로 합칩니다. 그 밖의 경우에는 하나만 남기고 직접 삭제합니다. `mms hook --host claude`나 `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook`처럼 STM 훅과 비슷하기만 한 처리기는 두 명령 모두 그대로 두고, 명령 내용 없이 위치만 출력합니다. install은 그 옆에 자신의 처리기를 추가하므로, 이전 처리기를 남길 필요가 없으면 직접 삭제합니다. install은 `inf`나 `nan`처럼 훅이 유지할 수 없는 제한 시간을 거부합니다. 클라이언트별 정확한 판별 규칙은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#install--uninstall--per-host-registration)를 참고하세요. 기존 등록에 `--host claude`를 추가하려면 직접 수정합니다.
+`mms hook install --host claude --apply`는 `--host claude`와 데몬·제한 시간·검색어 원문 저장 플래그를 명시한 같은 역할의 처리기를 Claude Code의 사용자 설정(`$CLAUDE_CONFIG_DIR/settings.json`, 없으면 `~/.claude/settings.json`)에 작성하며, 프로젝트 설정이나 로컬 설정에는 작성하지 않습니다. install과 uninstall은 install이 작성한 처리기만 관리합니다. 즉 `hooks.PostToolUse[i].hooks[j]`에 있고 `args` 키가 없으며 `shell`이 없거나 `"bash"`인 `command` 처리기 중 명령 줄이 정확히 `memtomem-stm hook --host claude`(단독 또는 `uv run --directory <absolute dir>`(절대 경로) 뒤)이고, 그 뒤에 아무것도 없거나 install이 쓰는 순서대로 설정 단어가 붙은 것입니다. install은 이 처리기를 그 자리에서 갱신하며 데몬, 제한 시간, 검색어 원문 저장 설정을 유지합니다. 환경 변수 접두사나 install이 소유하지 않은 처리기에서는 설정을 읽지 않습니다. install이 소유한 처리기가 더 있으면 갱신하는 처리기 하나로 합치는데, install이 가져올 설정이 서로 다르면 거부합니다. 이때 `--apply` 여부와 관계없이 0이 아닌 종료 코드를 반환하고 설정을 그대로 두며, 오류에는 처리기 위치와 다른 설정의 이름만 표시하고 값은 표시하지 않습니다. `--daemon` / `--no-daemon`과 `--surfacing-timeout`은 해당 설정의 차이를 해소하고, `--inherit-runtime-env`는 설정 단어 없는 처리기 하나로 합칩니다. 그 밖의 경우에는 하나만 남기고 직접 삭제합니다. `mms hook --host claude`나 `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook`처럼 STM 훅과 비슷하기만 한 처리기는 두 명령 모두 그대로 두고, 명령 내용 없이 위치만 출력합니다. install은 그 옆에 자신의 처리기를 추가하므로, 이전 처리기를 남길 필요가 없으면 직접 삭제합니다. install은 `inf`나 `nan`처럼 훅이 유지할 수 없는 제한 시간을 거부합니다. 클라이언트별 정확한 판별 규칙은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#install--uninstall--per-host-registration)를 참고하세요. 기존 등록에 `--host claude`를 추가하려면 직접 수정합니다.
 
 훅은 항상 종료 코드 0으로 끝납니다. 관련 기억 검색, 데몬, 압축 중 어느 단계에서 문제가 생겨도 클라이언트 도구의 원래 출력은 바꾸지 않고 그대로 전달합니다.
 
@@ -295,11 +295,11 @@ mms daemon run                       # 포그라운드에서 서버 계속 실�
 
 데몬은 현재 설정에 맞는 LTM MCP 세션 하나를 미리 연결해 둡니다. 호출할 때마다 세션을 새로 열도록 하려면 `MEMTOMEM_STM_HOOK__USE_DAEMON=0`으로 설정하세요. 단, 훅 명령에 `--use-daemon`이나 `--no-daemon`이 명시되어 있으면(`mms hook install`은 `--inherit-runtime-env` 없이 실행하면 이를 기록합니다) 그 플래그가 우선합니다. 데몬을 사용할 수 없을 때 새 세션을 여는 방식으로 대신 처리하려면 `MEMTOMEM_STM_HOOK__FALLBACK=cold`를 설정합니다. 데몬이 `busy`나 `expired`로 응답하면 이 설정과 관계없이 해당 호출의 관련 기억 추가를 건너뜁니다. 다른 설정 fingerprint로 실행 중인 데몬은 `MEMTOMEM_STM_*` 환경 변수가 다른 STM 프로세스(예: MCP가 실행한 서버와 셸·hook)가 사용 중인 데몬일 수 있으므로, `--all`로 중지하기 전에 `mms daemon status`로 확인합니다.
 
-훅과 데몬 사이 프로토콜 버전은 데몬 식별값에 포함되며, 0.7.0부터 v9입니다. 릴리스의 업그레이드 안내에 프로토콜 변경이 있으면, STM을 실행하는 MCP 클라이언트를 종료하고 **업그레이드 전에** 이전 빌드로 `mms daemon stop`을 실행합니다. 새 빌드는 이전 빌드가 시작한 데몬에 접근할 수 없고, pending SQLite 저장소를 함께 쓰는 프로세스는 같은 버전이어야 하기 때문입니다. 0.7.9로 업그레이드하면 프로토콜은 v9 그대로이지만 데몬 fingerprint의 키를 `<data_dir>/stm-discovery.key`로 만들기 때문에, 이전 빌드가 시작한 데몬은 `foreign`으로 표시됩니다. 이 데몬에는 `mms daemon stop`과 `restart`가 더 이상 닿지 않으며, 훅은 그 옆에 새 데몬을 시작합니다. macOS·Linux에서는 `mms daemon stop --all`로, Windows에서는 목록에 표시된 프로세스를 직접 종료합니다. 그 뒤 이전 `stm-daemon-*.json`과 `.lock` 파일은 삭제해도 되지만 `stm-discovery.key`는 유지하세요. 프로토콜 버전이 바뀌지 않은 업그레이드에서도 새 코드와 `-P` 실행 인자가 적용되도록 업그레이드 후 MCP 클라이언트를 종료하고 이전 데몬을 중지하세요(macOS·Linux에서는 `mms daemon stop --all`, Windows에서는 `--all`이 종료 신호를 보내지 못하므로 작업 관리자에서 이전 데몬 프로세스를 종료하며, OTLP `endpoint`가 검증에 실패하면 `mms daemon`이 설정을 읽으므로 먼저 수정합니다). 전체 절차는 upstream [업그레이드 안내](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/guides/operations.md#upgrading)를 참고하세요. `idle_timeout_seconds=0`으로 고정한 데몬은 스스로 종료되지 않으므로 `mms daemon stop --all`로 중지합니다. Windows에서는 이 명령으로 종료할 수 없으므로 작업 관리자에서 프로세스를 종료하세요.
+훅과 데몬 사이 프로토콜 버전은 데몬 식별값에 포함되며, 0.7.0부터 v9입니다. 릴리스의 업그레이드 안내에 프로토콜 변경이 있으면, STM을 실행하는 MCP 클라이언트를 종료하고 **업그레이드 전에** 이전 빌드로 `mms daemon stop`을 실행합니다. 새 빌드는 이전 빌드가 시작한 데몬에 접근할 수 없고, pending SQLite 저장소를 함께 쓰는 프로세스는 같은 버전이어야 하기 때문입니다. 0.7.9로 업그레이드하면 프로토콜은 v9 그대로이지만 데몬 fingerprint의 키를 `<data_dir>/stm-discovery.key`로 만들기 때문에, 이전 빌드가 시작한 데몬은 `foreign`으로 표시됩니다. 이 데몬에는 `mms daemon stop`과 `restart`로 더 이상 접근할 수 없으며, 훅은 그 옆에 새 데몬을 시작합니다. macOS·Linux에서는 `mms daemon stop --all`로, Windows에서는 목록에 표시된 프로세스를 직접 종료합니다. 그 뒤 이전 `stm-daemon-*.json`과 `.lock` 파일은 삭제해도 되지만 `stm-discovery.key`는 유지하세요. 프로토콜 버전이 바뀌지 않은 업그레이드에서도 새 코드와 `-P` 실행 인자가 적용되도록 업그레이드 후 MCP 클라이언트를 종료하고 이전 데몬을 중지하세요(macOS·Linux에서는 `mms daemon stop --all`, Windows에서는 `--all`이 종료 신호를 보내지 못하므로 작업 관리자에서 이전 데몬 프로세스를 종료하며, OTLP `endpoint`가 검증에 실패하면 `mms daemon`이 설정을 읽으므로 먼저 수정합니다). 전체 절차는 upstream [업그레이드 안내](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/guides/operations.md#upgrading)를 참고하세요. `idle_timeout_seconds=0`으로 고정한 데몬은 스스로 종료되지 않으므로 `mms daemon stop --all`로 중지합니다. Windows에서는 이 명령으로 종료할 수 없으므로 작업 관리자에서 프로세스를 종료하세요.
 
 `start`, `stop`, `status`, `restart`는 `--hook-command claude`를 받습니다. 등록된 훅 명령의 옵션(`--surfacing-timeout-seconds`, `--[no-]persist-query-text` 등)은 훅이 만드는 설정에 반영되고, 그중 두 개는 데몬 식별값에 포함됩니다. 따라서 셸에서 그대로 실행한 `mms daemon` 명령은 훅과 다른 데몬을 가리킬 수 있습니다(기본 설치는 `--no-persist-query-text`를 기록합니다). 이 옵션을 주면 `mms hook install --host claude`가 Claude Code 사용자 설정에 작성한 STM 훅 명령의 옵션을 훅과 같은 방식으로 적용하며, `start`가 실행하는 데몬도 이 값을 전달받습니다. 그러면 `mms doctor`가 훅의 데몬 경로에서 확인하는 데몬을 대상으로 동작하고, `status`는 해당 명령에 `--use-daemon` / `--no-daemon`이 있으면 그 값으로 훅의 데몬 사용 여부를 표시합니다. 이 실행의 메시지는 `stop --all`을 권하지 않습니다. `stop --all`은 훅의 데몬을 포함해 `data_dir` 아래에서 연결을 받는 모든 데몬을 대상으로 하기 때문입니다. 설정에 install이 소유한 STM 훅 명령이 없거나, 여러 개이거나, 훅을 실행할 수 있지만 읽을 수 없는 명령이 있거나, 설정을 읽을 수 없으면 아무 작업 없이 종료 코드 1을 반환합니다. 훅 명령을 읽지 않는 Windows에서는 항상 1입니다. 나머지 설정은 여전히 셸의 환경에서 가져오므로, Claude Code가 다른 환경, 작업 디렉터리, STM 버전으로 실행하는 훅은 다른 데몬을 쓸 수 있습니다.
 
-`mms daemon stop`은 처리한 모든 데몬이 종료를 마쳤거나, 실행 중인 데몬이 없거나, 발견한 기록이 오래된 것일 때만 종료 코드 0을 반환합니다. 그 밖의 경우에는 stderr에 이유를 출력하고 종료 코드 1을 반환합니다. 예를 들어 5초 동안 대기한 뒤에도 데몬의 수명 주기 잠금(lifetime lock)이 해제되지 않았거나, 프로세스에 종료 신호를 보낼 수 없거나, Windows에서 종료 신호로만 중지할 수 있는 데몬이 여전히 연결을 수신 중인 경우입니다. `--all`은 모두 합쳐 최대 10초까지 기다리며, 대기가 끝났을 때 handshake 없이 표시된 데몬이 여전히 lock을 잡고 있거나 lock을 확인할 수 없으면 종료 코드 1을 반환합니다. `data_dir`가 있지만 목록을 읽을 수 없으면 다른 설정의 데몬을 하나도 중지하지 않고 종료 코드 1을 반환합니다. `stm-discovery.key`를 읽을 수 없거나 형식이 잘못되었으면 `start`, `stop`, `restart`, `status`가 종료 코드 1을 반환합니다. `mms daemon restart`는 중지 단계가 성공한 경우에만 새 데몬을 시작합니다.
+`mms daemon stop`은 처리한 모든 데몬이 종료를 마쳤거나, 실행 중인 데몬이 없거나, 발견한 기록이 오래된 것일 때만 종료 코드 0을 반환합니다. 그 밖의 경우에는 stderr에 이유를 출력하고 종료 코드 1을 반환합니다. 예를 들어 5초 동안 대기한 뒤에도 데몬의 라이프사이클 잠금(lifetime lock)이 해제되지 않았거나, 프로세스에 종료 신호를 보낼 수 없거나, Windows에서 종료 신호로만 중지할 수 있는 데몬이 여전히 연결을 수신 중인 경우입니다. `--all`은 모두 합쳐 최대 10초까지 기다리며, 대기가 끝났을 때 handshake 없이 표시된 데몬이 여전히 lock을 잡고 있거나 lock을 확인할 수 없으면 종료 코드 1을 반환합니다. `data_dir`가 있지만 목록을 읽을 수 없으면 다른 설정의 데몬을 하나도 중지하지 않고 종료 코드 1을 반환합니다. `stm-discovery.key`를 읽을 수 없거나 형식이 잘못되었으면 `start`, `stop`, `restart`, `status`가 종료 코드 1을 반환합니다. `mms daemon restart`는 중지 단계가 성공한 경우에만 새 데몬을 시작합니다.
 
 `mms daemon status`는 handshake가 없지만 lifetime lock이 잡혀 있거나 확인할 수 없으면 현재 설정의 데몬을 `starting` 또는 `unknown`으로 표시합니다. `mms daemon status --json`은 다른 설정 fingerprint로 실행 중인 데몬을 `foreign` 목록으로 보여 줍니다. 각 항목에는 `fingerprint`, `pid`, `host`, `port`, `idle_shutdown_seconds`, `exits_when_idle`이 포함되며 인증 토큰은 포함되지 않습니다. `exits_when_idle`은 유휴 시 스스로 종료하는 데몬이면 `true`, 종료하지 않는 데몬(`idle_shutdown_seconds`가 `null`)이면 `false`이고, 값이 없거나 유효하지 않은 경우에는 `null`(알 수 없음)로 표시됩니다. 각 항목에는 `listening`과 `lock`도 포함됩니다. handshake 없이 lock만 잡고 있는 다른 설정의 데몬은 `handshake_absent: true`와 `null`인 `pid`로 표시됩니다(텍스트 출력에서는 `pid=?`). 키를 읽을 수 없으면 `status --json`은 `"state": "unknown"`과 `error`를 반환하며, 목록을 읽을 수 없는 `data_dir`에 키도 없으면 이전 빌드가 `"stale"`로 표시하던 상태를 `"unknown"`으로 표시합니다. 기록을 읽을 수 없는 데몬은 lock이 잡혀 있거나 확인할 수 없는 동안에만 목록에 나타나며, `handshake_unreadable: true`와 함께 `pid`, `host`, `port`, `idle_shutdown_seconds`, `exits_when_idle`이 `null`로 표시됩니다. `data_dir`가 있지만 목록을 읽을 수 없으면 `foreign`은 `null`이고 `foreign_error`에 오류 종류가 담깁니다. `queue` 객체와 텍스트 출력의 `queue:` 줄에는 `pre_auth_evictions`가 있습니다. 데몬은 인증 전 연결을 최대 64개까지 유지하며, 이를 넘으면 가장 오래된 인증 전 연결을 끊고 이 값을 1 늘립니다.
 
@@ -307,7 +307,7 @@ mms daemon run                       # 포그라운드에서 서버 계속 실�
 
 ### `mms health`
 
-등록한 모든 서버의 MCP 연결 상태를 점검합니다. 출력 형식은 `status` / `list`와 일관됩니다.
+등록한 모든 서버의 MCP 연결 상태를 점검합니다. 출력은 `status` / `list`와 일관된 형식으로 보기 좋게 표시됩니다.
 
 ```bash
 mms health                           # 사람이 읽기 좋은 출력
@@ -316,7 +316,7 @@ mms health --timeout 5               # 서버별 연결 타임아웃(초)
 mms health --names                   # 64자 MCP 도구명 한도를 넘는 도구도 함께 보고
 ```
 
-`--names`는 `mcp__<server>__<prefix>__<tool>`의 전체 길이가 MCP의 64자 제한(#261)을 넘어 등록 후 표시되지 않는 도구를 찾을 때 사용합니다.
+`--names`는 `mcp__<server>__<prefix>__<tool>`의 전체 길이가 MCP의 64자 제한을 넘어 등록 후 표시되지 않는 도구를 찾을 때 사용합니다.
 
 점검 대상은 설정 파일의 서버 항목에 환경 변수 재정의(`MEMTOMEM_STM_PROXY` / `MEMTOMEM_STM_PROXY__UPSTREAM_SERVERS…`)를 반영한 목록이며, `mms doctor`가 확인하는 목록과 같습니다. 환경 변수로만 정의한 서버도 점검하고 `--json`의 `servers`에 포함합니다. `command`처럼 환경 변수로 재정의한 필드는 환경 변수 값으로 점검합니다. 실행 설정이나 재정의를 반영한 목록이 검증에 실패하면 설정 파일에 선언된 서버를 점검합니다. 설정 파일의 `upstream_servers`는 객체여야 하며, `null`이나 목록이면 점검 전에 종료 코드 1로 끝납니다. `"bad": 7`처럼 객체가 아닌 서버 항목 하나는 건너뛰고 잘못된 설정으로 보고하며, 이때 종료 코드는 0입니다.
 
@@ -334,7 +334,7 @@ mms health --names                   # 64자 MCP 도구명 한도를 넘는 도�
 
 ### `mms doctor`
 
-상태, 연결, 설정 검사를 하나의 PASS/WARN/FAIL 보고서로 실행합니다. 기본 실행은 상태를 바꾸지 않으며 LTM도 검색하지 않습니다. FAIL이 있으면 종료 코드 1, WARN만 있으면 종료 코드 0을 반환합니다.
+상태, 연결, 설정을 검사해 PASS/WARN/FAIL 보고서 하나로 출력합니다. 기본 실행은 상태를 바꾸지 않으며 LTM도 검색하지 않습니다. FAIL이 있으면 종료 코드 1, WARN만 있으면 종료 코드 0을 반환합니다.
 
 ```bash
 mms doctor
@@ -374,7 +374,7 @@ CLI는 디스크에 저장된 지표만 보여 줍니다. 현재 프로세스의
   - `Context query supplied on N of M observed live MCP responses` 줄은 검색어 출처가 기록된 보존된 실시간 MCP 행(M) 중 에이전트가 `_context_query` 인자를 보낸 행(N)을 셉니다. M이 0이거나 `--source hook` 또는 `--all-time`을 지정하면 표시하지 않습니다(`--json`: `compression.context_query`).
   - 실험 기능인 [구조화 전달](/ko/stm/compression/#structured-chunk-delivery)을 사용한 호출은 별도의 `Structured delivery:` 줄(호출 수, 직렬화된 기본 문자 수, 측정한 MCP 바이트 수, `--json`: `compression.structured_delivery`)로 집계하며 절감률 계산에는 넣지 않습니다.
 - **`--all-time`:** 압축, progressive 전달, 관련 기억 제시 통계를 전체 기간 합계로 바꿉니다. 관련 기억 제시 실패는 7일 기준을 유지합니다. `--json`은 각 범위를 `compression_scope`, `progressive_scope`, `surfacing_scope`(`retained` 또는 `all_time`)로 알려 줍니다. progressive와 관련 기억 제시의 전체 기간 합계는 보존된 행에 0.8.0 이상의 프로세스가 만든 집계 테이블을 더한 값이므로 그 전에 삭제된 행은 빠지며, 집계 테이블이 없거나 검사를 통과하지 못한 블록은 전체 기간 합계를 표시하지 않습니다. hook 처리 결과 집계를 신뢰할 수 없으면 해당 수치는 보존된 행 기준으로 돌아갑니다(텍스트 출력에 `(retained rows)` 표시). 조건은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)를 참고하세요. 압축의 전체 기간 합계는 보존된 행에, 삭제된 행을 날짜·소스·서버·도구별로 집계해 두는 `proxy_metrics_daily` 테이블의 값을 더한 것입니다. 이 테이블은 0.7.7 이상의 지표 기록 프로세스(MCP 서버, `mms hook`, `mms tune`)가 지표 DB를 처음 열 때 만들어지며, 그 전에 삭제된 행은 복구할 수 없습니다. 이 경우 **Incomplete before** 줄에 집계 누락 기준 시점과 유실된 행 수를 표시합니다. 0.7.10 이상의 지표 기록 프로세스가 DB를 처음 열면 `proxy_metrics`에 `hook_compression_status` 열을, 삭제된 hook 행의 처리 결과를 보관하는 두 번째 집계 테이블 `proxy_metrics_hook_status_daily`를 추가합니다. 이 테이블도 정리되지 않습니다. 같은 파일을 쓰는 이전 STM이 기록한 행은 `not recorded`로 표시됩니다.
-- **`--week`:** 보고서를 오늘(UTC)과 그 전 6일의 도구별 요약으로 바꿉니다. 프록시한 MCP 도구마다 호출 수, 절약한 첫 응답 텍스트 문자 수, 캐시로 줄인 업스트림 호출 수, `read_more` / `select_chunks` 후속 호출 수를 표시하고, 이어서 `mms hook` 관찰 수를 도구별로 표시합니다. `--tool`과 `--source`로 필터링할 수 있으며 `--all-time`과 함께 쓰면 사용법 오류가 납니다. 절약 문자 수는 첫 응답만, 그리고 집계 방식이 이를 지원하는 호출만 세므로 호출 수보다 적은 호출을 반영할 수 있습니다. STM이 계산할 수 없는 값은 `n/a`(`--json`에서는 `null`)로 표시하며, 이는 0이 아닙니다. MCP 활동이 없으면 STM을 거치는 읽기 전용 호출 후 다시 실행하라고 안내하며, 업스트림이 설정되지 않았으면 그 앞에 `mms add --import`도 안내합니다. `--json`은 별도 문서(`start_utc`, `through_utc`, `mcp`, `hook`, `available`, `errors`, 설정 상태와 필터)를 출력합니다. 필드별 의미와 `n/a`가 되는 조건은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)를 참고하세요.
+- **`--week`:** 보고서를 오늘(UTC)과 그 전 6일의 도구별 요약으로 바꿉니다. 프록시한 MCP 도구마다 호출 수, 절약한 첫 응답 텍스트 문자 수, 캐시로 줄인 업스트림 호출 수, `read_more` / `select_chunks` 후속 호출 수를 표시하고, 이어서 `mms hook` 관찰 수를 도구별로 표시합니다. `--tool`과 `--source`로 필터링할 수 있으며 `--all-time`과 함께 쓰면 사용법 오류가 납니다. 절약 문자 수는 첫 응답만, 그리고 집계 방식이 이를 지원하는 호출만 세므로 호출 수보다 적은 수의 호출만 반영될 수 있습니다. STM이 계산할 수 없는 값은 `n/a`(`--json`에서는 `null`)로 표시하며, 이는 0이 아닙니다. MCP 활동이 없으면 STM을 거치는 읽기 전용 호출 후 다시 실행하라고 안내하며, 업스트림이 설정되지 않았으면 그 앞에 `mms add --import`도 안내합니다. `--json`은 별도 문서(`start_utc`, `through_utc`, `mcp`, `hook`, `available`, `errors`, 설정 상태와 필터)를 출력합니다. 필드별 의미와 `n/a`가 되는 조건은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)를 참고하세요.
 - **캐시:** `Proxy / Cache` 블록은 응답 캐시 조회(적중, 실패, 저장 불가), 저장 가능한 조회의 적중률, 캐시에서 제공한 문자 수를 표시합니다. 값은 정리되지 않는 일별 테이블 `proxy_cache_daily`에서 읽으며, 0.7.11 이상의 기록 프로세스가 이 테이블을 만든 시점부터 집계됩니다. `proxy.enabled`, `proxy.cache.enabled`, `proxy.metrics.enabled` 중 하나라도 false이면 `Not collecting`을 표시합니다. 캐시는 프록시한 도구에만 적용되므로 `--source hook`에서는 이 블록을 생략합니다. `--json`: `cache`.
 - **압축 기록 초기화:** 압축 기록만 지우며 캐시, progressive 전달, 관련 기억 제시 기록은 남습니다(해당 테이블은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats) 참고). 두 테이블의 행을 한 트랜잭션에서 `proxy_metrics`부터 삭제합니다: `BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`. 순서를 바꾸면 삭제되는 행이 일별 테이블에 다시 집계되며, 트랜잭션은 두 문장 사이에 다른 프로세스가 기록하지 못하게 합니다. `proxy_metrics_daily`의 행을 삭제하면 세 번째 트리거가 같은 날짜·서버·도구의 hook 처리 결과 행도 삭제하므로, 이 트리거가 있는 동안에는 같은 문장으로 `proxy_metrics_hook_status_daily`도 초기화됩니다. 데이터를 기록하는 트리거가 남아 있는 동안에는 두 일별 테이블 모두 `DROP`하지 마세요. 이후 정리 작업이 모두 `no such table`로 실패하면서 그 정리를 일으킨 쓰기까지 롤백되고, 시작 시 정합성 확인도 실패합니다.
 - **소스별 줄:** 프록시한 MCP 도구와 `mms hook`의 행이 모두 있으면, 압축 통계의 전체 합계 아래에 `mcp` 줄과 `hook` 줄을 각각의 절감률과 함께 표시합니다. 모든 행이 구조화 전달인 경우처럼 텍스트 문자 수가 없는 소스는 절감률 대신 `no text ratio`를 표시합니다. `--json`에서는 `compression_by_source`에 담기며, `--source`를 지정하면 `null`입니다. 0.7.10부터 `mms hook`은 행의 `server`에 클라이언트를 `builtin:<host>`(`builtin:claude`, `builtin:codex` 등) 형식으로 기록합니다. 업그레이드 전에 기록된 행은 `builtin`으로 남으므로 한 도구가 두 이름으로 모두 표시될 수 있으며, `server = 'builtin'` 조건의 쿼리는 새 hook 행과 일치하지 않습니다. 구분할 의미가 있으면 `hook` 줄을 클라이언트별로 나눕니다. 출력을 바꿀 수 없는 클라이언트(Codex, Cursor, Kimi)는 `measured only`로 표시하고, 클라이언트가 기록되지 않은 행은 `(host not recorded)`로 묶으며, 출력을 바꿀 수 있는 클라이언트마다 압축 단계의 결정별 행 수를 `status:` 줄로 표시합니다(예: `compressed`, `below_threshold`, `--host claude` 없이 등록된 경우의 `replacement_not_requested`). `--json`에는 `hook_by_host`와 `hook_status`가 추가됩니다. 도구별 표의 서버 열 너비는 14자입니다.
@@ -465,7 +465,7 @@ mms project list --json
 mms project list --prune             # marker가 없거나 디렉터리가 아닌 루트의 항목 정리
 ```
 
-색인된 프로젝트 중 하나라도 설정이 손상되어 있으면 `--prune`은 중단되고 색인은 바뀌지 않습니다.
+인덱싱된 프로젝트 중 하나라도 설정이 손상되어 있으면 `--prune`은 중단되고 프로젝트 인덱스는 바뀌지 않습니다.
 
 ### `mms project enable / disable <mcps...>`
 
@@ -608,7 +608,7 @@ mms register --client claude
 
 ## 명령별 전체 옵션 인덱스
 
-고정 소스의 공개 긴 옵션 목록입니다. 짧은 별칭과 공통 `--help`는 생략합니다. 인수·기본값·제약은 해당 명령의 `--help`로 확인하세요.
+기준 릴리스 소스의 공개 긴 옵션 목록입니다. 짧은 별칭과 공통 `--help`는 생략합니다. 인자·기본값·제약은 해당 명령의 `--help`로 확인하세요.
 
 | 명령 | 옵션 |
 |---|---|
