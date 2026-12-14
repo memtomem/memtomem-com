@@ -78,7 +78,7 @@ The [PyPI release page](https://pypi.org/project/langchain-memtomem/0.2.1/) cove
 
 ## Optional: replace the draft node with an LLM
 
-Notebook 06 contains an opt-in OpenAI Responses API cell. It requires `RUN_LLM=True`, `OPENAI_API_KEY`, and an explicit `OPENAI_MODEL`. It sends only synthetic retrieved text, may incur API charges, and leaves the response as an unsaved draft. Missing configuration skips the LLM call. If an attempted request fails, the notebook raises an error.
+Notebook 06 contains an opt-in OpenAI Responses API cell. It requires `RUN_LLM=True`, `OPENAI_API_KEY`, and an explicit `OPENAI_MODEL`. It sends only synthetic retrieved text, may incur API charges, and leaves the response as an unsaved draft. Missing configuration skips the LLM call. If an attempted request fails, the notebook treats it as an error.
 
 Model access, billing, remote tracing, production checkpoint recovery, and broad MCP-adapter compatibility are outside the default proof.
 

@@ -79,7 +79,7 @@ mm ingest gemini-memory --source ~/.gemini/GEMINI.md
 mm search "KNOWN_PHRASE_FROM_GEMINI_MEMORY"
 ```
 
-`--dry-run` lists files without changing chunk counts. The apply command indexes the content under the source-specific namespace. Running the apply command again skips unchanged content by hash.
+`--dry-run` must list files without changing chunk counts. The apply command indexes the content under the source-specific namespace. Running the apply command again skips unchanged content by hash.
 
 ## Verify Before You Continue
 

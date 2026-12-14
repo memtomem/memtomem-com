@@ -5,7 +5,7 @@ description: mm CLI commands for memtomem LTM server management.
 
 The `mm` command is installed with the `memtomem` package. It provides setup, search, indexing, session tracking, and cross-project context sync. Run `mm --help` for the full command list or `mm --version` to print the installed version (the `mm version` subcommand also works).
 
-> This page targets memtomem v0.7.17. Commands are grouped by function on one page.
+> This page targets memtomem v0.7.17. Commands are grouped by function, but it's a single reference — scan top to bottom.
 
 ## Complete Command Index
 
