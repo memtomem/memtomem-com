@@ -11,6 +11,18 @@ const { stmTrial: t, install } = await landingCopy(locale);
 // The command, its sample output (CLI output, English in both locales, so lang="en") and the
 // guide route come from the contract, which check:docs ties to the STM reference.
 const trial = docsContract.guides.landingStmTrial;
+// The two counts behind the comparison bars, read from the same sample output.
+const count = (prefix: string) => {
+	const line = trial.output.find((l) => l.startsWith(prefix));
+	const digits = line?.match(/[\d,]+/)?.[0];
+	return digits ? Number(digits.replaceAll(',', '')) : undefined;
+};
+const direct = count('Direct MCP:');
+const viaStm = count('STM:');
+const bars = direct && viaStm && viaStm < direct
+	? { direct, viaStm, width: `${((viaStm / direct) * 100).toFixed(1)}%`, percent: Math.round((1 - viaStm / direct) * 100) }
+	: undefined;
+const fmt = new Intl.NumberFormat(locale === 'ko' ? 'ko-KR' : 'en-US');
 const copy = { 'data-label': install.copy.label, 'data-done': install.copy.done, 'data-fail': install.copy.fail };
 ---
 <section class="section stm-trial" id="try-stm">
@@ -23,6 +35,22 @@ const copy = { 'data-label': install.copy.label, 'data-done': install.copy.done,
 		</div>
 		<p class="install-steps"><span>{t.requires}</span><code>{trial.installCommand}</code></p>
 		<pre class="stm-trial-output" lang="en"><code>{trial.output.join('\n')}</code></pre>
+		{bars && (
+			<figure class="stm-compare">
+				<figcaption>{t.compare.label}</figcaption>
+				<dl>
+					<div class="stm-compare-row">
+						<dt>{t.compare.direct}</dt>
+						<dd><span class="stm-compare-bar" style="--bar: 100%" aria-hidden="true"></span><span class="stm-compare-value">{fmt.format(bars.direct)}</span></dd>
+					</div>
+					<div class="stm-compare-row stm">
+						<dt>{t.compare.stm}</dt>
+						<dd><span class="stm-compare-bar" style={`--bar: ${bars.width}`} aria-hidden="true"></span><span class="stm-compare-value">{fmt.format(bars.viaStm)}</span></dd>
+					</div>
+				</dl>
+				<p class="stm-compare-note">{t.compare.fewer.replace('{percent}', String(bars.percent))}</p>
+			</figure>
+		)}
 		<p class="install-note">{t.note}</p>
 		<div class="section-actions stm-trial-actions">
 			<a class="btn-small" href={sitePath(trial.guideRoute[locale])}>{t.guideLink}</a>

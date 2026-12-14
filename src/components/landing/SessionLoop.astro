@@ -11,18 +11,24 @@ const { save, resume, harvest } = (await landingCopy(locale)).loop;
 <ol class="loop" role="list">
 	<li class="loop-step accent">
 		<div class="loop-when">{save.when}</div>
-		<code class="loop-cmd">/memtomem:handoff save</code>
 		<p set:html={save.bodyHtml} />
+		<div class="loop-cmds">
+			<code class="loop-cmd">/memtomem:handoff save</code>
+		</div>
 	</li>
 	<li class="loop-step teal">
 		<div class="loop-when">{resume.when}</div>
-		<code class="loop-cmd">$memtomem-brief</code>
-		<code class="loop-cmd">$memtomem-handoff resume</code>
 		<p set:html={resume.bodyHtml} />
+		<div class="loop-cmds">
+			<code class="loop-cmd">$memtomem-brief</code>
+			<code class="loop-cmd">$memtomem-handoff resume</code>
+		</div>
 	</li>
 	<li class="loop-step coral">
 		<div class="loop-when">{harvest.when}</div>
-		<code class="loop-cmd">/memtomem:harvest</code>
 		<p set:html={harvest.bodyHtml} />
+		<div class="loop-cmds">
+			<code class="loop-cmd">/memtomem:harvest</code>
+		</div>
 	</li>
 </ol>

@@ -1,7 +1,7 @@
 ---
 import SessionLoop from './SessionLoop.astro';
 import InstallTabs from './InstallTabs.astro';
-import { landingCopy, type Locale } from '../../lib/landing';
+import { landingCopy, route, type Locale } from '../../lib/landing';
 
 interface Props {
 	locale: Locale;
@@ -14,6 +14,10 @@ const { hero } = await landingCopy(locale);
 	<div class="hero-badge">{hero.badge}</div>
 	<h1 id="_top" set:html={hero.titleHtml} />
 	<p class="hero-sub">{hero.sub}</p>
+	<div class="hero-actions">
+		<a class="btn" href={route(locale, '/guides/quickstart/')}>{hero.cta.quickStart}</a>
+		<a class="btn ghost" href="https://github.com/memtomem/memtomem">{hero.cta.github}</a>
+	</div>
 	<SessionLoop locale={locale} />
 	<InstallTabs locale={locale} />
 	<p class="sr-only" id="copy-status" aria-live="polite"></p>
