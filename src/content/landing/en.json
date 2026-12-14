@@ -93,7 +93,7 @@
 		"stmRole": "STM Proxy",
 		"surfacing": "Surfacing",
 		"ltmRole": "LTM Server",
-		"ltmTools": "9 core MCP Tools",
+		"ltmTools": "9 Core MCP tools",
 		"upstream": "Upstream MCP Servers",
 		"caption": "Other MCP clients and framework adapters connect through the same MCP standard."
 	},
@@ -112,14 +112,14 @@
 				"tag": "Connection"
 			},
 			"vibeCoding": {
-				"title": "Recover a coding decision and its source",
+				"title": "Recover a Coding Decision and Its Source",
 				"bodyHtml": "Retrieve a saved reason and its ADR source in a new session.",
-				"tag": "Use case"
+				"tag": "Use Case"
 			},
 			"langgraph": {
-				"title": "Build LangGraph memory without a model",
+				"title": "Build LangGraph Memory Without a Model",
 				"bodyHtml": "Start with two beginner notebooks that run without an API key.",
-				"tag": "Use case"
+				"tag": "Use Case"
 			}
 		}
 	},
