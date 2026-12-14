@@ -5,7 +5,7 @@ description: How BM25 keyword + dense vector + RRF fusion search works and how t
 
 > New to memtomem? Start with the [Memory Persistence Across Sessions](/ltm/memory-persistence/) tutorial to see the basic search flow in action first.
 
-memtomem's hybrid search combines keyword search and semantic search, leveraging both exact term matching and meaning-based similarity in a single query.
+memtomem's hybrid search combines keyword search and semantic search, so one query uses both exact term matching and meaning-based similarity.
 
 ## Why both?
 
@@ -13,7 +13,7 @@ Keyword search finds exact names like `mem_search` or `FastAPI` — things a vec
 
 ## Search Architecture
 
-With an embedding provider enabled, BM25 and vector retrieval run in parallel, followed by RRF fusion. With `embedding.provider=none` (including the minimal preset), search is keyword-only:
+With an embedding provider enabled, BM25 and vector retrieval run in parallel, followed by RRF fusion. With `embedding.provider=none` (including the Minimal preset), search is keyword-only:
 
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 542" role="img" aria-labelledby="search-flow-title search-flow-desc">
@@ -51,7 +51,7 @@ With an embedding provider enabled, BM25 and vector retrieval run in parallel, f
 <text class="fd-title" x="240" y="497" text-anchor="middle">Results</text>
 <text class="fd-note" x="240" y="516" text-anchor="middle">top_k, default 10</text>
 </svg>
-<figcaption>The default search path. The source filter runs inside both retrievers and is checked again after reranking. With <code>embedding.provider=none</code>, including the minimal preset, only BM25 runs.</figcaption>
+<figcaption>The default search path. The source filter runs inside both retrievers and is checked again after reranking. With <code>embedding.provider=none</code>, including the Minimal preset, only BM25 runs.</figcaption>
 </figure>
 
 | Engine | Based on | Strength |
@@ -74,7 +74,7 @@ When reranking is enabled, the reranker sees a candidate pool of size `max(respo
 | `rerank.min_pool` | `MEMTOMEM_RERANK__MIN_POOL` | `20` | Floor — reranker never sees fewer candidates |
 | `rerank.max_pool` | `MEMTOMEM_RERANK__MAX_POOL` | `200` | Cap on the oversampled pool; a larger `top_k` or `min_pool` still wins |
 
-Runtime-tunable via `mm config set rerank.oversample 3.0` etc. (`rerank.enabled` is also runtime-mutable via `mm config set` / `mem_config`). The remaining `rerank.*` keys, including reranker model selection, are covered in the [configuration reference](/ltm/configuration/).
+These keys can be changed at runtime with `mm config set` (for example `mm config set rerank.oversample 3.0`). You can also change `rerank.enabled` at runtime with `mm config set` or `mem_config`. The remaining `rerank.*` keys, including reranker model selection, are covered in the [configuration reference](/ltm/configuration/).
 
 ## Semantic Chunking
 

@@ -7,7 +7,7 @@ When you want to see how much the proxy is saving, clear a stale cache, or tune 
 
 ## Advertising observability tools
 
-The five model-facing tools are advertised by default. The observability and admin functions are not separate tools: they are **eight actions on a single `stm_admin` dispatcher**, and that dispatcher is hidden from the MCP list until `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS=true`. Set `MEMTOMEM_STM_FORMATION__ENABLED=true` separately to advertise `stm_memory_propose`. That flag alone controls advertisement; whether the upstream LTM supports review-first proposals is checked at call time — an incompatible core returns `{"ok": false, "reason": "formation_unsupported"}`.
+The five model-facing tools are advertised by default. The observability and admin functions are not separate tools: they are **eight actions on a single `stm_admin` dispatcher**, and that dispatcher is hidden from the MCP list until `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS=true`. Set `MEMTOMEM_STM_FORMATION__ENABLED=true` separately to advertise `stm_memory_propose`. That flag alone controls advertisement; whether the upstream LTM supports review-first proposals is checked at call time — an incompatible Core returns `{"ok": false, "reason": "formation_unsupported"}`.
 
 | Category | Advertised by default | Advertised when its flag is on |
 |---|---|---|
@@ -85,7 +85,7 @@ Report missing information that compression dropped. This is a learning signal, 
 
 ## Observability and admin — `stm_admin`
 
-The eight observability functions used to be eight separate MCP tools. They are now actions on one dispatcher, so an operator who turns observability on pays one tool slot in the agent's catalogue instead of eight.
+The eight observability functions used to be eight separate MCP tools. They are now actions on one dispatcher, so an operator who turns observability on pays one tool slot in the agent's catalog instead of eight.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|

@@ -16,7 +16,7 @@ This is a **synthetic demonstration**, not a customer testimonial or a measured 
 ## The working example
 
 1. Complete [Quick Start](/guides/quickstart/), but initialize with `mm init --preset english --non-interactive --mcp skip` instead of its Minimal preset. The presets are compared in [Preset choice](/guides/installation/#preset-choice). In the verification run, the keyword-only Minimal preset scored even the most relevant result at 0.0164, below surfacing's default threshold (`min_score` 0.017), so nothing was attached. Before changing a store you already built with Minimal, read [Installation](/guides/installation/).
-2. Install STM and register it with your AI client as in [Add STM to an MCP Server](/stm/first-proxy/). That guide counts a run with an LTM warning as a success, but this case needs the LTM link. Confirm it with `mms health`. That command checks with the CLI's settings and environment, so also check that the `PATH`, LTM command and store match when your client starts STM. Connection options are in [LTM Transport](/stm/surfacing/#ltm-transport).
+2. Install STM and register it with your AI client as in [Add STM to an MCP Server](/stm/first-proxy/). That guide counts a run with an LTM warning as a success, but this case needs the LTM link. Confirm it with `mms health`. That command runs with the CLI's settings and environment, so also check that the `PATH`, LTM command and store match when your client starts STM. Connection options are in [LTM Transport](/stm/surfacing/#ltm-transport).
 3. Save this sample server as `docs_fixture.py`. It is the server used for verification: one read-only tool that returns an eight-section runbook as a single Markdown text block, with a marker at the very end of the last section.
 
    ```python

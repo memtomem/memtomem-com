@@ -9,10 +9,10 @@ memtomem-stm is a **short-term memory (STM) proxy** that sits between your AI ag
 
 ## Use It When
 
-- **MCP tool responses keep blowing your context window** — STM applies content-aware character or token budgets to routed filesystem, GitHub, and other MCP responses.
+- **MCP tool responses keep overflowing your context window** — STM applies content-aware character or token budgets to routed filesystem, GitHub, and other MCP responses.
 - **You want memories auto-injected without the agent having to ask** — with LTM alone, the agent calls a search tool. With STM in front, eligible routed responses can carry relevant memories without a separate agent query.
 - **You want to curate the tool list your agent sees** — STM drops unresponsive servers, credential-leaking descriptions, and duplicate-named tools from the advertised list at exposure time.
-- **You want to try the proxy without committing** — STM imports your existing MCP servers and proxies them in front, and the move is reversible. `mms eject` restores an imported server to its original host config, returning you to the pre-STM state.
+- **You want to try the proxy without committing** — STM imports your existing MCP servers and proxies them, and the move is reversible. `mms eject` restores an imported server to its original host config, returning you to the pre-STM state.
 
 ## Start in 3 Steps
 
@@ -22,13 +22,13 @@ mms init --demo --client auto                            # 2. create a runnable 
 mms doctor                                               # 3. diagnose the complete setup
 ```
 
-`mms init --demo` creates a deterministic demo upstream. `--client auto` registers a supported detected host; use `mms register --client claude`, `--client codex`, or `--client auto` later to change registration. The completed call, metrics, prune, and rollback workflow is in [Add STM to an MCP Server](/stm/first-proxy/).
+`mms init --demo` creates a deterministic demo upstream. `--client auto` registers a supported detected host; use `mms register --client claude`, `--client codex`, or `--client auto` later to change registration. The full workflow (a proxied call, metrics, pruning, and rollback) is in [Add STM to an MCP Server](/stm/first-proxy/).
 
 ## Core Capabilities
 
 - **Proactive Surfacing** — Every tool call runs candidate memories through 5 relevance checks (context extraction → query suitability → LTM search → score threshold → dedup window) before anything is injected. Surfacing toggles per upstream (`mms surfacing <server> on|off`), so you can exclude a single server's responses from surfacing. See [Proactive Surfacing](/stm/surfacing/).
 - **Response Compression** — 10 strategies, auto-selected by content type (JSON, Markdown, API docs, free text, …), with query-aware ranking and safer JSON output tiers. See [Compression Strategies](/stm/compression/).
-- **Exposed-Tool Curation** — STM does not just relay every upstream tool as-is; it curates the advertised tool list at exposure time. Tools from unresponsive servers, descriptions that leak credentials, and duplicate or overflowing names are withheld from the agent. A tool whose name falls outside the MCP tool-name grammar (`[A-Za-z0-9._-]`, 1–128 characters) is not proxied at all. Tune the policy with `exposure.profile` (`strict` default / `review` / `explore`); `stm_admin(action="proxy_health")` reports "N discovered / M advertised".
+- **Exposed-Tool Curation** — STM curates the advertised tool list at exposure time rather than relaying every upstream tool as-is. Tools from unresponsive servers, descriptions that leak credentials, and duplicate or overflowing names are withheld from the agent. A tool whose name falls outside the MCP tool-name grammar (`[A-Za-z0-9._-]`, 1–128 characters) is not proxied at all. Tune the policy with `exposure.profile` (`strict` default / `review` / `explore`); `stm_admin(action="proxy_health")` reports "N discovered / M advertised".
 - **Reversible Import** — Imported upstreams record their origin, so `mms list` distinguishes directly-registered servers from imported ones in an ORIGIN column (`*` marks a pruned host original). `mms eject` verifies the restore before it removes the STM entry.
 
 ## How It Works
@@ -84,7 +84,7 @@ The bundled `mms` runtime does not write memories back to LTM. Its active respon
 
 ## Relationship to LTM
 
-STM and LTM are **independent packages** — no Python dependency between them. They communicate only via MCP protocol, and each can be deployed and upgraded separately.
+STM and LTM are **independent packages** — no Python dependency between them. They communicate only over MCP, and each can be deployed and upgraded separately.
 
 | | LTM (memtomem) | STM (memtomem-stm) |
 |---|---|---|

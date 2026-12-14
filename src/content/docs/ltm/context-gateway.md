@@ -54,7 +54,7 @@ The `user` tier is a personal library reused across projects, and its files live
 
 `project_local` canonical files are gitignored and do not sync to runtime agent / skill / command paths.
 
-`project_shared` is git-tracked, so do not put secrets there. In 0.3.0 sync and transfer hard-refuse a `project_shared` write when a secret is detected, with no `--force` valve (because git history is permanent). The `user` and `project_local` tiers allow an override after review, but `project_shared` refuses in every case. Settings sync is stricter: the canonical `.memtomem/settings.json` is tracked by git whatever the target tier, so a canonical that holds a credential is refused at every tier, with no `--force-unsafe`. Remove the secret from the canonical, then run `mm context sync --include=settings` again.
+`project_shared` is git-tracked, so do not put secrets there. In 0.3.0, sync and transfer hard-refuse a `project_shared` write when a secret is detected, with no `--force` override (because git history is permanent). The `user` and `project_local` tiers allow an override after review, but `project_shared` refuses in every case. Settings sync is stricter: the canonical `.memtomem/settings.json` is tracked by git whatever the target tier, so a canonical that holds a credential is refused at every tier, with no `--force-unsafe`. Remove the secret from the canonical, then run `mm context sync --include=settings` again.
 
 ## Common Recipes
 
@@ -150,7 +150,7 @@ mm context sync --all-projects
 mm context status --all-projects
 ```
 
-Paused projects and projects not enrolled for sync are skipped. One project's failure does not abort the batch. In the web UI, opting a project into sync is shown as **Activate** ("Project activated for sync").
+Paused projects and projects not enrolled for sync are skipped. One project's failure does not abort the batch. In the Web UI, opting a project into sync is shown as **Activate** ("Project activated for sync").
 
 ## MCP Server Definitions
 

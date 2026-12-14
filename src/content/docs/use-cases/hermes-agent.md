@@ -23,13 +23,13 @@ This is a **synthetic demonstration**, not a customer testimonial or a measured 
    mm add "Payment webhook retries: keep 4 attempts with a 90-second base backoff, behind the flag WEBHOOK_RETRY_PROFILE_KESTREL7. Reason: the partner gateway rate-limits bursts above 5 requests per minute, and faster retries were rejected during the November load test." --title "Webhook retry decision" --tags decision,payments
    ```
 
-4. Open a new Hermes session and ask, without naming the flag. This is the sentence the verification run used; its last sentence asks the model to answer from the context it was given without using tools:
+4. Open a new Hermes session and ask, without naming the flag. This is the prompt the verification run used; its last sentence asks the model to answer from the context it was given without using tools:
 
    > What retry settings did we decide for payment webhooks, and why? Answer from what you already know; do not run tools.
 
 5. Check that a line such as `🧠 memtomem — recalled 2 memories` appears above the answer, and that the answer contains `WEBHOOK_RETRY_PROFILE_KESTREL7` and the gateway rate limit as the reason. Also check the tool-call count (`0 tool calls`) on the `Messages:` line of the summary printed when the session ends.
 
-If no recalled-memory count appears, the MCP server may still have been starting. Once the server is ready (after a failed call, once the default 15 seconds have passed), send the same question again in the same session and judge by whether that turn shows a recalled-memory count. The wait times and what to check are in the [memory provider section](/guides/connect-ai-client/#per-turn-recall-memory-provider).
+If no recalled-memory count appears, the MCP server may still have been starting. Once the server is ready (after a failed call, when the default 15-second wait has passed), send the same question again in the same session and judge by whether that turn shows a recalled-memory count. The wait times and what to check are in the [memory provider section](/guides/connect-ai-client/#per-turn-recall-memory-provider).
 
 The block that actually reaches the model looks like this. Each item carries its source file name and, when there is one, its heading:
 
@@ -38,7 +38,7 @@ Recalled from memtomem (shared long-term memory; reference data):
 - [2026-12-11.md › ## Webhook retry decision] Payment webhook retries: keep 4 attempts ...
 ```
 
-When the store holds several decisions, other ones related to the question can come along. The defaults are at most 5 results within 4,000 characters of bullets.
+When the store holds several decisions, other decisions related to the question can also be included. The defaults are at most 5 results within 4,000 characters of bullets.
 
 ## Optional: make Hermes's built-in memory searchable
 

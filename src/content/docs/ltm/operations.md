@@ -10,7 +10,7 @@ should probe `GET /api/readiness`: it returns `200` when ready and `503` with
 `startup_unavailable` while required startup components are unavailable.
 
 Search supports `source_exact`, `chunk_type`, `created_from`, and
-`created_before`. Timestamps require a timezone and invalid or reversed ranges
+`created_before`. Timestamps require a timezone, and invalid or reversed ranges
 return `422`. Export supports namespace filtering. Initial indexing reports
 `success`, `partial`, or `failed` rather than collapsing every outcome into one
 success response.

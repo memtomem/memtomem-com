@@ -125,7 +125,7 @@ Cross-encoder reranking runs fully locally by default — no external API requir
 
 ### Decay (time-based scoring)
 
-Half-life decay multiplier applied to hybrid-search scores. Gradually deprioritises older chunks.
+Half-life decay multiplier applied to hybrid-search scores. Gradually deprioritizes older chunks.
 
 | Variable | Description | Default |
 |---|---|---|
