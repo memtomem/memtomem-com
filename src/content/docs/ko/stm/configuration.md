@@ -11,7 +11,7 @@ description: memtomem-stm(STM)의 모든 환경 변수와 기본값을 정리합
 
 ## STM (memtomem-stm) — 접두사 `MEMTOMEM_STM_`
 
-STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `HOOK__*`, `DAEMON__*`, `LANGFUSE__*`로 구성됩니다. 압축, 캐시, 지표, 자동 색인, 정보 추출 설정은 모두 **`PROXY__` 하위**에 속합니다.
+STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `HOOK__*`, `DAEMON__*`, `LANGFUSE__*`로 구성됩니다. 압축, 캐시, 지표, 자동 인덱싱, 정보 추출 설정은 모두 **`PROXY__` 하위**에 속합니다.
 
 `~/.memtomem/stm_proxy.json`은 `ProxyConfig` 스키마만 읽습니다. 최상위 필드와 **서피싱**(관련 기억 자동 제시), 기억 형성, 훅, 데몬, Langfuse 설정은 환경 변수나 기본값으로만 지정할 수 있으며 JSON 파일에 넣어도 반영되지 않습니다(유일한 예외로 `proxy.consumer_model`은 서피싱 예산 계산에도 전달됩니다).
 
@@ -28,7 +28,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_DATA_DIR` | 데몬 연결 정보, 소유권 잠금, 백그라운드 실행 로그를 저장할 디렉터리. 데몬 fingerprint의 키인 `stm-discovery.key`도 이곳에 있음. 데몬 실행 중에 이 파일을 지우거나 바꾸면 해당 데몬이 foreign이 되므로 유지해야 함. 키가 없으면 하드 링크로 생성하므로, 하드 링크를 지원하지 않는 파일 시스템(FAT, exFAT, 일부 네트워크 마운트)에서는 키가 생길 때까지 데몬을 사용할 수 없음 | `"~/.memtomem"` |
 | `MEMTOMEM_STM_LOG_LEVEL` | 로그 레벨 | `"WARNING"` |
 | `MEMTOMEM_STM_LOG_FILE` | 선택적 회전 로그 파일. `0600` 권한, 2 MiB 회전, 백업 3개 사용 | `null` |
-| `MEMTOMEM_STM_LOG_DEPENDENCIES` | `memtomem_stm` 밖의 logger(MCP SDK, `httpx`, `httpcore`, `urllib3` 등)가 남기는 WARNING 미만 기록을 서버와 daemon 로그에 통과시킵니다. 이 기록에는 query string이 포함된 upstream URL, MCP session id, 응답 header, 도구 인자와 결과가 담긴 MCP 메시지가 들어 있어 기본값은 꺼짐입니다. 시작 시 읽습니다. | `false` |
+| `MEMTOMEM_STM_LOG_DEPENDENCIES` | `memtomem_stm` 밖의 logger(MCP SDK, `httpx`, `httpcore`, `urllib3` 등)가 남기는 WARNING 미만 기록을 서버와 데몬 로그에 기록합니다. 이 기록에는 query string이 포함된 upstream URL, MCP session id, 응답 header, 도구 인자와 결과가 담긴 MCP 메시지가 들어 있어 기본값은 꺼짐입니다. 시작 시 읽습니다. | `false` |
 | `MEMTOMEM_STM_LOG_EXCEPTION_TEXT` | 서버와 daemon 로그의 traceback에 예외 메시지를 함께 기록합니다. 기본값에서는 frame과 예외 class·code만 남기고 메시지는 `[message withheld]`로 가립니다. upstream, LTM 서버, LLM provider가 쓴 메시지에 URL query, 도구 인자, header 일부가 들어갈 수 있기 때문입니다. 시작 시 읽습니다. | `false` |
 | `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS` | `true`이면 `stm_admin` 디스패처와 그 관찰·관리 액션 8개(`proxy_stats`, `proxy_health`, `proxy_cache_clear`, `surfacing_stats`, `selection_stats`, `compression_stats`, `progressive_stats`, `tuning_recommendations`)를 표시. `false`여도 모델용 도구 5개는 계속 표시 | `false` |
 | `MEMTOMEM_STM_ALWAYS_LOAD_FEEDBACK_TOOL` | `true`이면 `stm_surfacing_feedback`에 `_meta: {"anthropic/alwaysLoad": true}`를 붙여 표시. Claude Code 문서에 따르면 이 도구별 힌트가 있으면 도구 검색 뒤로 미루지 않고 스키마를 처음부터 불러옴. 다른 도구에는 붙이지 않으며, 도구 검색이 켜져 있을 때 STM 서버 항목에 `"alwaysLoad": false`가 있으면 여전히 지연 로딩됨. 서버 시작 시 한 번만 읽으므로 변경하면 재시작 필요 | `false` |
@@ -75,13 +75,13 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 
 <a id="proxy--auto-index-stage-4"></a>
 
-### 프록시 → 자동 색인(4단계)
+### 프록시 → 자동 인덱싱(4단계)
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_STM_PROXY__AUTO_INDEX__ENABLED` | 도구 응답을 LTM에 색인 | `false` |
-| `MEMTOMEM_STM_PROXY__AUTO_INDEX__BACKGROUND` | 요청 처리가 끝난 뒤 백그라운드에서 색인 | `false` |
-| `MEMTOMEM_STM_PROXY__AUTO_INDEX__MIN_CHARS` | 색인할 응답의 최소 크기 | `2000` |
+| `MEMTOMEM_STM_PROXY__AUTO_INDEX__ENABLED` | 도구 응답을 LTM에 인덱싱 | `false` |
+| `MEMTOMEM_STM_PROXY__AUTO_INDEX__BACKGROUND` | 요청 처리가 끝난 뒤 백그라운드에서 인덱싱 | `false` |
+| `MEMTOMEM_STM_PROXY__AUTO_INDEX__MIN_CHARS` | 인덱싱할 응답의 최소 크기 | `2000` |
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__MEMORY_DIR` | 출력 디렉터리 | `"~/.memtomem/proxy_index"` |
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__NAMESPACE` | 자동 인덱싱 기억의 네임스페이스 | `"proxy-{server}"` |
 
@@ -117,9 +117,9 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_STM_PROXY__METRICS__ENABLED` | 호출 메트릭 기록 | `true` |
-| `MEMTOMEM_STM_PROXY__METRICS__DB_PATH` | 프록시 메트릭 SQLite 경로 | `"~/.memtomem/proxy_metrics.db"` |
-| `MEMTOMEM_STM_PROXY__METRICS__MAX_HISTORY` | 소스(`mcp`, `hook`)별 메트릭 행 보관 기준. 정리하는 프로세스의 값으로 일정량씩 삭제하므로 한 소스가 이 값을 넘을 수 있음. `mms hook`은 이 값과 `METRICS__DB_PATH`를 프록시 설정 파일이 아닌 자신의 환경에서만 읽음. 삭제된 행의 날짜별 집계값과 삭제된 hook 행의 처리 결과는 두 집계 테이블에 남으며 이 값으로 정리되지 않음 | `10000` |
+| `MEMTOMEM_STM_PROXY__METRICS__ENABLED` | 호출 지표 기록 | `true` |
+| `MEMTOMEM_STM_PROXY__METRICS__DB_PATH` | 프록시 지표 SQLite 경로 | `"~/.memtomem/proxy_metrics.db"` |
+| `MEMTOMEM_STM_PROXY__METRICS__MAX_HISTORY` | 소스(`mcp`, `hook`)별 지표 행 보관 기준. 정리하는 프로세스의 값으로 일정량씩 삭제하므로 한 소스가 이 값을 넘을 수 있음. `mms hook`은 이 값과 `METRICS__DB_PATH`를 프록시 설정 파일이 아닌 자신의 환경에서만 읽음. 삭제된 행의 날짜별 집계값과 삭제된 hook 행의 처리 결과는 두 집계 테이블에 남으며 이 값으로 정리되지 않음 | `10000` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__SCORER` | 점수 계산 방식 | `"bm25"` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_PROVIDER` | 의미 기반 관련성 점수에 사용할 임베딩 제공자 | `"ollama"` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_MODEL` | 관련성 임베딩 모델 | `"nomic-embed-text"` |
@@ -138,13 +138,13 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 
 ### 프록시 → 도구 표시 필터
 
-연결한 서버의 도구 가운데 에이전트에 표시할 항목을 정하는 STM 자체 필터입니다. 실패가 잦거나, 메타데이터에 자격증명 문자열(한글·가나·한자·악센트 라틴 문자에 바로 붙은 자격증명 포함, `sensitive_metadata`로 분류되며 도구 메타데이터의 이메일 주소는 도구를 제외하지 않음)이 있거나, 이름이 겹치는 도구를 제외합니다. 상태는 프록시를 시작할 때 한 번 평가하므로 세션 중에는 표시되는 도구 목록이 바뀌지 않습니다.
+연결한 서버의 도구 가운데 에이전트에 표시할 항목을 정하는 STM 자체 필터입니다. 실패가 잦거나, 메타데이터에 자격 증명 문자열(한글·가나·한자·악센트 라틴 문자에 바로 붙은 자격 증명 포함, `sensitive_metadata`로 분류되며 도구 메타데이터의 이메일 주소는 도구를 제외하지 않음)이 있거나, 이름이 겹치는 도구를 제외합니다. 상태는 프록시를 시작할 때 한 번 평가하므로 세션 중에는 표시되는 도구 목록이 바뀌지 않습니다.
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
 | `MEMTOMEM_STM_PROXY__EXPOSURE__PROFILE` | `strict`(규칙에 걸리면 제외) / `review`(제외하지 않고 순위만 낮춘 뒤 기록) / `explore`(규칙 비활성화) | `"strict"` |
-| `MEMTOMEM_STM_PROXY__EXPOSURE__HEALTH_WINDOW_HOURS` | 도구별 건강도 판정에 사용하는 메트릭 조회 윈도우(시간) | `24` |
-| `MEMTOMEM_STM_PROXY__EXPOSURE__HEALTH_MIN_CALLS` | 건강도를 판정하기 위한 윈도우 내 최소 호출 수. 미만이면 건강한 것으로 간주 | `5` |
+| `MEMTOMEM_STM_PROXY__EXPOSURE__HEALTH_WINDOW_HOURS` | 도구별 상태 판정에 사용하는 지표 조회 윈도우(시간) | `24` |
+| `MEMTOMEM_STM_PROXY__EXPOSURE__HEALTH_MIN_CALLS` | 상태를 판정하기 위한 윈도우 내 최소 호출 수. 미만이면 정상으로 간주 | `5` |
 | `MEMTOMEM_STM_PROXY__EXPOSURE__HEALTH_ERROR_RATE_THRESHOLD` | 연결 서버에서 발생한 오류율이 이 값 이상이면 도구를 비정상으로 표시 | `0.95` |
 | `MEMTOMEM_STM_PROXY__EXPOSURE__REVIEW_RISK_PENALTY` | `review` 프로필에서 규칙에 걸린 도구의 순위를 낮추는 배수 | `0.5` |
 
@@ -169,7 +169,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 
 ### 프록시 → 외부 도구 그래프 자격 판정(선택)
 
-별도의 도구 그래프 MCP 서버에 여러 서버 사이의 권한과 데이터 흐름이 허용되는지 물어, 도구 표시 필터의 추가 규칙으로 사용합니다. 기본값은 비활성화입니다. 그래프 서버에는 자격만 조회하며 그 도구를 프록시하지 않으므로 클라이언트에는 그래프 도구가 보이지 않습니다.
+별도의 도구 그래프 MCP 서버에 여러 서버 사이의 권한과 데이터 흐름이 허용되는지 물어, 도구 표시 필터의 추가 규칙으로 사용합니다. 기본값은 비활성화입니다. 그래프 서버에서는 적격 여부만 조회하며 그 도구를 프록시하지 않으므로 클라이언트에는 그래프 도구가 보이지 않습니다.
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -223,7 +223,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `progressive` | 커서 기반 점진 전달 설정 | `null` |
 | `cleaning` | 압축 전 cleaning 설정 | `null` |
 | `tool_overrides` | 도구별 `ToolOverrideConfig` 맵 | `{}` |
-| `auto_index` | 호환을 위해 허용하는 전역 자동 색인 설정 재정의 | `null` |
+| `auto_index` | 호환을 위해 허용하는 전역 자동 인덱싱 설정 재정의 | `null` |
 | `extraction` | 호환을 위해 허용하는 전역 정보 추출 설정 재정의 | `null` |
 | `cache` | 응답 캐시 재정의 | `null` |
 | `cache_ttl_seconds` | 응답 캐시 TTL 재정의 | `null` |
@@ -259,7 +259,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `selective.pending_ttl_seconds` | 진행 중인 선택 기록의 TTL | `300.0` |
 | `selective.json_depth` | JSON 개요의 깊이 | `1` |
 | `selective.min_section_chars` | 유지할 섹션 최소 길이 | `50` |
-| `selective.pending_store` | 진행 중인 선택 기록의 저장 방식: `memory` 또는 `sqlite`. `sqlite`에서는 저장 대상 응답에 자격증명 패턴이 있으면 기록하지 않고 잘라낸(`truncate_on_sensitive`) 응답이나 전체(`passthrough_on_sensitive`) 응답으로 캐시 없이 반환 | `memory` |
+| `selective.pending_store` | 진행 중인 선택 기록의 저장 방식: `memory` 또는 `sqlite`. `sqlite`에서는 저장 대상 응답에 자격 증명 패턴이 있으면 기록하지 않고 잘라낸(`truncate_on_sensitive`) 응답이나 전체(`passthrough_on_sensitive`) 응답으로 캐시 없이 반환 | `memory` |
 | `selective.pending_store_path` | 진행 중인 선택 기록을 저장할 SQLite 경로 | `~/.memtomem/pending_selections.db` |
 | `hybrid.head_chars` | 선두 콘텐츠 선호 예산 | `5000` |
 | `hybrid.tail_mode` | `toc` 또는 `truncate` | `toc` |
@@ -281,7 +281,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 
 | 필드 | 설명 | 기본값 |
 |---|---|---|
-| `auto_index` | 호환을 위해 허용하는 자동 색인 설정 재정의 | `null` |
+| `auto_index` | 호환을 위해 허용하는 자동 인덱싱 설정 재정의 | `null` |
 | `extraction` | 호환을 위해 허용하는 정보 추출 설정 재정의 | `null` |
 | `cache` | 캐시 재정의 | `null` |
 | `cache_ttl_seconds` | 캐시 TTL 재정의 | `null` |
@@ -302,7 +302,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_SURFACING__MIN_SCORE` | RRF 척도에서 적용하는 전역 결과 점수 하한. 도구별 고정값이나 척도 게이트가 있으면 그쪽이 우선합니다. | `0.017` |
 | `MEMTOMEM_STM_SURFACING__MAX_RESULTS` | 호출당 주입되는 검색 결과 기억의 최대 수. Core가 `context_compose`로 반환하는 고정(pinned) 컨텍스트는 별도이며 이 수에 포함되지 않음 | `3` |
 | `MEMTOMEM_STM_SURFACING__MIN_RESPONSE_CHARS` | 응답이 이보다 짧으면 관련 기억 검색 생략 | `5000` |
-| `MEMTOMEM_STM_SURFACING__MIN_QUERY_TOKENS` | 추출한 검색어의 최소 토큰 수(경로 토큰만으로 구성된 기본 훅 검색어—단독 `Read` 등—는 `max(1, min_query_tokens - 1)` 적용) | `3` |
+| `MEMTOMEM_STM_SURFACING__MIN_QUERY_TOKENS` | 추출한 검색어의 최소 토큰 수(경로 토큰만으로 구성된 기본 훅 검색어(단독 `Read` 등)는 `max(1, min_query_tokens - 1)` 적용) | `3` |
 | `MEMTOMEM_STM_SURFACING__COOLDOWN_SECONDS` | 반복되는 관련 기억 검색 사이의 최소 간격 | `5` |
 | `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS` | LTM 관련 기억 검색의 제한 시간 | `3` |
 | `MEMTOMEM_STM_SURFACING__INJECTION_MODE` | 배치 위치: `prepend`, `append`, `section` | `"append"` |
@@ -340,7 +340,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_NEGATIVE_THRESHOLD` | 기억을 제외하기 전에 필요한 서로 다른 부정적 평가 수 | `3` |
 | `MEMTOMEM_STM_SURFACING__CONSUMER_MODEL` | 관련 기억 제시 전용 수신 모델. 빈 값이면 `proxy.consumer_model` 상속 | `""` |
 | `MEMTOMEM_STM_SURFACING__RESULT_FORMAT` | LTM 응답 모드: `compact` 또는 `structured` | `"structured"` |
-| `MEMTOMEM_STM_SURFACING__RERANK` | 서피싱 검색 시 Core에 전달할 호출별 재정렬(리랭킹) 요청. `false`는 리랭킹 단계 생략, `true`는 Core에 설정된 리랭커 사용, `none`은 별도 요청 없이 Core 자체 설정을 따름. 호출별 리랭킹 지원을 알리는 Core에만 전달 | `false` |
+| `MEMTOMEM_STM_SURFACING__RERANK` | 서피싱 검색 시 Core에 전달할 호출별 리랭킹 요청. `false`는 리랭킹 단계 생략, `true`는 Core에 설정된 리랭커 사용, `none`은 별도 요청 없이 Core 자체 설정을 따름. 호출별 리랭킹 지원을 알리는 Core에만 전달 | `false` |
 | `MEMTOMEM_STM_SURFACING__SCALE_GATED_MIN_SCORE` | `score_scale`이 RRF가 아닌 알려진 척도인 결과 묶음에는 전역 또는 자동 조정된 `min_score`를 적용하지 않고 자동 조정도 멈춤. 도구별 `min_score`는 계속 적용하며, 점수 자체는 변환하지 않음 | `true` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_TRANSPORT` | LTM MCP 연결 방식: `stdio`, `sse`, `streamable_http` | `"stdio"` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_COMMAND` | stdio 연결에서 LTM 서버를 실행할 MCP 명령 | `"memtomem-server"` |
@@ -400,7 +400,9 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 
 > 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/configuration.md)를 참고하세요.
 
-## 고정 소스 기준 기본값
+<a id="고정-소스-기준-기본값"></a>
+
+## 기준 릴리스 소스의 기본값
 
 위 기본값은 초기 설정을 적용하기 전의 스키마 선언값입니다. OTLP와 Langfuse는 명시적으로 활성화(opt-in)해야 하며, 자식 MCP 프로세스에 환경 변수를 전달한 뒤 다시 연결해야 적용됩니다.
 
@@ -422,7 +424,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_PARENT_LIVENESS_POLL_SECONDS` | 부모 프로세스 생존 확인 간격(초, `0`이면 비활성화) | `0` |
 | `MEMTOMEM_STM_PROXY__EXTRACTION__LLM` | 선택적 LLM 추출 설정(`null`이면 별도 재정의 없음) | `null` |
 | `MEMTOMEM_STM_PROXY__MAX_UPSTREAM_BYTES` | 메타데이터·비텍스트·오류를 포함한 디코딩 후 compact JSON 응답 상한(전송 크기나 최대 메모리 상한이 아님) | `41943040` |
-| `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_CACHE_SIZE` | 임베딩 관련도 캐시 항목 상한 | `256` |
+| `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_CACHE_SIZE` | 임베딩 관련성 캐시 항목 상한 | `256` |
 | `MEMTOMEM_STM_TEARDOWN_WATCHDOG_SECONDS` | 종료 감시 제한 시간(초) | `60` |
 
 캐시 키 스키마 8은 길이 접두사를 붙인 키 구성과 유니코드 직렬화를 사용하고, 캐시한 응답을 업스트림 연결 설정에 묶으며, 각 행의 키를 DB의 `.key` 파일로 만듭니다. 이전 캐시 행은 최초 초기화 시 삭제되므로 0.7.9로 업그레이드한 뒤 캐시는 한 번 비어 있는 상태로 시작하며, 이는 LTM 기억 삭제와는 별개입니다.
