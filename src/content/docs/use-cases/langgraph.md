@@ -35,7 +35,7 @@ uv pip install --python .venv/bin/python "memtomem[langgraph]==0.7.17" jupyterla
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 
-On Windows, replace `.venv/bin/python` with `.venv/Scripts/python.exe`. Select that environment's Python kernel and run all cells. Installing the packages needs internet access, but the required examples use no API key, embedding model download, or STM server.
+On Windows, replace `.venv/bin/python` with `.venv/Scripts/python.exe`. Select that environment's Python kernel and run all cells. Installing the packages for the first time needs internet access, but the required examples use no API key, embedding model download, or STM server.
 
 Each notebook should print six `PASS` markers. Notebook 06 additionally prints `SKIP LLM` by default.
 

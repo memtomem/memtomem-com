@@ -99,7 +99,7 @@ progressive → hybrid → truncate
 Each tier checks the floor — if satisfied, that strategy's output is used. The char budget is raised to `len(response) * min_result_retention` before truncation when per-tool `max_result_chars` would otherwise drop more than the floor allows.
 
 - **Rounding the minimum:** the minimum is rounded up to a whole character and passed to plain-text truncation. Truncation picks a sentence or word boundary only at or above it, and otherwise cuts at the budget. This covers the `truncate` strategy, `llm_summary` without an LLM configured, the schema-pruning and skeleton plain-text fallbacks, store-error degradation and the terminal truncate tier.
-  - A plain-text cut arrives as one truncated result of at least the floor instead of switching to progressive delivery.
+  - A plain-text cut that would otherwise fall a few characters short of the floor arrives as one truncated result of at least the floor instead of switching to progressive delivery.
   - A result that still falls short, such as a structural cut, takes its fallback as before.
 - **Explicit `retention_floor`:** a tool `retention_floor` overrides a server one, which overrides the global ladder; `null` inherits and an explicit `0` opts that level out. An explicit `retention_floor` applies even with `min_result_retention: 0` (but not to the annotated multi-block exception above). A tool set to `1.0`, for example, is preserved in full rather than cut to its character budget.
 
