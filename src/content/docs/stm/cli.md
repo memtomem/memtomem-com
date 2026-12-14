@@ -198,7 +198,7 @@ mms prune --all --dry-run            # show what would be pruned, no writes
 mms prune --all -y                   # skip the confirm prompt (CI)
 ```
 
-Each entry is backed up to `~/.memtomem/pruned_upstreams.json` before removal, so the operation is reversible — use [`mms eject`](#mms-eject-name) to restore the original client registration. STM's own config (`~/.memtomem/stm_proxy.json`) is left alone.
+Each entry is backed up to `~/.memtomem/pruned_upstreams.json` before removal, so the operation is reversible — use [`mms eject`](#mms-eject-name) to restore the original client registration. The upstream entry stays in STM's proxy config (`~/.memtomem/stm_proxy.json` by default); when an entry has `origin` metadata, a successful prune records the pruned state for each removed source in that metadata.
 
 ### `mms eject <name>`
 
