@@ -51,7 +51,7 @@ With an embedding provider enabled, BM25 and vector retrieval run in parallel, f
 <text class="fd-title" x="240" y="497" text-anchor="middle">Results</text>
 <text class="fd-note" x="240" y="516" text-anchor="middle">top_k, default 10</text>
 </svg>
-<figcaption>The default search path. The source filter runs inside both retrievers and is checked again after reranking. With <code>embedding.provider=none</code>, including the minimal preset, only BM25 runs.</figcaption>
+<figcaption>The default search path. The source filter runs inside both retrievers and is checked again after reranking. With <code>embedding.provider=none</code>, including the Minimal preset, only BM25 runs.</figcaption>
 </figure>
 
 | Engine | Based on | Strength |
