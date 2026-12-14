@@ -74,7 +74,7 @@ When reranking is enabled, the reranker sees a candidate pool of size `max(respo
 | `rerank.min_pool` | `MEMTOMEM_RERANK__MIN_POOL` | `20` | Floor — reranker never sees fewer candidates |
 | `rerank.max_pool` | `MEMTOMEM_RERANK__MAX_POOL` | `200` | Cap on the oversampled pool; a larger `top_k` or `min_pool` still wins |
 
-These keys can be changed at runtime with `mm config set` (for example `mm config set rerank.oversample 3.0`). (`rerank.enabled` is also runtime-mutable via `mm config set` / `mem_config`). The remaining `rerank.*` keys, including reranker model selection, are covered in the [configuration reference](/ltm/configuration/).
+These keys can be changed at runtime with `mm config set` (for example `mm config set rerank.oversample 3.0`). You can also change `rerank.enabled` at runtime with `mm config set` or `mem_config`. The remaining `rerank.*` keys, including reranker model selection, are covered in the [configuration reference](/ltm/configuration/).
 
 ## Semantic Chunking
 

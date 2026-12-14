@@ -71,7 +71,7 @@ The v0.7.17 registry has 95 current tools and 92 `mem_do` actions; 0.7.16 adds t
 `mem_update_coverage` ([Update Coverage](#update-coverage)), and 0.7.1 added
 `mem_project_bind` ([Project Binding](#project-binding)). Pinned Context adds `mem_pinned_list/get/set/delete` and
 `mem_context_compose`; review-first formation adds
-`mem_formation_scan` and `mem_candidate_propose/list/review/recover/evidence`. Full mode also includes `mem_quality_replay` for deterministic Quality Lab replays. By-id `edit` and `delete` refuse chunks indexed from explicit paths outside managed memory roots, registered project tiers, or `~/.memtomem/uploads` with `source_unmanaged` (0.7.9).
+`mem_formation_scan` and `mem_candidate_propose/list/review/recover/evidence`. Full mode also includes `mem_quality_replay` for deterministic Quality Lab replays. By-id `edit` and `delete` refuse chunks indexed from explicit paths outside all of managed memory roots, registered project tiers, and `~/.memtomem/uploads` with `source_unmanaged` (0.7.9).
 
 `mem_do(action="version")` returns the server version, capability map, and a
 secret-free `runtime_profile` describing the effective embedding/rerank runtime

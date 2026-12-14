@@ -89,7 +89,7 @@ Return to [Quick Start → Verify a Memory Round Trip](/guides/quickstart/#3-ver
 mm search "EXACT_WORDS_FROM_THE_SOURCE"
 ```
 
-See [Index and Import Existing Content](/ltm/index-and-import/) for source and repeat-run checks. If MCP by-id chunk edits or deletes (`mem_edit`, `mem_delete`, or `mem_do` `edit`/`delete`) or the Web UI chunk routes return `source_unmanaged`, the chunk came from an explicit-path indexed file outside `indexing.memory_dirs` (`MEMTOMEM_INDEXING__MEMORY_DIRS`), registered project tiers, or `~/.memtomem/uploads`; edit or remove that external file directly and re-index instead.
+See [Index and Import Existing Content](/ltm/index-and-import/) for source and repeat-run checks. If MCP by-id chunk edits or deletes (`mem_edit`, `mem_delete`, or `mem_do` `edit`/`delete`) or the Web UI chunk routes return `source_unmanaged`, the chunk came from an explicit-path indexed file outside all of `indexing.memory_dirs` (`MEMTOMEM_INDEXING__MEMORY_DIRS`), registered project tiers, and `~/.memtomem/uploads`; edit or remove that external file directly and re-index instead.
 
 ## 4. Plugin and MCP Connection
 
