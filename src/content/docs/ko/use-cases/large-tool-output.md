@@ -15,7 +15,7 @@ memtomem-stm(STM)은 MCP 서버와 에이전트 사이의 프록시입니다. `s
 
 ## 직접 확인할 사용 흐름
 
-1. [빠른 시작](/ko/guides/quickstart/)을 완료하되, 초기화는 `mm init --preset english --non-interactive --mcp skip`으로 합니다(빠른 시작의 Minimal 프리셋 대신). 프리셋별 차이는 [프리셋 선택](/ko/guides/installation/#프리셋-선택)에 있습니다. 검증 실행에서 키워드 검색만 쓰는 Minimal 프리셋은 가장 관련 높은 결과도 점수가 0.0164로 서피싱 기본 기준(`min_score` 0.017)보다 낮아, 아무것도 붙지 않았습니다. 이미 Minimal로 만든 저장소를 바꾸기 전에는 [설치](/ko/guides/installation/) 안내를 확인하세요.
+1. [빠른 시작](/ko/guides/quickstart/)을 완료하되, 초기화는 `mm init --preset english --non-interactive --mcp skip`으로 합니다(빠른 시작의 Minimal 프리셋 대신). 프리셋별 차이는 [프리셋 선택](/ko/guides/installation/#프리셋-선택)에 있습니다. 검증 실행에서 키워드 검색만 쓰는 Minimal 프리셋은 관련성이 가장 높은 결과도 점수가 0.0164로 서피싱 기본 기준(`min_score` 0.017)보다 낮아, 아무것도 붙지 않았습니다. 이미 Minimal로 만든 저장소를 바꾸기 전에는 [설치](/ko/guides/installation/) 안내를 확인하세요.
 2. [MCP 서버에 STM 추가](/ko/stm/first-proxy/)대로 STM을 설치하고 AI 클라이언트에 등록합니다. 그 가이드는 LTM 경고가 있어도 성공으로 보지만, 이 사례에는 LTM 연결이 필요합니다. `mms health`로 LTM 연결을 확인합니다. 이 명령은 CLI의 설정과 환경으로 점검하므로, 클라이언트가 STM을 띄울 때의 `PATH`·LTM 명령·저장소가 같은지도 확인합니다. 연결 방식은 [LTM 연결](/ko/stm/surfacing/#ltm-연결)에 있습니다.
 3. 아래 샘플 서버를 `docs_fixture.py`로 저장합니다. 검증에 쓴 서버이며, 읽기 전용 도구 하나가 8개 섹션짜리 runbook을 Markdown 텍스트 블록 하나로 돌려줍니다. 마지막 섹션의 맨 끝에 표식이 있습니다.
 
@@ -111,7 +111,7 @@ memtomem-stm 0.7.10, memtomem 0.7.13(English 프리셋), 위의 결정 하나와
 | STM이 처음 전달한 응답(목차 1,740 + 서피싱 블록) | 2,536 |
 | `stm_proxy_select_chunks`로 받은 롤백 절차 섹션 | 2,350 |
 
-- `ROLLBACK_GATE_TERN58`은 첫 MCP 결과 전체에 없고 선택 응답에만 있었습니다. 서피싱 블록의 chunk ID는 저장한 결정의 ID와 같았습니다.
+- `ROLLBACK_GATE_TERN58`은 첫 MCP 결과 전체에 없고 선택 응답에만 있었습니다. 서피싱 블록의 청크 ID는 저장한 결정의 ID와 같았습니다.
 - 앞선 실행에서 Python MCP SDK(`mcp` 2.3.0)의 기본값을 그대로 둔 서버는 `structuredContent`에 본문 사본을 함께 넣었고, STM은 텍스트 블록만 목차로 바꾼 채 그 사본을 그대로 전달했습니다.
 - 같은 저장소를 Minimal 프리셋(키워드 검색만)으로 두었을 때는 STM이 서피싱을 건너뛰었습니다(`no_results_score`).
 - 짧은 상태 도구를 추가한 앞선 실행에서 그 도구를 두 번 부르자 두 번째는 캐시에서 응답했고, 목차 응답은 캐시에 저장되지 않았습니다(`stm_admin`의 `proxy_stats`: `Cache hits: 1`, `Unstorable: 1`).

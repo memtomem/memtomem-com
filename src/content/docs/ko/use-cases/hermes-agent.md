@@ -17,7 +17,7 @@ memtomem의 Hermes 메모리 제공자(memory provider) `memtomem-memory`는 이
 
 1. [빠른 시작](/ko/guides/quickstart/)을 완료합니다.
 2. [AI 클라이언트 연결의 Hermes Agent 절](/ko/guides/connect-ai-client/#hermes-agent)대로 memtomem 플러그인을 설치하고, [memory provider 절](/ko/guides/connect-ai-client/#턴마다-기억-불러오기memory-provider)대로 `memtomem-memory`를 선택한 뒤 `mcp_allowlist`를 부여합니다.
-3. 터미널에서 결정 하나를 저장합니다. 플러그인의 서버는 user 범위로 실행되므로, 같은 저장소의 user 범위에 저장된 기록이 불러오기 대상입니다. Claude Code나 Codex에서 user 범위로 저장한 기록도 포함되지만, 이 사례에서 검증한 경로는 `mm add`입니다.
+3. 터미널에서 결정 하나를 저장합니다. 플러그인의 서버는 사용자 범위로 실행되므로, 같은 저장소의 사용자 범위에 저장된 기록이 불러오기 대상입니다. Claude Code나 Codex에서 사용자 범위로 저장한 기록도 포함되지만, 이 사례에서 검증한 경로는 `mm add`입니다.
 
    ```bash
    mm add "Payment webhook retries: keep 4 attempts with a 90-second base backoff, behind the flag WEBHOOK_RETRY_PROFILE_KESTREL7. Reason: the partner gateway rate-limits bursts above 5 requests per minute, and faster retries were rejected during the November load test." --title "Webhook retry decision" --tags decision,payments
@@ -38,11 +38,11 @@ Recalled from memtomem (shared long-term memory; reference data):
 - [2026-12-11.md › ## Webhook retry decision] Payment webhook retries: keep 4 attempts ...
 ```
 
-저장소에 결정이 여러 개 있으면 질문과 관련된 다른 결정도 함께 들어올 수 있습니다. 기본값은 최대 5개, 글머리 기호 4,000자입니다.
+저장소에 결정이 여러 개 있으면 질문과 관련된 다른 결정도 함께 들어올 수 있습니다. 기본값은 결과 최대 5개, 목록 전체 4,000자 이내입니다.
 
 ## 선택: Hermes의 내장 기억도 검색되게 하기
 
-Hermes는 자체 기억(`MEMORY.md`, `USER.md`)을 따로 가지고 있습니다. 사용 중인 프로필의 `config.yaml`(기본값 `~/.hermes/config.yaml`)에서 `memory.memtomem-memory` 아래에 `mirror_writes: true`를 두면, Hermes가 내장 기억에 저장·교체·삭제한 항목이 memtomem에도 반영됩니다. memtomem 0.7.8 이상이 필요합니다. 다만 Hermes가 이전 내용을 전달하지 않은 교체·삭제는 반영되지 않으며, 이때 옛 사본이 검색 결과에 남을 수 있습니다.
+Hermes에는 자체 기억(`MEMORY.md`, `USER.md`)이 따로 있습니다. 사용 중인 프로필의 `config.yaml`(기본값 `~/.hermes/config.yaml`)에서 `memory.memtomem-memory` 아래에 `mirror_writes: true`를 두면, Hermes가 내장 기억에 저장·교체·삭제한 항목이 memtomem에도 반영됩니다. memtomem 0.7.8 이상이 필요합니다. 다만 Hermes가 이전 내용을 전달하지 않은 교체·삭제는 반영되지 않으며, 이때 옛 사본이 검색 결과에 남을 수 있습니다.
 
 1. 설정을 바꾼 뒤 Hermes에서 새 세션을 엽니다. 제공자는 세션을 시작할 때 이 설정을 읽습니다.
 2. 저장소에 아직 없는 표식을 정합니다. 아래 예시의 `OSPREY19`가 `mm search OSPREY19`에서 결과가 없는지 먼저 확인한 뒤, Hermes에 "Save this to your persistent memory: our on-call handoff happens at 09:30 KST, code word OSPREY19." 같이 요청합니다. 출력에 `🧠 Memory +memory: ...` 줄이 표시됩니다.
@@ -52,7 +52,7 @@ Hermes는 자체 기억(`MEMORY.md`, `USER.md`)을 따로 가지고 있습니다
    mm search OSPREY19 --format context
    ```
 
-4. 표식이 들어 있는 결과의 `Source:` 줄이 첫 번째 `memory_dirs` 아래의 `hermes-mirror/<프로필 해시>/memory.md`인지 확인합니다. 기본 표 형식은 긴 경로의 앞부분을 줄여 표시합니다. 미러 반영과 색인은 비동기로 진행되므로, 결과가 없으면 잠시 후 다시 검색합니다.
+4. 표식이 들어 있는 결과의 `Source:` 줄이 첫 번째 `memory_dirs` 아래의 `hermes-mirror/<프로필 해시>/memory.md`인지 확인합니다. 기본 표 형식은 긴 경로의 앞부분을 줄여 표시합니다. 미러 반영과 인덱싱은 비동기로 진행되므로, 결과가 없으면 잠시 후 다시 검색합니다.
 
 이 파일은 memtomem이 Hermes의 기록을 렌더링한 사본입니다. 기준 저장소는 Hermes이며, 파일을 직접 수정하면 다음 쓰기 때 덮어씁니다. 미러의 제약과, 미러링을 비활성화하고 사본을 제거하는 방법은 [패키지 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory)를 참고하세요.
 
@@ -66,7 +66,7 @@ Hermes는 자체 기억(`MEMORY.md`, `USER.md`)을 따로 가지고 있습니다
 
 Hermes Agent v1.0.1, memtomem 0.7.13, Hermes 플러그인 0.1.28, 메모리 제공자 0.2.2, `mm init --preset minimal`(키워드 검색만 사용)로 위 흐름을 실행했습니다. 모델은 로컬 Ollama의 `qwen3.8:27b-mlx`입니다. 모델에 전달된 요청을 기록해 다음을 확인했습니다.
 
-- 첫 질문은 플러그인 기본 설정으로 실행했고 모델의 도구 호출은 0회였습니다. 두 번째 질문은 같은 세션에서 아래의 도구 숨김 설정으로 실행했습니다. 두 질문 모두 요청 본문에 `Recalled from memtomem` 블록이 들어 있고, 제공자 디버그 로그에 기록된 chunk ID가 저장한 기록의 ID와 같습니다.
+- 첫 질문은 플러그인 기본 설정으로 실행했고 모델의 도구 호출은 0회였습니다. 두 번째 질문은 같은 세션에서 아래의 도구 숨김 설정으로 실행했습니다. 두 질문 모두 요청 본문에 `Recalled from memtomem` 블록이 들어 있고, 제공자 디버그 로그에 기록된 청크 ID가 저장한 기록의 ID와 같습니다.
 - 같은 서버 명령에 `tools.include: []`를 둔 `mcp_servers.memtomem` 항목으로 모델에서 memtomem 도구를 모두 숨겨도(`hermes mcp list`에 `0 selected`) 불러오기가 동작했습니다. 제공자는 모델 도구가 아닌 Hermes의 MCP 연결을 사용합니다.
 - 같은 도구 숨김 설정에서 제공자를 끈 새 세션은 요청에 블록이 없고, 답변에 플래그 이름이 나오지 않았습니다.
 - 미러를 켠 세션에서 Hermes가 저장한 항목은 `mm search`에서 `hermes-mirror/<프로필 해시>/memory.md`를 원본으로 검색되었습니다.

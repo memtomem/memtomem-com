@@ -44,10 +44,10 @@ Windows에서는 `.venv/bin/python` 대신 `.venv/Scripts/python.exe`를 사용�
 `MemtomemBaseStore`는 LangGraph 표준 Store 인터페이스를 구현하며, tuple 형태의 namespace를 검사 가능한 JSON 파일에 저장합니다. 임베딩이 없을 때 어휘 겹침으로 검색하며 Core의 BM25/RRF 파이프라인과 다릅니다. TTL은 지원하지 않습니다.
 
 :::caution[0.7.4 이상으로 업그레이드할 때]
-0.7.4 이상이 `MemtomemBaseStore`를 처음 열면 잠금 파일(`<root>/.layout.lock`)을 잡고 레코드 파일을 `<root>/records.v2/`로 옮깁니다. 이를 통해 macOS와 Windows처럼 대소문자를 구분하지 않는 파일 시스템에서 대소문자만 다른 이름이 같은 파일로 충돌하는 문제를 방지합니다. 먼저 같은 저장소를 사용하는 이전 버전 memtomem 프로세스를 모두 중지하세요. 이전 버전 프로세스가 나중에 구형 형식으로 쓴 레코드는 키가 새로우면 다음에 열 때 옮겨지고, 내용이 다른 기존 레코드와 충돌하면 이전 프로세스의 사본을 `<root>/quarantine.v2/`로 격리하므로 직접 정리해야 합니다. 마이그레이션은 자동으로 되돌릴 수 없으며, 되돌리려면 업그레이드 전에 백업한 저장소 루트 사본을 복원합니다.
+0.7.4 이상이 `MemtomemBaseStore`를 처음 열면 잠금 파일(`<root>/.layout.lock`)을 잡고 레코드 파일을 `<root>/records.v2/`로 옮깁니다. 그러면 macOS와 Windows처럼 대소문자를 구분하지 않는 파일 시스템에서도 대소문자만 다른 이름이 같은 파일로 충돌하지 않습니다. 먼저 같은 저장소를 사용하는 이전 버전 memtomem 프로세스를 모두 중지하세요. 이전 버전 프로세스가 나중에 구형 형식으로 쓴 레코드는 키가 새로우면 다음에 열 때 옮겨지고, 내용이 다른 기존 레코드와 충돌하면 이전 프로세스의 사본을 `<root>/quarantine.v2/`로 격리하므로 직접 정리해야 합니다. 마이그레이션은 자동으로 되돌릴 수 없으며, 되돌리려면 업그레이드 전에 백업한 저장소 루트 사본을 복원합니다.
 :::
 
-`MemtomemStore`는 Core의 Markdown 작성·색인·검색과 세션·작업 기억을 노드에서 명시적으로 호출하는 비동기 어댑터입니다. `compile(store=...)`에 전달하지 않습니다. `file=`을 지정하지 않으면 `add()`는 쓰는 네임스페이스의 날짜별 기억 파일([데이 파일](/ko/ltm/cli/#mm-add), day file)에 덧붙입니다. 대상 파일에 다른 네임스페이스의 항목이 있거나, 0.7.5부터는 파일 이름이 다른 네임스페이스의 데이 파일 규칙으로 해석되는 경우 `add()`가 `{"error": "namespace_mix_refused", ...}`를 반환하며, 이를 우회하는 옵션은 없습니다. 다른 파일에 쓰거나 해당 파일의 네임스페이스로 씁니다. 06에서는 키워드 검색만 사용합니다. 두 예제 간에, 또는 코딩 클라이언트와 DB를 자동으로 공유하는 구성은 아닙니다.
+`MemtomemStore`는 Core의 Markdown 작성·인덱싱·검색과 세션·작업 기억을 노드에서 명시적으로 호출하는 비동기 어댑터입니다. `compile(store=...)`에 전달하지 않습니다. `file=`을 지정하지 않으면 `add()`는 쓰는 네임스페이스의 날짜별 기억 파일([데이 파일](/ko/ltm/cli/#mm-add), day file)에 덧붙입니다. 대상 파일에 다른 네임스페이스의 항목이 있거나, 0.7.5부터는 파일 이름이 다른 네임스페이스의 데이 파일 규칙으로 해석되는 경우 `add()`가 `{"error": "namespace_mix_refused", ...}`를 반환하며, 이를 우회하는 옵션은 없습니다. 다른 파일에 쓰거나 해당 파일의 네임스페이스로 씁니다. 06에서는 키워드 검색만 사용합니다. 두 예제는 서로, 또는 코딩 클라이언트와 DB를 자동으로 공유하지 않습니다.
 
 `MemtomemStore`의 `config_overrides`는 주변 환경의 설정을 읽은 뒤에 적용됩니다. 그래프 전용 DB를 명시적으로 지정해 테스트 데이터가 사용자 기본 저장소에 저장되지 않도록 할 수 있습니다. 알 수 없는 섹션이나 키를 지정하면 기본 저장소로 넘어가지 않고 첫 호출에서 오류가 발생합니다.
 
@@ -55,7 +55,7 @@ Windows에서는 `.venv/bin/python` 대신 `.venv/Scripts/python.exe`를 사용�
 
 ## Core 검색 파이프라인으로 순위를 매기는 Store
 
-`compile(store=...)`에 넘길 Store가 Core의 검색 파이프라인(BM25와 벡터 검색 결합, 선택적 재정렬)으로 순위를 매기게 하려면 별도 패키지 [`langchain-memtomem`](https://pypi.org/project/langchain-memtomem/0.2.1/)의 `MemtomemPipelineStore`를 사용합니다. Python 3.12 이상, `langgraph>=1.0,<2`, `memtomem>=0.7.9,<0.8`이 필요합니다. 위에서 만든 환경에 추가하려면 다음 명령을 실행합니다(Windows에서는 `.venv/Scripts/python.exe` 사용).
+`compile(store=...)`에 넘길 Store가 Core의 검색 파이프라인(BM25와 벡터 검색 결합, 선택적 리랭킹)으로 순위를 매기게 하려면 별도 패키지 [`langchain-memtomem`](https://pypi.org/project/langchain-memtomem/0.2.1/)의 `MemtomemPipelineStore`를 사용합니다. Python 3.12 이상, `langgraph>=1.0,<2`, `memtomem>=0.7.9,<0.8`이 필요합니다. 위에서 만든 환경에 추가하려면 다음 명령을 실행합니다(Windows에서는 `.venv/Scripts/python.exe` 사용).
 
 ```bash
 uv pip install --python .venv/bin/python langchain-memtomem
@@ -68,7 +68,7 @@ store = await MemtomemPipelineStore.open("/var/app/memory")
 graph = builder.compile(store=store)  # builder: StateGraph
 ```
 
-- 색인은 지정한 루트 아래에 Store가 직접 만듭니다. 개인 `~/.memtomem` 설정과 `MEMTOMEM_*` 환경 변수는 이 Store의 설정에 적용되지 않습니다. 이 Store에는 개발자의 기억이 아니라 애플리케이션의 기억(사용자, 스레드)이 담깁니다. 다만 프로젝트 계층(tier) 등록 정보를 한 번 읽으며, ONNX 모델 캐시처럼 루트 밖의 memtomem 공용 경로를 사용할 수 있습니다.
+- 인덱싱은 지정한 루트 아래에 Store가 직접 만듭니다. 개인 `~/.memtomem` 설정과 `MEMTOMEM_*` 환경 변수는 이 Store의 설정에 적용되지 않습니다. 이 Store에는 개발자의 기억이 아니라 애플리케이션의 기억(사용자, 스레드)이 담깁니다. 다만 프로젝트 계층(tier) 등록 정보를 한 번 읽으며, ONNX 모델 캐시처럼 루트 밖의 memtomem 공용 경로를 사용할 수 있습니다.
 - 기본값에서는 임베딩을 사용하지 않습니다(BM25만 사용, 모델 다운로드 없음). 벡터 검색을 쓰려면 `memtomem[onnx]`를 함께 설치하고 `config={"embedding": {...}}`를 지정합니다.
 - `MemtomemPipelineStore.open(...)`에 별도 키워드 인자 `retrieval={"mode": "hybrid" | "bm25" | "dense", "weights": [bm25, dense], "rrf_k": 60}`를 전달해 실행할 검색 경로를 선택합니다(이 외의 키는 `ValueError`로 거부됨). `weights`는 `"hybrid"` 모드에서만 적용되며, `"dense"`는 임베더가 필수입니다(임베더가 없으면 `open` 시점에 거부되고, 질의 중 벡터 검색을 실행할 수 없으면 `DenseSearchUnavailable` 발생). 검색 경로는 `retrieval=`과 `config["search"]`(`enable_bm25`, `enable_dense`, `rrf_weights`, `rrf_k`) 중 한 곳에서만 지정해야 하며 둘 다 전달하면 거부됩니다. `rerank`나 나머지 `search` 설정(`cache_ttl` 등)은 `config={...}`에 지정합니다.
 - `index=False`로 저장한 항목은 목록 조회와 필터 대상이지만 검색 순위에는 오르지 않습니다. TTL은 지원하지 않습니다.

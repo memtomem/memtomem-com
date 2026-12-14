@@ -40,7 +40,7 @@ mm context diff --scope project_shared
 | `sync` | Store 파일을 각 AI 도구 경로로 Push. `--runtime`으로 대상 제한 가능 |
 | `diff` | 기준본과 AI 도구 복사본의 동기화 상태 확인 |
 
-이동/복사, 다중 프로젝트, 버전 등 전체 명령 목록은 [CLI 레퍼런스](/ko/ltm/cli/)를 참고하세요. `mm context sync`, `mm mem init`, Web UI의 프로젝트 범위 동기화는 링크 대상과 관계없이 심볼릭 링크나 정션인 프로젝트 항목(예: 링크로 연결된 `.claude`나 `.claude/skills`)을 통과해 쓰지 않습니다. 프로젝트 범위 동기화는 `<entry> is a symbolic link or junction inside the project`를 출력하고 해당 런타임을 건너뛴 뒤 나머지를 마치고 종료 코드 1을 반환합니다. 설정(settings) 동기화는 예외로, 링크된 `.claude`를 그대로 따라가며 프로젝트 밖에 쓰기 전에 확인을 요청합니다. 의도적으로 이런 항목을 링크로 연결한 프로젝트는 링크를 일반 디렉터리나 파일로 바꿔야 합니다.
+이동/복사, 다중 프로젝트, 버전 등 전체 명령 목록은 [CLI 레퍼런스](/ko/ltm/cli/)를 참고하세요. `mm context sync`, `mm mem init`, Web UI의 프로젝트 범위 동기화는 링크 대상과 관계없이 심볼릭 링크나 정션인 프로젝트 항목(예: 링크로 연결된 `.claude`나 `.claude/skills`)을 따라가 쓰지 않습니다. 프로젝트 범위 동기화는 `<entry> is a symbolic link or junction inside the project`를 출력하고 해당 런타임을 건너뛴 뒤 나머지를 마치고 종료 코드 1을 반환합니다. 설정(settings) 동기화는 예외로, 링크된 `.claude`를 그대로 따라가며 프로젝트 밖에 쓰기 전에 확인을 요청합니다. 의도적으로 이런 항목을 링크로 연결한 프로젝트는 링크를 일반 디렉터리나 파일로 바꿔야 합니다.
 
 <a id="정규-티어"></a>
 ## 기준본을 보관하는 계층
@@ -155,7 +155,7 @@ mm context sync --all-projects
 mm context status --all-projects
 ```
 
-일시 정지된 프로젝트와 동기화 대상이 아닌 프로젝트는 건너뜁니다. 한 프로젝트에서 실패해도 나머지 프로젝트의 작업은 계속됩니다. 웹 UI에서는 프로젝트를 동기화 대상으로 등록하는 동작이 **Activate**("Project activated for sync")로 표시됩니다.
+일시 정지된 프로젝트와 동기화 대상이 아닌 프로젝트는 건너뜁니다. 한 프로젝트에서 실패해도 나머지 프로젝트의 작업은 계속됩니다. Web UI에서는 프로젝트를 동기화 대상으로 등록하는 동작이 **Activate**("Project activated for sync")로 표시됩니다.
 
 ## MCP 서버 정의
 

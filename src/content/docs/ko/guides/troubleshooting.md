@@ -56,14 +56,14 @@ Minimal은 BM25 키워드 검색만 사용하므로 임베딩 모델을 내려�
 
 ### 설정이나 데이터베이스가 만들어지지 않음
 
-`mm status`에서 표시하는 설정·데이터베이스 경로를 확인합니다. 현재 사용자에게 상위 폴더의 쓰기 권한이 있고 `~/.memtomem/` 소유자가 다른 계정이 아닌지 확인하세요. 첫 복구 단계에서는 폴더나 데이터베이스를 삭제하지 말고 초기화를 다시 실행하세요.
+`mm status`가 표시하는 설정·데이터베이스 경로를 확인합니다. 현재 사용자에게 상위 폴더의 쓰기 권한이 있고 `~/.memtomem/` 소유자가 다른 계정이 아닌지 확인하세요. 첫 복구 단계에서는 폴더나 데이터베이스를 삭제하지 말고 초기화를 다시 실행하세요.
 
 ## 3. LTM 쓰기·검색
 
 <a id="mm-status가-무엇을-보여줘야-하나"></a>
 ### `mm status`에서 확인할 내용
 
-정상 출력에는 저장소·데이터베이스 경로, 임베딩 제공자, 인덱스 수가 표시됩니다. 처음 추가하거나 색인하기 전에는 청크 수가 0이어도 정상입니다.
+정상 출력에는 저장소·데이터베이스 경로, 임베딩 제공자, 인덱스 수가 표시됩니다. 처음 추가하거나 인덱싱하기 전에는 청크 수가 0이어도 정상입니다.
 
 ```bash
 mm status
@@ -81,7 +81,7 @@ mm status --json
 
 ### `mm search` 결과가 비어 있음
 
-- 추가하거나 색인한 뒤 `mm status`에 청크가 하나 이상 있는지 확인합니다.
+- 추가하거나 인덱싱한 뒤 `mm status`에 청크가 하나 이상 있는지 확인합니다.
 - Minimal 프리셋에서는 원본에 실제로 포함된 단어로 검색합니다.
 - 네임스페이스를 사용했다면 같은 네임스페이스를 지정하거나 에이전트 전용 검색 흐름을 사용합니다.
 - 외부 파일은 `mm index` 또는 가져오기를 실행한 뒤 자료 수가 증가했는지 확인합니다.
@@ -90,7 +90,7 @@ mm status --json
 mm search "원본에_실제로_있는_단어"
 ```
 
-출처와 재실행 점검은 [기존 자료 색인·가져오기](/ko/ltm/index-and-import/)를 참고하세요. MCP의 청크 ID 기반 수정·삭제(`mem_edit`, `mem_delete` 또는 `mem_do`의 `edit`·`delete`)나 Web UI 청크 라우트에서 `source_unmanaged`가 반환되면, 해당 청크는 `indexing.memory_dirs`(`MEMTOMEM_INDEXING__MEMORY_DIRS`), 등록된 프로젝트 계층, `~/.memtomem/uploads` 밖에서 경로를 직접 지정해 색인한 외부 파일 소속이므로 원본 파일을 직접 수정·삭제한 뒤 다시 색인하세요.
+출처와 재실행 점검은 [기존 자료 인덱싱·가져오기](/ko/ltm/index-and-import/)를 참고하세요. MCP의 청크 ID 기반 수정·삭제(`mem_edit`, `mem_delete` 또는 `mem_do`의 `edit`·`delete`)나 Web UI 청크 라우트에서 `source_unmanaged`가 반환되면, 해당 청크는 `indexing.memory_dirs`(`MEMTOMEM_INDEXING__MEMORY_DIRS`), 등록된 프로젝트 계층, `~/.memtomem/uploads` 밖에서 경로를 직접 지정해 인덱싱한 외부 파일 소속이므로 원본 파일을 직접 수정·삭제한 뒤 다시 인덱싱하세요.
 
 ## 4. 플러그인·MCP 연결
 
@@ -168,11 +168,11 @@ mms health
 mms doctor
 ```
 
-`mms add` 또는 `mms init`으로 프록시를 활성화하고 upstream을 추가해야 합니다. `mms doctor`는 FAIL이 없으면 종료 코드 0을 반환하며, WARN은 허용됩니다. `memtomem-stm`을 0.7.8 이상으로 업그레이드한 뒤에는 `<python> -m memtomem_stm` 실행 명령에 `-P`가 포함되도록 기존 등록을 갱신하고(`mms register --client json --replace-registration`, `mms register --client claude --replace-registration`, `mms register --client codex --replace-registration`, 별도 설정 경로는 `--config <path>`, 직접 작성한 항목과 `upstream_servers.demo.args`는 `"-m"` 앞에 `"-P"` 추가), 이전 데몬을 중지하세요(macOS·Linux는 `mms daemon stop --all`, Windows는 작업 관리자). 또한 `otlp.endpoint`가 민감 자격증명 패턴과 일치하면 `otlp.enabled=false`여도 시작과 `mms daemon`이 즉시 실패합니다.
+`mms add` 또는 `mms init`으로 프록시를 활성화하고 upstream을 추가해야 합니다. `mms doctor`는 FAIL이 없으면 종료 코드 0을 반환하며, WARN은 허용됩니다. `memtomem-stm`을 0.7.8 이상으로 업그레이드한 뒤에는 `<python> -m memtomem_stm` 실행 명령에 `-P`가 포함되도록 기존 등록을 갱신하고(`mms register --client json --replace-registration`, `mms register --client claude --replace-registration`, `mms register --client codex --replace-registration`, 별도 설정 경로는 `--config <path>`, 직접 작성한 항목과 `upstream_servers.demo.args`는 `"-m"` 앞에 `"-P"` 추가), 이전 데몬을 중지하세요(macOS·Linux는 `mms daemon stop --all`, Windows는 작업 관리자). 또한 `otlp.endpoint`가 민감 자격 증명 패턴과 일치하면 `otlp.enabled=false`여도 시작과 `mms daemon`이 즉시 실패합니다.
 
 ### 프록시 도구가 사라짐(64자 제한)
 
-최종 이름은 `mcp__<server>__<prefix>__<tool>`처럼 구성될 수 있습니다. 64자를 넘으면 도구가 제외될 수 있습니다. STM 서버 이름과 upstream `--prefix`를 줄인 뒤 `mms health --names`를 실행해 해당 최종 이름이 더 이상 보고되지 않는지 확인하세요. 이름이 MCP 도구 이름 문법(`[A-Za-z0-9._-]`, 1~128자)에 맞지 않는 업스트림 도구는 길이와 관계없이 프록시되지 않으며, `mms health`가 그 개수를 보고합니다. 이 경우 업스트림 서버에서 도구 이름을 변경해야 합니다. 또한 `exposure.profile=strict`에서는 메타데이터가 자격증명 패턴(한글·가나·한자·악센트 있는 라틴 문자에 바로 붙은 토큰 포함, 이메일 주소는 제외)과 일치하는 도구도 `sensitive_metadata`로 제외되며 `stm_admin(action="proxy_health")`에서 확인할 수 있습니다.
+최종 이름은 `mcp__<server>__<prefix>__<tool>`처럼 구성될 수 있습니다. 64자를 넘으면 도구가 제외될 수 있습니다. STM 서버 이름과 upstream `--prefix`를 줄인 뒤 `mms health --names`를 실행해 해당 최종 이름이 더 이상 보고되지 않는지 확인하세요. 이름이 MCP 도구 이름 문법(`[A-Za-z0-9._-]`, 1~128자)에 맞지 않는 업스트림 도구는 길이와 관계없이 프록시되지 않으며, `mms health`가 그 개수를 보고합니다. 이 경우 업스트림 서버에서 도구 이름을 변경해야 합니다. 또한 `exposure.profile=strict`에서는 메타데이터가 자격 증명 패턴(한글·가나·한자·악센트 있는 라틴 문자에 바로 붙은 토큰 포함, 이메일 주소는 제외)과 일치하는 도구도 `sensitive_metadata`로 제외되며 `stm_admin(action="proxy_health")`에서 확인할 수 있습니다.
 
 ### `mms stats --source mcp`가 비어 있음
 
@@ -188,8 +188,8 @@ LTM이 연결되어 있는데도 주입되는 기억이 없다면 0.7.7과 0.7.8
 
 - **저장소 범위:** 기본 설정에서 네임스페이스를 고정하지 않은 Claude Code 내장 도구 호출(`mms hook`)은 `cwd`가 속한 저장소의 네임스페이스와 `default`만 검색합니다. 이 범위 제한은 Claude Code에 해당 저장소의 프로젝트 디렉터리가 있을 때만 적용되며, 없으면 전체 네임스페이스를 검색합니다.
 - **제외 네임스페이스:** 기본 설정에서 `claude-plans`와 `codex`의 검색 결과는 훅 호출과 프록시 호출 모두에서 주입하지 않습니다. Pinned Context(고정 컨텍스트)는 제외 대상이 아닙니다.
-- **짧은 검색어:** 내장 도구 호출에서 검색어 토큰 수가 `min_query_tokens` 미만이면(0.7.8 이상의 경로 토큰만으로 구성된 기본 훅 검색어—단독 `Read` 등—는 `max(1, min_query_tokens - 1)` 미만이면) 검색하지 않고 건너뜁니다.
-- **민감 검색어(`sensitive_query`):** 0.7.8 이상에서 검색어(또는 검색어를 만든 원본 인자·템플릿)가 자격증명이나 이메일 패턴과 일치하면 LTM 조회 전에 **서피싱**(관련 기억 자동 제시)을 중단하며, Pinned Context를 포함해 아무것도 전달하지 않습니다.
+- **짧은 검색어:** 내장 도구 호출에서 검색어 토큰 수가 `min_query_tokens` 미만이면(0.7.8 이상에서 단독 `Read`처럼 경로 토큰만으로 구성된 기본 훅 검색어는 `max(1, min_query_tokens - 1)` 미만이면) 검색하지 않고 건너뜁니다.
+- **민감 검색어(`sensitive_query`):** 0.7.8 이상에서 검색어(또는 검색어를 만든 원본 인자·템플릿)가 자격 증명이나 이메일 패턴과 일치하면 LTM 조회 전에 **서피싱**(관련 기억 자동 제시)을 중단하며, Pinned Context를 포함해 아무것도 전달하지 않습니다.
 
 앞의 두 조건을 끄는 방법은 [저장소·네임스페이스별 범위](/ko/stm/surfacing/#저장소네임스페이스별-범위)를 참고하세요.
 

@@ -60,9 +60,9 @@ mm search "legacy callback" --format context
 
 - 새 세션에서 실제 기억 도구를 호출함
 - 그럴듯한 답변뿐 아니라 저장한 이유와 출처를 찾음
-- 명시적으로 색인한 ADR을 다시 찾음
+- 명시적으로 인덱싱한 ADR을 다시 찾음
 - 두 클라이언트를 비교한다면 같은 저장소와 호환되는 프로젝트 문맥을 확인함
 
 이 데모는 자동 대화 수집·다른 컴퓨터와의 동기화·코딩 오류 감소율을 입증하지 않습니다. 코딩 에이전트 자체의 구독·인증은 API 키 없이 동작하는 CLI 샘플과 별개입니다. 진행이 막힌 단계는 [문제 해결](/ko/guides/troubleshooting/)에서 확인하세요.
 
-**다음:** [기존 자료 색인](/ko/ltm/index-and-import/), [LangGraph 활용](/ko/use-cases/langgraph/) 또는 [Hermes Agent 기억 자동 불러오기](/ko/use-cases/hermes-agent/).
+**다음:** [기존 자료 인덱싱](/ko/ltm/index-and-import/), [LangGraph 활용](/ko/use-cases/langgraph/) 또는 [Hermes Agent 기억 자동 불러오기](/ko/use-cases/hermes-agent/).

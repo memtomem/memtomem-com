@@ -65,13 +65,13 @@ mem_do(action="version")
 
 설치된 버전에서 사용할 수 있는 액션은 MCP 클라이언트에서 `mem_do(action="help")`를 호출해 확인하세요. 도움말은 `category`(범주 전체와 사용 안내) 또는 `action`(액션 하나의 파라미터) 중 하나를 받으며, 다른 키는 거부합니다.
 
-v0.7.17은 현재 도구 95개와 `mem_do` 액션 92개를 제공합니다. 0.7.16에서 `collection_list`·`collection_search` 액션, 0.7.15에서 `mem_decision_record`, 0.7.11에서 `mem_dedup_remove`가 추가되었고, 0.7.9에서 Context Gateway 쓰기 도구 9개가 MCP에서 제거되어 쓰기 작업은 `mm context` CLI로 실행하며, MCP에는 읽기 전용 `context_detect`, `context_diff`, `context_compose`만 유지됩니다. 0.7.8에서 `hermes_mirror_apply` 액션이 추가되었고, 0.7.2에서 `mem_update_coverage`가 추가되었으며([업데이트 커버리지](#update-coverage)), 0.7.1에서 `mem_project_bind`가 추가되었습니다([프로젝트 바인딩](#project-binding)). Pinned Context(고정 컨텍스트)는 `mem_pinned_list/get/set/delete`와 `mem_context_compose`를 제공합니다. 검토 우선 흐름에는 `mem_formation_scan`과 `mem_candidate_propose/list/review/recover/evidence`가 있습니다. `full` 모드에는 Quality Lab에서 결정론적 재실행에 사용하는 `mem_quality_replay`도 포함됩니다. ID 기반 `edit`와 `delete`는 관리 디렉터리, 등록된 프로젝트 계층, `~/.memtomem/uploads` 밖에서 경로를 직접 지정해 색인한 청크를 `source_unmanaged`로 거부합니다(0.7.9).
+v0.7.17은 현재 도구 95개와 `mem_do` 액션 92개를 제공합니다. 0.7.16에서 `collection_list`·`collection_search` 액션, 0.7.15에서 `mem_decision_record`, 0.7.11에서 `mem_dedup_remove`가 추가되었고, 0.7.9에서 Context Gateway 쓰기 도구 9개가 MCP에서 제거되어 쓰기 작업은 `mm context` CLI로 실행하며, MCP에는 읽기 전용 `context_detect`, `context_diff`, `context_compose`만 유지됩니다. 0.7.8에서 `hermes_mirror_apply` 액션이 추가되었고, 0.7.2에서 `mem_update_coverage`가 추가되었으며([업데이트 커버리지](#update-coverage)), 0.7.1에서 `mem_project_bind`가 추가되었습니다([프로젝트 바인딩](#project-binding)). Pinned Context(고정 컨텍스트)는 `mem_pinned_list/get/set/delete`와 `mem_context_compose`를 제공합니다. 검토 우선 흐름에는 `mem_formation_scan`과 `mem_candidate_propose/list/review/recover/evidence`가 있습니다. `full` 모드에는 Quality Lab에서 결정론적 재실행에 사용하는 `mem_quality_replay`도 포함됩니다. ID 기반 `edit`와 `delete`는 관리 디렉터리, 등록된 프로젝트 계층, `~/.memtomem/uploads` 밖에서 경로를 직접 지정해 인덱싱한 청크를 `source_unmanaged`로 거부합니다(0.7.9).
 
 `mem_do(action="version")`은 서버 버전, 기능 목록, 실제 임베딩·리랭커 실행 환경을 반환합니다. `runtime_profile`에는 빠진 선택 의존성이 표시되며 비밀값은 포함하지 않습니다.
 
 `mem_candidate_propose(content, source, source_ref, idempotency_key)`는 민감 정보를 검사한 뒤 검토 대기 후보를 만듭니다. 장기 기억에는 바로 저장하지 않으며 승인된 후보만 일반 쓰기 단계로 넘어갑니다. 같은 `idempotency_key`로 동일한 내용을 다시 보내면 기존 대기 후보를 반환하고, 다른 내용을 보내면 거부합니다.
 
-`mem_candidate_evidence`는 호출자의 범위 안에 색인된 기억과 후보를 비교합니다. 다른 대기 후보나 Pinned Context와 비교하지 않으며, 충돌 가능성 표시는 사실 판정이나 자동 승인·거부가 아닙니다.
+`mem_candidate_evidence`는 호출자의 범위 안에 인덱싱된 기억과 후보를 비교합니다. 다른 대기 후보나 Pinned Context와 비교하지 않으며, 충돌 가능성 표시는 사실 판정이나 자동 승인·거부가 아닙니다.
 
 ## OpenCode
 
@@ -123,7 +123,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 `mem_add`는 기억을 저장한 뒤, 새로 생성된 청크의 저장 벡터를 기본 검색 대상 네임스페이스의 기존 청크와 비교합니다. `archive:*` 같은 시스템 네임스페이스는 제외하며, 활성 세션의 네임스페이스로 범위를 좁히지 않습니다. 충분히 가까운 기존 청크가 있으면 결과 끝에 `⚠ Similar memories found:`와 함께 최대 세 개를 표시하고, 각 항목의 저장소 유사도를 백분율이 아닌 `(dense 0.97)` 형식으로 보여 줍니다. 경고와 관계없이 기억은 저장됩니다. 0.7.2부터는 별도 검색 대신 이 저장된 벡터를 직접 비교하므로, 방금 추가한 기억 자신을 중복으로 보고하지 않으며 리랭커 모델 사용 여부와 관계없이 같은 방식으로 동작합니다.
 
 - 복사했거나 표현만 바꾼 내용이라도 저장된 벡터 유사도가 기준값 이상이면 경고가 표시될 수 있습니다. 점수는 제목을 포함한 항목 전체와 임베딩 모델에 따라 달라지며, 기준값은 여러 모델로 보정할 때까지 잠정값입니다. 경고가 없다고 해서 중복이 없다는 뜻은 아닙니다.
-- 이번 쓰기로 만든 청크는 비교에서 제외합니다. 같은 파일의 이전 항목이 새 기억과 하나의 청크로 합쳐진 경우도 포함됩니다.
+- 이번 쓰기로 만든 청크는 비교에서 제외합니다. 같은 파일의 이전 항목이 새 기억과 한 청크로 합쳐진 경우도 포함됩니다.
 - 템플릿을 적용한 뒤의 내용이 20자 이하이거나, 벡터가 없는 저장소(키워드 전용)이면 검사하지 않습니다.
 
 중복을 정리하려면 `mem_do(action="dedup_scan")`으로 후보 쌍을 확인합니다. 한 번의 호출은 청크 ID 순서로 최대 `max_scan`개(기본값 500)의 청크를 검사합니다. 검사하지 않은 청크가 남아 있으면 출력의 마지막 줄 끝에 `continue with after="<chunk-id>"`처럼 이어서 검사할 값이 표시됩니다. 마지막 줄에 `reached the end of the store`가 표시될 때까지 이 값을 다시 전달합니다.
@@ -139,8 +139,8 @@ mem_do(action="dedup_merge", params={"keep_id": "<chunk-id>", "delete_ids": ["<c
 mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<chunk-id>"})
 ```
 
-- `dedup_merge`는 색인 행만 삭제합니다. 파일에는 내용이 그대로 남아 있으므로 다음 색인 때 다시 나타납니다. `"dry_run": false`를 지정하지 않으면 병합을 미리보기만 합니다.
-- `dedup_remove`(0.7.11)는 `remove_id`에 해당하는 줄을 파일에서 삭제한 뒤, 파일이 있는 청크에 `mem_delete`를 실행할 때와 같은 방식으로 파일을 다시 색인합니다. 두 멤버의 파일이 모두 있어야 합니다. 원본 파일이 사라진 청크를 지우려면 `mem_delete(chunk_id=...)`를 사용합니다. 0.7.14부터 이 호출은 해당 색인 행만 제거하고 같은 파일의 다른 청크는 그대로 두며, 그 밖의 거부 조건(`project_shared` 확인, memtomem이 관리하지 않거나 읽기 전용으로 설정된 소스)도 그대로 적용합니다. `dedup_remove`는 쓰기 전에 두 청크를 모두 확인합니다. 각 청크의 파일과 저장된 행이 그 파일의 마지막 색인 기록(index receipt)과 일치해야 하고, 두 청크가 서로 다른 파일에 있어야 하며, 어느 파일도 다른 하드 링크 이름을 가지고 있지 않아야 합니다. 조건을 충족하지 않으면 해당 청크와 이유를 표시하고 아무것도 삭제하지 않습니다. 확인에 필요한 색인 기록은 일반 `mm index <file>`이 작성합니다. `mm index --force`, 메모리 쓰기가 실행하는 재색인, `indexing.enrich_chunk_context`나 `indexing.auto_summarize`를 켠 색인은 이 기록을 작성하지 않습니다. 두 청크의 내용이 같은지는 판단하지 않으므로 삭제하기 전에 두 청크를 모두 읽어 봅니다. `remove_id`가 `project_shared` 청크이면 `"confirm_project_shared": true`도 지정해야 합니다.
+- `dedup_merge`는 인덱스 행만 삭제합니다. 파일에는 내용이 그대로 남아 있으므로 다음 인덱싱 때 다시 나타납니다. `"dry_run": false`를 지정하지 않으면 병합을 미리보기만 합니다.
+- `dedup_remove`(0.7.11)는 `remove_id`에 해당하는 줄을 파일에서 삭제한 뒤, 파일이 있는 청크에 `mem_delete`를 실행할 때와 같은 방식으로 파일을 다시 인덱싱합니다. 두 멤버의 파일이 모두 있어야 합니다. 원본 파일이 사라진 청크를 지우려면 `mem_delete(chunk_id=...)`를 사용합니다. 0.7.14부터 이 호출은 해당 인덱스 행만 제거하고 같은 파일의 다른 청크는 그대로 두며, 그 밖의 거부 조건(`project_shared` 확인, memtomem이 관리하지 않거나 읽기 전용으로 설정된 소스)도 그대로 적용합니다. `dedup_remove`는 쓰기 전에 두 청크를 모두 확인합니다. 각 청크의 파일과 저장된 행이 그 파일의 마지막 인덱스 기록(index receipt)과 일치해야 하고, 두 청크가 서로 다른 파일에 있어야 하며, 어느 파일에도 다른 하드 링크 이름이 없어야 합니다. 조건을 충족하지 않으면 해당 청크와 이유를 표시하고 아무것도 삭제하지 않습니다. 확인에 필요한 인덱스 기록은 일반 `mm index <file>`이 작성합니다. `mm index --force`, 메모리 쓰기가 실행하는 재인덱싱, `indexing.enrich_chunk_context`나 `indexing.auto_summarize`를 켠 인덱싱은 이 기록을 작성하지 않습니다. 두 청크의 내용이 같은지는 판단하지 않으므로 삭제하기 전에 두 청크를 모두 읽어 봅니다. `remove_id`가 `project_shared` 청크이면 `"confirm_project_shared": true`도 지정해야 합니다.
 
 <a id="project-binding"></a>
 
@@ -154,9 +154,9 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 
 바인딩한 뒤에는 프로젝트 컨텍스트를 사용하는 기억 도구가 해당 프로젝트를 기준으로 동작합니다. 검색, 회상, 추가, ID 기반 읽기·편집, Pinned Context가 여기에 해당합니다. `mem_list`는 계속 저장소 전체를 대상으로 하며, Context Gateway의 `context_*` 액션과 상태 점검(health watchdog)은 계속 작업 디렉터리를 사용합니다.
 
-- stdio 서버에서만 동작합니다. streamable HTTP는 여러 클라이언트가 하나의 컨텍스트를 공유하기 때문입니다.
+- stdio 서버에서만 동작합니다. streamable HTTP에서는 여러 클라이언트가 컨텍스트 하나를 공유하기 때문입니다.
 - `project_root`는 계층이 등록된 프로젝트(`mm mem init --scope project_local`) 안의 절대 경로여야 하며, 그렇지 않으면 호출이 거부됩니다.
-- 바인딩은 MCP 세션마다 한 번만 설정되며 변경할 수 없습니다. 독립 실행되는 stdio 서버는 세션 하나만 처리하므로, 다른 프로젝트에 바인딩하려면 서버를 다시 시작해야 합니다. [공유 데몬](/ko/ltm/cli/#shared-daemon)에서는 클라이언트 연결마다 별도의 세션과 바인딩을 가지므로, 데몬을 중지하지 않고 새 연결에서 다른 프로젝트에 바인딩할 수 있습니다. 서버의 작업 디렉터리가 이미 다른 등록된 프로젝트 안에 있으면 거부됩니다.
+- 바인딩은 MCP 세션마다 한 번만 설정되며 변경할 수 없습니다. 독립 실행되는 stdio 서버는 세션 하나만 처리하므로, 다른 프로젝트에 바인딩하려면 서버를 다시 시작해야 합니다. [공유 데몬](/ko/ltm/cli/#shared-daemon)에서는 클라이언트 연결마다 세션과 바인딩이 따로 있으므로, 데몬을 중지하지 않고 새 연결에서 다른 프로젝트에 바인딩할 수 있습니다. 서버의 작업 디렉터리가 이미 다른 등록된 프로젝트 안에 있으면 거부됩니다.
 - 나중에 계층 등록을 해제하면 읽기는 바인딩된 프로젝트에 그대로 남고, 해당 계층에 대한 추가는 거부되며, Pinned Context는 서버를 다시 시작할 때까지 다시 확인하지 않습니다. 그동안 `mem_status`가 `bound_project_unregistered` 경고를 표시하므로 서버를 다시 시작하거나 `mm mem init`으로 계층을 다시 등록합니다.
 
 0.7.2부터 Antigravity CLI 플러그인의 프로젝트 워크플로(`handoff`, `brief`, `harvest`)는 실행 중인 저장소에 서버를 바인딩합니다. 자세한 내용은 [프로젝트 워크플로](/ko/ltm/project-workflows/#antigravity-cli)를 참고하세요. 바인딩된 뒤 Antigravity의 `remember` 워크플로는 프로젝트 사실을 저장소의 `project_local` 계층에 저장하며, 등록된 계층이 없으면 거부합니다. Hermes Agent 플러그인의 워크플로는 프로젝트를 바인딩하지 않으며, `remember` 워크플로는 항상 사용자 범위에 저장합니다.
@@ -226,7 +226,7 @@ AI 도구가 적절한 도구를 고르지 못하면 CLI에서 한 번 직접 �
 
 ## 전체 모드 도구 이름
 
-full 모드에서 제공하는 현재 도구 95개의 이름이며, 기본 core 모드에서 노출되는 도구 9개와는 구분됩니다.
+`full` 모드에서 제공하는 현재 도구 95개의 이름이며, 기본 `core` 모드에서 노출되는 도구 9개와는 구분됩니다.
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`

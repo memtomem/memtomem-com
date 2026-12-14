@@ -28,7 +28,7 @@ shared                       # 에이전트 간 공유 범위
 mem_do(action="help", params={"category": "multi_agent"})
 ```
 
-상태를 바꾸기 전에 현재 릴리스가 지원하는 작업 이름과 매개변수를 확인합니다.
+상태를 바꾸기 전에 현재 릴리스가 지원하는 작업 이름과 파라미터를 확인합니다.
 
 ### 2단계: 에이전트 세션 시작
 
@@ -128,7 +128,7 @@ mm agent share CHUNK_ID --target shared
 <a id="내장-기억-가져오기와-차이"></a>
 ## 내장 기억 가져오기와의 차이
 
-`mm ingest claude-memory`, `mm ingest codex-memory`, `mm ingest gemini-memory`는 외부 파일을 자료별 고정 네임스페이스에 저장합니다. `agent_id`를 지정하거나 세션을 시작하지 않습니다. 자세한 절차는 [기존 자료 색인·가져오기](/ko/ltm/index-and-import/)를 참고하세요.
+`mm ingest claude-memory`, `mm ingest codex-memory`, `mm ingest gemini-memory`는 외부 파일을 자료별 고정 네임스페이스에 저장합니다. `agent_id`를 지정하거나 세션을 시작하지 않습니다. 자세한 절차는 [기존 자료 인덱싱·가져오기](/ko/ltm/index-and-import/)를 참고하세요.
 
 ## 상호작용 패턴
 
@@ -150,6 +150,6 @@ Web UI나 CLI 검색에서 공유한 결정, 출처, 네임스페이스를 확�
 ## 다음 단계
 
 - [세션을 넘나드는 기억](/ko/ltm/memory-persistence/)
-- [기존 자료 색인·가져오기](/ko/ltm/index-and-import/)
+- [기존 자료 인덱싱·가져오기](/ko/ltm/index-and-import/)
 - [Context Gateway](/ko/ltm/context-gateway/)
 - [LTM MCP 도구](/ko/ltm/mcp-tools/)

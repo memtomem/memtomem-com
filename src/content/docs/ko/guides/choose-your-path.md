@@ -14,7 +14,7 @@ description: 첫 기억 저장부터 기존 자료 가져오기, STM 프록시, 
 | 기억 저장과 검색이 되는지 확인 | [빠른 시작](/ko/guides/quickstart/) | 방금 추가한 기억이 `mm search` 결과에 표시됨 |
 | 새 AI 세션에서 이전 결정을 다시 찾기 | [세션을 넘나드는 기억](/ko/ltm/memory-persistence/) | 새 세션에서 저장한 이유와 출처까지 확인 |
 | Claude Code·Codex·다른 MCP 클라이언트 연결 | [AI 클라이언트 연결](/ko/guides/connect-ai-client/) | 클라이언트에서 `mem_status` 호출 성공 |
-| 기존 노트·문서·코드·AI 도구 기억 검색 | [기존 자료 색인·가져오기](/ko/ltm/index-and-import/) | 알고 있는 문구가 출처 경로와 함께 검색됨 |
+| 기존 노트·문서·코드·AI 도구 기억 검색 | [기존 자료 인덱싱·가져오기](/ko/ltm/index-and-import/) | 알고 있는 문구가 출처 경로와 함께 검색됨 |
 | 응답 압축이나 관련 기억 자동 제시 추가 | [MCP 서버에 STM 추가](/ko/stm/first-proxy/) | 프록시 호출이 `mms stats --source mcp`에 기록됨 |
 | 개인·에이전트·공유 기억 분리 | [멀티 에이전트 협업](/ko/ltm/multi-agent/) | 한 에이전트가 검토한 기억을 공유하고 다른 에이전트가 검색 |
 | 여러 실행 환경의 스킬·명령 관리 | [Context Gateway](/ko/ltm/context-gateway/) | Store 기준본을 미리 확인하고 선택한 실행 환경에 Push |
@@ -42,12 +42,12 @@ STM은 LTM을 대체하지 않으며, 기본 제공 STM 서버는 프록시를 �
 
 플러그인을 설치하거나 MCP 서버를 등록해도 다음 작업은 자동으로 실행되지 않습니다.
 
-- 프로젝트 전체 색인
+- 프로젝트 전체 인덱싱
 - 모든 파일의 백그라운드 감시
 - Claude Code·Codex·Gemini/Antigravity 기억 전체 가져오기
 - 대화 전체나 모든 도구 응답 저장
 - 서로 다른 컴퓨터의 데이터베이스 동기화
 
-이러한 작업이 필요하면 색인, 가져오기, 저장, 동기화를 명시적으로 실행하세요.
+이러한 작업이 필요하면 인덱싱, 가져오기, 저장, 동기화를 명시적으로 실행하세요.
 
 항상 적용해야 하는 프로젝트 규칙은 `CLAUDE.md`, `AGENTS.md` 같은 실행 환경 지침 파일에 둡니다. 나중에 다시 찾을 결정, 조사 결과, 반복 절차는 memtomem에 저장하세요.
