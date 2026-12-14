@@ -6,6 +6,19 @@ type HeadEntry = { tag: 'title' | 'meta' | 'link' | 'script'; attrs?: Record<str
 
 const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR' };
 
+/**
+ * Opens the Korean landing for a first visit to / from a browser whose first
+ * language is Korean. Runs before paint, landing pages only (crawlers and the
+ * English canonical are unaffected). A choice made on the site sticks: arriving
+ * at either landing from another page of the site (the language picker, the
+ * logo) records that locale, and a recorded locale wins over the browser's.
+ */
+function localeRedirect(locale: Locale): string {
+	const here = JSON.stringify(locale);
+	const ko = JSON.stringify(route('ko', '/'));
+	return `;(function(){try{var k='mm-locale',r=document.referrer,s=r&&new URL(r).origin===location.origin;if(s){localStorage.setItem(k,${here});return}if(${here}!=='en')return;var v=localStorage.getItem(k);if(v===null){var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';v=/^ko\\b/i.test(l)?'ko':null}if(v==='ko'){localStorage.setItem(k,'ko');location.replace(${ko}+location.search+location.hash)}}catch(e){}})()`;
+}
+
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
@@ -46,6 +59,7 @@ export function landingHead(locale: Locale, copy: LandingCopy): HeadEntry[] {
 		{ tag: 'meta', attrs: { property: 'og:locale:alternate', content: ogLocale[other] } },
 		{ tag: 'meta', attrs: { name: 'twitter:title', content: copy.head.title } },
 		{ tag: 'meta', attrs: { name: 'twitter:description', content: copy.head.description } },
+		{ tag: 'script', content: localeRedirect(locale) },
 		{ tag: 'script', attrs: { type: 'application/ld+json' }, content: JSON.stringify(jsonLd).replace(/</g, '\\u003c') },
 	];
 }

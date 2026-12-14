@@ -7,7 +7,11 @@
 	"hero": {
 		"badge": "Memory infrastructure for AI agents · Apache 2.0",
 		"titleHtml": "Yesterday's work in <span class=\"nowrap\">Claude Code</span>,<br><em>picked up in Codex today</em>",
-		"sub": "Whether you return to the same tool or switch to another, your project's memory stays in Markdown files you own. Each step below runs only when you invoke it."
+		"sub": "Whether you return to the same tool or switch to another, your project's memory stays in Markdown files you own. Each step below runs only when you invoke it.",
+		"cta": {
+			"quickStart": "Quick Start",
+			"github": "GitHub"
+		}
 	},
 	"loop": {
 		"save": {
@@ -71,7 +75,13 @@
 		"text": "Read one bundled tool response directly and through STM, then compare how much reaches the agent.",
 		"requires": "Needs the STM package:",
 		"note": "Sample output from a bundled synthetic issue thread. The comparison runs locally, needs no network, LTM or client registration, and changes no configuration.",
-		"guideLink": "Connect your own MCP server →"
+		"guideLink": "Connect your own MCP server →",
+		"compare": {
+			"label": "Characters that reached the agent",
+			"direct": "Direct MCP",
+			"stm": "Through STM",
+			"fewer": "{percent}% fewer on this sample"
+		}
 	},
 	"architecture": {
 		"lead": "Two layers.",

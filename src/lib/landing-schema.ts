@@ -12,7 +12,12 @@ const step = z.strictObject({ when: text, bodyHtml: text });
 
 export const landingSchema = z.strictObject({
 	head: z.strictObject({ title: text, description: text, structuredDescription: text }),
-	hero: z.strictObject({ badge: text, titleHtml: text, sub: text }),
+	hero: z.strictObject({
+		badge: text,
+		titleHtml: text,
+		sub: text,
+		cta: z.strictObject({ quickStart: text, github: text }),
+	}),
 	loop: z.strictObject({ save: step, resume: step, harvest: step }),
 	install: z.strictObject({
 		tablistLabel: text,
@@ -35,7 +40,15 @@ export const landingSchema = z.strictObject({
 			privacy: card,
 		}),
 	}),
-	stmTrial: z.strictObject({ lead: text, text, requires: text, note: text, guideLink: text }),
+	stmTrial: z.strictObject({
+		lead: text,
+		text,
+		requires: text,
+		note: text,
+		guideLink: text,
+		// {percent} is filled in from the contract's sample output.
+		compare: z.strictObject({ label: text, direct: text, stm: text, fewer: text }),
+	}),
 	architecture: z.strictObject({
 		lead: text,
 		text,

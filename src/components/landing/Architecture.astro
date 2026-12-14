@@ -17,7 +17,7 @@ const { architecture: a } = await landingCopy(locale);
 		</div>
 		<div class="arch-diagram">
 			<div class="arch-tier-label">{a.clientsLabel}</div>
-			<div class="arch-row">
+			<div class="arch-row arch-row-clients">
 				<div class="arch-node">Claude Code</div>
 				<div class="arch-node">Codex CLI</div>
 				<div class="arch-node">Antigravity CLI</div>
@@ -35,7 +35,7 @@ const { architecture: a } = await landingCopy(locale);
 				<div class="arch-connector"><span>{a.surfacing}</span></div>
 				<div class="arch-connector"><span>MCP</span></div>
 			</div>
-			<div class="arch-row">
+			<div class="arch-row arch-row-pair">
 				<div class="arch-node accent arch-node-half">
 					<div class="arch-node-title">memtomem</div>
 					<div class="arch-node-sub">{a.ltmRole}</div>
