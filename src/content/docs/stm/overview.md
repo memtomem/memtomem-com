@@ -115,3 +115,4 @@ A timed-out or disconnected call can have executed upstream. Retrying an ambiguo
 - [Compression Strategies](/stm/compression/) — 10 strategies and auto-selection logic
 - [MCP Tools](/stm/mcp-tools/) — STM management and observability tools
 - [CLI Reference](/stm/cli/) — `mms` command reference
+- [Use case · Read just the section you need from a long tool response](/use-cases/large-tool-output/)

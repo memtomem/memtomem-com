@@ -64,3 +64,4 @@ The default setup is LTM alone. If you want token-optimized responses with proac
 - [Context Gateway](/ltm/context-gateway/) — Define agents / skills / commands once, then sync, move, or copy them across projects and runtimes
 - [MCP Tools](/ltm/mcp-tools/) — Full tool reference
 - [CLI Reference](/ltm/cli/) — `mm` command reference
+- [Use case · Recall a past decision with a coding agent](/use-cases/vibe-coding/)

@@ -9,6 +9,7 @@ description: 첫 기억 저장부터 기존 자료 가져오기, STM 프록시, 
 
 | 하고 싶은 일 | 시작 문서 | 완료 기준 |
 |---|---|---|
+| System 1 자동 분류 기준 선택 | [s1ops 정책 비교](/ko/use-cases/s1ops/) | 자동 분류 오류와 검토량을 함께 비교 |
 | 코딩 에이전트 예제 실행 | [코딩 결정과 근거 문서 검색](/ko/use-cases/vibe-coding/) | 저장한 이유와 ADR 출처를 다시 찾음 |
 | LangGraph에 기억 추가 | [모델 없는 입문 노트북](/ko/use-cases/langgraph/) | 한국어 노트북 두 개에서 API 키 없이 각각 PASS 6개 확인 |
 | 기억 저장과 검색이 되는지 확인 | [빠른 시작](/ko/guides/quickstart/) | 방금 추가한 기억이 `mm search` 결과에 표시됨 |

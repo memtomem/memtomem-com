@@ -42,6 +42,11 @@
 	align-items: center;
 }
 
+.product-switch--header .guides {
+	border-inline-start: 1px solid var(--sl-color-gray-5);
+	padding-inline-start: 1.25rem;
+}
+
 .product-switch--header a {
 	padding: 0.25rem 0;
 	border-bottom: 2px solid transparent;
@@ -80,6 +85,18 @@
 @media (50rem <= width < 72rem) {
 	.product-switch--landing {
 		display: flex;
+	}
+}
+
+@media (width < 25rem) {
+	.product-switch--sidebar ul {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		text-align: center;
+	}
+
+	.product-switch--sidebar a {
+		padding-block: 0.625rem;
 	}
 }
 

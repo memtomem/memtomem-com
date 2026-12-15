@@ -31,6 +31,15 @@ test('no document is listed twice', () => {
 });
 
 for (const locale of Object.keys(locales)) {
+  const order = ['ltm/overview', 'stm/overview', 's1ops', 'guides/quickstart'].map(slug => route(locale, slug));
+  test(`${locale}: use cases stay under Guides`, async () => {
+    const tree = await page(locale, 'guides/quickstart');
+    const group = selectAll('#starlight__sidebar details', tree).find(el =>
+      selectAll('summary span', el).some(span => span.children[0]?.value === (locale === 'ko' ? '활용 사례' : 'Use Cases')));
+    assert.ok(group);
+    assert.deepEqual(hrefs(selectAll('a[href]', group)), ['vibe-coding', 'langgraph', 'hermes-agent', 'large-tool-output', 'shared-memory', 's1ops'].map(slug => route(locale, 'use-cases/' + slug)));
+  });
+
   test(`${locale}: each tab's sidebar lists exactly that tab's documents, and the tabs cover all of them`, async () => {
     const union = new Set();
     for (const topic of topics) {
@@ -48,7 +57,7 @@ for (const locale of Object.keys(locales)) {
       const tree = await page(locale, slug);
       const tabLink = route(locale, topics.find((t) => t.id === topic).link.slice(1, -1));
       for (const placement of ['header', 'sidebar']) {
-        assert.deepEqual(tabLinks(tree, placement), [...topics.map((t) => route(locale, t.link.slice(1, -1))), route(locale, 's1ops')], `${locale} ${slug} ${placement} tabs`);
+        assert.deepEqual(tabLinks(tree, placement), order, `${locale} ${slug} ${placement} tabs`);
         assert.deepEqual(currentTabs(tree, placement), [tabLink], `${locale} ${slug} ${placement} current tab`);
       }
     }
@@ -60,7 +69,8 @@ for (const locale of Object.keys(locales)) {
     const other = route(locale === 'ko' ? 'en' : 'ko', 's1ops');
     for (const placement of ['header', 'sidebar', 'landing']) {
       assert.deepEqual(currentTabs(tree, placement), [product]);
-      assert.ok(tabLinks(await page(locale, ''), placement).includes(product));
+      assert.deepEqual(tabLinks(await page(locale, ''), placement), order);
+      assert.deepEqual(tabLinks(tree, placement), order);
     }
     assert.deepEqual(hrefs(selectAll('a.footer-lang', tree)), [other]);
     const titles = selectAll('h1#_top', tree);

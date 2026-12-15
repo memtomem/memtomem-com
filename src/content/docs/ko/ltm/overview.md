@@ -67,3 +67,4 @@ SQLite 저장과 ONNX 임베딩은 로컬에서 처리하므로 별도의 GPU나
 - [Context Gateway](/ko/ltm/context-gateway/) — 에이전트·스킬·명령의 기준본을 프로젝트와 실행 환경 사이에서 관리
 - [MCP 도구](/ko/ltm/mcp-tools/) — 전체 도구 레퍼런스
 - [CLI 레퍼런스](/ko/ltm/cli/) — `mm` 명령 전체 목록
+- [활용 사례 · 코딩 에이전트로 이전 결정 찾기](/ko/use-cases/vibe-coding/)
