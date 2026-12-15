@@ -2,7 +2,7 @@
 // Landing footer, rendered in Starlight's footer slot (components/starlight/Footer.astro).
 import docsContract from '../../data/docs-contract.json';
 import { navLabel } from '../../data/site-nav.mjs';
-import { isS1ops, landingCopy, route, type Locale } from '../../lib/landing';
+import { landingPage, landingCopy, route, type Locale } from '../../lib/landing';
 
 interface Props {
 	locale: Locale;
@@ -12,7 +12,7 @@ const { locale } = Astro.props;
 const { footer } = await landingCopy(locale);
 // A plain link to the other locale: the header's language select needs JavaScript.
 const other: Locale = locale === 'en' ? 'ko' : 'en';
-const alternate = isS1ops(Astro.url.pathname) ? '/s1ops/' : '/';
+const alternate = landingPage(Astro.url.pathname)?.slug ?? '/';
 const otherName = { en: 'English', ko: '한국어' }[other];
 const column = (slugs: string[]) => slugs.map((slug) => ({ href: route(locale, `/${slug}/`), label: navLabel(slug, locale) }));
 const start = column(['guides/quickstart', 'guides/connect-ai-client', 'guides/installation', 'guides/choose-your-path']);

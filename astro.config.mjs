@@ -75,7 +75,7 @@ export default defineConfig({
 			},
 			plugins: [
 				// The landing pages render in the Starlight frame without a topic.
-				starlightSidebarTopics(topics, { exclude: ['/', '/ko', '/s1ops', '/ko/s1ops'] }),
+				starlightSidebarTopics(topics, { exclude: ['/', '/ko', '/s1ops', '/ko/s1ops', '/ltm', '/ko/ltm', '/stm', '/ko/stm'] }),
 				starlightLlmsTxt({
 					projectName: 'memtomem',
 					description: 'MCP-native long and short-term memory infrastructure for AI agents. LTM (memtomem) provides persistent storage and hybrid search; STM (memtomem-stm) adds proxy-time compression and proactive memory surfacing.',

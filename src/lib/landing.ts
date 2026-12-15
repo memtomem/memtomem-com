@@ -21,15 +21,17 @@ export async function landingCopy(locale: Locale): Promise<LandingCopy> {
 	return entry.data;
 }
 
-/** Match the product landing with and without the trailing slash. */
-export function isS1ops(pathname: string): boolean {
+/** Exact matches keep nested documentation on its own sidebar. */
+export function landingPage(pathname: string) {
 	const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
-	return path === route('en', '/s1ops/') || path === route('ko', '/s1ops/');
+	for (const locale of ['en', 'ko'] as const) {
+		for (const slug of ['/', '/ltm/', '/stm/', '/s1ops/'] as const) {
+			if (path === route(locale, slug)) return { locale, slug };
+		}
+	}
+	return undefined;
 }
 
-/** The landing page's locale if `pathname` is a landing page, else undefined. */
 export function landingLocale(pathname: string): Locale | undefined {
-	const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
-	const slug = isS1ops(path) ? '/s1ops/' : '/';
-	return (['en', 'ko'] as const).find((locale) => route(locale, slug) === path);
+	return landingPage(pathname)?.locale;
 }

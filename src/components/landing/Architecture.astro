@@ -12,8 +12,8 @@ const { architecture: a } = await landingCopy(locale);
 	<div class="section-inner">
 		<h2 class="section-head"><span class="lead">{a.lead}</span> {a.text}</h2>
 		<div class="section-actions">
-			<a class="btn-small" href={route(locale, '/ltm/overview/')}>{a.ltmOverview}</a>
-			<a class="btn-small ghost" href={route(locale, '/stm/overview/')}>{a.stmOverview}</a>
+			<a class="btn-small" href={route(locale, '/ltm/')}>{a.ltmOverview}</a>
+			<a class="btn-small ghost" href={route(locale, '/stm/')}>{a.stmOverview}</a>
 		</div>
 		<div class="arch-diagram">
 			<div class="arch-tier-label">{a.clientsLabel}</div>

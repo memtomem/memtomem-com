@@ -31,7 +31,7 @@ test('no document is listed twice', () => {
 });
 
 for (const locale of Object.keys(locales)) {
-  const order = ['ltm/overview', 'stm/overview', 's1ops', 'guides/quickstart'].map(slug => route(locale, slug));
+  const order = ['ltm', 'stm', 's1ops', 'guides/quickstart'].map(slug => route(locale, slug));
   test(`${locale}: use cases stay under Guides`, async () => {
     const tree = await page(locale, 'guides/quickstart');
     const group = selectAll('#starlight__sidebar details', tree).find(el =>
@@ -55,13 +55,38 @@ for (const locale of Object.keys(locales)) {
   test(`${locale}: every document marks exactly its own tab, in the header and in the mobile menu`, async () => {
     for (const { slug, topic } of entries) {
       const tree = await page(locale, slug);
-      const tabLink = route(locale, topics.find((t) => t.id === topic).link.slice(1, -1));
+      const tabLink = route(locale, topic === 'guides' ? 'guides/quickstart' : topic);
       for (const placement of ['header', 'sidebar']) {
         assert.deepEqual(tabLinks(tree, placement), order, `${locale} ${slug} ${placement} tabs`);
         assert.deepEqual(currentTabs(tree, placement), [tabLink], `${locale} ${slug} ${placement} current tab`);
       }
     }
   });
+
+  for (const id of ['ltm', 'stm']) {
+    test(`${locale}: ${id} preview, navigation and guides`, async () => {
+      const tree = await page(locale, id);
+      const here = route(locale, id);
+      const other = route(locale === 'ko' ? 'en' : 'ko', id);
+      for (const place of ['header', 'sidebar', 'landing']) {
+        assert.deepEqual(tabLinks(tree, place), order);
+        assert.deepEqual(currentTabs(tree, place), [here]);
+      }
+      assert.deepEqual(hrefs(selectAll('a.footer-lang', tree)), [other]);
+      assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + here]);
+      assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + other));
+      assert.equal(selectAll('h1#_top', tree).length, 1);
+      assert.equal(selectAll('#preview input[type=radio]', tree).length, 3);
+      assert.equal(selectAll('#preview input[checked]', tree).length, 1);
+      assert.equal(selectAll('button[data-copy="commands"]', tree).length, 1);
+      const commands = selectAll('code#commands', tree)[0].children[0].value;
+      assert.ok(commands.includes(id === 'ltm' ? 'mm search "release smoke tests"' : 'mms try'));
+      const links = hrefs(selectAll('.memory a', tree));
+      for (const slug of [id + '/overview', ...(id === 'ltm' ? ['guides/quickstart', 'use-cases/vibe-coding'] : ['stm/first-proxy', 'use-cases/large-tool-output'])]) {
+        assert.ok(links.includes(route(locale, slug)), slug);
+      }
+    });
+  }
 
   test(`${locale}: the product page keeps the locale, demo and active tab across layouts`, async () => {
     const tree = await page(locale, 's1ops');
@@ -109,6 +134,6 @@ test('the sitemap lists the landing pages and every document in both locales', a
   const urls = selectAll('loc', xml).map((el) => el.children.map((c) => c.value).join('')).sort();
   const expected = ['https://memtomem.com/', 'https://memtomem.com/ko/',
     'https://memtomem.com/s1ops/', 'https://memtomem.com/ko/s1ops/',
-    ...Object.keys(locales).flatMap((locale) => entries.map((entry) => `https://memtomem.com${encodeURI(route(locale, entry.slug))}`))].sort();
+    ...Object.keys(locales).flatMap((locale) => ['ltm', 'stm', ...entries.map(e => e.slug)].map(slug => `https://memtomem.com${encodeURI(route(locale, slug))}`))].sort();
   assert.deepEqual(urls, expected);
 });

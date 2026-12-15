@@ -1,0 +1,150 @@
+---
+import ProductSwitch from './chrome/ProductSwitch.astro';
+import { landingCopy, route, type Locale } from '../lib/landing';
+import { memoryCopy, type Product } from '../lib/memory-products';
+import contract from '../data/docs-contract.json';
+import '../styles/landing.css';
+
+interface Props { locale: Locale; product: Product }
+const { locale, product } = Astro.props;
+const ltm = product === 'ltm';
+const name = product.toUpperCase();
+const copy = memoryCopy(locale, product);
+const { t, decisions, sections, description } = copy;
+const link = (slug: string) => route(locale, '/' + slug + '/');
+const { install: { copy: labels } } = await landingCopy(locale);
+const trial = contract.guides.landingStmTrial;
+const command = ltm ? `uv tool install --python 3.12 'memtomem[all]'
+mm init --preset minimal --non-interactive --mcp skip
+mm add "Release smoke tests run before traffic cutover" --tags release,decision
+mm search "release smoke tests"` : [trial.installCommand, trial.command].join('\n');
+const contents = sections.map(s => s.label).join(' · ');
+const full = sections.map(s => s.label + '\n' + s.body).join('\n\n');
+const links = [
+	[copy.guide, ltm ? 'guides/quickstart' : 'stm/first-proxy'],
+	[copy.scenario, ltm ? 'use-cases/vibe-coding' : 'use-cases/large-tool-output'],
+	[copy.next, ltm ? 'guides/connect-ai-client' : 'stm/compression'],
+];
+---
+<div class="landing not-content memory">
+	<ProductSwitch placement="landing" />
+	<div class="intro">
+		<div>
+			<div class="badge"><strong>{name}</strong> {ltm ? 'memtomem' : 'memtomem-stm'}</div>
+			<h1 id="_top">{copy.title}</h1>
+			<p class="hero-sub">{description}</p>
+			<div class="hero-actions">
+				<a class="btn" href="#preview">{copy.preview} ↓</a>
+				<a class="btn ghost" href="#start">{t('Run locally', '로컬 실행')}</a>
+			</div>
+			<a class="docs" href={link(product + '/overview')}>{name} {t('documentation', '기술 문서')} →</a>
+		</div>
+		<section id="preview" tabindex="-1" aria-labelledby="preview-title">
+			<div class="row"><h2 id="preview-title">{copy.preview}</h2><small>{t('Simulation', '모의 체험')}</small></div>
+			<fieldset>
+				<legend>{copy.prompt}</legend>
+				<div class="choices">
+					{(ltm ? decisions : sections).map(({label}, i) => (
+						<label><input type="radio" name="pick" checked={i === 0} value={i} /><span>{label}</span></label>
+					))}
+				</div>
+			</fieldset>
+			<div aria-live="polite" aria-atomic="true">
+				{ltm ? decisions.map(({question, answer, source}, i) => (
+					<div data-result={i}>
+						<p class="query">{question}</p>
+						<div class="excerpt">
+							<strong>{t('Previous session', '이전 세션')} · {t('Decision', '결정 기록')}</strong>
+							<p>{answer}</p>
+							<code>{source}</code>
+						</div>
+					</div>
+				)) : sections.map(({body}, i) => {
+					const size = contents.length + body.length;
+					return <div data-result={i}>
+						{[[t('Full response', '전체 응답'), full.length], ['STM', size]].map(([label, count]) => (
+							<div class="meter">
+								<div class="row">{label}<b>{count} {t('characters', '자')}</b></div>
+								<div class="track"><div style={{width: Number(count) / full.length * 100 + '%'}}></div></div>
+							</div>
+						))}
+						<div class="excerpt"><strong>{contents}</strong><p>{body}</p></div>
+					</div>;
+				})}
+			</div>
+			{!ltm && <details><summary>{t('Inspect the full response', '전체 응답 펼쳐 보기')}</summary><pre>{full}</pre></details>}
+			<p class="note">{copy.note}</p>
+		</section>
+	</div>
+	<section id="start">
+		<div><h2>{copy.setup}</h2><p>{copy.setupNote}</p></div>
+		<div class="terminal">
+			<div class="row">
+				<small>{t('Terminal', '터미널')}</small>
+				<button type="button" class="copy-btn" data-copy="commands" data-label={labels.label} data-done={labels.done} data-fail={labels.fail} hidden>{labels.label}</button>
+			</div>
+			<pre><code id="commands">{command}</code></pre>
+			<p class="sr-only" id="copy-status" aria-live="polite"></p>
+		</div>
+	</section>
+	<nav class="paths" aria-label={t('Next steps', '다음 단계')}>
+		{links.map(([label, slug], i) => <a href={link(slug)}><small>0{i + 1}</small>{label} →</a>)}
+	</nav>
+</div>
+<script>
+	import '../scripts/copy-button';
+</script>
+<style>
+	.memory { --edge: var(--sl-color-gray-5); --muted: var(--sl-color-gray-2); }
+	.intro, #start, .paths { display: grid; gap: 1.5rem; align-items: center; padding-block: 2rem; }
+	.intro > *, #start > * { min-width: 0; }
+	.badge, .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+	.badge { font-family: var(--__sl-font-mono); margin-bottom: 1rem; }
+	.badge strong { font-size: 1.6rem; letter-spacing: -.05em; color: var(--sl-color-text-accent); }
+	.docs { display: inline-block; margin-top: 1rem; }
+	.memory a:not(.btn), summary { color: var(--sl-color-text-accent); }
+	.memory h2 { font-size: 1.45rem; line-height: 1.3; color: var(--sl-color-white); }
+	#preview, #start { scroll-margin-top: calc(var(--sl-nav-height) + 1rem); }
+	#preview { padding: clamp(1rem, 3vw, 1.65rem); border: 1px solid var(--sl-color-gray-4); border-radius: 1rem; background: var(--sl-color-gray-6); }
+	#preview h2 { font-size: 1.15rem; }
+	.row { justify-content: space-between; }
+	.note, .badge, legend, small, .meter, summary { font-size: var(--sl-text-sm); color: var(--muted); }
+	fieldset { padding: 0; border: 0; margin: 1.25rem 0; min-width: 0; }
+	legend { padding: 0; margin-bottom: .5rem; }
+	.choices, .paths { display: grid; gap: .4rem; }
+	.choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	label { position: relative; }
+	input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+	label span { display: grid; place-items: center; min-height: 2.8rem; border: 1px solid var(--sl-color-gray-4); border-radius: .45rem; font-size: .875rem; }
+	input:checked + span { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); font-weight: 700; border-color: var(--sl-color-accent); }
+	input:focus-visible + span { outline: 2px solid var(--sl-color-white); outline-offset: 2px; }
+	input:hover + span { border-color: var(--sl-color-white); }
+	[data-result] { display: none; }
+	#preview:has(input[value="0"]:checked) [data-result="0"],
+	#preview:has(input[value="1"]:checked) [data-result="1"],
+	#preview:has(input[value="2"]:checked) [data-result="2"] { display: block; }
+	.query { font-weight: 600; }
+	.excerpt { border-inline-start: 3px solid var(--sl-color-accent); margin-top: .8rem; padding: .9rem; background: var(--sl-color-bg); border-radius: .25rem; }
+	.excerpt strong { font-size: .85rem; color: var(--sl-color-text-accent); }
+	.memory .excerpt p { margin-top: .35rem; }
+	.excerpt code { display: inline-block; margin-top: .7rem; overflow-wrap: anywhere; }
+	.meter + .meter { margin-top: .5rem; }
+	.track { background: var(--edge); border-radius: 1rem; margin-top: .25rem; overflow: hidden; }
+	.track div { background: var(--sl-color-gray-3); height: .55rem; border-radius: inherit; }
+	.meter + .meter .track div { background: var(--sl-color-accent); }
+	.memory .note, details { margin-top: 1rem; }
+	summary { cursor: pointer; padding-block: .4rem; }
+	#start, .paths { border-top: 1px solid var(--edge); }
+	#start > div:first-child p { margin-top: .75rem; }
+	.memory pre { white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; margin: 0; font-size: .875rem; }
+	.terminal .row { margin-bottom: .5rem; }
+	.terminal .copy-btn { min-height: 2.5rem; }
+	.terminal { padding: 1rem; background: var(--sl-color-gray-6); border-radius: .7rem; }
+	#start code { padding: 0; background: none; font-size: inherit; }
+	.paths a { padding-block: .7rem; }
+	.paths small { font-family: var(--__sl-font-mono); margin-right: .6rem; }
+	@media (min-width: 52rem) {
+		.intro, #start { grid-template-columns: 1fr 1.1fr; gap: 3rem; }
+		.paths { grid-template-columns: repeat(3, 1fr); }
+	}
+</style>

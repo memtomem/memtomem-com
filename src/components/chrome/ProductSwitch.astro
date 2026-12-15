@@ -2,7 +2,7 @@
 // Product tabs include the docs topics and the standalone s1ops page. The header
 // shows them from 72rem up; below that they sit at the top of the sidebar. The
 // landing hides its sidebar from 50rem, so it shows its own row from 50 to 72rem.
-import { isS1ops, route } from '../../lib/landing';
+import { landingPage, route } from '../../lib/landing';
 
 interface Props {
 	placement: 'header' | 'sidebar' | 'landing';
@@ -14,18 +14,20 @@ const locale = Astro.locals.starlightRoute.lang === 'ko' ? 'ko' : 'en';
 const label = locale === 'ko' ? '제품 및 가이드' : 'Products and guides';
 const guides = topics.find((topic) => topic.link === route(locale, '/guides/quickstart/'));
 if (!guides) throw new Error('Missing Guides navigation');
-const products = topics.filter((topic) => topic !== guides);
-const product = route(locale, '/s1ops/');
-const active = isS1ops(Astro.url.pathname);
+const active = landingPage(Astro.url.pathname)?.slug;
+const products = (['ltm', 'stm', 's1ops'] as const).map((id) => ({
+	label: id === 's1ops' ? id : id.toUpperCase(),
+	link: route(locale, `/${id}/`),
+	current: active === `/${id}/` || topics.some((t) => t.isCurrent && t.link === route(locale, `/${id}/overview/`)),
+}));
 ---
 <nav class={`product-switch product-switch--${placement}`} aria-label={label}>
 	<ul>
 		{products.map((topic) => (
 			<li>
-				<a href={topic.link} aria-current={topic.isCurrent ? 'true' : undefined}>{topic.label}</a>
+				<a href={topic.link} aria-current={topic.current ? 'true' : undefined}>{topic.label}</a>
 			</li>
 		))}
-		<li><a href={product} aria-current={active ? 'true' : undefined}>s1ops</a></li>
 		<li class="guides"><a href={guides.link} aria-current={guides.isCurrent ? 'true' : undefined}>{guides.label}</a></li>
 	</ul>
 </nav>
