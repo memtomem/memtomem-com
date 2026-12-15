@@ -5,6 +5,23 @@ description: "A synthetic project walkthrough for coding-agent users: save a dec
 
 **For:** coding-agent and vibe-coding users. **Format:** prompts and a small sample project, not a Python notebook.
 
+<a id="first-handoff"></a>
+
+## Hand off from Claude Code to Codex
+
+Imagine you capped checkout retries at two. Two tests pass, but you still need to verify that a third retry is blocked. [Try the browser simulation](/ltm/#handoff) or follow the steps below with your own work.
+
+[Connect both plugins](/guides/connect-ai-client/) and [set up the project](/ltm/project-workflows/#before-you-start). Use the same Git worktree and verify that `mem_status` reports the same database in both clients.
+
+1. **Save** · After making a change and running tests in Claude Code, run `/memtomem:handoff save to codex-cli`. Keep the full `handoff_id` from the result.
+2. **Brief** · Open a new Codex CLI session and run `$memtomem-brief`. Check recent decisions and locate the matching handoff ID.
+3. **Resume** · Replace `<handoff-id>` in `$memtomem-handoff resume <handoff-id>` with the saved UUID. Compare the commit, changed files, test results and next task with your checkout. Resolve any discrepancies before editing.
+4. **Harvest** · Add the missing test, verify the result and commit. Run `$memtomem-harvest` and check which decisions and reasons were saved.
+
+In another session, try `$memtomem-brief retry` to find the reasoning, such as why a third retry exceeded the five-second timeout. [Copy commands by agent](/ltm/project-workflows/#agent-commands)
+
+The separate sample below lets you practice storage and retrieval without plugins.
+
 ## The problem
 
 You agreed on a retry policy yesterday. Today you open a new chat and need its reason again. Permanent rules still belong in `AGENTS.md` or `CLAUDE.md`; memtomem gives you an explicit way to save and retrieve past decisions and evidence.

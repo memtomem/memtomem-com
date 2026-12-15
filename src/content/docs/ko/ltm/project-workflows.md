@@ -79,6 +79,75 @@ description: handoff, brief, harvest로 한 Git 프로젝트의 작업을 다른
 | Cursor | `/memtomem-handoff`, `/memtomem-brief`, `/memtomem-harvest` | 0.7.4부터 제공, 실험 기능. Antigravity CLI와 동일한 스킬 및 바인딩 방식 사용([아래](#antigravity-cli), [Cursor 플러그인](/ko/guides/connect-ai-client/#cursor-플러그인)). |
 | Hermes Agent | 제공하지 않음 | 플러그인 서버가 프로젝트 밖에서 시작하므로 포함되지 않습니다. |
 
+<a id="agent-commands"></a>
+
+## 도구별 명령 복사
+
+[인계 체험](/ko/ltm/#handoff)에서 도구를 바꾸면 명령도 바뀝니다. 아래 예시는 같은 도구의 다음 세션으로 넘깁니다. 각 줄을 해당 단계에서 **한 줄씩** 실행하세요. 저장 후 새 세션에서 brief를 실행하고, 인계가 여러 개라면 resume 뒤에 저장한 UUID를 붙입니다. 검증과 커밋을 마친 뒤 harvest를 실행합니다.
+
+<details>
+<summary>Claude Code</summary>
+
+```text
+/memtomem:handoff save to claude-code
+```
+
+```text
+/memtomem:brief
+```
+
+```text
+/memtomem:handoff resume
+```
+
+```text
+/memtomem:harvest
+```
+
+</details>
+
+<details>
+<summary>Codex CLI</summary>
+
+```text
+$memtomem-handoff save to codex-cli
+```
+
+```text
+$memtomem-brief
+```
+
+```text
+$memtomem-handoff resume
+```
+
+```text
+$memtomem-harvest
+```
+
+</details>
+
+<details>
+<summary>OpenCode</summary>
+
+```text
+/memtomem-handoff save to opencode
+```
+
+```text
+/memtomem-brief
+```
+
+```text
+/memtomem-handoff resume
+```
+
+```text
+/memtomem-harvest
+```
+
+</details>
+
 ## handoff
 
 작업을 순서대로 넘기기 위한 짧은 기록을 저장하고 불러옵니다. 작업을 잠그거나 할당하지는 않습니다.

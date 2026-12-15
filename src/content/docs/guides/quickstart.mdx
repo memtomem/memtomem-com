@@ -72,6 +72,12 @@ Rerun `mm init` after the first success when you want to change the provider. Se
 If you plan to use STM's [proactive surfacing](/stm/surfacing/), switch to an embedding preset: with the default settings, it does not surface ordinary keyword hits from a Minimal store. Quick Start has already built one, so switching also means rebuilding its vectors; follow [`mm init`](/ltm/cli/#mm-init).
 
 <a id="6-open-the-web-ui"></a>
+## Optional practice · Your first handoff
+
+[Try the browser simulation](/ltm/#handoff) first. For a real handoff, [connect your plugins](/guides/connect-ai-client/) and run `mm mem init --scope project_local` once at the Git project root. This registers project memory and can change your configuration and `.gitignore`.
+
+Follow the [first handoff walkthrough](/use-cases/vibe-coding/#first-handoff) across two sessions on the same project and local store. Confirm that the saved ID brings back your validation results and next task.
+
 ## Open the Web UI
 
 The CLI round trip is sufficient for the first success. To browse search results, sources, tags, settings, and Context Gateway in a browser:

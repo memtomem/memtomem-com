@@ -63,6 +63,28 @@ for (const locale of Object.keys(locales)) {
     }
   });
 
+  test(`${locale}: handoff simulation and real project instructions stay connected`, async () => {
+    const demo = route(locale, 'ltm') + '#handoff';
+    const practice = route(locale, 'use-cases/vibe-coding') + '#first-handoff';
+    const workflow = route(locale, 'ltm/project-workflows') + '#agent-commands';
+    const tree = await page(locale, 'ltm');
+    assert.ok(hrefs(selectAll('.hero-actions a', await page(locale, ''))).includes(demo));
+    assert.ok(hrefs(selectAll('#handoff a', tree)).includes(practice));
+    assert.ok(hrefs(selectAll('a', await page(locale, 'guides/quickstart'))).includes(practice));
+    assert.ok(hrefs(selectAll('a', await page(locale, 'use-cases/vibe-coding'))).includes(workflow));
+    assert.equal(selectAll('#handoff select option', tree).length, 6);
+    assert.deepEqual(selectAll('#handoff .command code', tree).map(c => c.children[0].value), [
+      '/memtomem:handoff save to codex-cli', '$memtomem-brief', '$memtomem-handoff resume', '$memtomem-harvest',
+    ]);
+    const guide = await page(locale, 'ltm/project-workflows');
+    const commands = selectAll('details button[data-code]', guide).map(b => b.properties.dataCode);
+    for (const [prefix, target] of [['/memtomem:', 'claude-code'], ['$memtomem-', 'codex-cli'], ['/memtomem-', 'opencode']]) {
+      for (const op of ['handoff save to ' + target, 'brief', 'handoff resume', 'harvest']) {
+        assert.ok(commands.includes(prefix + op), prefix + op);
+      }
+    }
+  });
+
   for (const id of ['ltm', 'stm']) {
     test(`${locale}: ${id} preview, navigation and guides`, async () => {
       const tree = await page(locale, id);

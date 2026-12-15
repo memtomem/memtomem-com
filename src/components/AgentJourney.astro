@@ -1,0 +1,143 @@
+---
+import { landingCopy, route, type Locale } from '../lib/landing';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = (en: string, ko: string) => locale === 'ko' ? ko : en;
+const { install: { copy } } = await landingCopy(locale);
+const agents = [
+	{ name: 'Claude Code', id: 'claude-code', prefix: '/memtomem:' },
+	{ name: 'Codex CLI', id: 'codex-cli', prefix: '$memtomem-' },
+	{ name: 'OpenCode', id: 'opencode', prefix: '/memtomem-' },
+];
+const steps = [
+	{
+		name: t('Save', '인계 저장'), action: 'handoff save',
+		title: t('Leave a checkpoint', '작업을 넘길 때'),
+		body: t('The retry limit is in place. Two tests passed. Save the remaining task before closing this session.', '재시도 횟수를 제한하고 테스트 두 개를 통과했습니다. 세션을 닫기 전에 남은 작업을 기록하세요.'),
+		key: t('Handoff saved', '인계 기록 저장'),
+		result: t('Next task · Test what happens on a third retry.', '다음 작업 · 세 번째 재시도가 차단되는지 확인하기'),
+	},
+	{
+		name: t('Brief', '현황 확인'), action: 'brief',
+		title: t('Start a new session', '새 세션을 열 때'),
+		body: t('Open the same Git project in the receiving agent. A brief lists recent decisions and pending handoff IDs without changing your store.', '받는 도구에서 같은 Git 프로젝트를 엽니다. brief는 저장소를 변경하지 않고 최근 결정과 대기 중인 인계 ID를 보여줍니다.'),
+		key: t('Pending handoff', '대기 중인 인계'),
+		result: t('One matching ID. The checkpoint contents have not been loaded yet.', '대상과 일치하는 ID가 하나 있습니다. 아직 작업 내용은 불러오지 않았습니다.'),
+	},
+	{
+		name: t('Resume', '이어받기'), action: 'handoff resume',
+		title: t('Check the work before continuing', '작업을 이어받을 때'),
+		body: t('Load the latest matching checkpoint and compare it with the current Git state. To choose a specific record, append its full UUID to resume.', '가장 최근의 일치하는 기록을 불러와 현재 Git 상태와 대조합니다. 특정 기록을 고르려면 resume 뒤에 실제 UUID 전체를 붙이세요.'),
+		key: t('Commit matches', '커밋 일치'),
+		result: t('Two tests passed. Add a test for a third retry and run it before committing.', '테스트 두 개가 통과했습니다. 세 번째 재시도를 막는 테스트를 추가해 실행한 뒤 커밋하세요.'),
+	},
+	{
+		name: t('Harvest', '결정 축적'), action: 'harvest',
+		title: t('Keep the reasoning', '작업을 마쳤을 때'),
+		body: t('The new test passed and the fix is committed. Review the session and recent commits for decisions worth keeping.', '새 테스트가 통과해 수정 사항을 커밋했습니다. 세션과 최근 커밋에서 오래 남길 결정을 추립니다.'),
+		key: t('Project decision', '프로젝트 결정'),
+		result: t('Limit retries to two because a third retry exceeds the five-second timeout.', '세 번째 재시도는 제한 시간 5초를 넘기므로 재시도는 두 번까지 허용합니다.'),
+	},
+];
+---
+<section class="journey" id="handoff" aria-labelledby="journey-title">
+	<h2 id="journey-title">{t('One task across two sessions', '두 세션에서 한 작업 이어가기')}</h2>
+	<p>{t('Try a simulated handoff. Only sample data changes on this page. No agent runs or project files are written.', '합성 예시로 인계를 체험하세요. 화면의 예시만 바뀌며 에이전트를 실행하거나 프로젝트 파일을 쓰지 않습니다.')}</p>
+	<div class="agents" hidden>
+		{[t('First session', '보내는 세션'), t('Next session', '받는 세션')].map((label, i) => (
+			<label>{label}
+				<select>{agents.map((a,j) => <option value={a.id} data-prefix={a.prefix} selected={j===i}>{a.name}</option>)}</select>
+			</label>
+		))}
+	</div>
+	<div class="steps" hidden role="group" aria-label={t('Workflow steps', '작업 단계')}>
+		{steps.map((s,i) => <button type="button" aria-pressed={i===0}>{i+1} · {s.name}</button>)}
+	</div>
+	<div aria-live="polite" aria-atomic="true">
+		{steps.map((s,i) => (
+			<article data-action={s.action}>
+				<div>
+					<small class="agent">{agents[i===0?0:1].name}</small>
+					<h3>{s.title}</h3>
+					<p>{s.body}</p>
+				</div>
+				<div class="record">
+					<div class="command">
+						<code id={`agent-cmd-${i}`}>{agents[i===0?0:1].prefix + s.action + (i===0?' to codex-cli':'')}</code>
+						<button type="button" hidden class="copy-btn" data-copy={`agent-cmd-${i}`} data-label={copy.label} data-done={copy.done} data-fail={copy.fail}>{copy.label}</button>
+					</div>
+					<strong>{s.key}</strong>
+					{i < 3 && <small> · ID 7e2d91ac…</small>}
+					<p>{s.result}</p>
+					{i === 3 && <p>{t('Find it next time with', '다음 세션에서 찾기')} <code class="followup">$memtomem-brief retry</code></p>}
+				</div>
+			</article>
+		))}
+	</div>
+	<div class="actions">
+		<a href={route(locale, '/use-cases/vibe-coding/#first-handoff')}>{t('Try it in a real project', '내 프로젝트에서 따라 하기')} →</a>
+		<button class="btn" type="button" hidden data-next={t('Next', '다음 단계')} data-reset={t('Start over', '처음부터')}>{t('Next', '다음 단계')}</button>
+	</div>
+</section>
+<script>
+	const journey = document.querySelector<HTMLElement>('#handoff.journey');
+	if (journey) {
+		const [sender, receiver] = journey.querySelectorAll('select');
+		const steps = journey.querySelectorAll<HTMLButtonElement>('.steps button');
+		const panels = journey.querySelectorAll<HTMLElement>('article');
+		const next = journey.querySelector<HTMLButtonElement>('[data-next]')!;
+		let index = 0;
+		function show(i: number) {
+			index = i;
+			steps.forEach((step, n) => step.setAttribute('aria-pressed', String(i === n)));
+			panels.forEach((panel, n) => { panel.hidden = n !== i; });
+			next.textContent = i === panels.length - 1 ? next.dataset.reset! : next.dataset.next!;
+		}
+		function update() {
+			panels.forEach((panel, n) => {
+				const button = panel.querySelector<HTMLButtonElement>('[data-copy]')!;
+				button.textContent = button.dataset.label!;
+				const agent = (n === 0 ? sender : receiver).selectedOptions[0];
+				panel.querySelector('.agent')!.textContent = agent.text;
+				panel.querySelector('.command code')!.textContent = agent.dataset.prefix! + panel.dataset.action + (n === 0 ? ' to ' + receiver.value : '');
+				const follow = panel.querySelector('.followup');
+				if (follow) follow.textContent = agent.dataset.prefix + 'brief retry';
+			});
+			show(0);
+		}
+		for (const field of [sender, receiver]) field.addEventListener('change', update);
+		steps.forEach((step, i) => step.addEventListener('click', () => show(i)));
+		next.addEventListener('click', () => show((index + 1) % panels.length));
+		update();
+		journey.querySelectorAll<HTMLElement>('.agents, .steps, [data-next]').forEach(el => el.hidden = false);
+	}
+</script>
+<style>
+	.journey { border-top: 1px solid var(--sl-color-gray-5); padding-block: 2rem; scroll-margin-top: 0; }
+	.journey h2 { font-size: 1.5rem; line-height: 1.3; }
+	.journey p { margin-top: .55rem; color: var(--sl-color-gray-2); }
+	.journey [hidden] { display: none; }
+	.agents, .steps, article { display: grid; gap: .65rem; margin-top: 1.25rem; }
+	.steps { grid-template-columns: repeat(2,minmax(0,1fr)); }
+	.agents label, small { font-size: .875rem; color: var(--sl-color-gray-2); }
+	select, .steps button { width: 100%; min-height: 2.8rem; border-radius: .45rem; background: var(--sl-color-bg); color: var(--sl-color-white); border: 1px solid var(--sl-color-gray-4); font: inherit; cursor: pointer; }
+	select { display: block; margin-top: .3rem; padding-inline: .65rem; }
+	.steps button { font-size: .9rem; }
+	.steps button[aria-pressed=true] { color: var(--sl-color-accent-high); background: var(--sl-color-accent-low); border-color: var(--sl-color-accent); font-weight: 700; }
+	.journey :is(button,select):focus-visible { outline: 2px solid var(--sl-color-white); outline-offset: 2px; }
+	article { padding: clamp(1rem, 3vw, 1.65rem); background: var(--sl-color-gray-6); border-radius: .8rem; align-items: center; gap: 1.25rem; }
+	article > *, .command code { min-width: 0; overflow-wrap: anywhere; }
+	.journey h3 { font-size: 1.2rem; color: var(--sl-color-white); }
+	.command, .actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }
+	.command { background: var(--sl-color-bg); padding: .6rem; border-radius: .4rem; margin-bottom: .75rem; }
+	.command code { background: none; }
+	.command button { min-height: 2.5rem; }
+	.actions { margin-top: 1rem; }
+	.actions a { color: var(--sl-color-text-accent); }
+	.actions button { cursor: pointer; }
+	@media (min-width: 36rem) {
+		.agents { grid-template-columns: 1fr 1fr; }
+		.steps { grid-template-columns: repeat(4,1fr); }
+	}
+	@media (min-width: 52rem) { article { grid-template-columns: 1fr 1.2fr; } }
+</style>
