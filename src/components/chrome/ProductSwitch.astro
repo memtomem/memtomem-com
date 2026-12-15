@@ -14,6 +14,8 @@ const locale = Astro.locals.starlightRoute.lang === 'ko' ? 'ko' : 'en';
 const label = locale === 'ko' ? '제품 및 가이드' : 'Products and guides';
 const guides = topics.find((topic) => topic.link === route(locale, '/guides/quickstart/'));
 if (!guides) throw new Error('Missing Guides navigation');
+const developers = topics.find((topic) => topic.link === route(locale, '/developers/'));
+if (!developers) throw new Error('Missing Developers navigation');
 const active = landingPage(Astro.url.pathname)?.slug;
 const products = (['ltm', 'stm', 's1ops'] as const).map((id) => ({
 	label: id === 's1ops' ? id : id.toUpperCase(),
@@ -28,6 +30,7 @@ const products = (['ltm', 'stm', 's1ops'] as const).map((id) => ({
 				<a href={topic.link} aria-current={topic.current ? 'true' : undefined}>{topic.label}</a>
 			</li>
 		))}
+		<li><a href={developers.link} aria-current={developers.isCurrent ? 'true' : undefined}>{developers.label}</a></li>
 		<li class="guides"><a href={guides.link} aria-current={guides.isCurrent ? 'true' : undefined}>{guides.label}</a></li>
 	</ul>
 </nav>

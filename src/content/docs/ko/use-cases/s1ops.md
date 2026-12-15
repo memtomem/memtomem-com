@@ -19,3 +19,5 @@ description: 합성 티켓 1,200건으로 System 1의 자동 처리 기준을 �
 실제 운영에서는 정답을 확인한 자체 데이터로 다시 비교하세요. SDK의 `DecisionGate`가 `ESCALATE`를 반환하면 애플리케이션이 System 2 모델이나 담당자에게 검토를 요청합니다.
 
 [SDK와 Workbench로 시작하기](/ko/s1ops/#start)
+
+[Python SDK 빠른 시작](/ko/developers/s1ops/)

@@ -31,6 +31,7 @@ const number = new Intl.NumberFormat(locale);
 				<a class="btn" href={demo} hreflang={locale}>{text.try} ↗</a>
 				<a class="btn ghost" href="#start">{text.start}</a>
 			</div>
+			<a href={route(locale, '/developers/s1ops/')}>{locale === 'ko' ? 'Python SDK 문서' : 'Python SDK docs'} →</a>
 			<p class="note">{text.note}</p>
 		</div>
 		<section class="preview" aria-labelledby="sim-title">
@@ -100,17 +101,17 @@ const number = new Intl.NumberFormat(locale);
 			<div>
 				<h3>{text.sdk}</h3>
 				<p>{text.sdkNote}</p>
-				<code>python -m pip install s1ops==0.21.0</code>
+				<code>python -m pip install s1ops==0.22.0</code>
 				<a href={repo + '#from-sdk-to-first-analysis'}>{text.walkthrough} ↗</a>
-				<a href={repo + '/blob/main/docs/PYTHON.md'}>{text.sdkLink} ↗</a>
+				<a href={route(locale, '/developers/s1ops/')}>{text.sdkLink} →</a>
 			</div>
 			<div>
 				<h3>{text.workbench}</h3>
 				<p>{text.docker}</p>
-				<code>docker run --rm -p 127.0.0.1:28765:8765 ghcr.io/memtomem/s1ops-community:0.21.0</code>
+				<code>docker run --rm -p 127.0.0.1:28765:8765 ghcr.io/memtomem/s1ops-community:0.22.0</code>
 				<p class="note">{text.launch} <bdi>http://127.0.0.1:28765/?lang={locale}</bdi></p>
 				<a href={repo + '/releases/latest'}>{text.download} ↗</a>
-				<a href={repo + '/blob/main/docs/MONITOR.md'}>{text.guide} ↗</a>
+				<a href={route(locale, '/developers/s1ops/workbench/')}>{text.guide} →</a>
 			</div>
 		</div>
 		<p class="privacy">{text.privacy}</p>

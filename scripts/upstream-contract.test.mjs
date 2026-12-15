@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { validateUpstream, staleVersionPattern, stalePins, STALE_VERSIONS, CURRENT_CORE_LABELS } from './upstream-contract.mjs';
+import { validateUpstream as checkUpstream, staleVersionPattern, stalePins, STALE_VERSIONS, CURRENT_CORE_LABELS } from './upstream-contract.mjs';
+const sdkVersions = JSON.parse(await readFile('src/data/sdk-versions.json', 'utf8'));
+const validateUpstream = (snapshot, contract, sources) => checkUpstream(snapshot, contract, sources, sdkVersions);
 const snapshot = JSON.parse(await readFile('src/data/upstream-snapshot.json', 'utf8'));
 const contract = JSON.parse(await readFile('src/data/docs-contract.json', 'utf8'));
 const sources = {};
@@ -107,3 +109,11 @@ test('accepts dated prose naming a superseded release', () => {
   assert.deepEqual(validateUpstream(snapshot, contract, d), []);
 });
 test('rejects a stale pin in a Korean doc', () => { const d = { ...sources }; const ko = 'src/content/docs/ko/stm/cli.md'; d[ko] += '\nuv tool install memtomem-stm==0.6.8'; assert.deepEqual(validateUpstream(snapshot, contract, d), [ko + ': stale pin memtomem-stm==0.6.8']); });
+
+test('the Python SDK version does not change the CLI or STM pins', () => {
+  const other = '9.8.7';
+  assert.deepEqual(stalePins('memtomem[langgraph]==9.8.7', contract, other), []);
+  assert.deepEqual(stalePins('memtomem==9.8.7', contract), ['memtomem==9.8.7']);
+  assert.deepEqual(stalePins('--version 9.8.7 memtomem-stm==9.8.7', contract, other).sort(),
+    ['--version 9.8.7', 'memtomem-stm==9.8.7']);
+});

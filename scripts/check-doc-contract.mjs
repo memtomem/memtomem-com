@@ -576,9 +576,19 @@ for (const file of docs) {
 }
 
 const snapshot = JSON.parse(await readFile(path.join(root, 'src/data/upstream-snapshot.json'), 'utf8'));
+const sdkVersions = JSON.parse(await readFile(path.join(root, 'src/data/sdk-versions.json'), 'utf8'));
+for (const [product, version] of Object.entries(sdkVersions)) {
+  for (const prefix of ['', 'ko/']) {
+    const page = path.join(docsRoot, prefix + 'developers/' + product + '.md');
+    assertContains(page, product + (product === 'memtomem' ? '[langgraph]' : '') + '==' + version);
+    assertContains(path.join(docsRoot, prefix + 'developers.md'), product + ' · ' + version);
+  }
+  if (!navTopics.find(t => t.id === 'developers')?.items.some(i => i.label === product + ' · ' + version))
+    errors.push('Missing SDK navigation version for ' + product);
+}
 errors.push(...validateUpstream(snapshot, contract, Object.fromEntries(
   [...sourceText].map(([file, text]) => [relative(file), text])
-)));
+), sdkVersions));
 
 if (errors.length) {
   console.error(`Documentation contract failed (${errors.length}):`);

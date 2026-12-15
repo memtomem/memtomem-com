@@ -19,3 +19,5 @@ Raising the threshold prevents 67 automatic routing errors but adds 551 reviews.
 Repeat the comparison with your own labeled examples before deploying. When the SDK's `DecisionGate` returns `ESCALATE`, your application sends the ticket to a System 2 model or a human reviewer.
 
 [Get started with the SDK and Workbench](/s1ops/#start)
+
+[Start the Python SDK tutorial](/developers/s1ops/)

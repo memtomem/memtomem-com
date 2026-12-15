@@ -15,6 +15,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  sdk:
+    name: SDK examples (${{ matrix.product }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [memtomem, s1ops]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install the documented public SDK
+        env:
+          PRODUCT: ${{ matrix.product }}
+        run: |
+          version=$(jq -er --arg name "$PRODUCT" '.[$name]' src/data/sdk-versions.json)
+          if [ "$PRODUCT" = memtomem ]; then
+            python -m pip install "memtomem[langgraph]==$version" "langgraph==1.3.3"
+          else
+            python -m pip install "s1ops==$version"
+          fi
+      - name: Regenerate and compare both references, run the displayed examples
+        run: python scripts/sdk-docs.py ${{ matrix.product }} --docker
+
   build:
     runs-on: ubuntu-latest
     steps:
@@ -46,7 +74,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    needs: build
+    needs: [build, sdk]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

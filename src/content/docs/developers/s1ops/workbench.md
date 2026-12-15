@@ -1,0 +1,53 @@
+---
+title: Analyze in Workbench
+description: Use the same local store in Docker, compare periods and drill into individual calls.
+---
+
+## Start the authenticated monitor
+
+Run [Quickstart](/developers/s1ops/) first. In the same folder on macOS or Linux, start Docker and run this command in a terminal with OpenSSL. The monitor needs write access to the mounted directory. Back up existing stores and stop older writers before upgrading.
+
+```bash
+(
+  set -eu
+  keys=$(mktemp -d)
+  trap 'rm -f "$keys/key"; rmdir "$keys"' EXIT
+  (umask 077 && openssl rand -hex 32 > "$keys/key")
+  echo "Password file: $keys/key"
+  docker run --rm --user "$(id -u):$(id -g)" \
+    -p 127.0.0.1:8776:8765 \
+    -v "$PWD/monitor:/data" -v "$keys/key:/run/key:ro" \
+    ghcr.io/memtomem/s1ops-community:0.22.0 \
+    s1 web --monitor --workspace /data --host 0.0.0.0 \
+    --bridge-key-file /run/key
+)
+```
+
+Open `http://127.0.0.1:8776/?lang=en`. Sign in as `s1ops` using the contents of the password file printed by the command. Keep it private. Ctrl+C stops the monitor and clears the temporary key. The database stays on disk.
+
+## Find the mistakes
+
+1. Choose **Connect data → Python SDK**. The store already contains the sample. Check datasets, select **refunds** and open **Analysis & logs**.
+2. At 0.8, compare 75% overall accuracy with 0 errors among 30 accepted predictions. Click the **60–<70%** bar to inspect 10 calls. Open a trace to review the original decision.
+3. Clear drilldown. Select **Last hour** for the preceding hour comparison. **Follow live** refreshes results as new batches arrive. Paging or selecting a bar freezes the call list.
+4. If you ran the [application example](/developers/s1ops/examples/), switch to **app** and filter for failures. Search for `TIMEOUT`.
+
+## Reproduce the drilldown in Python
+
+Within an hour of the first import, run this in a second terminal with the SDK environment active.
+
+```python
+import s1ops as s1
+
+store = s1.DecisionStore("monitor")
+dataset = next(d["id"] for d in store.datasets()["items"]
+               if d["name"] == "refunds")
+report = store.analysis(dataset, seconds=3600, threshold=0.8)
+window = report["current"]
+print(window["calls"], report["previous"]["calls"], report["unknown"])
+page = store.logs(dataset, bucket=6, through=report["through"],
+                  start=window["start"], end=window["end"])
+print(page["total"])
+```
+
+Expect **40 0 0** (current, previous, unknown time), then **10**. The query uses first ingestion time. Replays preserve it. If the hour has passed, switch to all time with `seconds=0`. Older rows without times appear only in all-time results. An empty list often means the mount path or selected dataset differs. [Backup and restore](https://github.com/memtomem/s1ops/blob/v0.22.0/docs/MONITOR.md#back-up-and-restore).
