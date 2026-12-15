@@ -30,32 +30,39 @@ async function tree(route) {
 }
 const ids = async (route) => new Set(selectAll('[id]', await tree(route)).map((el) => String(el.properties.id)));
 
+// The two redirect forms the pages use. Any other form fails the inventory test below
+// instead of being checked only partly.
+const SIMPLE = /location\.replace\("([^"]+)" \+ location\.hash\)/;
+const ROUTED = /var stm = new Set\((\[[\s\S]*?\])\);[\s\S]*location\.replace\(\(stm\.has\(key\) \? "([^"]+)" : "([^"]+)"\) \+ location\.hash\)/;
+
 const redirects = [];
+const unsupported = [];
 for (const file of await htmlFiles(path.join(root, 'public'))) {
   const page = fromHtml(await readFile(file, 'utf8'));
   const script = (select('script', page)?.children ?? []).map((node) => node.value ?? '').join('');
+  if (!script.includes('location.replace')) continue;
+  const source = path.relative(root, file);
   const refresh = select('meta[http-equiv="refresh"]', page);
-  if (!script.includes('location.replace') || !refresh) continue;
-  const fallback = String(refresh.properties.content).split('url=')[1];
-  const set = script.match(/new Set\((\[[\s\S]*?\])\)/);
-  const routed = script.match(/\?\s*"([^"]+)"\s*:/);
-  redirects.push({
-    source: path.relative(root, file),
-    targets: [...new Set([fallback, ...[...script.matchAll(/"(\/[^"]*\/)"/g)].map((m) => m[1])])],
-    routedIds: set ? JSON.parse(set[1]) : [],
-    routedTarget: routed?.[1],
-  });
+  const fallback = refresh && String(refresh.properties.content).split('url=')[1];
+  const routed = script.match(ROUTED);
+  const simple = !routed && script.match(SIMPLE);
+  if (!fallback || !(routed || simple)) { unsupported.push(source); continue; }
+  redirects.push(routed
+    ? { source, targets: [fallback, routed[2], routed[3]], routedIds: JSON.parse(routed[1]), routedTarget: routed[2] }
+    : { source, targets: [fallback, simple[1]], routedIds: [] });
 }
 
-test('the public/ redirect pages were found', () => {
-  // Four moved pages in each locale; a parse change that found none would pass every check below.
-  assert.equal(redirects.length, 8);
-  assert.equal(redirects.filter((r) => r.routedIds.length).length, 2);
+test('the public/ redirect pages were found and use a known form', () => {
+  assert.deepEqual(unsupported, [], 'redirect pages whose location.replace or meta refresh this test cannot read; extend SIMPLE/ROUTED');
+  // Four moved pages in each locale, two of them routing ids. Update these counts when a
+  // redirect is added; a parse change that found none would otherwise pass every check below.
+  assert.equal(redirects.length, 8, 'number of redirect pages under public/');
+  assert.equal(redirects.filter((r) => r.routedIds.length).length, 2, 'number of redirect pages that route section ids');
 });
 
 for (const r of redirects) {
   test(`${r.source}: every target page exists`, async () => {
-    for (const target of r.targets) await assert.doesNotReject(tree(target), `${target} is not in dist/`);
+    for (const target of new Set(r.targets)) await assert.doesNotReject(tree(target), `${target} is not in dist/`);
   });
 
   if (r.routedIds.length) {
