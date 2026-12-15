@@ -41,6 +41,8 @@ Each notebook should print six `PASS` markers. Notebook 06 additionally prints `
 
 ## Do not confuse the two adapters
 
+For SQLite search and TTL, see [the four Python adapters and a filtered search example](/developers/memtomem/stores/).
+
 `MemtomemBaseStore` implements LangGraph's standard Store interface, with tuple namespaces stored in inspectable JSON files. Its no-embedding search uses lexical overlap, not Core's BM25/RRF pipeline. It does not support TTL.
 
 :::caution[Upgrading to 0.7.4 or later]

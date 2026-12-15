@@ -41,6 +41,8 @@ Windows에서는 `.venv/bin/python` 대신 `.venv/Scripts/python.exe`를 사용�
 
 ## 두 어댑터를 구분하세요
 
+SQLite 검색과 TTL도 필요하다면 [Python 저장소 4종 비교와 검색 예제](/ko/developers/memtomem/stores/)를 참고하세요.
+
 `MemtomemBaseStore`는 LangGraph 표준 Store 인터페이스를 구현하며, tuple 형태의 namespace를 검사 가능한 JSON 파일에 저장합니다. 임베딩이 없을 때 어휘 겹침으로 검색하며 Core의 BM25/RRF 파이프라인과 다릅니다. TTL은 지원하지 않습니다.
 
 :::caution[0.7.4 이상으로 업그레이드할 때]

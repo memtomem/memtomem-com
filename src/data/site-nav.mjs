@@ -21,6 +21,7 @@ export const topics = [
 				label: 'memtomem · 0.7.18',
 				items: [
 					{ label: 'Quickstart', slug: 'developers/memtomem', translations: { ko: '빠른 시작' } },
+					{ label: 'Choose a store', slug: 'developers/memtomem/stores', translations: { ko: '저장소 선택' } },
 					{ label: 'Examples', slug: 'developers/memtomem/examples', translations: { ko: '예제' } },
 					{ label: 'LangGraph', slug: 'developers/memtomem/langgraph' },
 					{ label: 'Python API', slug: 'developers/memtomem/api' },
