@@ -16,6 +16,8 @@ const policies = [
 	{ cut: 95, auto: 180, errors: 4 },
 ];
 const total = 1200;
+const capacity = 500;
+const confidence = 87;
 const number = new Intl.NumberFormat(locale);
 ---
 <div class="landing not-content s1ops">
@@ -56,6 +58,7 @@ const number = new Intl.NumberFormat(locale);
 							<div><dt>{text.accuracy}</dt><dd>{((auto - errors) / auto * 100).toFixed(1)}%</dd></div>
 							<div><dt>{text.errors}</dt><dd>{errors}</dd></div>
 						</dl>
+						<p class="capacity">{text.capacity} <strong>{number.format(Math.abs(capacity - (total - auto)))}{locale === 'en' ? ' ' : ''}{total - auto > capacity ? text.over : text.spare}</strong></p>
 					</div>
 				))}
 			</div>
@@ -77,6 +80,11 @@ const number = new Intl.NumberFormat(locale);
 				<p><strong>{text.reasoning}</strong></p>
 			</div>
 		</div>
+		<div class="decision" aria-live="polite" aria-atomic="true">
+			{policies.map(({ cut }, i) => (
+				<p data-route={cut}><strong>{text.policies[i]} {cut}%</strong> → {confidence >= cut ? text.route : text.escalate}</p>
+			))}
+		</div>
 		<p class="explanation">{text.boundary}</p>
 	</section>
 	<section class="block">
@@ -91,12 +99,15 @@ const number = new Intl.NumberFormat(locale);
 			<div>
 				<h3>{text.sdk}</h3>
 				<p>{text.sdkNote}</p>
-				<code>python -m pip install s1ops</code>
+				<code>python -m pip install s1ops==0.20.0</code>
+				<a href={repo + '#from-sdk-to-first-analysis'}>{text.walkthrough} ↗</a>
 				<a href={repo + '/blob/main/docs/PYTHON.md'}>{text.sdkLink} ↗</a>
 			</div>
 			<div>
 				<h3>{text.workbench}</h3>
 				<p>{text.docker}</p>
+				<code>docker run --rm -p 127.0.0.1:28765:8765 ghcr.io/memtomem/s1ops-community:0.20.0</code>
+				<p class="note">{text.launch} <bdi>http://127.0.0.1:28765/</bdi></p>
 				<a href={repo + '/releases/latest'}>{text.download} ↗</a>
 				<a href={repo + '/blob/main/docs/MONITOR.md'}>{text.guide} ↗</a>
 			</div>
@@ -141,6 +152,14 @@ const number = new Intl.NumberFormat(locale);
 	.counts b { color: var(--sl-color-white); }
 	dl { display: grid; grid-template-columns: 1fr 1fr; margin: 1.4rem 0 1rem; }
 	dd { font-size: 2rem; font-weight: 650; line-height: 1.3; margin: 0; color: var(--sl-color-white); }
+	.capacity { font-size: var(--sl-text-sm); margin-block: .8rem; }
+	.capacity strong { color: var(--sl-color-white); }
+	.decision p { display: none; padding: .8rem 1rem; background: var(--sl-color-gray-6); border-inline-start: 3px solid var(--sl-color-accent); }
+	.s1ops:has(input[value="65"]:checked) [data-route="65"],
+	.s1ops:has(input[value="80"]:checked) [data-route="80"],
+	.s1ops:has(input[value="95"]:checked) [data-route="95"] { display: block; }
+	.setup > div { min-width: 0; }
+	.setup code { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
 	.tip { border-top: 1px solid var(--sl-color-gray-4); padding-top: 1rem; }
 	.block { border-top: 1px solid var(--sl-color-gray-5); padding-block: 2.5rem; }
 	.block ol, .setup { display: grid; gap: 1.5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
