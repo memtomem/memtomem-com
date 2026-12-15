@@ -26,7 +26,7 @@ mms doctor                                               # 3. diagnose the compl
 
 ## Core Capabilities
 
-- **Proactive Surfacing** — Every tool call runs candidate memories through 5 relevance checks (context extraction → query suitability → LTM search → score threshold → dedup window) before anything is injected. Surfacing toggles per upstream (`mms surfacing <server> on|off`), so you can exclude a single server's responses from surfacing. See [Proactive Surfacing](/stm/surfacing/).
+- **Proactive Surfacing** — STM extracts a query from eligible calls. Before searching LTM, it checks tool-name patterns, the rate limit and the query cooldown, and it filters retrieved memories before injecting them. Surfacing toggles per upstream (`mms surfacing <server> on|off`), so you can exclude a single server's responses from surfacing. See [Proactive Surfacing](/stm/surfacing/).
 - **Response Compression** — 10 strategies, auto-selected by content type (JSON, Markdown, API docs, free text, …), with query-aware ranking and safer JSON output tiers. See [Compression Strategies](/stm/compression/).
 - **Exposed-Tool Curation** — STM curates the advertised tool list at exposure time rather than relaying every upstream tool as-is. Tools from unresponsive servers, descriptions that leak credentials, and duplicate or overflowing names are withheld from the agent. A tool whose name falls outside the MCP tool-name grammar (`[A-Za-z0-9._-]`, 1–128 characters) is not proxied at all. Tune the policy with `exposure.profile` (`strict` default / `review` / `explore`); `stm_admin(action="proxy_health")` reports "N discovered / M advertised".
 - **Reversible Import** — Imported upstreams record their origin, so `mms list` distinguishes directly-registered servers from imported ones in an ORIGIN column (`*` marks a pruned host original). `mms eject` verifies the restore before it removes the STM entry.
@@ -76,7 +76,7 @@ STM runs every MCP tool call through this pipeline:
 
 1. **CLEAN** — clean the upstream response (strip noise, unify format)
 2. **COMPRESS** — shrink the response (auto-select from 10 strategies)
-3. **SURFACE** — pull relevant memories from LTM and inject them (5-level gating)
+3. **SURFACE** — pull relevant memories from LTM and inject them (relevance gate and result filtering)
 
 A successful response with more than one text block, where any text block carries `annotations` or `_meta`, is cleaned per block and cut to its budget instead, without COMPRESS or SURFACE. Under the experimental structured delivery, so is any successful response that carries upstream `structuredContent` or non-text content; see [Compression Strategies](/stm/compression/).
 
@@ -111,7 +111,7 @@ A timed-out or disconnected call can have executed upstream. Retrying an ambiguo
 ## Next Steps
 
 - [Add STM to an MCP Server](/stm/first-proxy/) — demo, real proxied call, metrics, and rollback
-- [Proactive Surfacing](/stm/surfacing/) — 5-level gating and feedback auto-tuning
+- [Proactive Surfacing](/stm/surfacing/) — context extraction, relevance gate, result filtering, and feedback auto-tuning
 - [Compression Strategies](/stm/compression/) — 10 strategies and auto-selection logic
 - [MCP Tools](/stm/mcp-tools/) — STM management and observability tools
 - [CLI Reference](/stm/cli/) — `mms` command reference

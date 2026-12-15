@@ -14,8 +14,10 @@ Minimal [프리셋](/ko/guides/installation/#프리셋-선택)(키워드 검색 
 에이전트가 MCP 도구를 호출하면 STM 프록시는 다음 파이프라인을 실행합니다.
 
 ```
-도구 호출 → 맥락 추출 → LTM 검색 → 관련성 검사 → 응답에 추가
+도구 호출 → 응답 크기 확인 → 맥락 추출 → 관련성 게이트 → LTM 검색 → 결과 필터링 → 응답에 추가
 ```
+
+응답이 `min_response_chars`보다 짧으면 명시적인 `_context_query`가 없는 한 서피싱을 건너뛰며, 회로 차단기가 열려 있는 동안에도 건너뜁니다. 관련성 게이트는 LTM을 호출하기 전에 동작합니다. `exclude_tools`나 `write_tool_patterns`에 일치하는 도구, `context_tools`에서 끈 도구, 호출 빈도 제한을 넘은 호출, 최근 검색어와 거의 같은 검색어는 이 단계에서 건너뜁니다([안전 장치](#안전-장치) 참고). 결과 필터링은 LTM이 반환한 결과에 적용됩니다.
 
 에이전트 코드를 수정할 필요는 없지만, 호출이 STM 프록시나 지원되는 호스트 훅(hook)을 거쳐야 합니다. 업스트림 MCP 서버를 직접 호출하면 STM을 우회합니다. Claude Code 내장 도구에는 `mms hook --host claude`를 호스트 훅으로 등록하세요([`mms hook`](/ko/stm/cli/#mms-hook) 참고). 기본적으로 로컬 데몬이 LTM 연결을 미리 열어 두므로, 훅 호출이 반복되어도 매번 LTM 초기 구동 비용이 들지 않습니다.
 
@@ -27,28 +29,29 @@ Minimal [프리셋](/ko/guides/installation/#프리셋-선택)(키워드 검색 
 | 위 경로 밖에서 각 제공자가 관리하는 기억 | 자동으로 읽거나 인덱싱하지 않음 |
 
 <a id="5단계-컨텍스트-추출"></a>
+<a id="5단계-맥락-추출"></a>
 
-## 5단계 맥락 추출
+## 맥락 추출
 
-STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 단일 신호에만 의존하지 않고 다섯 단계를 순서대로 시도하며, 유효한 검색어를 가장 먼저 만든 단계의 결과를 채택합니다. 따라서 명시적인 `_context_query` 인자가 있는 호출은 그 값을 바로 사용하고, `fs__read_file(path=...)`처럼 경로만 있는 호출에서도 검색어를 추출할 수 있습니다.
+STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 도구별 검색어 템플릿이 설정되어 있으면 템플릿을 사용하고, 없으면 에이전트가 전달한 비어 있지 않은 `_context_query`를 사용합니다. 둘 다 없으면 호출 인자에서 쓸 만한 값을 모아 검색어 하나를 만들고, 프록시 호출이면 인자만으로 `min_query_tokens`(기본값 `3`)개에 못 미칠 때 도구 이름을 덧붙입니다. 그래도 기준에 못 미치는 검색어는 서피싱을 건너뜁니다. 따라서 `fs__read_file(path=...)`처럼 경로만 있는 호출에서도 충분한 검색어를 얻을 수 있습니다.
 
-| 우선순위 | 추출 방법 | 설명 |
+| 단계 | 추출 방법 | 설명 |
 |---|---|---|
-| 1 | 도구별 검색어 템플릿 | 도구 이름에 매핑된 사전 정의 검색어 패턴 |
+| 1 | 도구별 검색어 템플릿 | 도구 이름에 매핑된 사전 정의 검색어 패턴. 템플릿이 설정되어 있으면 이것만 사용 |
 | 2 | `_context_query` 인자 | 에이전트가 명시적으로 전달한 검색어 |
-| 3 | 경로 인자 | `path` / `file` / `filepath` / `file_path` / `filename` 키 전용 토큰화(경로 구분자 분리, 확장자 제거) |
-| 4 | 시맨틱 키 | `query` / `search` / `url` / `description` 등 인자 값의 키워드 조합 |
-| 5 | 도구 이름 | 프록시 호출의 마지막 수단 — 도구 이름 자체를 검색어로 사용 |
+| 3 | 호출 인자 조합 | 쓸 만한 인자 값을 검색어 하나로 합칩니다. 경로와 검색 패턴은 단어로 나눌 수 있고(`/src/auth/jwt_handler.py` → `src auth jwt handler py`), 긴 텍스트는 첫 문장을, `query`·`name` 같은 키는 짧은 값도 사용합니다. 정확한 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고 |
+| 4 | 도구 이름 | 인자 토큰이 `min_query_tokens`에 못 미칠 때 덧붙임(프록시 호출만 해당) |
 
-0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 5단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
+0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 4단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
 
 프록시는 `_context_query` 인자를 항상 허용하지만, 업스트림 도구 스키마에는 `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true`일 때만 노출합니다. 기본값은 `false`이므로 일반 에이전트에 이 내부 힌트 생성을 요구하지 않습니다.
 
 <a id="관련성-게이팅"></a>
+<a id="관련성-검사"></a>
 
-## 관련성 검사
+## 결과 필터링
 
-[앞 단계](#5단계-컨텍스트-추출)에서 검색어를 추출한 뒤에는 조회된 기억 후보를 다음 네 단계로 걸러 실제로 유용한 항목만 남깁니다.
+[관련성 게이트](#동작-원리)를 통과하면 STM은 다음 순서로 LTM을 검색하고 반환된 결과를 거릅니다.
 
 1. **LTM 검색** — 하이브리드 검색으로 기억 후보를 조회합니다. 지연 시간을 줄이기 위해 서피싱은 기본적으로 Core에 리랭킹 단계를 건너뛰도록 요청합니다(`MEMTOMEM_STM_SURFACING__RERANK=false`). `true`는 Core에 설정된 리랭커 사용을 요청하고, `none`은 별도 요청 없이 Core 자체 설정을 따릅니다. 이 옵션은 호출별 리랭킹 지원을 알리는 Core에만 전달되며, 이전 버전 Core는 자체 설정을 따릅니다.
 2. **점수 필터링** — 역순위 결합(Reciprocal Rank Fusion, RRF) 점수 척도 기준인 `min_score` 미만의 결과를 제거합니다. `scale_gated_min_score=true`(기본값)일 때 Core가 반환한 `score_scale`이 리랭커 점수처럼 RRF가 아닌 알려진 척도이면 전역 또는 자동 조정된 `min_score`를 적용하지 않습니다. 척도가 다르면 RRF 임계값은 의미가 없기 때문이며, 이때도 반환 개수는 `max_results`로 제한됩니다. 도구별 `context_tools.<tool>.min_score`는 항상 적용되며, `score_scale`이 없거나 인식할 수 없는 값이면 필터를 유지합니다. 점수 값 자체를 재환산하지는 않습니다.
@@ -144,7 +147,7 @@ export MEMTOMEM_STM_SURFACING__PROJECT_SCOPE_FROM_CWD=false
 - **회로 차단기(Circuit breaker)** — 3상태(closed / open / half-open)로 동작합니다. 연속 실패가 `circuit_max_failures`(기본값 `3`)회에 도달하면 open 상태로 열리고, `circuit_reset_seconds`(기본값 `60s`)가 지나면 half-open으로 전환됩니다. `{}`, `results` 키가 없는 응답, 항목 형식이 잘못된 응답, 공백뿐인 응답처럼 잘못된 형식의 LTM 응답도 실패로 집계합니다(`{"results": []}`는 정상적인 빈 결과로 처리합니다).
 - **서피싱 시간 제한** — 호출당 최대 `3s`의 엄격한 상한을 둡니다. LTM 연결이 아직 시작 중일 때 도착한 호출은 이 제한 시간 안에서 연결 완료를 기다린 뒤, 연결된 Core가 지원하는 컨텍스트 구성 방식을 사용합니다.
 - **호출 빈도 제한** — 전체 도구를 합산해 분당 최대 `15`회로 제한합니다.
-- **쓰기 도구 제외** — 파일 쓰기·삭제처럼 상태를 변경하는 부수효과가 있는 도구에서는 자동 제시를 비활성화합니다.
+- **쓰기 도구 제외** — 도구 이름(단독 또는 `server__tool` 형태)이 `write_tool_patterns`와 일치하면 건너뜁니다. 파일 쓰기·삭제처럼 부수효과가 있는 도구를 위한 설정입니다.
 - **민감 검색어 건너뛰기(`sensitive_query`)** — 검색어가 자격 증명이나 이메일 패턴(한글·가나·한자·악센트 있는 라틴 문자에 바로 붙은 자격 증명과 조사가 붙은 이메일 주소 포함)과 일치하면 LTM 조회 전에 건너뜁니다(`surfacing_stats`에 `sensitive_query`로 집계되며 다이제스트 검색도 실행하지 않습니다). 검색어를 `query_template`이나 인자에서 만들 때는 원본 인자(및 서버·도구·템플릿 문자열)를 먼저 검사하며, 템플릿이 없는 도구에 에이전트가 직접 넘긴 검색어(`context_query` / `_context_query`)는 전달된 값만 검사해 민감 패턴이 없으면 정상적으로 관련 기억을 제시합니다. 건너뛴 호출은 Pinned Context를 포함해 아무것도 전달하지 않고, `surfacing_events` 행 기록과 웹훅 호출도 생략하며, 이를 끄는 스위치는 없습니다.
 - **반복 검색 쿨다운** — 추출된 검색어가 최근 5초 이내에 처리한 검색어와 거의 동일하면(Jaccard 유사도 `> 0.95`) 건너뜁니다.
 - **교차 세션 중복 제거** — 기본 TTL은 `604800s`(7일)이며 `MEMTOMEM_STM_SURFACING__DEDUP_TTL_SECONDS`로 조정합니다.
