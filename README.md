@@ -63,3 +63,17 @@ The deployment job permits only non-PR events on
 `main`; a manual run on another branch cannot deploy.
 
 Pushes to `main` deploy through the GitHub Pages workflow in `.github/workflows/deploy.yml`.
+
+## Developers documentation
+
+The English and Korean pages under `src/content/docs/{,ko/}developers` share Starlight navigation and the reference generator. Update the corresponding entry in `src/data/sdk-versions.json`, sidebar version, installation snippets, product page and hub together. The Python integration version is independent of the CLI/plugin snapshot.
+
+Use separate clean Python 3.12 environments for the two products. In each environment, install the packages from that product’s Quickstart and run its command from the repository root.
+
+```sh
+python scripts/sdk-docs.py s1ops --write --docker
+# In the memtomem environment
+python scripts/sdk-docs.py memtomem --write
+```
+
+Commit both languages of the resulting API page. Omit `--write` to check for drift. CI regenerates the signatures in memory and executes the actual tutorial blocks in temporary directories. The Docker check reads the same synthetic store over an authenticated loopback port. Both matrix jobs must pass before the site can deploy. Keep model credentials and real records out of examples.

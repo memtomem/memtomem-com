@@ -39,6 +39,7 @@ const links = [
 				<a class="btn ghost" href="#start">{t('Run locally', '로컬 실행')}</a>
 			</div>
 			<a class="docs" href={link(product + '/overview')}>{name} {t('documentation', '기술 문서')} →</a>
+			{ltm && <a class="docs" href={link('developers/memtomem')}>Python SDK · LangGraph →</a>}
 		</div>
 		<section id="preview" tabindex="-1" aria-labelledby="preview-title">
 			<div class="row"><h2 id="preview-title">{copy.preview}</h2><small>{t('Simulation', '모의 체험')}</small></div>

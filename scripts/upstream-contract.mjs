@@ -43,8 +43,8 @@ const PIN_FORMS = [
   [new RegExp(String.raw`(?<![\w.-])opencode-memtomem@${VERSION}`, 'gi'), 'opencode'],
 ];
 
-export function stalePins(text, contract) {
-  const current = { memtomem: contract.core.version, 'memtomem-stm': contract.stm.version, core: contract.core.version, opencode: contract.opencode.version };
+export function stalePins(text, contract, sdkVersion) {
+  const current = { memtomem: sdkVersion ?? contract.core.version, 'memtomem-stm': contract.stm.version, core: contract.core.version, opencode: contract.opencode.version };
   const found = [];
   for (const [pattern, kind] of PIN_FORMS) {
     for (const match of text.matchAll(pattern)) {
@@ -73,7 +73,7 @@ export const CURRENT_CORE_LABELS = [
   ['ko/ltm/configuration.md', 'configuration surface', new RegExp('`memtomem` ' + LABEL_VERSION + '이 지원하는')],
 ];
 
-export function validateUpstream(snapshot, contract, sources) {
+export function validateUpstream(snapshot, contract, sources, sdkVersions = {}) {
   const errors = [];
   const same = (actual, expected, label) => {
     try { assert.deepEqual(actual, expected); } catch { errors.push(label); }
@@ -115,7 +115,9 @@ export function validateUpstream(snapshot, contract, sources) {
     if (STALE_VERSIONS.some((version) => staleVersionPattern(version).test(text))) {
       errors.push(file + ': stale release');
     }
-    for (const pin of stalePins(text, contract)) errors.push(file + ': stale pin ' + pin);
+    // Python integrations can ship ahead of the CLI/plugin documentation.
+    const sdk = /^src\/content\/docs\/(?:ko\/)?developers\/memtomem(?:\.md|\/)/.test(file);
+    for (const pin of stalePins(text, contract, sdk ? sdkVersions.memtomem : undefined)) errors.push(file + ': stale pin ' + pin);
   }
   return errors;
 }

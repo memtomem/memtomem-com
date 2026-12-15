@@ -1,0 +1,220 @@
+"""Generate bilingual references from the installed public wheel and run the printed examples."""
+import argparse
+import base64
+import importlib
+import inspect
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "src/content/docs"
+# Keep the package inputs independent. Only the reviewed adapter surface is listed for memtomem.
+MEMORY = {
+    "MemtomemStore": "add search get close",
+    "MemtomemBaseStore": "put get search delete list_namespaces",
+    "MemtomemHybridStore": "put get search delete list_namespaces",
+}
+
+NOTES = {
+    "MemtomemStore.add": ("Write Markdown and return file and chunk metadata. Use a dedicated memory directory for experiments.",
+                          "Markdown을 쓰고 파일과 청크 정보를 반환합니다. 실습용 메모리 디렉터리를 따로 두세요."),
+    "MemtomemStore.search": ("Retrieve ranked chunks. Read content and source from each hit before using it.",
+                             "순위가 매겨진 청크를 가져옵니다. 각 결과의 content와 source를 확인하세요."),
+    "MemtomemBaseStore.put": ("Save a JSON object under a tuple namespace and key. Reusing the pair replaces the value.",
+                              "튜플 네임스페이스와 키로 JSON 객체를 저장합니다. 같은 조합을 다시 쓰면 값이 바뀝니다."),
+    "MemtomemBaseStore.get": ("Return the item or None. Read item.value to access the stored object.",
+                              "항목 또는 None을 반환합니다. 저장한 객체는 item.value로 읽습니다."),
+    "DecisionGate.evaluate_noul": ("Pass the raw yes probability in [0, 1]. Check the returned GateDecision for escalation.",
+                                   "0부터 1 사이의 원본 ‘예’ 확률을 전달합니다. 반환된 GateDecision에서 검토 여부를 확인하세요."),
+    "DecisionStore.trace": ("Use a call ID from logs to retrieve up to 25 steps from the same dataset.",
+                            "로그의 호출 ID로 같은 데이터셋의 단계를 최대 25개씩 조회합니다."),
+    "DecisionStore.report": ("Read cumulative metrics. The optional since revision returns None when unchanged.",
+                             "누적 지표를 읽습니다. since로 지정한 리비전에서 변경이 없으면 None을 반환합니다."),
+    "MemtomemStore": ("Use an async context manager for Markdown writes and indexed retrieval. Await its methods.",
+                      "비동기 컨텍스트에서 Markdown을 기록하고 검색합니다. 메서드는 await로 호출하세요."),
+    "MemtomemBaseStore": ("Use JSON records with tuple namespaces and LangGraph. Requires the langgraph extra.",
+                          "튜플 네임스페이스별 JSON 기록을 LangGraph에 연결합니다. langgraph 추가 패키지가 필요합니다."),
+    "MemtomemHybridStore": ("Use a separate SQLite-backed LangGraph store with hybrid retrieval. Requires the langgraph extra.",
+                            "별도 SQLite 저장소에서 하이브리드 검색을 지원합니다. langgraph 추가 패키지가 필요합니다."),
+    "build_record": ("Create one validated decision dictionary. Omit label until verified. Use model_served=None with an error code for failures.",
+                     "검증된 예측 행을 만듭니다. 정답이 확인될 때까지 label을 생략하세요. 실패 시 model_served=None과 오류 코드를 사용합니다."),
+    "DecisionStore": ("Open a local directory for SQLite ingestion. Use datasets() to look up numeric IDs.",
+                      "로컬 폴더에 SQLite 저장소를 엽니다. datasets()로 숫자 ID를 조회하세요."),
+    "DecisionStore.sync": ("Write one transaction. Replaying an identical record does not increase the count.",
+                           "한 트랜잭션으로 기록합니다. 같은 기록을 다시 전송해도 건수가 늘지 않습니다."),
+    "DecisionStore.analysis": ("seconds=0 includes all time. Positive durations return current and previous windows. unknown counts rows without ingestion times.",
+                               "seconds=0은 전체 기간입니다. 양수는 현재와 직전 구간을 반환합니다. unknown은 수집 시각이 없는 건수입니다."),
+    "DecisionStore.logs": ("Use through, start, end and bucket from the analysis to page through matching calls.",
+                           "분석 결과의 through, start, end와 bucket으로 일치하는 호출을 페이지별로 조회합니다."),
+    "DecisionGate": ("Load policies once. Dispatch escalations in your app before consuming a prediction.",
+                     "정책을 한 번 불러오세요. 예측을 사용하기 전에 앱에서 검토 요청을 먼저 처리합니다."),
+    "select_threshold": ("Returns a confidence cut or None if the error budget cannot be met.",
+                         "오답률 조건을 만족하는 신뢰도 기준을 반환하며 조건을 만족할 수 없으면 None을 반환합니다."),
+    "GateDecision": ("Read escalated before predicted. A candidate may still be present when review is required.",
+                     "predicted보다 escalated를 먼저 확인하세요. 검토가 필요해도 후보 예측은 포함될 수 있습니다."),
+    "PolicyEntry": ("Keep the question, served model and primitive aligned with the evaluated data.",
+                    "평가 데이터와 동일한 질문, 실제 응답 모델, 예측 방식을 사용하세요."),
+}
+
+
+def signature(name, target):
+    if name == "__version__":
+        return name + " = " + repr(target)
+    if name == "QuestionModel":
+        return name + " = " + str(target)
+    try:
+        sig = inspect.signature(target)
+    except ValueError:
+        if inspect.isclass(target) and issubclass(target, Exception):
+            return "class " + name + "(" + target.__base__.__name__ + ")"
+        raise
+    params = list(sig.parameters.values())
+    if params and params[0].name in ("self", "cls"):
+        sig = sig.replace(parameters=params[1:])
+    # The SDK uses an identity sentinel for an omitted label.
+    text = re.sub(r"<object object at 0x[0-9a-fA-F]+>", "...", str(sig))
+    prefix = "async " if inspect.iscoroutinefunction(target) else ""
+    if len(prefix + name + text) > 86 and sig.parameters:
+        # Use the parameter model so commas inside generics or defaults are preserved.
+        args = []
+        params = list(sig.parameters.values())
+        star = False
+        for i, param in enumerate(params):
+            if param.kind == param.KEYWORD_ONLY and not star:
+                args.append("*")
+                star = True
+            if param.kind == param.VAR_POSITIONAL:
+                star = True
+            args.append(re.sub(r"<object object at 0x[0-9a-fA-F]+>", "...", str(param)))
+            if param.kind == param.POSITIONAL_ONLY and (
+                    i + 1 == len(params) or params[i + 1].kind != param.POSITIONAL_ONLY):
+                args.append("/")
+        end = str(sig.replace(parameters=[]))[1:]
+        text = "(\n    " + ",\n    ".join(args) + ",\n" + end
+    return prefix + name + text
+
+
+def render(product, sdk, ko):
+    lang = int(ko)
+    module = sdk if product == "s1ops" else importlib.import_module("memtomem.integrations")
+    names = list(sdk.__all__) if product == "s1ops" else list(MEMORY)
+    intro = (("Public exports of s1ops. An ellipsis as the label default means the label can be omitted.",
+              "s1ops의 공개 항목입니다. label 기본값의 생략 부호는 정답을 생략할 수 있다는 뜻입니다.")
+             if product == "s1ops" else
+             ("Selected public adapters and methods from memtomem.integrations. Install the langgraph extra for both LangGraph stores.",
+              "memtomem.integrations에서 공개한 주요 어댑터와 메서드입니다. 두 LangGraph 저장소는 langgraph 추가 패키지가 필요합니다."))[lang]
+    base = ("/ko" if ko else "") + "/developers/" + product + "/"
+    lines = ["---", f"title: {product} Python API", "description: " + intro, "---", "",
+             f"**{product} {sdk.__version__}** · [PyPI](https://pypi.org/project/{product}/{sdk.__version__}/) · "
+             + ("[빠른 시작]" if ko else "[Quickstart]") + f"({base})", "", intro, "",
+             "<!-- Generated by scripts/sdk-docs.py. -->", ""]
+    for name in names:
+        target = getattr(module, name)
+        methods = []
+        if product == "memtomem":
+            methods = MEMORY[name].split()
+        elif inspect.isclass(target):
+            methods = [key for key in vars(target) if not key.startswith("_") and callable(getattr(target, key))]
+        for key in [""] + methods:
+            label = name + "." + key if key else name
+            obj = getattr(target, key) if key else target
+            lines.extend([("### " if key else "## ") + "`" + label + "`", ""])
+            if label in NOTES:
+                lines.extend([NOTES[label][lang], ""])
+            lines.extend(["```text", signature(label, obj), "```", ""])
+    return "\n".join(lines)
+
+
+def blocks(path, lang):
+    return re.findall(r"^```" + lang + r"\n(.*?)^```$", path.read_text(), re.M | re.S)
+
+
+EXPECTED = {
+    "s1ops": {"": "40 30 30 0", "examples": "2 1 0\nTIMEOUT", "workbench": "40 0 0\n10",
+              "gate": "0.9 refund review other"},
+    "memtomem": {"": "True", "examples": "ko\nNone", "langgraph": "ko\nen"},
+}
+
+
+def verify_monitor(command, folder):
+    # Only change the host port and add a container ID file for isolated cleanup.
+    command = command.replace("docker run --rm", "docker run --cidfile cid --rm").replace(
+        "127.0.0.1:8776:8765", "127.0.0.1::8765")
+    proc = subprocess.Popen(["bash", "-c", command], cwd=folder, text=True, stdout=subprocess.PIPE)
+    try:
+        password = Path(proc.stdout.readline().strip().removeprefix("Password file: ")).read_text().strip()
+        auth = base64.b64encode(("s1ops:" + password).encode()).decode()
+        for _ in range(120):
+            if proc.poll() is not None:
+                raise RuntimeError("Monitor exited")
+            try:
+                cid = (folder / "cid").read_text().strip()
+                address = subprocess.check_output(["docker", "port", cid, "8765/tcp"], text=True).strip()
+                if not re.fullmatch(r"127\.0\.0\.1:\d+", address):
+                    raise RuntimeError("Expected a loopback binding")
+                request = urllib.request.Request("http://" + address + "/api/monitor/analysis?dataset_id=1",
+                                                 headers={"Authorization": "Basic " + auth})
+                with urllib.request.urlopen(request, timeout=4) as response:
+                    stats = json.load(response)["current"]
+                assert [stats[k] for k in ("calls", "correct", "accepted", "mistakes")] == [40, 30, 30, 0]
+                print("Authenticated Docker Workbench read the SDK store")
+                return
+            except (OSError, subprocess.CalledProcessError):
+                time.sleep(1)
+        raise RuntimeError("Monitor timeout")
+    finally:
+        if (folder / "cid").exists():
+            subprocess.run(["docker", "stop", (folder / "cid").read_text().strip()], check=True)
+        proc.wait(timeout=20)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("product", choices=EXPECTED)
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--docker", action="store_true")
+    args = parser.parse_args()
+    sdk = importlib.import_module(args.product)
+    versions = json.loads((ROOT / "src/data/sdk-versions.json").read_text())
+    if sdk.__version__ != versions[args.product]:
+        raise SystemExit(f"Install the pinned {args.product} version first")
+    seen = {}
+    for locale in ("en", "ko"):
+        directory = DOCS / ("ko" if locale == "ko" else "") / "developers" / args.product
+        api = directory / "api.md"
+        text = render(args.product, sdk, locale == "ko")
+        if args.write:
+            api.write_text(text)
+        if api.read_text() != text:
+            raise SystemExit(f"{api} is stale. Run scripts/sdk-docs.py {args.product} --write")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            env = {"HOME": tmp, "PATH": os.environ["PATH"], "PYTHONUTF8": "1"}
+            for lesson, expected in EXPECTED[args.product].items():
+                path = directory / (lesson + ".md") if lesson else directory.with_suffix(".md")
+                code, = blocks(path, "python")
+                shell = blocks(path, "bash")
+                assert seen.setdefault(lesson, (code, shell)) == (code, shell), path
+                if not lesson:
+                    assert sdk.__version__ in shell[0]
+                for command in shell:
+                    subprocess.run(["bash", "-n", "-c", command], check=True)
+                for _ in range(2 if args.product == "s1ops" and not lesson else 1):
+                    output = subprocess.check_output([sys.executable, "-I", "-c", code], env=env,
+                                                     cwd=tmp, text=True, timeout=60).strip()
+                    if output != expected:
+                        raise ValueError((path, output, expected))
+                print(locale, args.product, lesson or "quickstart", "OK")
+                if args.docker and lesson == "workbench" and locale == "en":
+                    verify_monitor(shell[0], folder)
+
+
+if __name__ == "__main__":
+    main()

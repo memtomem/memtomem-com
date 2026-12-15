@@ -12,6 +12,33 @@
 /** @type {Topic[]} */
 export const topics = [
 	{
+		id: 'developers',
+		label: { en: 'Developers', ko: '개발자' },
+		link: '/developers/',
+		items: [
+			{ label: 'Developers', slug: 'developers', translations: { ko: '개발자 홈' } },
+			{
+				label: 'memtomem · 0.7.18',
+				items: [
+					{ label: 'Quickstart', slug: 'developers/memtomem', translations: { ko: '빠른 시작' } },
+					{ label: 'Examples', slug: 'developers/memtomem/examples', translations: { ko: '예제' } },
+					{ label: 'LangGraph', slug: 'developers/memtomem/langgraph' },
+					{ label: 'Python API', slug: 'developers/memtomem/api' },
+				],
+			},
+			{
+				label: 's1ops · 0.22.0',
+				items: [
+					{ label: 'Quickstart', slug: 'developers/s1ops', translations: { ko: '빠른 시작' } },
+					{ label: 'App example', slug: 'developers/s1ops/examples', translations: { ko: '고객 앱 예제' } },
+					{ label: 'Workbench', slug: 'developers/s1ops/workbench', translations: { ko: 'Workbench 분석' } },
+					{ label: 'DecisionGate', slug: 'developers/s1ops/gate', translations: { ko: 'DecisionGate 적용' } },
+					{ label: 'Python API', slug: 'developers/s1ops/api' },
+				],
+			},
+		],
+	},
+	{
 		id: 'guides',
 		label: { en: 'Guides', ko: '가이드' },
 		link: '/guides/quickstart/',

@@ -452,7 +452,12 @@ test('deployment requires a successful build and a non-PR main event', async () 
   assert.ok(deploy, 'deploy job is present');
   const job = deploy.split('    steps:')[0];
   assert.match(job, /^    if: github\.event_name != 'pull_request' && github\.ref == 'refs\/heads\/main'$/m);
-  assert.match(job, /^    needs: build$/m);
+  assert.match(job, /^    needs: \[build, sdk\]$/m);
+  const sdk = workflow.match(/\n  sdk:\n([\s\S]*?)(?=\n  build:)/)?.[1];
+  assert.ok(sdk);
+  assert.match(sdk, /product: \[memtomem, s1ops\]/);
+  assert.match(sdk, /run: python scripts\/sdk-docs\.py .* --docker/);
+  assert.doesNotMatch(sdk, /continue-on-error:|\bif:/);
   const upload = workflow.split(/\n      - /).find(step => step.includes('uses: actions/upload-pages-artifact@'));
   assert.ok(upload, 'artifact upload step is present');
   assert.match(upload, /^if: github\.event_name != 'pull_request'$/m);

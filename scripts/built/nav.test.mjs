@@ -31,7 +31,7 @@ test('no document is listed twice', () => {
 });
 
 for (const locale of Object.keys(locales)) {
-  const order = ['ltm', 'stm', 's1ops', 'guides/quickstart'].map(slug => route(locale, slug));
+  const order = ['ltm', 'stm', 's1ops', 'developers', 'guides/quickstart'].map(slug => route(locale, slug));
   test(`${locale}: use cases stay under Guides`, async () => {
     const tree = await page(locale, 'guides/quickstart');
     const group = selectAll('#starlight__sidebar details', tree).find(el =>
@@ -113,6 +113,7 @@ for (const locale of Object.keys(locales)) {
   test(`${locale}: the product page keeps the locale, demo and active tab across layouts`, async () => {
     const tree = await page(locale, 's1ops');
     const product = route(locale, 's1ops');
+    assert.ok(hrefs(selectAll('.s1ops a', tree)).includes(route(locale, 'developers/s1ops')));
     const other = route(locale === 'ko' ? 'en' : 'ko', 's1ops');
     for (const placement of ['header', 'sidebar', 'landing']) {
       assert.deepEqual(currentTabs(tree, placement), [product]);
@@ -130,8 +131,8 @@ for (const locale of Object.keys(locales)) {
     assert.equal(selectAll('.capacity', tree).length, 3);
     assert.ok(hrefs(selectAll('.s1ops a', tree)).includes('https://github.com/memtomem/s1ops#from-sdk-to-first-analysis'));
     assert.equal(selectAll('.setup bdi', tree)[0].children.map(n => n.value).join(''), `http://127.0.0.1:28765/?lang=${locale}`);
-    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('s1ops==0.21.0')));
-    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('ghcr.io/memtomem/s1ops-community:0.21.0')));
+    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('s1ops==0.22.0')));
+    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('ghcr.io/memtomem/s1ops-community:0.22.0')));
     assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + product]);
     assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + other));
   });
