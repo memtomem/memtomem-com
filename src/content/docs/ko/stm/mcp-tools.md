@@ -124,4 +124,4 @@ MCP 도구 선택 화면(예: Claude Code의 `/mcp`)에 표시되는 프록시 �
 
 에이전트가 `fs__read_file`을 호출하면 기본 프록시는 **CLEAN → COMPRESS → SURFACE** 순서로 응답을 처리해 압축된 응답과 서피싱된 기억을 반환하며, 응답을 LTM에 다시 기록하지는 않습니다. 메타데이터가 포함된 다중 블록 응답과, 실험 기능인 구조화 전달에서 업스트림 `structuredContent`나 비텍스트 콘텐츠가 포함된 성공 응답은 이 파이프라인의 예외입니다([압축 전략](/ko/stm/compression/) 참고).
 
-> 작동 방식은 [능동적 서피싱](/ko/stm/surfacing/)과 [압축 전략](/ko/stm/compression/)을 참고하세요.
+> 작동 방식은 [관련 기억 자동 표시](/ko/stm/surfacing/)와 [압축 전략](/ko/stm/compression/)을 참고하세요.

@@ -1,13 +1,13 @@
 {
 	"head": {
 		"title": "memtomem — AI 에이전트를 위한 장단기 기억 인프라",
-		"description": "노트·문서·코드를 MCP 호환 AI 에이전트가 검색할 수 있는 로컬 우선 기억(메모리)으로 바꿉니다. 세션이나 에이전트가 바뀌어도 같은 기억을 이어서 사용합니다.",
+		"description": "MCP 호환 AI 에이전트로 내 컴퓨터에 저장한 노트·문서·코드를 검색하세요. 세션이나 에이전트를 바꿔도 같은 기록을 다시 찾을 수 있습니다.",
 		"structuredDescription": "AI 도구를 위한 MCP 기반 기억 인프라입니다. STM과 LTM을 분리해 세션과 도구가 바뀌어도 기억을 이어서 사용할 수 있습니다."
 	},
 	"hero": {
 		"badge": "AI 에이전트를 위한 기억 인프라 · Apache 2.0",
 		"titleHtml": "어제 <span class=\"nowrap\">Claude Code</span>에서 하던 작업을<br><em>오늘 Codex에서 이어 갑니다</em>",
-		"sub": "같은 도구로 돌아오든 다른 도구로 옮기든, 프로젝트의 기억은 사용자가 소유한 Markdown 파일에 남습니다. 아래 세 단계는 직접 호출할 때만 실행됩니다.",
+		"sub": "프로젝트 기록은 직접 관리하는 Markdown 파일에 남습니다. 다른 도구에서도 이 기록을 불러올 수 있습니다. 아래 세 기능은 직접 호출할 때만 실행됩니다.",
 		"cta": {
 			"quickStart": "빠른 시작",
 			"github": "GitHub"
@@ -41,15 +41,15 @@
 		"pluginNoteHtml": "먼저 CLI를 설치합니다. 그다음 저장소 루트에서 <code>mm mem init --scope project_local</code>을 한 번 실행합니다."
 	},
 	"features": {
-		"lead": "기억 계층.",
-		"text": "도구 연동에는 MCP, 안전장치에는 Guardrails, 관측에는 Langfuse가 있듯이 기억에도 전용 계층이 필요합니다.",
+		"lead": "프로젝트 기록 활용하기",
+		"text": "프로젝트에서 어떤 결정을 내렸는지, 그 근거가 어디에 있는지 새 세션에서도 찾아볼 수 있습니다.",
 		"cards": {
 			"hybridSearch": {
 				"title": "장기 기억 검색",
 				"bodyHtml": "함수 이름 같은 정확한 단어와, 표현은 달라도 뜻이 같은 문장을 함께 찾습니다. Minimal 설정은 키워드 검색만 사용하고, 임베딩을 켜면 BM25와 벡터 검색을 결합합니다."
 			},
 			"projectWorkflows": {
-				"title": "세션·에이전트 경계를 넘어",
+				"title": "다른 에이전트에서 작업 이어 가기",
 				"bodyHtml": "<code>handoff</code>, <code>brief</code>, <code>harvest</code>로 Claude Code, Codex, Antigravity CLI 사이에서 작업을 이어 갑니다. 네임스페이스는 검색 범위를 나눌 뿐, 접근 제어 경계는 아닙니다."
 			},
 			"contextGateway": {
@@ -57,11 +57,11 @@
 				"bodyHtml": "스킬·명령·서브에이전트의 기준본을 <code>.memtomem/</code> Store에 보관합니다. 실행 환경의 파일은 미리 확인한 뒤 Pull로 가져오고, 검토한 기준본은 Push로 보냅니다."
 			},
 			"surfacing": {
-				"title": "능동적 서피싱",
-				"bodyHtml": "선택 사항인 STM 프록시는 중계하는 MCP 도구 응답에 관련 기억을 함께 전달할 수 있습니다. 항목마다 식별자가 있어 에이전트가 평가하거나 제외할 수 있습니다."
+				"title": "관련 기억 자동 표시",
+				"bodyHtml": "STM 프록시를 사용하면 MCP 도구 응답에 관련 기억을 덧붙일 수 있습니다. 기억마다 식별자가 있어 에이전트가 개별 항목을 평가하거나 제외할 수 있습니다."
 			},
 			"compression": {
-				"title": "토큰 인식 압축",
+				"title": "도구 응답 압축",
 				"bodyHtml": "STM은 중계하는 MCP 도구 응답을 에이전트에 전달하기 전에 압축할 수 있습니다. 설정한 응답 예산과 조건에 따라 동작하며, 실제 절감량은 응답에 따라 달라집니다."
 			},
 			"privacy": {

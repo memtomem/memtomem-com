@@ -66,7 +66,7 @@ NOTES = {
     "DecisionStore.sync": ("Write one transaction. Replaying an identical record does not increase the count.",
                            "한 트랜잭션으로 기록합니다. 같은 기록을 다시 전송해도 건수가 늘지 않습니다."),
     "DecisionStore.analysis": ("seconds=0 includes all time. Positive durations return current and previous windows. unknown counts rows without ingestion times.",
-                               "seconds=0은 전체 기간입니다. 양수는 현재와 직전 구간을 반환합니다. unknown은 수집 시각이 없는 건수입니다."),
+                               "`seconds=0`이면 전체 기간을 분석합니다. 양수를 지정하면 현재 구간과 직전 구간의 결과를 반환합니다. `unknown`은 수집 시각을 알 수 없는 기록의 수입니다."),
     "DecisionStore.logs": ("Use through, start, end and bucket from the analysis to page through matching calls.",
                            "분석 결과의 through, start, end와 bucket으로 일치하는 호출을 페이지별로 조회합니다."),
     "DecisionGate": ("Load policies once. Dispatch escalations in your app before consuming a prediction.",
@@ -125,7 +125,7 @@ def render(product, sdk, ko):
               "s1ops의 공개 항목입니다. label 기본값의 생략 부호는 정답을 생략할 수 있다는 뜻입니다.")
              if product == "s1ops" else
              ("Selected public adapters and methods from memtomem.integrations. Install the langgraph extra for both LangGraph stores.",
-              "memtomem.integrations에서 공개한 주요 어댑터와 메서드입니다. 두 LangGraph 저장소는 langgraph 추가 패키지가 필요합니다."))[lang]
+              "memtomem.integrations의 주요 어댑터와 메서드를 소개합니다. MemtomemBaseStore와 MemtomemHybridStore를 사용하려면 memtomem[langgraph]를 설치하세요."))[lang]
     base = ("/ko" if ko else "") + "/developers/" + product + "/"
     lines = ["---", f"title: {product} Python API", "description: " + intro, "---", "",
              f"**{product} {sdk.__version__}** · [PyPI](https://pypi.org/project/{product}/{sdk.__version__}/) · "

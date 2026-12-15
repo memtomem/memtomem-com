@@ -109,7 +109,7 @@ export const topics = [
 		items: [
 			{ label: 'Overview', slug: 'stm/overview', translations: { ko: '개요' } },
 			{ label: 'Add STM to an MCP Server', slug: 'stm/first-proxy', translations: { ko: 'MCP 서버에 STM 추가' } },
-			{ label: 'Proactive Surfacing', slug: 'stm/surfacing', translations: { ko: '능동적 서피싱' } },
+			{ label: 'Proactive Surfacing', slug: 'stm/surfacing', translations: { ko: '관련 기억 자동 표시' } },
 			{ label: 'Compression Strategies', slug: 'stm/compression', translations: { ko: '압축 전략' } },
 			{
 				label: 'Reference',
