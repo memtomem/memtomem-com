@@ -79,6 +79,75 @@ Project records are stored in the `shared:<project-slug>` namespace, where `<pro
 | Cursor | `/memtomem-handoff`, `/memtomem-brief`, `/memtomem-harvest` | Since 0.7.4, experimental. Same skills and binding as Antigravity CLI ([below](#antigravity-cli)); [Cursor plugin](/guides/connect-ai-client/#cursor-plugin). |
 | Hermes Agent | Not included | The plugin's server starts outside the project. |
 
+<a id="agent-commands"></a>
+
+## Copy commands by agent
+
+[Switch agents in the simulation](/ltm/#handoff) to see cross-client commands. These examples target another session in the same client. Copy **one command at a time**. After saving, open a fresh session for brief. Append the saved UUID to resume if you have multiple handoffs. Run harvest after verification and commit.
+
+<details>
+<summary>Claude Code</summary>
+
+```text
+/memtomem:handoff save to claude-code
+```
+
+```text
+/memtomem:brief
+```
+
+```text
+/memtomem:handoff resume
+```
+
+```text
+/memtomem:harvest
+```
+
+</details>
+
+<details>
+<summary>Codex CLI</summary>
+
+```text
+$memtomem-handoff save to codex-cli
+```
+
+```text
+$memtomem-brief
+```
+
+```text
+$memtomem-handoff resume
+```
+
+```text
+$memtomem-harvest
+```
+
+</details>
+
+<details>
+<summary>OpenCode</summary>
+
+```text
+/memtomem-handoff save to opencode
+```
+
+```text
+/memtomem-brief
+```
+
+```text
+/memtomem-handoff resume
+```
+
+```text
+/memtomem-harvest
+```
+
+</details>
+
 ## handoff
 
 Saves and loads a compact record for passing work along in sequence. It does not lock or assign a task.
