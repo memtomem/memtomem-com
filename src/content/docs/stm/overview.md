@@ -3,6 +3,8 @@ title: STM Overview
 description: What memtomem-stm is — an MCP proxy that adds proactive surfacing and compression for AI agents.
 ---
 
+[STM interactive preview](/stm/)
+
 ## What is memtomem-stm?
 
 memtomem-stm is a **short-term memory (STM) proxy** that sits between your AI agent and your existing MCP servers. Without agent-side code changes, it adds **response compression**, **proactive memory injection**, and **exposed-tool curation** to calls routed through the proxy. Token savings depend on response shape, chosen budgets, and workload.
