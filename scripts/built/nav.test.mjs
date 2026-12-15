@@ -129,7 +129,9 @@ for (const locale of Object.keys(locales)) {
     assert.deepEqual(selectAll('[data-route]', tree).map(el => String(el.properties.dataRoute)), ['65', '80', '95']);
     assert.equal(selectAll('.capacity', tree).length, 3);
     assert.ok(hrefs(selectAll('.s1ops a', tree)).includes('https://github.com/memtomem/s1ops#from-sdk-to-first-analysis'));
-    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('ghcr.io/memtomem/s1ops-community:0.20.0')));
+    assert.equal(selectAll('.setup bdi', tree)[0].children.map(n => n.value).join(''), `http://127.0.0.1:28765/?lang=${locale}`);
+    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('s1ops==0.21.0')));
+    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('ghcr.io/memtomem/s1ops-community:0.21.0')));
     assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + product]);
     assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + other));
   });
