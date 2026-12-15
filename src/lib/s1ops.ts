@@ -3,7 +3,7 @@ import type { Locale } from './landing';
 export const productCopy = (locale: Locale) => locale === 'ko' ? {
 	headline: 'System 1 모델을 위한 LLMOps',
 	description: 'AI의 빠른 판단을 어디까지 자동으로 처리해도 될까요? s1ops는 분류·선택·점수 예측의 신뢰도와 실제 정확도를 비교해, 어떤 판단을 그대로 쓰고 어떤 판단을 System 2 모델이나 사람에게 넘길지 정하도록 돕습니다.',
-	try: 'Community 데모 열기', start: '시작하기', note: '설치와 로그인 없이 체험할 수 있는 영어 데모입니다.',
+	try: 'Community 데모 열기', start: '시작하기', note: '설치나 로그인 없이 브라우저에서 바로 체험하세요.',
 	example: '문의 자동 분류', sample: '합성 티켓 1,200건', threshold: '자동 분류에 필요한 최소 신뢰도',
 	policies: ['완화', '균형', '엄격'], automated: '자동 분류', review: '직접 검토', errors: '자동 분류 오류', accuracy: '자동 분류 정확도',
 	tip: '기준을 80%에서 95%로 높여 보세요. 자동 분류 오류는 71건에서 4건으로 줄고, 사람이 검토할 문의는 551건 늘어납니다.',
@@ -18,7 +18,7 @@ export const productCopy = (locale: Locale) => locale === 'ko' ? {
 	steps: [
 		['신뢰도 보정', '신뢰도 90%인 예측 100건 중 실제로 약 90건이 맞는지 확인하세요. 정답이 있는 데이터로 보정한 뒤 별도 데이터로 검증합니다.'],
 		['자동 처리 기준', '같은 데이터에 여러 기준을 적용해 자동 처리 비율과 잘못된 판단 건수를 비교하세요. 허용할 수 있는 오류와 검토 비용에 맞춰 기준을 정합니다.'],
-		['배포 후 변화', '문의 유형이 바뀌면 이전 기준이 잘 맞지 않을 수 있습니다. 데모의 After drift에서 신뢰도 분포와 오류 수가 어떻게 달라지는지 확인하세요.'],
+		['배포 후 변화', '문의 유형이 바뀌면 이전 기준이 잘 맞지 않을 수 있습니다. 데모에서 ‘변화 후’를 선택하고 신뢰도 분포와 오류 수가 어떻게 달라지는지 확인하세요.'],
 	],
 	install: '내 데이터로 시작하기', sdk: '앱에서 기록하기', sdkNote: 'Python 3.11 이상에서 SDK로 예측과 신뢰도를 기록하고 나중에 정답을 추가하세요. 기록에는 Docker가 필요하지 않습니다.',
 	sdkLink: 'SDK 예제 보기', workbench: 'Workbench에서 분석하기', docker: 'Docker에서 Workbench와 CLI를 실행하세요. 인증된 모니터에서 CSV·JSONL을 가져오고 실패한 호출을 추적하거나 집계 보고서를 내보낼 수 있습니다.',
