@@ -23,7 +23,8 @@ export async function landingCopy(locale: Locale): Promise<LandingCopy> {
 
 /** Match the product landing with and without the trailing slash. */
 export function isS1ops(pathname: string): boolean {
-	return /\/s1ops\/?$/.test(pathname);
+	const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
+	return path === route('en', '/s1ops/') || path === route('ko', '/s1ops/');
 }
 
 /** The landing page's locale if `pathname` is a landing page, else undefined. */

@@ -1,7 +1,7 @@
 ---
 import ProductSwitch from './chrome/ProductSwitch.astro';
 import { productCopy } from '../lib/s1ops';
-import type { Locale } from '../lib/landing';
+import { route, type Locale } from '../lib/landing';
 import '../styles/landing.css';
 
 interface Props { locale: Locale }
@@ -86,6 +86,7 @@ const number = new Intl.NumberFormat(locale);
 			))}
 		</div>
 		<p class="explanation">{text.boundary}</p>
+		<a href={route(locale, '/use-cases/s1ops/')}>{locale === 'ko' ? '활용 사례 · 자동 분류 오류와 검토량 비교' : 'Use case · Compare routing errors and review volume'} →</a>
 	</section>
 	<section class="block">
 		<h2>{text.heading}</h2>

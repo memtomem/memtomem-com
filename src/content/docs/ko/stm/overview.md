@@ -117,3 +117,4 @@ STM과 LTM은 **독립된 패키지**로, Python 패키지 의존성 없이 MCP 
 - [압축 전략](/ko/stm/compression/) — 10가지 전략과 자동 선택 과정
 - [MCP 도구](/ko/stm/mcp-tools/) — STM 관리 도구와 관측성 도구
 - [CLI 레퍼런스](/ko/stm/cli/) — `mms` 명령 전체 목록
+- [활용 사례 · 긴 도구 응답에서 필요한 부분만 읽기](/ko/use-cases/large-tool-output/)

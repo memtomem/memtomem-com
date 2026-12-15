@@ -9,6 +9,7 @@ You do not need every memtomem feature at once. Pick the outcome you need now, f
 
 | I want to… | Start with | You are done when… |
 |---|---|---|
+| Choose a System 1 threshold | [Compare s1ops policies](/use-cases/s1ops/) | compare routing errors with review volume |
 | Try a coding-agent scenario | [Coding decisions and source recall](/use-cases/vibe-coding/) | a saved reason and ADR source are retrieved |
 | Add memory to LangGraph | [Model-free beginner notebooks](/use-cases/langgraph/) | both Korean notebooks print six PASS checks without an API key |
 | Prove that memory storage and search work | [Quick Start](/guides/quickstart/) | `mm search` returns the memory you just added |

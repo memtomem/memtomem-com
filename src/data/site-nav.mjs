@@ -27,6 +27,18 @@ export const topics = [
 				],
 			},
 			{
+				label: 'Use Cases',
+				translations: { ko: '활용 사례' },
+				items: [
+					{ label: 'Coding Agent', slug: 'use-cases/vibe-coding', translations: { ko: '코딩 에이전트' } },
+					{ label: 'LangGraph Beginner Labs', slug: 'use-cases/langgraph', translations: { ko: 'LangGraph 입문 실습' } },
+					{ label: 'Hermes Agent Recall', slug: 'use-cases/hermes-agent', translations: { ko: 'Hermes Agent 기억 자동 불러오기' } },
+					{ label: 'Large Tool Output (STM)', slug: 'use-cases/large-tool-output', translations: { ko: '긴 도구 응답 (STM)' } },
+					{ label: 'Shared Memory Across Clients', slug: 'use-cases/shared-memory', translations: { ko: '클라이언트 간 기억 공유' } },
+					{ label: 'System 1 Quality (s1ops)', slug: 'use-cases/s1ops', translations: { ko: 'System 1 품질 관리 (s1ops)' } },
+				],
+			},
+			{
 				label: 'Help',
 				translations: { ko: '도움말' },
 				items: [
@@ -80,18 +92,6 @@ export const topics = [
 					{ label: 'Environment Variables', slug: 'stm/configuration', translations: { ko: '환경 변수' } },
 				],
 			},
-		],
-	},
-	{
-		id: 'use-cases',
-		label: { en: 'Use Cases', ko: '활용 사례' },
-		link: '/use-cases/vibe-coding/',
-		items: [
-			{ label: 'Coding Agent', slug: 'use-cases/vibe-coding', translations: { ko: '코딩 에이전트' } },
-			{ label: 'LangGraph Beginner Labs', slug: 'use-cases/langgraph', translations: { ko: 'LangGraph 입문 실습' } },
-			{ label: 'Hermes Agent Recall', slug: 'use-cases/hermes-agent', translations: { ko: 'Hermes Agent 기억 자동 불러오기' } },
-			{ label: 'Large Tool Output (STM)', slug: 'use-cases/large-tool-output', translations: { ko: '긴 도구 응답 (STM)' } },
-			{ label: 'Shared Memory Across Clients', slug: 'use-cases/shared-memory', translations: { ko: '클라이언트 간 기억 공유' } },
 		],
 	},
 ];

@@ -55,7 +55,7 @@ public/guides/, public/reference/, public/ko/…  # Hash-preserving redirects fo
 
 **Key distinction**: the landing (`src/pages/index.astro`, `src/pages/ko/index.astro`) is not a content-collection doc: it renders the landing components inside `<StarlightPage>`, so it shares the docs header, search, theme and language switch. Its body is `.landing.not-content`, outside Markdown typography. All other pages under `src/content/docs/` use the Starlight docs layout with sidebar, search, and table of contents.
 
-Navigation is configured in `src/data/site-nav.mjs`: four product tabs (Guides, LTM, STM, Use Cases), each with its own sidebar, passed to `starlight-sidebar-topics` in `astro.config.mjs`. Slugs must match file paths under `src/content/docs/`, and every document belongs to exactly one tab (`npm run check:docs` enforces both).
+Navigation is configured in `src/data/site-nav.mjs`: three documentation topics (Guides including Use Cases, LTM, STM), each with its own sidebar, passed to `starlight-sidebar-topics` in `astro.config.mjs`. ProductSwitch displays LTM, STM, standalone s1ops, then Guides. Slugs must match file paths under `src/content/docs/`, and every document belongs to exactly one tab (`npm run check:docs` enforces both).
 
 ## Brand
 
