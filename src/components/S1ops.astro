@@ -62,6 +62,23 @@ const number = new Intl.NumberFormat(locale);
 			<p class="tip">{text.tip}</p>
 		</section>
 	</div>
+	<section class="block comparison" aria-labelledby="roles">
+		<h2 id="roles">{text.contrast}</h2>
+		<p class="request">{text.request}</p>
+		<div class="setup">
+			<div>
+				<h3>System 1</h3>
+				<p>{text.first}</p>
+				<p><strong>{text.prediction}</strong></p>
+			</div>
+			<div>
+				<h3>System 2</h3>
+				<p>{text.second}</p>
+				<p><strong>{text.reasoning}</strong></p>
+			</div>
+		</div>
+		<p class="explanation">{text.boundary}</p>
+	</section>
 	<section class="block">
 		<h2>{text.heading}</h2>
 		<ol>{text.steps.map(([title, body], i) => (
@@ -131,6 +148,10 @@ const number = new Intl.NumberFormat(locale);
 	li span { font: 600 .95rem var(--__sl-font-mono); color: var(--mm-stm); }
 	.s1ops h3 { font-size: 1.15rem; color: var(--sl-color-white); }
 	.block p { margin-top: .55rem; line-height: 1.7; }
+	.comparison .request { margin-top: 1.25rem; font-size: var(--sl-text-lg); }
+	.comparison h3 { color: var(--sl-color-accent-high); }
+	.comparison strong { font-weight: 600; color: var(--sl-color-white); }
+	.comparison .explanation { margin-top: 1.5rem; max-width: 80ch; }
 	.setup a, .setup code { display: block; margin-top: .85rem; width: fit-content; }
 	.block .privacy { margin-top: 1.25rem; }
 	@media (min-width: 50rem) {
