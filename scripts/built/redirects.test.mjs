@@ -3,6 +3,8 @@
 // configuration redirect routes a list of old section ids to the STM page, so each of
 // those ids must still exist there. Renaming a heading drops its generated id unless
 // the page keeps it as an explicit anchor.
+// Scope: destinations and routed ids. It reads the two redirect forms the pages use and
+// fails on any other, but it does not otherwise check the hand-written redirect script.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -43,7 +45,7 @@ for (const file of await htmlFiles(path.join(root, 'public'))) {
   if (!script.includes('location.replace')) continue;
   const source = path.relative(root, file);
   const refresh = select('meta[http-equiv="refresh"]', page);
-  const fallback = refresh && String(refresh.properties.content).split('url=')[1];
+  const fallback = refresh && String(refresh.properties.content).match(/^0;url=(\/[^?#\s]*\/)$/)?.[1];
   const routed = script.match(ROUTED);
   const simple = !routed && script.match(SIMPLE);
   if (!fallback || !(routed || simple)) { unsupported.push(source); continue; }
@@ -60,9 +62,15 @@ test('the public/ redirect pages were found and use a known form', () => {
   assert.equal(redirects.filter((r) => r.routedIds.length).length, 2, 'number of redirect pages that route section ids');
 });
 
+// A target that is itself one of these redirect pages would loop or chain.
+const redirectRoutes = new Set(redirects.map((r) => '/' + path.dirname(path.relative(path.join(root, 'public'), path.join(root, r.source))).split(path.sep).join('/') + '/'));
+
 for (const r of redirects) {
-  test(`${r.source}: every target page exists`, async () => {
-    for (const target of new Set(r.targets)) await assert.doesNotReject(tree(target), `${target} is not in dist/`);
+  test(`${r.source}: every target page exists and is not a redirect`, async () => {
+    for (const target of new Set(r.targets)) {
+      assert.ok(!redirectRoutes.has(target), `${target} is a redirect page`);
+      await assert.doesNotReject(tree(target), `${target} is not in dist/`);
+    }
   });
 
   if (r.routedIds.length) {
