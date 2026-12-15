@@ -1,6 +1,6 @@
 ---
 title: MCP 서버에 STM 추가
-description: 내장 데모로 STM 프록시를 확인한 뒤 실제 MCP 서버를 연결하고, 호출 증거와 원복 절차까지 점검합니다.
+description: 내장 데모로 STM 프록시를 시험하고 실제 MCP 서버를 연결합니다. 도구 호출을 확인하고 이전 설정으로 되돌리는 방법도 다룹니다.
 ---
 
 **예상 시간:** 10~15분
@@ -148,7 +148,7 @@ mms remove demo
 ## 다음 단계
 
 - [STM 개요](/ko/stm/overview/)
-- [능동적 서피싱](/ko/stm/surfacing/)
+- [관련 기억 자동 표시](/ko/stm/surfacing/)
 - [압축 전략](/ko/stm/compression/)
 - [STM CLI 레퍼런스](/ko/stm/cli/)
 - [문제 해결](/ko/guides/troubleshooting/)

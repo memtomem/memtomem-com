@@ -92,7 +92,7 @@ memtomem-stm(STM)은 MCP 서버와 에이전트 사이의 프록시입니다. `s
 - **서피싱:** 자동 서피싱은 정리된 응답이 기본 5,000자(`min_response_chars`) 이상일 때만 시도합니다. 에이전트가 `_context_query` 인자를 직접 넘기면 이 길이 조건만 건너뜁니다. 검색어는 `query`·`path` 같은 도구 인자에서 만들고, 단어가 기본 3개(`min_query_tokens`)보다 적으면 도구 이름의 단어를 덧붙입니다. 예시의 `billing rollback`에는 `search docs`가 더해집니다. 그래도 짧으면 검색하지 않습니다. 한 번 붙은 기억은 세션을 넘는 중복 제거 창(기본 7일) 동안 다시 붙지 않습니다.
 - **캐시:** 목차처럼 후속 호출용 키가 담긴 응답은 캐시에 저장하지 않습니다. 같은 인자로 다시 부른 짧은 읽기 전용 호출은 캐시에서 응답할 수 있습니다.
 
-전체 설정은 [압축 전략](/ko/stm/compression/)과 [능동적 서피싱](/ko/stm/surfacing/)에 있습니다. 섹션 구분이 없는 긴 텍스트를 순서대로 읽는 경우에는 오프셋 기반 `stm_proxy_read_more`를 쓰는 `progressive` 전달을 참고하세요.
+전체 설정은 [압축 전략](/ko/stm/compression/)과 [관련 기억 자동 표시](/ko/stm/surfacing/)에 있습니다. 섹션 구분이 없는 긴 텍스트를 순서대로 읽는 경우에는 오프셋 기반 `stm_proxy_read_more`를 쓰는 `progressive` 전달을 참고하세요.
 
 ## 성공 판단
 

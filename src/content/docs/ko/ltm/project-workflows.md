@@ -3,7 +3,7 @@ title: 프로젝트 워크플로
 description: handoff, brief, harvest로 한 Git 프로젝트의 작업을 다른 세션이나 AI 도구로 넘기고, 작업 전에 맥락을 확인하고, 작업 후에 결정을 저장합니다.
 ---
 
-한 저장소에서 작업을 이어 가다 보면 어제 Claude Code에서 어디까지 진행했는지, 이 작업과 관련해 어떤 결정이 있었는지, 오늘 정한 내용을 다음 세션에서도 확인할 수 있는지 같은 질문이 반복됩니다. memtomem 플러그인에 포함된 세 가지 프로젝트 워크플로는 이 질문을 프로젝트 기억으로 해결합니다. 기록은 저장소의 `project_local` 계층(tier)에 남으므로 같은 로컬 memtomem 저장소를 사용하는 다른 AI 도구에서도 읽을 수 있습니다.
+어제 Claude Code에서 하던 작업을 오늘 Codex에서 이어 갈 수 있습니다. Claude Code에서 `handoff save`로 진행 상황을 저장하고, Codex에서 `brief`로 인계할 기록을 확인한 뒤 `handoff resume`으로 불러오세요. 작업을 마치면 `harvest`로 새로 내린 결정을 골라 저장할 수 있습니다. 기록은 프로젝트의 `project_local`에 남으므로 같은 로컬 memtomem 저장소를 쓰는 다른 AI 도구에서도 읽을 수 있습니다.
 
 다음과 같은 경우에 사용합니다.
 

@@ -244,7 +244,7 @@ mms surfacing filesystem off         # 이 서버의 서피싱 비활성화
 mms surfacing filesystem on          # 다시 활성화
 ```
 
-`surfacing_enabled` 값은 공용 프록시 설정(`stm_proxy.json`)에 기록됩니다. 실행 중인 프록시에도 재시작 없이 즉시 반영되며, 같은 `mms` 프록시를 공유하는 모든 MCP 클라이언트에 동일하게 적용됩니다. 자세한 동작은 [능동적 서피싱](/ko/stm/surfacing/)을 참고하세요.
+`surfacing_enabled` 값은 공용 프록시 설정(`stm_proxy.json`)에 기록됩니다. 실행 중인 프록시에도 재시작 없이 즉시 반영되며, 같은 `mms` 프록시를 공유하는 모든 MCP 클라이언트에 동일하게 적용됩니다. 자세한 동작은 [관련 기억 자동 표시](/ko/stm/surfacing/)를 참고하세요.
 
 ### `mms hook`
 
@@ -604,7 +604,7 @@ mms register --client claude
 
 이제 MCP 클라이언트는 개별 서버 대신 `memtomem-stm`에 연결됩니다. 등록한 업스트림 서버의 도구는 프록시를 통해 노출되며 서피싱, 응답 압축, 단계적 공개(`progressive` 전달)가 적용됩니다. 기본 설정에서는 Minimal 프리셋 저장소의 일반적인 키워드 검색 결과가 서피싱되지 않습니다. [점수 필터링](/ko/stm/surfacing/#관련성-게이팅)을 참고하세요.
 
-> 설치 절차는 [설치 가이드](/ko/guides/installation/), 서피싱 동작 원리는 [능동적 서피싱](/ko/stm/surfacing/)을 참고하세요.
+> 설치 절차는 [설치 가이드](/ko/guides/installation/), 서피싱 동작 원리는 [관련 기억 자동 표시](/ko/stm/surfacing/)를 참고하세요.
 
 ## 명령별 전체 옵션 인덱스
 

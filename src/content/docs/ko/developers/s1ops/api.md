@@ -249,7 +249,7 @@ DecisionStore.datasets(offset: 'int' = 0) -> 'dict'
 
 ### `DecisionStore.analysis`
 
-seconds=0은 전체 기간입니다. 양수는 현재와 직전 구간을 반환합니다. unknown은 수집 시각이 없는 건수입니다.
+`seconds=0`이면 전체 기간을 분석합니다. 양수를 지정하면 현재 구간과 직전 구간의 결과를 반환합니다. `unknown`은 수집 시각을 알 수 없는 기록의 수입니다.
 
 ```text
 DecisionStore.analysis(

@@ -40,7 +40,7 @@ print(summary["calls"], summary["labeled"], summary["correct"])
 print(store.logs(dataset, failed=True)["rows"][0]["error_code"])
 ```
 
-**2 1 0**과 **TIMEOUT**이 출력됩니다. 호출 2건 중 정답이 확인된 1건은 오답입니다. 시간 초과는 실패 건수에만 포함되며 정확도 계산에서 빠집니다.
+첫 줄의 **2 1 0**은 전체 호출 2건, 정답을 확인한 예측 1건, 그중 맞힌 예측 0건을 뜻합니다. 두 번째 호출은 시간 초과로 실패해 다음 줄에 **TIMEOUT**이 표시됩니다. 이 호출은 실패 건수에는 포함되지만 정확도 계산에서는 제외됩니다.
 
 ## 실제 앱에 적용하기
 
