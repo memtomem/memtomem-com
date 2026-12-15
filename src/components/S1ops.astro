@@ -7,7 +7,7 @@ import '../styles/landing.css';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const repo = 'https://github.com/memtomem/s1ops';
-const demo = 'https://memtomem.github.io/s1ops/';
+const demo = `https://memtomem.github.io/s1ops/?lang=${locale}`;
 const text = productCopy(locale);
 // Baseline cohort in the Community demo. Keep the preview local, including without JS.
 const policies = [
@@ -26,7 +26,7 @@ const number = new Intl.NumberFormat(locale);
 			<h1 id="_top">{text.headline}</h1>
 			<p class="hero-sub">{text.description}</p>
 			<div class="hero-actions">
-				<a class="btn" href={demo} hreflang="en">{text.try} ↗</a>
+				<a class="btn" href={demo} hreflang={locale}>{text.try} ↗</a>
 				<a class="btn ghost" href="#start">{text.start}</a>
 			</div>
 			<p class="note">{text.note}</p>
@@ -103,7 +103,7 @@ const number = new Intl.NumberFormat(locale);
 		</div>
 		<p class="privacy">{text.privacy}</p>
 		<div class="hero-actions">
-			<a class="btn" href={demo} hreflang="en">{text.try} ↗</a>
+			<a class="btn" href={demo} hreflang={locale}>{text.try} ↗</a>
 			<a class="btn ghost" href={repo}>GitHub ↗</a>
 		</div>
 	</section>
