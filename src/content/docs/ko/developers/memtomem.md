@@ -3,7 +3,7 @@ title: memtomem Python · 빠른 시작
 description: 임시 폴더에 기록한 메모를 다시 열어 검색합니다.
 ---
 
-**memtomem 0.7.18 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [Python API](/ko/developers/memtomem/api/)
+**memtomem 0.7.18 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [저장소 선택](/ko/developers/memtomem/stores/) · [Python API](/ko/developers/memtomem/api/)
 
 ## 설치하기
 

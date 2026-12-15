@@ -3,7 +3,7 @@ title: memtomem Python · Quickstart
 description: Save a note and retrieve it after reopening the store.
 ---
 
-**memtomem 0.7.18 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [Python API](/developers/memtomem/api/)
+**memtomem 0.7.18 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [Choose a store](/developers/memtomem/stores/) · [Python API](/developers/memtomem/api/)
 
 ## Install
 

@@ -9,7 +9,7 @@ Choose **memtomem** to give an application memory or **s1ops** to measure fast m
 
 Reopen a Markdown memory and load per-user preferences in a LangGraph workflow.
 
-[Quickstart](/developers/memtomem/) · [Python API](/developers/memtomem/api/) · [LangGraph](/developers/memtomem/langgraph/) · [Examples](/developers/memtomem/examples/)
+[Quickstart](/developers/memtomem/) · [Choose a store](/developers/memtomem/stores/) · [Python API](/developers/memtomem/api/) · [LangGraph](/developers/memtomem/langgraph/) · [Examples](/developers/memtomem/examples/)
 
 ## s1ops · 0.22.0
 
