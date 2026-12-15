@@ -100,15 +100,15 @@ const number = new Intl.NumberFormat(locale);
 			<div>
 				<h3>{text.sdk}</h3>
 				<p>{text.sdkNote}</p>
-				<code>python -m pip install s1ops==0.20.0</code>
+				<code>python -m pip install s1ops==0.21.0</code>
 				<a href={repo + '#from-sdk-to-first-analysis'}>{text.walkthrough} ↗</a>
 				<a href={repo + '/blob/main/docs/PYTHON.md'}>{text.sdkLink} ↗</a>
 			</div>
 			<div>
 				<h3>{text.workbench}</h3>
 				<p>{text.docker}</p>
-				<code>docker run --rm -p 127.0.0.1:28765:8765 ghcr.io/memtomem/s1ops-community:0.20.0</code>
-				<p class="note">{text.launch} <bdi>http://127.0.0.1:28765/</bdi></p>
+				<code>docker run --rm -p 127.0.0.1:28765:8765 ghcr.io/memtomem/s1ops-community:0.21.0</code>
+				<p class="note">{text.launch} <bdi>http://127.0.0.1:28765/?lang={locale}</bdi></p>
 				<a href={repo + '/releases/latest'}>{text.download} ↗</a>
 				<a href={repo + '/blob/main/docs/MONITOR.md'}>{text.guide} ↗</a>
 			</div>
