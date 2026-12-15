@@ -1,0 +1,11 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import S1ops from '../../components/S1ops.astro';
+import { productCopy } from '../../lib/s1ops';
+
+const locale = 'ko';
+const { title, description } = productCopy(locale);
+---
+<StarlightPage frontmatter={{ title, description, template: 'splash', hero: {} }} hasSidebar sidebar={[]}>
+	<S1ops locale={locale} />
+</StarlightPage>

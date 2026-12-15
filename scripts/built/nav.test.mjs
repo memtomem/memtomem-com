@@ -15,7 +15,7 @@ const route = (locale, slug) => `${locales[locale]}/${slug}/`;
 
 const pages = new Map();
 async function page(locale, slug) {
-  const key = route(locale, slug);
+  const key = slug ? route(locale, slug) : `${locales[locale]}/`;
   if (!pages.has(key)) pages.set(key, fromHtml(await readFile(path.join(root, 'dist', key, 'index.html'), 'utf8')));
   return pages.get(key);
 }
@@ -48,10 +48,26 @@ for (const locale of Object.keys(locales)) {
       const tree = await page(locale, slug);
       const tabLink = route(locale, topics.find((t) => t.id === topic).link.slice(1, -1));
       for (const placement of ['header', 'sidebar']) {
-        assert.deepEqual(tabLinks(tree, placement), topics.map((t) => route(locale, t.link.slice(1, -1))), `${locale} ${slug} ${placement} tabs`);
+        assert.deepEqual(tabLinks(tree, placement), [...topics.map((t) => route(locale, t.link.slice(1, -1))), route(locale, 's1ops')], `${locale} ${slug} ${placement} tabs`);
         assert.deepEqual(currentTabs(tree, placement), [tabLink], `${locale} ${slug} ${placement} current tab`);
       }
     }
+  });
+
+  test(`${locale}: the product page keeps the locale, demo and active tab across layouts`, async () => {
+    const tree = await page(locale, 's1ops');
+    const product = route(locale, 's1ops');
+    const other = route(locale === 'ko' ? 'en' : 'ko', 's1ops');
+    for (const placement of ['header', 'sidebar', 'landing']) {
+      assert.deepEqual(currentTabs(tree, placement), [product]);
+      assert.ok(tabLinks(await page(locale, ''), placement).includes(product));
+    }
+    assert.deepEqual(hrefs(selectAll('a.footer-lang', tree)), [other]);
+    assert.equal(selectAll('h1#_top', tree).length, 1);
+    assert.equal(selectAll('a[href="https://memtomem.github.io/s1ops/"]', tree).length, 2);
+    assert.equal(selectAll('input[name="policy"]', tree).length, 3);
+    assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + product]);
+    assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + other));
   });
 
   test(`${locale}: previous/next follow the tab's sidebar order and stop at its edges`, async () => {
@@ -75,6 +91,7 @@ test('the sitemap lists the landing pages and every document in both locales', a
   const xml = fromHtml(await readFile(path.join(root, 'dist/sitemap-0.xml'), 'utf8'));
   const urls = selectAll('loc', xml).map((el) => el.children.map((c) => c.value).join('')).sort();
   const expected = ['https://memtomem.com/', 'https://memtomem.com/ko/',
+    'https://memtomem.com/s1ops/', 'https://memtomem.com/ko/s1ops/',
     ...Object.keys(locales).flatMap((locale) => entries.map((entry) => `https://memtomem.com${encodeURI(route(locale, entry.slug))}`))].sort();
   assert.deepEqual(urls, expected);
 });

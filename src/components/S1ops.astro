@@ -1,0 +1,141 @@
+---
+import ProductSwitch from './chrome/ProductSwitch.astro';
+import { productCopy } from '../lib/s1ops';
+import type { Locale } from '../lib/landing';
+import '../styles/landing.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const repo = 'https://github.com/memtomem/s1ops';
+const demo = 'https://memtomem.github.io/s1ops/';
+const text = productCopy(locale);
+// Baseline cohort in the Community demo. Keep the preview local, including without JS.
+const policies = [
+	{ cut: 65, auto: 1069, errors: 181 },
+	{ cut: 80, auto: 731, errors: 71 },
+	{ cut: 95, auto: 180, errors: 4 },
+];
+const total = 1200;
+const number = new Intl.NumberFormat(locale);
+---
+<div class="landing not-content s1ops">
+	<ProductSwitch placement="landing" />
+	<div class="intro">
+		<div>
+			<p class="brand"><strong>s1ops</strong> Community · Apache 2.0</p>
+			<h1 id="_top">{text.headline}</h1>
+			<p class="hero-sub">{text.description}</p>
+			<div class="hero-actions">
+				<a class="btn" href={demo} hreflang="en">{text.try} ↗</a>
+				<a class="btn ghost" href="#start">{text.start}</a>
+			</div>
+			<p class="note">{text.note}</p>
+		</div>
+		<section class="preview" aria-labelledby="sim-title">
+			<div class="row"><h2 id="sim-title">{text.example}</h2><span>{text.sample}</span></div>
+			<fieldset>
+				<legend>{text.threshold}</legend>
+				<div class="options">
+					{policies.map(({ cut }, i) => (
+						<label>
+							<input type="radio" name="policy" value={cut} checked={cut === 80} />
+							<span>{text.policies[i]} <b>{cut}%</b></span>
+						</label>
+					))}
+				</div>
+			</fieldset>
+			<div aria-live="polite" aria-atomic="true">
+				{policies.map(({ cut, auto, errors }) => (
+					<div class="result" data-cut={cut}>
+						<div class="bar" aria-hidden="true"><div style={{ width: auto / total * 100 + '%' }}></div></div>
+						<div class="row counts">
+							<span>{text.automated} <b>{number.format(auto)}</b></span>
+							<span>{text.review} <b>{number.format(total - auto)}</b></span>
+						</div>
+						<dl>
+							<div><dt>{text.accuracy}</dt><dd>{((auto - errors) / auto * 100).toFixed(1)}%</dd></div>
+							<div><dt>{text.errors}</dt><dd>{errors}</dd></div>
+						</dl>
+					</div>
+				))}
+			</div>
+			<p class="tip">{text.tip}</p>
+		</section>
+	</div>
+	<section class="block">
+		<h2>{text.heading}</h2>
+		<ol>{text.steps.map(([title, body], i) => (
+			<li><span aria-hidden="true">0{i + 1}</span><h3>{title}</h3><p>{body}</p></li>
+		))}</ol>
+	</section>
+	<section class="block" id="start">
+		<h2>{text.install}</h2>
+		<div class="setup">
+			<div>
+				<h3>{text.sdk}</h3>
+				<p>{text.sdkNote}</p>
+				<code>python -m pip install s1ops</code>
+				<a href={repo + '/blob/main/docs/PYTHON.md'}>{text.sdkLink} ↗</a>
+			</div>
+			<div>
+				<h3>{text.workbench}</h3>
+				<p>{text.docker}</p>
+				<a href={repo + '/releases/latest'}>{text.download} ↗</a>
+				<a href={repo + '/blob/main/docs/MONITOR.md'}>{text.guide} ↗</a>
+			</div>
+		</div>
+		<p class="privacy">{text.privacy}</p>
+		<div class="hero-actions">
+			<a class="btn" href={demo} hreflang="en">{text.try} ↗</a>
+			<a class="btn ghost" href={repo}>GitHub ↗</a>
+		</div>
+	</section>
+</div>
+
+<style>
+	.intro { display: grid; align-items: center; gap: 2rem; padding-block: 2rem 3.5rem; }
+	.brand { display: flex; gap: .85rem; align-items: center; margin-bottom: 1rem; }
+	.brand strong { font: 700 1.55rem/1 var(--__sl-font-mono); color: var(--sl-color-accent); letter-spacing: -.06em; }
+	.s1ops h2 { color: var(--sl-color-white); font-size: clamp(1.4rem, 3vw, 1.85rem); line-height: 1.25; }
+	.brand, .note, .tip, .row, fieldset, dt { font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
+	.s1ops .note { margin-top: .65rem; }
+	.preview, .setup > div { background: var(--sl-color-gray-6); border: 1px solid var(--sl-color-gray-4); border-radius: .9rem; padding: clamp(1rem, 3vw, 1.75rem); }
+	.preview { font-variant-numeric: tabular-nums; }
+	.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; }
+	.preview h2 { font-size: 1.15rem; }
+	fieldset { border: none; padding: 0; min-width: 0; margin: 1.4rem 0; }
+	legend { padding: 0; margin-bottom: .5rem; }
+	.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+	label { position: relative; }
+	input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+	label span { display: block; text-align: center; padding: .45rem .15rem; border: 1px solid var(--sl-color-gray-4); border-radius: var(--mm-radius); color: var(--sl-color-gray-1); }
+	label b { display: block; font-size: 1rem; }
+	input:hover + span { border-color: var(--sl-color-gray-2); }
+	input:checked + span { background: var(--sl-color-accent-low); color: var(--sl-color-accent-high); border-color: var(--sl-color-accent); box-shadow: inset 0 0 0 1px var(--sl-color-accent); }
+	input:focus-visible + span { outline: 2px solid var(--sl-color-white); outline-offset: 3px; }
+	.result { display: none; }
+	.preview:has(input[value="65"]:checked) [data-cut="65"],
+	.preview:has(input[value="80"]:checked) [data-cut="80"],
+	.preview:has(input[value="95"]:checked) [data-cut="95"] { display: block; }
+	.bar { background: var(--mm-stm); border-radius: .3rem; overflow: hidden; margin-bottom: .5rem; }
+	.bar div { height: .9rem; background: var(--sl-color-accent); border-right: 2px solid var(--sl-color-gray-6); }
+	.counts span::before { content: ''; display: inline-block; width: .55rem; height: .55rem; margin-right: .35rem; background: var(--sl-color-accent); border-radius: 50%; }
+	.counts span + span::before { background: var(--mm-stm); }
+	.counts b { color: var(--sl-color-white); }
+	dl { display: grid; grid-template-columns: 1fr 1fr; margin: 1.4rem 0 1rem; }
+	dd { font-size: 2rem; font-weight: 650; line-height: 1.3; margin: 0; color: var(--sl-color-white); }
+	.tip { border-top: 1px solid var(--sl-color-gray-4); padding-top: 1rem; }
+	.block { border-top: 1px solid var(--sl-color-gray-5); padding-block: 2.5rem; }
+	.block ol, .setup { display: grid; gap: 1.5rem; margin-top: 1.5rem; padding: 0; list-style: none; }
+	.block li { margin: 0; }
+	li span { font: 600 .95rem var(--__sl-font-mono); color: var(--mm-stm); }
+	.s1ops h3 { font-size: 1.15rem; color: var(--sl-color-white); }
+	.block p { margin-top: .55rem; line-height: 1.7; }
+	.setup a, .setup code { display: block; margin-top: .85rem; width: fit-content; }
+	.block .privacy { margin-top: 1.25rem; }
+	@media (min-width: 50rem) {
+		.intro { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4rem); }
+		.block ol { grid-template-columns: repeat(3, 1fr); }
+		.setup { grid-template-columns: 1fr 1fr; }
+	}
+</style>
