@@ -6,7 +6,7 @@ description: 준비 상태 확인, Web API, 인덱싱 결과, 업그레이드와
 <a id="readiness와-api-문서"></a>
 ## 준비 상태와 API 문서
 
-`mm web`을 실행하면 로컬 `/api/docs`에서 OpenAPI 문서를 확인할 수 있습니다. 자동화 환경에서는 `GET /api/readiness`로 준비 상태를 점검하세요. 준비가 완료되면 `200`을 반환하고, 시작에 필요한 구성 요소가 아직 준비되지 않았다면 `startup_unavailable`과 함께 `503`을 반환합니다.
+`mm web`을 실행하면 로컬 `/api/docs`에서 OpenAPI 문서를 볼 수 있습니다. 자동화 환경에서는 `GET /api/readiness`를 호출하세요. 서버가 요청을 처리할 수 있으면 `200`을, 필수 구성 요소가 아직 준비되지 않았으면 `503`과 `startup_unavailable`을 반환합니다.
 
 검색 요청에는 `source_exact`, `chunk_type`, `created_from`, `created_before` 필터를 사용할 수 있습니다. 시각 값에는 시간대(timezone)를 반드시 포함해야 하며, 형식이 잘못되었거나 시작과 끝이 뒤바뀐 범위에는 `422`를 반환합니다. 내보내기는 네임스페이스 필터를 지원하며, 초기 인덱싱 결과는 `success`, `partial`, `failed`로 구분됩니다.
 

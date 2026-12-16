@@ -145,7 +145,7 @@ export MEMTOMEM_STM_SURFACING__PROJECT_SCOPE_FROM_CWD=false
 서피싱에는 장애 복원력과 개인정보 보호를 위해 다음 안전장치가 적용됩니다.
 
 - **회로 차단기(Circuit breaker)** — 3상태(closed / open / half-open)로 동작합니다. 연속 실패가 `circuit_max_failures`(기본값 `3`)회에 도달하면 open 상태로 열리고, `circuit_reset_seconds`(기본값 `60s`)가 지나면 half-open으로 전환됩니다. `{}`, `results` 키가 없는 응답, 항목 형식이 잘못된 응답, 공백뿐인 응답처럼 잘못된 형식의 LTM 응답도 실패로 집계합니다(`{"results": []}`는 정상적인 빈 결과로 처리합니다).
-- **서피싱 시간 제한** — 호출당 최대 `3s`의 엄격한 상한을 둡니다. LTM 연결이 아직 시작 중일 때 도착한 호출은 이 제한 시간 안에서 연결 완료를 기다린 뒤, 연결된 Core가 지원하는 컨텍스트 구성 방식을 사용합니다.
+- **서피싱 시간 제한** — 관련 기억을 찾는 시간은 호출당 최대 3초입니다. LTM에 연결하는 도중에 요청이 들어오면 이 시간 안에서 연결을 기다립니다. 연결되면 해당 Core가 지원하는 방식으로 컨텍스트를 구성합니다.
 - **호출 빈도 제한** — 전체 도구를 합산해 분당 최대 `15`회로 제한합니다.
 - **쓰기 도구 제외** — 도구 이름(단독 또는 `server__tool` 형태)이 `write_tool_patterns`와 일치하면 건너뜁니다. 파일 쓰기·삭제처럼 부수효과가 있는 도구를 위한 설정입니다.
 - **민감 검색어 건너뛰기(`sensitive_query`)** — 검색어가 자격 증명이나 이메일 패턴(한글·가나·한자·악센트 있는 라틴 문자에 바로 붙은 자격 증명과 조사가 붙은 이메일 주소 포함)과 일치하면 LTM 조회 전에 건너뜁니다(`surfacing_stats`에 `sensitive_query`로 집계되며 다이제스트 검색도 실행하지 않습니다). 검색어를 `query_template`이나 인자에서 만들 때는 원본 인자(및 서버·도구·템플릿 문자열)를 먼저 검사하며, 템플릿이 없는 도구에 에이전트가 직접 넘긴 검색어(`context_query` / `_context_query`)는 전달된 값만 검사해 민감 패턴이 없으면 정상적으로 관련 기억을 제시합니다. 건너뛴 호출은 Pinned Context를 포함해 아무것도 전달하지 않고, `surfacing_events` 행 기록과 웹훅 호출도 생략하며, 이를 끄는 스위치는 없습니다.
@@ -170,7 +170,7 @@ export MEMTOMEM_STM_SURFACING__LTM_MCP_URL=https://ltm.example/mcp
 export MEMTOMEM_STM_SURFACING__LTM_MCP_HEADERS='{"Authorization":"Bearer ..."}'
 ```
 
-LTM 응답은 서피싱 엔진이 직접 소비하며 프록시의 압축·캐시 파이프라인을 거치지 않습니다.
+STM은 프록시에서 압축하거나 캐시하지 않고 LTM 응답을 바로 처리합니다.
 
 서피싱과 단계적 공개 경로 전체에 동일한 `trace_id`가 전달되므로, Langfuse나 OpenTelemetry 호환 추적 도구에서 후속 이어 읽기 호출이 첫 번째 청크와 함께 묶입니다.
 

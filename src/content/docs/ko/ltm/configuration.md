@@ -235,7 +235,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | 변수 | 설명 | 기본값 |
 |---|---|---|
 | `MEMTOMEM_WEB__MODE` | `prod`(Settings의 Namespaces를 포함한 표준 Simple/Advanced 화면) / `dev`(Sessions · Search Runs · Quality Lab · Working Memory · Procedures · Health Report · Redaction 유지관리 화면도 표시). 실행할 때 `mm web --mode` 또는 `mm web --dev`로 덮어쓸 수 있음 | `prod` |
-| `MEMTOMEM_WEB__HOST` | `mm web`이 수신 대기할 주소. `--host`가 덮어씀 | `127.0.0.1` |
+| `MEMTOMEM_WEB__HOST` | `mm web`이 연결을 기다리는 주소. `--host`를 지정하면 그 값을 우선 사용합니다. | `127.0.0.1` |
 | `MEMTOMEM_WEB__PORT` | `mm web`이 수신 대기할 포트. `--port`가 덮어씀 | `8080` |
 | `MEMTOMEM_WEB__CSRF_ENFORCE` | Web UI 변경 엔드포인트의 CSRF 보호를 강제합니다. 비활성화는 긴급 롤백에만 사용합니다. | `true` |
 

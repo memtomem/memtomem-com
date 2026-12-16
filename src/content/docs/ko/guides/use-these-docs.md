@@ -1,5 +1,5 @@
 ---
-title: 문서를 MCP로 사용하기
+title: AI 도구로 memtomem 문서 읽기
 description: memtomem 문서를 AI 에이전트가 직접 읽게 하는 방법 — llms.txt와 로컬 MCP 서버(mcpdoc).
 ---
 

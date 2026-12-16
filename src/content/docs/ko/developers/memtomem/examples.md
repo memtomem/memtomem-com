@@ -1,6 +1,6 @@
 ---
 title: 예제 · 사용자별 언어 설정
-description: 파일 기반 저장소를 다시 열고 다른 네임스페이스와 비교합니다.
+description: 파일 저장소를 다시 열고 두 사용자의 네임스페이스에서 같은 키를 조회해 결과를 비교합니다.
 ---
 
 [빠른 시작](/ko/developers/memtomem/)의 LangGraph 설치를 마치고 빈 실습 폴더에서 실행하세요. `MemtomemBaseStore`는 튜플 네임스페이스와 키로 JSON 값을 저장합니다.
