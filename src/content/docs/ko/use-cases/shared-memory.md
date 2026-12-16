@@ -9,7 +9,7 @@ description: 한 AI 클라이언트에서 예시 결정을 저장한 뒤 다른 
 
 오전에 Claude Code와 주문 큐 종료 방식을 정했습니다. 오후에는 Codex에서 같은 작업을 이어가는데, Codex는 그 대화를 모릅니다. 결정과 이유를 다시 설명하거나 붙여 넣어야 합니다.
 
-두 클라이언트가 같은 memtomem 저장소에 연결되어 있으면, 한쪽에서 저장한 결정을 다른 쪽 새 세션이 검색으로 찾습니다. 클라이언트 사이에 직접 연결이 있는 것이 아니라, 둘 다 같은 저장소를 읽고 씁니다.
+두 클라이언트가 같은 memtomem 저장소에 연결되어 있으면, 한쪽에서 저장한 결정을 다른 쪽의 새 세션에서 검색할 수 있습니다. 두 클라이언트는 서로 직접 연결하지 않고 같은 저장소를 읽고 씁니다.
 
 이 사례는 **합성 데이터 데모**입니다. 실제 고객 후기나 생산성 향상 측정 결과가 아닙니다.
 
@@ -17,7 +17,7 @@ description: 한 AI 클라이언트에서 예시 결정을 저장한 뒤 다른 
 
 1. [빠른 시작](/ko/guides/quickstart/)을 완료합니다.
 2. [AI 클라이언트 연결](/ko/guides/connect-ai-client/)의 [Claude Code](/ko/guides/connect-ai-client/#claude-code) 절과 [Codex CLI](/ko/guides/connect-ai-client/#codex-cli) 절의 안내에 따라 각 클라이언트를 연결합니다.
-3. 두 클라이언트에서 각각 `mem_status`를 호출하게 하고, 표시된 데이터베이스 경로가 터미널의 `mm status`와 같은지 확인합니다. 경로의 `~`는 각 프로세스의 홈 디렉터리를 뜻하므로, 홈을 풀어 쓴 실제 경로끼리 비교합니다. 다르면 아래 [같은 결정이 보이지 않을 때](#같은-결정이-보이지-않을-때)부터 점검합니다.
+3. 두 클라이언트에서 각각 `mem_status`를 호출하게 하고, 표시된 데이터베이스 경로가 터미널의 `mm status`와 같은지 확인합니다. 경로의 `~`는 각 프로세스의 홈 디렉터리를 뜻하므로, 홈 디렉터리의 실제 경로로 바꿔 비교합니다. 다르면 아래 [같은 결정이 보이지 않을 때](#같은-결정이-보이지-않을-때)의 순서대로 점검합니다.
 4. Claude Code에서 결정을 저장합니다.
 
    > Use the memtomem MCP tool mem_add to save this note with title "Queue drain decision": "Order-queue shutdown: drain the order queue for 120 seconds before stopping workers, using the switch QUEUE_DRAIN_WREN31. Reason: stopping workers mid-batch left orders half-charged during the September incident."
@@ -32,7 +32,7 @@ description: 한 AI 클라이언트에서 예시 결정을 저장한 뒤 다른 
 ## 같은 결정이 보이지 않을 때
 
 - **데이터베이스 경로가 다르게 보임:** 클라이언트마다 서버를 띄우는 환경(`HOME`, `MEMTOMEM_*` 환경 변수, 설정 파일)이 다를 수 있습니다. [연결 전 확인](/ko/guides/connect-ai-client/#연결-전-확인)부터 점검합니다.
-- **에이전트 세션의 기록:** 이름 있는 `agent_id`로 세션을 시작하면, 네임스페이스를 따로 지정하지 않은 `mem_add`는 기본적으로 `agent-runtime:<id>` 네임스페이스로 가고(예약된 `agent_id="default"`는 에이전트를 묶지 않음), 기본 `mem_search`는 이 네임스페이스를 읽지 않습니다. 다른 에이전트와 나누려면 `shared`(전역 공유 네임스페이스)로 복사합니다. 자세한 흐름은 [멀티 에이전트 협업](/ko/ltm/multi-agent/)에 있습니다.
+- **에이전트 세션의 기록:** 이름 있는 `agent_id`로 세션을 시작하면, 네임스페이스를 따로 지정하지 않은 `mem_add`는 기본적으로 `agent-runtime:<id>` 네임스페이스로 가고(예약된 `agent_id="default"`는 에이전트를 묶지 않음), 기본 `mem_search`는 이 네임스페이스를 읽지 않습니다. 다른 에이전트와 공유하려면 `shared`(전역 공유 네임스페이스)로 복사합니다. 자세한 흐름은 [멀티 에이전트 협업](/ko/ltm/multi-agent/)에 있습니다.
 - **Codex 비대화형 실행:** `codex exec` 같은 비대화형 실행은 사용자에게 승인을 요청할 수 없으므로, 사용자 승인이 필요한 MCP 호출을 실행하지 않습니다. 도구별 설정은 [Codex CLI](/ko/guides/connect-ai-client/#codex-cli)를 참고하세요.
 
 ## 성공 판단

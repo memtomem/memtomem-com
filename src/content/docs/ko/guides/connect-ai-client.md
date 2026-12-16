@@ -19,9 +19,13 @@ mm status
 
 MCP 서버만 수동으로 등록할 때는 `memtomem-server` 명령을 사용합니다. `memtomem`과 `mm`은 터미널용 CLI이므로 MCP 서버 명령으로 사용하면 안 됩니다. 공식 플러그인은 자체적으로 고정한 실행 명령을 사용할 수 있습니다.
 
-memtomem의 [`harvest` 워크플로](/ko/ltm/project-workflows/#harvest)를 실행하는 클라이언트(Claude Code, Codex CLI, OpenCode, Kimi Code, Antigravity CLI)의 수동 항목에는 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`도 함께 설정합니다. 이 변수는 일반 설정 파일 항목이 아닙니다. 워크플로의 `topic` 이외 모드에 필요한 도구를 추가로 노출하는 환경 변수이며, 서버가 설정 파일을 로드하기 전에 읽으므로 `~/.memtomem/config.json`에서는 지정할 수 없습니다(나머지 일반 설정은 기존처럼 해당 파일에서 읽습니다). 이 워크플로를 사용하지 않는 다른 클라이언트의 항목에는 설정하지 않습니다. [Cursor 플러그인](#cursor-플러그인)도 이 워크플로를 실행하며, 플러그인에 포함된 서버가 이 변수를 이미 설정합니다.
+Claude Code, Codex CLI, OpenCode, Kimi Code, Antigravity CLI에서 memtomem의 [`harvest` 워크플로](/ko/ltm/project-workflows/#harvest)를 사용한다면 수동으로 등록한 MCP 항목에 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`를 추가하세요. `topic` 이외의 모드에서 필요한 도구를 켜는 환경 변수입니다.
 
-아래에서 사용할 클라이언트 **하나만** 선택하세요. 플러그인과 수동 MCP 항목이 이미 함께 등록되어 있다면, 한쪽이 자동으로 제거된다고 가정하지 말고 클라이언트별 판정 기준을 확인합니다.
+서버가 설정 파일보다 먼저 읽으므로 `~/.memtomem/config.json`에 적어도 적용되지 않습니다. 다른 일반 설정은 이전처럼 이 파일에서 읽습니다.
+
+이 워크플로를 쓰지 않는 클라이언트에는 설정하지 마세요. [Cursor 플러그인](#cursor-플러그인)에 포함된 서버는 이미 이 변수를 설정합니다.
+
+아래에서 사용할 클라이언트 하나를 선택하세요. 플러그인과 수동 MCP 항목을 함께 등록했다면 어느 서버가 실행되는지 클라이언트별 기준을 확인하세요. 두 서버가 모두 실행될 수도 있습니다.
 
 | 클라이언트 | 중복 판정 기준 | 결과 |
 |---|---|---|
@@ -104,7 +108,7 @@ uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server
 /plugin install memtomem-automation@memtomem
 ```
 
-이 플러그인의 hook은 `uv`로 실행되어 `mm` CLI를 호출하므로, Claude Code의 hook 실행 환경 `PATH`에 `uv`와 `mm`이 모두 포함되어 있어야 합니다. hook 디스패처는 uv가 처음 찾은 Python으로 실행되며, 이는 오래된 시스템 Python일 수 있습니다. 디스패처에는 Python 3.8 이상이 필요하고, `mm` 자체에는 3.12가 필요합니다.
+Claude Code의 훅 실행 환경에서 `PATH`에 `uv`와 `mm`이 모두 있어야 합니다. 플러그인 훅은 `uv`로 실행하고 `mm` CLI를 호출합니다. 훅 디스패처는 uv가 처음 찾은 Python을 사용하므로 오래된 시스템 Python이 선택될 수 있습니다. 디스패처에는 Python 3.8 이상이, `mm`에는 3.12가 필요합니다.
 
 - 앞뒤 공백을 제외하고 20자를 초과하는 프롬프트는 앞부분 500자로 검색하고(`mm search`, 상위 3개), 결과를 대화 맥락에 추가합니다.
 - Write나 Edit로 수정된 파일이 지원 형식이고 빌드·캐시·의존성 디렉터리 외부에 있으면 인덱싱 대기열에 추가합니다.
@@ -112,14 +116,18 @@ uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server
 
 에피소드 세션을 시작하거나 종료하지는 않습니다. 비활성화하려면 `/plugin uninstall memtomem-automation@memtomem`으로 제거하세요. 기본 플러그인은 계속 동작합니다.
 
-hook은 `mm --version` 출력이 플러그인 검증 기준 릴리스인 0.7.17과 정확히 일치할 때만 실행되며, 플러그인을 업데이트해도 이 CLI는 자동으로 업그레이드되지 않습니다. 플러그인을 업데이트할 때마다 `mm`도 함께 업그레이드하고 버전을 확인한 뒤 새 Claude Code 세션을 시작합니다.
+훅은 `mm --version` 출력이 플러그인 검증에 사용한 버전 0.7.17과 정확히 일치할 때만 실행되며, 플러그인을 업데이트해도 이 CLI는 자동으로 업그레이드되지 않습니다. 플러그인을 업데이트할 때마다 `mm`도 함께 업그레이드하고 버전을 확인한 뒤 새 Claude Code 세션을 시작합니다.
 
 ```bash
 mm upgrade --version 0.7.17
 mm --version
 ```
 
-`mm upgrade`는 기존 `uv tool` 설치에서 찾은 선택 기능(extras)을 유지합니다. 먼저 `mm upgrade --dry-run`의 `Extras:` 줄을 확인하세요([`mm upgrade`](/ko/ltm/cli/#mm-upgrade) 참고). 기존 `uv tool` 설치가 없다면 `uv tool install --python 3.12 'memtomem[all]==0.7.17'`로 설치합니다(uv가 찾거나 내려받을 수 있는 Python 3.12가 필요합니다. [빠른 시작](/ko/guides/quickstart/#1-설치) 참고). 선택 기능 없이 `memtomem==0.7.17`만 설치하면 `mm init`의 영어·한국어 프리셋이 사용하는 ONNX 의존성이 포함되지 않아, 인덱싱을 수행하는 대신 의존성 누락을 보고합니다. 다른 버전이거나 `mm`이 없으면 hook은 모든 프롬프트와 편집을 건너뜁니다. 세션 시작 시 플러그인이 감지한 버전을 Claude에 알리고, 건너뛸 때마다 `~/.claude/memtomem-automation/hook.log`(Claude Code가 `$CLAUDE_PLUGIN_DATA`를 설정하면 `$CLAUDE_PLUGIN_DATA/hook.log`)에 기록합니다.
+`mm upgrade`는 기존 `uv tool` 설치에서 찾은 선택 기능(extras)을 유지합니다. 먼저 `mm upgrade --dry-run`의 `Extras:` 줄을 확인하세요([`mm upgrade`](/ko/ltm/cli/#mm-upgrade) 참고).
+
+기존 `uv tool` 설치가 없다면 `uv tool install --python 3.12 'memtomem[all]==0.7.17'`로 설치합니다(uv가 찾거나 내려받을 수 있는 Python 3.12가 필요합니다. [빠른 시작](/ko/guides/quickstart/#1-설치) 참고). 선택 기능 없이 `memtomem==0.7.17`만 설치하면 `mm init`의 영어·한국어 프리셋이 사용하는 ONNX 의존성이 포함되지 않아, 색인을 만들지 못하고 필요한 패키지가 없다는 메시지가 표시됩니다.
+
+다른 버전이거나 `mm`이 없으면 훅은 모든 프롬프트와 편집을 건너뜁니다. 세션 시작 시 플러그인이 감지한 버전을 Claude에 알리고, 건너뛸 때마다 `~/.claude/memtomem-automation/hook.log`(Claude Code가 `$CLAUDE_PLUGIN_DATA`를 설정하면 `$CLAUDE_PLUGIN_DATA/hook.log`)에 기록합니다.
 
 ## Codex CLI
 
@@ -158,11 +166,13 @@ approval_mode = "approve"
 approval_mode = "approve"
 ```
 
-이 테이블은 위 항목을 확장하는 설정이므로 그 항목의 `command` 줄이 필요합니다. 실행에 필요한 다른 도구가 있으면 같은 형식의 테이블을 추가합니다. `approve`로 설정한 도구는 대화형 세션에서도 일반 승인 확인을 생략합니다.
+이 테이블은 위 항목의 설정을 확장하므로 `command` 줄이 필요합니다. 실행에 필요한 다른 도구가 있으면 같은 형식의 테이블을 추가합니다. `approve`로 설정한 도구는 대화형 세션에서도 일반 승인 확인을 생략합니다.
 
 파일을 수정한 뒤 Codex를 다시 시작합니다.
 
-Codex는 MCP 서버 이름을 기준으로 판정합니다. 플러그인이 함께 설치되어 있어도 수동 `[mcp_servers.memtomem]` 항목이 우선하므로 서버 하나만 실행합니다. 따라서 플러그인의 `memtomem-harvest` 스킬을 `topic` 이외의 모드로 실행하려면 이 항목에 위의 `env` 줄이 필요합니다. 플러그인에 포함된 고정 버전 서버로 전환하려면 수동 항목을 제거하세요. 수동 항목의 이름을 `[mcp_servers.memtomem-local]`로 바꾸면 중복 제거되지 않아 서버 두 개가 실행되므로 정확히 `memtomem`이라는 이름을 사용합니다. 최종 적용 결과는 `codex mcp list`로 확인합니다.
+Codex는 이름이 같은 MCP 서버를 하나만 실행합니다. 플러그인이 함께 설치되어 있어도 수동 `[mcp_servers.memtomem]` 항목이 우선하므로 서버 하나만 실행합니다. 따라서 플러그인의 `memtomem-harvest` 스킬을 `topic` 이외의 모드로 실행하려면 이 항목에 위의 `env` 줄이 필요합니다.
+
+플러그인에 포함된 고정 버전 서버로 전환하려면 수동 항목을 제거하세요. 수동 항목의 이름을 `[mcp_servers.memtomem-local]`로 바꾸면 중복 제거되지 않아 서버 두 개가 실행되므로 정확히 `memtomem`이라는 이름을 사용합니다. 최종 적용 결과는 `codex mcp list`로 확인합니다.
 
 ## JSON 방식 MCP 클라이언트
 
@@ -194,7 +204,11 @@ Kimi Code는 `harvest` 워크플로를 실행하므로, 설정 항목의 `"args"
 mm init --mcp kimi
 ```
 
-이 명령을 다시 실행하는 것은 업그레이드가 아니라 재설정입니다. 직접 추가한 환경 변수를 포함해 `mcpServers.memtomem` 항목 전체를 교체합니다. 기존 항목을 업그레이드하려면 항목을 직접 수정합니다. `command`가 `uvx`인 항목은 고정한 릴리스를 그대로 실행하므로 고정 버전을 바꾸고, `args`가 Python을 지정하지 않은 채 extra(`memtomem[all]`, `memtomem[onnx]`)를 사용한다면 `args` 맨 앞에 `"--python", "3.12"`를 추가합니다. 영구 설치에서 `mm init`이 작성한, 설치된 인터프리터를 `-m memtomem.server`로 실행하는 항목은 그 환경에 설치된 memtomem을 실행합니다. 그 환경의 memtomem을 업그레이드한 뒤(`uv tool` 설치라면 `mm upgrade`) Kimi Code를 다시 시작합니다.
+이 명령을 다시 실행하면 설정이 초기화됩니다. 직접 추가한 환경 변수를 포함해 `mcpServers.memtomem` 항목 전체를 교체합니다. 기존 항목을 업그레이드하려면 항목을 직접 수정합니다.
+
+`command`가 `uvx`인 항목은 고정한 릴리스를 그대로 실행하므로 고정 버전을 바꾸고, `args`가 Python을 지정하지 않은 채 extra(`memtomem[all]`, `memtomem[onnx]`)를 사용한다면 `args` 맨 앞에 `"--python", "3.12"`를 추가합니다.
+
+로컬에 설치할 때 `mm init`이 작성한, 설치된 인터프리터를 `-m memtomem.server`로 실행하는 항목은 그 환경에 설치된 memtomem을 실행합니다. 그 환경의 memtomem을 업그레이드한 뒤(`uv tool` 설치라면 `mm upgrade`) Kimi Code를 다시 시작합니다.
 
 memtomem은 현재 Kimi Code 홈 경로에만 Kimi 항목을 작성합니다. 이전 경로인 `~/.kimi/mcp.json`(또는 `$KIMI_SHARE_DIR` 하위)에 남아 있는 memtomem 항목은 자동으로 갱신되지 않으며 `mm uninstall`도 경로만 안내하므로 직접 제거해야 합니다.
 
@@ -204,7 +218,7 @@ MCP 서버만 등록하려면 [JSON 방식 MCP 클라이언트](#json-방식-mcp
 
 ### Cursor 플러그인
 
-Cursor 플러그인은 버전을 고정한 memtomem MCP 서버와, [Antigravity CLI 플러그인](#antigravity-cli-플러그인)과 동일한 기억 스킬 9개를 함께 제공합니다. 세 가지 [프로젝트 워크플로](/ko/ltm/project-workflows/)(handoff, brief, harvest)도 포함됩니다. Core 0.7.4부터 제공되는 **실험 기능**이므로 구성과 스킬이 지원 중단 예고 없이 바뀔 수 있습니다. 다음 환경이 필요합니다.
+Cursor 플러그인은 버전을 고정한 memtomem MCP 서버와, [Antigravity CLI 플러그인](#antigravity-cli-플러그인)과 동일한 기억 스킬 9개를 함께 제공합니다. 세 가지 [프로젝트 워크플로](/ko/ltm/project-workflows/)(handoff, brief, harvest)도 포함됩니다. Core 0.7.4부터 제공되는 **실험 기능**이므로 구성과 스킬이 지원 중단 예고 없이 바뀔 수 있습니다. 다음 조건을 확인하세요.
 
 - Cursor 3.27.22 이상(플러그인 검증 기준 버전)
 - Cursor가 MCP 서버를 시작할 때 참조하는 `PATH`에 포함된 `uv`. 플러그인은 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`로 서버를 시작합니다.
@@ -220,9 +234,19 @@ git clone --branch v0.7.17 --depth 1 https://github.com/memtomem/memtomem.git me
 
 **Developer: Reload Window**를 실행한 뒤 **Customize**에서 memtomem MCP 서버와 스킬 9개가 표시되는지 확인합니다. Cursor Enterprise 팀에서는 관리자가 먼저 로컬 플러그인 가져오기를 허용해야 합니다. `main` 브랜치 대신 릴리스 태그를 clone하세요. 버전이 올라간 직후의 `main`은 아직 PyPI에 배포되지 않은 memtomem 릴리스를 가리킬 수 있으며, 이 경우 서버가 시작되지 않습니다.
 
-위 명령은 clone이 성공했을 때만 복사를 수행합니다. `memtomem-v0.7.17` 디렉터리가 이미 있으면 clone이 실패하고 아무것도 복사하지 않으므로, 기존 디렉터리를 먼저 삭제하거나 이름을 변경하세요. 업데이트할 때는 새 릴리스의 태그를 같은 방식으로 별도 디렉터리에 clone한 뒤 설치된 사본을 교체합니다. `~/.cursor/plugins/local/memtomem`을 삭제하고 새 clone의 `packages/memtomem-cursor-plugin`을 그 위치로 복사한 다음 창을 다시 불러옵니다. clone한 디렉터리는 복사에만 필요하므로 설치 후 삭제해도 됩니다. 기존 `~/.cursor/plugins/local/memtomem`을 지우지 않고 그 위에 복사하면 디렉터리 내부에 중첩되어 이전 버전이 계속 사용됩니다. 플러그인을 제거하려면 `~/.cursor/plugins/local/memtomem`을 삭제하세요. 기억은 `~/.memtomem`에 그대로 남습니다.
+위 명령은 저장소 복제에 성공한 뒤에만 파일을 복사합니다. `memtomem-v0.7.17` 디렉터리가 이미 있으면 복제에 실패하고 아무것도 복사하지 않으므로, 기존 디렉터리를 먼저 삭제하거나 이름을 변경하세요.
 
-Cursor는 플러그인 서버를 열린 작업 공간이 아니라 홈 디렉터리에서 시작하므로 서버가 **사용자 범위**로 구동됩니다. 각 스킬은 Antigravity CLI 스킬과 같은 방식으로 서버를 현재 저장소에 바인딩합니다. 바인딩하려면 저장소에 등록된 계층(`mm mem init --scope project_local`)이 있어야 하며, 바인딩은 서버가 재시작될 때까지 유지됩니다. 바인딩된 뒤에는 `search`와 `recall`이 해당 저장소의 프로젝트 기억도 함께 읽고, `remember`는 프로젝트 사실을 저장소의 `project_local` 계층에 저장합니다. 등록된 계층이 없거나 Git 저장소 밖이라면 `search`와 `recall`은 사용자 범위 기억만 읽고, `remember`는 프로젝트와 무관한 선호·개인 메모만 저장하며 프로젝트 사실은 거부하고, 세 가지 프로젝트 워크플로는 중단됩니다. 바인딩 단계는 Cursor 터미널에서 `git rev-parse --show-toplevel`을 실행하므로, 셸 명령을 차단하는 Cursor 훅(Cursor가 가져온 Claude Code 훅 포함)이 있으면 바인딩 전에 스킬이 멈춥니다. `remember`, `index`, `setup`과 세 가지 프로젝트 워크플로는 `/skill-name`으로 직접 호출할 때만 실행됩니다. `~/.memtomem/config.json`의 저장소 경로는 절대 경로이거나 `~`로 시작해야 하며, 상대 경로를 적으면 홈 디렉터리 기준으로 해석되어 의도와 다른 저장소를 열게 됩니다.
+업데이트할 때는 새 릴리스의 태그를 같은 방식으로 별도 디렉터리에 복제한 뒤 설치된 사본을 교체합니다. `~/.cursor/plugins/local/memtomem`을 삭제하고 새로 복제한 저장소의 `packages/memtomem-cursor-plugin`을 그 위치로 복사한 다음 창을 다시 불러옵니다. 복제한 디렉터리는 복사에만 필요하므로 설치 후 삭제해도 됩니다. 기존 `~/.cursor/plugins/local/memtomem`을 지우지 않고 그 위에 복사하면 기존 폴더 안에 새 폴더가 생겨 이전 버전이 계속 사용됩니다.
+
+플러그인을 제거하려면 `~/.cursor/plugins/local/memtomem`을 삭제하세요. 기억은 `~/.memtomem`에 그대로 남습니다.
+
+Cursor는 홈 디렉터리에서 플러그인 서버를 시작합니다. 따라서 작업 공간을 열어도 서버는 사용자 범위로 실행됩니다. 각 스킬은 Antigravity CLI 스킬과 같은 방식으로 서버를 현재 저장소에 바인딩합니다. 바인딩하려면 저장소에 등록된 계층(`mm mem init --scope project_local`)이 있어야 하며, 연결은 서버를 다시 시작할 때까지 유지됩니다.
+
+바인딩된 뒤에는 `search`와 `recall`이 해당 저장소의 프로젝트 기억도 함께 읽고, `remember`는 프로젝트 사실을 저장소의 `project_local` 계층에 저장합니다. 등록된 계층이 없거나 Git 저장소 밖이라면 `search`와 `recall`은 사용자 범위 기억만 읽고, `remember`는 프로젝트와 무관한 선호·개인 메모만 저장하며 프로젝트 사실은 거부하고, 세 가지 프로젝트 워크플로는 중단됩니다.
+
+바인딩 단계는 Cursor 터미널에서 `git rev-parse --show-toplevel`을 실행하므로, 셸 명령을 차단하는 Cursor 훅(Cursor가 가져온 Claude Code 훅 포함)이 있으면 바인딩 전에 스킬이 멈춥니다. `remember`, `index`, `setup`과 세 가지 프로젝트 워크플로는 `/skill-name`으로 직접 호출할 때만 실행됩니다.
+
+`~/.memtomem/config.json`의 저장소 경로는 절대 경로이거나 `~`로 시작해야 하며, 상대 경로를 적으면 홈 디렉터리 기준으로 해석되어 의도와 다른 저장소를 열게 됩니다.
 
 플러그인은 `~/.cursor/mcp.json`이나 프로젝트의 `.cursor/mcp.json`에 직접 등록한 `memtomem` 항목을 대체하지 않으므로 서버 두 개가 실행됩니다. `mem_status`가 보고하는 DB 경로를 비교한 뒤 수동 항목을 제거해 서버 하나만 실행되게 합니다. 자세한 내용은 [플러그인 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-cursor-plugin/README.md)를 참고하세요.
 
@@ -253,9 +277,13 @@ MCP 도구만 필요한 경우:
 }
 ```
 
-OpenCode는 `mcp` 키의 정확한 이름으로 판정합니다. 기존 `mcp.memtomem` 항목이 플러그인의 기본 서버보다 우선하므로 서버 하나만 실행합니다. 플러그인은 자체 항목을 추가하지 않고 이 항목을 그대로 사용하므로, 플러그인의 `harvest` 명령을 `topic` 이외의 모드로 실행하려면 이 항목에 위의 `MEMTOMEM_EXTRA_TOOLS` 값이 필요합니다. 플러그인 서버를 사용하려면 이 수동 항목을 제거하세요. `mcp."memtomem-local"`처럼 다른 키를 사용하면 중복 제거되지 않아 서버 두 개가 실행됩니다.
+OpenCode는 `mcp` 아래의 키 이름이 정확히 일치할 때만 중복을 제거합니다. 기존 `mcp.memtomem` 항목이 플러그인의 기본 서버보다 우선하므로 서버 하나만 실행합니다. 플러그인은 자체 항목을 추가하지 않고 이 항목을 그대로 사용하므로, 플러그인의 `harvest` 명령을 `topic` 이외의 모드로 실행하려면 이 항목에 위의 `MEMTOMEM_EXTRA_TOOLS` 값이 필요합니다.
 
-플러그인은 `permission` 설정에 memtomem 도구의 기본 권한도 추가합니다. 검색·회상·상태·통계·목록·읽기 도구는 허용하고, 저장(`mem_add`)과 인덱싱(`mem_index`)을 포함한 나머지 도구는 매번 확인을 요청하며, `memtomem_mem_do`는 거부합니다. 플러그인 서버는 `core` 모드로 실행되므로 `mem_do`를 거치는 나머지 액션은 권한을 바꾸기 전까지 사용할 수 없습니다. 같은 키로 직접 지정한 규칙은 해당 키의 플러그인 기본값만 대체하며 나머지 기본값은 유지됩니다. `memtomem_*` 같은 와일드카드는 개별 도구 이름의 기본값을 지우지 않으므로, dispatcher를 허용하려면 정확한 키를 지정하세요.
+플러그인 서버를 사용하려면 이 수동 항목을 제거하세요. `mcp."memtomem-local"`처럼 다른 키를 사용하면 중복 제거되지 않아 서버 두 개가 실행됩니다.
+
+플러그인은 `permission` 설정에 memtomem 도구의 기본 권한도 추가합니다. 검색·회상·상태·통계·목록·읽기 도구는 허용하고, 저장(`mem_add`)과 인덱싱(`mem_index`)을 포함한 나머지 도구는 매번 확인을 요청하며, `memtomem_mem_do`는 거부합니다. 플러그인 서버는 `core` 모드로 실행되므로 `mem_do`를 거치는 나머지 액션은 권한을 바꾸기 전까지 사용할 수 없습니다.
+
+같은 키로 직접 지정한 규칙은 해당 키의 플러그인 기본값만 대체하며 나머지 기본값은 유지됩니다. `memtomem_*` 같은 와일드카드는 개별 도구 이름의 기본값을 지우지 않으므로, 디스패처를 허용하려면 정확한 키를 지정하세요.
 
 ```json
 {
@@ -271,7 +299,7 @@ OpenCode는 `mcp` 키의 정확한 이름으로 판정합니다. 기존 `mcp.mem
 
 - Hermes Agent 0.21.5 이상
 - Hermes 환경의 MCP 지원(`hermes-agent[mcp]`). 없으면 스킬만 로드되고 MCP 서버는 시작되지 않으며, 원인은 디버그 로그에만 남습니다.
-- `PATH`에 있는 `uv`. 아래의 0.7.17 commit으로 설치한 플러그인은 서버를 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' --with 'huggingface-hub>=1.20' memtomem-server`로 시작합니다. 카탈로그로 설치한 플러그인은 카탈로그가 고정한 commit의 릴리스로 시작하며, 이 릴리스는 더 이전일 수 있습니다.
+- `PATH`에 있는 `uv`. 아래의 0.7.17 커밋으로 설치한 플러그인은 서버를 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' --with 'huggingface-hub>=1.20' memtomem-server`로 시작합니다. 카탈로그로 설치한 플러그인은 카탈로그가 고정한 커밋의 릴리스로 시작하며, 이 릴리스는 더 이전일 수 있습니다.
 - Python 3.12. uv가 3.12를 찾지 못하면 첫 시작 때 내려받습니다. uv가 Python을 직접 내려받을 수 없는 설정(`python-downloads = "never"` 또는 `"manual"`)이거나 오프라인이면 서버가 시작되지 않습니다. 이때는 Python 3.12를 먼저 설치하거나(`uv python install 3.12`는 `"manual"`에서만 동작합니다), 플러그인 대신 설치된 Python으로 memtomem을 설치하고 `memtomem-server`를 수동으로 등록합니다.
 
 Hermes 플러그인 카탈로그에서 설치합니다.
@@ -280,17 +308,21 @@ Hermes 플러그인 카탈로그에서 설치합니다.
 hermes plugins install memtomem --enable
 ```
 
-카탈로그는 검토를 거친 commit을 고정하므로, 카탈로그 항목이 갱신되기 전에는 최신 릴리스보다 뒤처질 수 있습니다. 특정 릴리스를 직접 고정하려면 Git 저장소에서 설치합니다. Hermes의 `--ref`는 태그 이름을 받지 않고 40자 commit SHA만 받습니다. 0.7.17의 commit으로 설치하는 명령은 다음과 같습니다.
+카탈로그는 검토를 거친 커밋을 고정하므로, 카탈로그 항목이 갱신되기 전에는 최신 릴리스보다 뒤처질 수 있습니다. 특정 릴리스를 직접 고정하려면 Git 저장소에서 설치합니다. Hermes의 `--ref`는 태그 이름을 받지 않고 40자 커밋 SHA만 받습니다. 0.7.17의 커밋으로 설치하는 명령은 다음과 같습니다.
 
 ```bash
 hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-plugin" --ref 21cf401a7001dab869057cc0badbab2b2d2b1050 --enable
 ```
 
-다른 릴리스의 commit은 `git ls-remote --exit-code https://github.com/memtomem/memtomem "refs/tags/v<버전>" "refs/tags/v<버전>^{}"`로 확인합니다. 출력이 두 줄이면 `^{}`로 끝나는 줄의 SHA를 사용합니다. 이미 설치되어 있다면 `--force --ref <새 commit SHA>`로 다시 설치합니다.
+다른 릴리스의 커밋은 `git ls-remote --exit-code https://github.com/memtomem/memtomem "refs/tags/v<버전>" "refs/tags/v<버전>^{}"`로 확인합니다. 출력이 두 줄이면 `^{}`로 끝나는 줄의 SHA를 사용합니다. 이미 설치되어 있다면 `--force --ref <새 commit SHA>`로 다시 설치합니다.
 
-새 Hermes 세션을 시작한 뒤 memtomem 상태를 보여 달라고 요청하고, 표시된 데이터베이스 경로가 `mm status`와 같은지 확인합니다. 플러그인 서버는 한국어 형태소 분석기(tokenizer) 없이 `onnx` extra만으로 시작합니다. 저장소가 `search.tokenizer: kiwipiepy`(`mm init`의 한국어 최적화 프리셋)로 설정되어 있으면 상태에 `tokenizer_fallback` 경고가 표시되며(토크나이저 변경이 그 서버에 아직 반영되지 않았다면 대신 `tokenizer_switch_pending`), 조사나 어미가 붙은 한국어 검색어는 다른 방식으로 인덱싱된 노트를 찾지 못합니다. 이 저장소를 여는 모든 memtomem 프로세스에 `korean` extra를 설치한 다음 키워드 인덱스를 다시 만들어야 합니다. [플러그인 README의 Korean keyword search 절차](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search)를 순서대로 따르세요.
+새 Hermes 세션을 시작한 뒤 memtomem 상태를 보여 달라고 요청하고, 표시된 데이터베이스 경로가 `mm status`와 같은지 확인합니다. 플러그인 서버는 한국어 형태소 분석기(tokenizer) 없이 `onnx` extra만으로 시작합니다.
 
-이 패키지는 memtomem을 **사용자 범위**로 실행합니다. 서버가 플러그인 디렉터리에서 시작하므로 프로젝트 컨텍스트가 없고, 인덱싱할 경로는 절대 경로로 지정해야 합니다. 프로젝트가 필요한 [프로젝트 워크플로](/ko/ltm/project-workflows/)(handoff, brief, harvest)도 포함되지 않습니다. 포함된 워크플로는 프로젝트를 스스로 바인딩하지 않으며([`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding), 0.7.1에 추가), `remember` 워크플로는 항상 사용자 범위에 저장합니다. `~/.memtomem/config.json`의 저장소 경로는 절대 경로이거나 `~`로 시작해야 합니다. 상대 경로는 플러그인 디렉터리를 기준으로 해석되어 다른 저장소를 엽니다.
+저장소가 `search.tokenizer: kiwipiepy`(`mm init`의 한국어 최적화 프리셋)로 설정되어 있으면 상태에 `tokenizer_fallback` 경고가 표시되며(토크나이저 변경이 그 서버에 아직 반영되지 않았다면 대신 `tokenizer_switch_pending`), 조사나 어미가 붙은 한국어 검색어는 다른 방식으로 인덱싱된 노트를 찾지 못합니다. 이 저장소를 여는 모든 memtomem 프로세스에 `korean` extra를 설치한 다음 키워드 인덱스를 다시 만들어야 합니다. [플러그인 README의 Korean keyword search 절차](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search)를 순서대로 따르세요.
+
+이 패키지는 memtomem을 **사용자 범위**로 실행합니다. 서버가 플러그인 디렉터리에서 시작하므로 프로젝트 컨텍스트가 없고, 인덱싱할 경로는 절대 경로로 지정해야 합니다. [프로젝트 워크플로](/ko/ltm/project-workflows/)(handoff, brief, harvest)도 포함되지 않습니다.
+
+포함된 워크플로는 프로젝트를 스스로 바인딩하지 않으며([`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding), 0.7.1에 추가), `remember` 워크플로는 항상 사용자 범위에 저장합니다. `~/.memtomem/config.json`의 저장소 경로는 절대 경로이거나 `~`로 시작해야 합니다. 상대 경로는 플러그인 디렉터리를 기준으로 해석되어 다른 저장소를 엽니다.
 
 MCP 서버만 연결하려면 `~/.hermes/config.yaml`에 다음 항목을 추가한 뒤 새 세션을 시작합니다.
 
@@ -301,20 +333,30 @@ mcp_servers:
     args: []
 ```
 
-두 방식 모두 Hermes는 허용된 일부 환경 변수와 Hermes에 설정한 외부 비밀 저장소의 변수만 MCP 서버에 전달합니다. 셸에서 export한 `MEMTOMEM_*` 설정은 서버에 적용되지 않습니다. memtomem은 시작할 때 `.env` 파일을 직접 읽습니다. 이 파일은 플러그인이나 실행 디렉터리가 아니라 설치된 패키지 위치에서 상위 디렉터리 방향으로 찾으며, `uvx` 실행에서는 보통 `~/.env`입니다. 다만 `PYTHON_DOTENV_DISABLED=1`이 설정되어 있으면 읽지 않습니다. 플러그인의 서버 항목은 이 값을 설정하므로 `.env` 파일이 플러그인 서버에 적용되지 않습니다. 이 값이 없는 수동 항목은 여전히 `.env`를 읽으며, 그 파일의 `MEMTOMEM_*` 설정만 적용됩니다. 플러그인 항목은 `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`도 설정하고 `huggingface-hub`를 1.20 이상으로 유지하므로, Hugging Face 모델을 내려받을 때 `hf auth login`으로 저장한 토큰이나 `HF_TOKEN`을 사용하지 않습니다. 접근이 제한된(gated) 모델이나 비공개 모델이 필요하면 이 변수 없이 `env:` 아래에 `HF_TOKEN`을 지정한 수동 항목을 사용합니다. 데이터베이스 경로가 `mm status`와 다르면 이 차이부터 확인합니다. 수동 항목에서는 필요한 값을 `env:` 아래에 직접 지정할 수 있습니다.
+두 방식 모두 Hermes는 허용된 일부 환경 변수와 Hermes에 설정한 외부 비밀 저장소의 변수만 MCP 서버에 전달합니다. 셸에서 export로 지정한 `MEMTOMEM_*` 설정은 서버에 적용되지 않습니다.
 
-Hermes는 MCP 서버 이름으로 판정합니다. 플러그인이 함께 활성화되어 있어도 `config.yaml`의 `mcp_servers.memtomem` 항목이 우선하므로 서버 하나만 실행합니다. 플러그인 서버로 전환하려면 이 항목을 제거하세요. `mcp_servers.memtomem-local`처럼 다른 이름을 사용하면 중복 제거되지 않아 서버 두 개가 실행됩니다. `hermes mcp list`는 `config.yaml`의 항목만 나열하며 플러그인 서버는 표시하지 않습니다.
+memtomem은 시작할 때 `.env` 파일을 직접 읽습니다. 이 파일은 플러그인이나 실행 디렉터리가 아니라 설치된 패키지 폴더부터 상위 폴더로 올라가며 찾습니다. `uvx` 실행에서는 보통 `~/.env`입니다. 다만 `PYTHON_DOTENV_DISABLED=1`이 설정되어 있으면 읽지 않습니다.
+
+플러그인의 서버 항목은 이 값을 설정하므로 `.env` 파일이 플러그인 서버에 적용되지 않습니다. 이 값이 없는 수동 항목은 여전히 `.env`를 읽으며, 그 파일의 `MEMTOMEM_*` 설정만 적용됩니다. 플러그인 항목은 `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`도 설정하고 `huggingface-hub`를 1.20 이상으로 유지하므로, Hugging Face 모델을 내려받을 때 `hf auth login`으로 저장한 토큰이나 `HF_TOKEN`을 사용하지 않습니다. 접근이 제한된(gated) 모델이나 비공개 모델이 필요하면 이 변수 없이 `env:` 아래에 `HF_TOKEN`을 지정한 수동 항목을 사용합니다. 데이터베이스 경로가 `mm status`와 다르면 이 차이부터 확인합니다. 수동 항목에서는 필요한 값을 `env:` 아래에 직접 지정할 수 있습니다.
+
+Hermes는 MCP 서버 이름이 같으면 하나만 실행합니다. 플러그인이 함께 활성화되어 있어도 `config.yaml`의 `mcp_servers.memtomem` 항목이 우선하므로 서버 하나만 실행합니다. 플러그인 서버로 전환하려면 이 항목을 제거하세요. `mcp_servers.memtomem-local`처럼 다른 이름을 사용하면 중복 제거되지 않아 서버 두 개가 실행됩니다. `hermes mcp list`는 `config.yaml`의 항목만 나열하며 플러그인 서버는 표시하지 않습니다.
 
 ### 턴마다 기억 불러오기(memory provider)
 
-`memtomem-memory`는 Hermes의 memory provider입니다. memory provider는 대화 턴마다 관련 기억을 찾아 해당 턴의 컨텍스트에 추가하는 Hermes 플러그인입니다. 모델이 도구를 호출하지 않아도, 인사·짧은 응답·슬래시 명령을 제외한 사용자 턴마다 Hermes 자체의 MCP 연결로 `memtomem`이라는 이름의 MCP 항목에 `mem_search(record=False, rerank=False)`를 한 번 호출하고, 기본값으로 결과를 최대 5개, 제목 줄을 제외한 결과 항목 4,000자 이내로 추가합니다. memtomem 0.7.8 이상에서는 세션 네임스페이스가 열려 있을 때도 시스템 네임스페이스를 제외한 전체를 검색하도록 `namespace="!system"`을 함께 전달하고, 서버 처리 시간을 제한하는 `deadline_ms`(`rpc_timeout_seconds`에서 1초를 뺀 값)도 넘깁니다. 검색이 300 ms 안에 끝나지 않으면 그 턴에는 결과를 사용하지 않습니다. 기억 회상 자체는 쓰기를 수행하지 않으며(`record=False`이므로 접근 횟수와 검색 기록이 남지 않음), 자체 서버도 시작하지 않습니다. 단, `memory.memtomem-memory` 아래에 `mirror_writes: true`(기본 비활성, memtomem 0.7.8 이상 필요)를 켜면 Hermes 내장 `MEMORY.md` / `USER.md`에 저장·수정·삭제되는 항목을 `mem_do(action="hermes_mirror_apply")`로 memtomem에 미러링하여 첫 번째 `memory_dirs` 아래 `hermes-mirror/<profile hash>/<target>.md`로 렌더링합니다.
+`memtomem-memory`는 Hermes의 기억 제공자(memory provider)입니다. 이 플러그인은 사용자가 메시지를 보낼 때마다 관련 기억을 찾아 대화에 추가합니다. 인사, 짧은 응답, 슬래시 명령은 건너뜁니다. 그 밖의 메시지에는 모델이 도구를 호출하지 않아도 Hermes 자체의 MCP 연결로 `memtomem`이라는 이름의 MCP 항목에 `mem_search(record=False, rerank=False)`를 한 번 호출하고, 기본값으로 결과를 최대 5개, 제목 줄을 제외한 결과 항목 4,000자 이내로 추가합니다.
+
+memtomem 0.7.8 이상에서는 세션 네임스페이스가 열려 있을 때도 시스템 네임스페이스를 제외한 전체를 검색하도록 `namespace="!system"`을 함께 전달하고, 서버 처리 시간을 제한하는 `deadline_ms`(`rpc_timeout_seconds`에서 1초를 뺀 값)도 넘깁니다. 검색이 300 ms 안에 끝나지 않으면 그 턴에는 결과를 사용하지 않습니다. 기억을 불러올 때는 데이터를 쓰지 않으며(`record=False`이므로 접근 횟수와 검색 기록이 남지 않음), 자체 서버도 시작하지 않습니다.
+
+단, `memory.memtomem-memory` 아래에 `mirror_writes: true`(기본 비활성, memtomem 0.7.8 이상 필요)를 켜면 Hermes 내장 `MEMORY.md` / `USER.md`에 저장·수정·삭제되는 항목을 `mem_do(action="hermes_mirror_apply")`로 memtomem에 미러링하여 첫 번째 `memory_dirs` 아래 `hermes-mirror/<profile hash>/<target>.md`로 렌더링합니다.
 
 다음 조건이 필요합니다.
 
-- `memtomem` 항목(위의 플러그인 또는 `mcp_servers.memtomem`)이 memtomem **0.6.8 이상**(`mirror_writes`를 사용할 때는 **0.7.8 이상**)을 실행해야 합니다. provider는 structured 출력에 `"recorded": false`를 반환하지 않는 서버를 거부하며, 이 키는 0.6.8부터 제공됩니다. 현재 Hermes 카탈로그가 고정한 릴리스는 두 최소 버전을 모두 충족합니다. 카탈로그 플러그인이 이 최소 버전보다 이전 릴리스에 고정되어 있으면 기억 불러오기(또는 미러링)가 꺼진 상태로 유지됩니다. 이 경우 위의 0.7.17 commit으로 플러그인을 설치하거나, 조건을 충족하는 릴리스를 실행하는 수동 항목을 사용합니다.
+- `memtomem` 항목(위의 플러그인 또는 `mcp_servers.memtomem`)이 memtomem **0.6.8 이상**(`mirror_writes`를 사용할 때는 **0.7.8 이상**)을 실행해야 합니다. 기억 제공자는 구조화된 출력에 `"recorded": false`를 반환하지 않는 서버를 거부하며, 이 키는 0.6.8부터 제공됩니다. 현재 Hermes 카탈로그가 고정한 릴리스는 두 최소 버전을 모두 충족합니다.
+
+  카탈로그 플러그인이 이 최소 버전보다 이전 릴리스에 고정되어 있으면 기억 불러오기(또는 미러링)가 꺼진 상태로 유지됩니다. 이 경우 위의 0.7.17 커밋으로 플러그인을 설치하거나, 조건을 충족하는 릴리스를 실행하는 수동 항목을 사용합니다.
 - 그 항목은 `trust: full`이어야 합니다. `trust`를 지정하지 않은 항목은 `full`로 처리됩니다.
 
-provider도 Hermes 플러그인 카탈로그에 등록되어 있습니다. 플러그인 항목과 마찬가지로 카탈로그는 검토를 거친 commit을 고정하므로 최신 릴리스보다 뒤처질 수 있습니다.
+기억 제공자도 Hermes 플러그인 카탈로그에 등록되어 있습니다. 플러그인 항목과 마찬가지로 카탈로그는 검토를 거친 커밋을 고정하므로 최신 릴리스보다 뒤처질 수 있습니다.
 
 ```bash
 hermes plugins install memtomem-memory
@@ -326,7 +368,7 @@ hermes plugins install memtomem-memory
 hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-memory" --ref 21cf401a7001dab869057cc0badbab2b2d2b1050
 ```
 
-`--enable`은 필요하지 않으며, 설치 중 활성화 여부를 묻는 질문에는 어느 쪽으로 답해도 됩니다. memory provider는 `memory.provider`에 지정되면 활성화됩니다. 단, `hermes plugins disable`로 `plugins.disabled`에 추가된 provider는 `hermes plugins enable memtomem-memory`를 실행해야 로드됩니다.
+`--enable`은 필요하지 않으며, 설치 중 활성화 여부를 묻는 질문에는 어느 쪽으로 답해도 됩니다. 기억 제공자는 `memory.provider`에 지정되면 활성화됩니다. 단, `hermes plugins disable`로 `plugins.disabled`에 추가한 기억 제공자는 `hermes plugins enable memtomem-memory`를 실행해야 로드됩니다.
 
 이어서 `~/.hermes/config.yaml` 또는 프로필의 `config.yaml`에서 제공자(provider)를 선택하세요. `memtomem` MCP 항목에 접근을 허용한 뒤 새 세션을 시작하세요.
 
@@ -341,7 +383,7 @@ plugins:
 
 `hermes memory setup memtomem-memory`는 Hermes 내장 기억을 미러링할지 묻고(기본값은 아니요) `memory.provider`와 `memory.memtomem-memory.mirror_writes`만 작성하며, `mcp_allowlist`는 작성하지 않습니다. `hermes config set plugins.entries.memtomem-memory.mcp_allowlist '[memtomem]'`로 지정할 때는 대괄호를 유지해야 합니다. 대괄호가 없으면 문자열 `memtomem`으로 저장되어 아무 접근도 허용하지 않습니다.
 
-provider는 모델의 memtomem 도구와 같은 연결, 호출 대기열, circuit breaker를 사용합니다. 따라서 Hermes 프로세스 전체에서 MCP 항목 이름마다 회상과 미러 쓰기를 합쳐 한 번에 호출 하나만 보내고, 호출이 실패하면 15초, 60초, 300초 순으로 기다린 뒤 다시 시도합니다. 설정 항목(`budget_ms`, `top_k`, `mirror_writes` 등)과 세부 동작은 [패키지 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-memory/README.md)를 참고하세요.
+기억 제공자는 모델의 memtomem 도구와 같은 연결, 호출 대기열, 회로 차단기를 사용합니다. 따라서 Hermes 프로세스 전체에서 MCP 항목 이름마다 회상과 미러 쓰기를 합쳐 한 번에 호출 하나만 보내고, 호출이 실패하면 15초, 60초, 300초 순으로 기다린 뒤 다시 시도합니다. 설정 항목(`budget_ms`, `top_k`, `mirror_writes` 등)과 세부 동작은 [패키지 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-memory/README.md)를 참고하세요.
 
 ## Antigravity
 
@@ -380,7 +422,7 @@ agy mcp add -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage memtomem memtomem-server
 
 ### Antigravity CLI 플러그인
 
-Antigravity CLI 플러그인은 버전이 고정된 memtomem MCP 서버와 기억 스킬 9개를 함께 제공합니다. 기본 스킬 6개(index, recall, remember, search, setup, status)와 0.7.2부터 추가된 [프로젝트 워크플로](/ko/ltm/project-workflows/) 3개(handoff, brief, harvest)입니다. 0.7.0부터 제공되는 **실험적(experimental)** 기능이므로 구성과 스킬이 사용 중단 유예 기간 없이 바뀔 수 있습니다. 필요한 조건은 다음과 같습니다.
+Antigravity CLI 플러그인은 버전이 고정된 memtomem MCP 서버와 기억 스킬 9개를 함께 제공합니다. 기본 스킬 6개(index, recall, remember, search, setup, status)와 0.7.2부터 추가된 [프로젝트 워크플로](/ko/ltm/project-workflows/) 3개(handoff, brief, harvest)입니다. 0.7.0부터 제공되는 실험 기능이므로 구성과 스킬이 사용 중단 유예 기간 없이 바뀔 수 있습니다. 필요한 조건은 다음과 같습니다.
 
 - Antigravity CLI(`agy`) 1.4.7 이상
 - `PATH`에 있는 `uv`. 플러그인은 서버를 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`로 시작합니다.
@@ -394,9 +436,19 @@ agy plugin install https://github.com/memtomem/memtomem/tree/v0.7.17/packages/me
 
 플러그인은 `~/.gemini/config/plugins/memtomem`에 복사되며, 새 `agy` 세션을 시작할 때 로드됩니다. 업데이트하려면 `agy plugin uninstall memtomem`을 실행한 뒤 다시 설치합니다. 기억은 `~/.memtomem`에 그대로 남습니다.
 
-플러그인 서버는 **사용자 범위**로 시작됩니다. `agy`가 플러그인 디렉터리에서 서버를 실행하므로 프로젝트 컨텍스트가 없으며, 인덱싱할 경로는 절대 경로로 지정해야 합니다. 0.7.4부터는 `search`, `recall`, `remember`와 프로젝트 워크플로 3개를 합친 총 6개 스킬이 실행 전에 작업 중인 저장소에 서버를 먼저 바인딩합니다. `git rev-parse --show-toplevel`이 출력한 루트 경로로 `mem_do`를 통해 [`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding)를 호출하며, 도구가 동일한 루트를 반환할 때만 계속 진행합니다(상위 디렉터리의 계층만 등록되어 상위 경로가 반환되는 경우를 포함해 루트가 일치하지 않으면 프로젝트 워크플로를 중단합니다). 저장소에는 등록된 계층(`mm mem init --scope project_local`)이 있어야 합니다. 바인딩은 서버 프로세스가 재시작될 때까지 유지되므로 다른 저장소에서 작업하려면 먼저 서버를 재시작하세요. 바인딩된 뒤에는 `search`와 `recall`이 사용자 범위 기억과 해당 저장소의 프로젝트 기억을 함께 조회하고, `remember`는 프로젝트 사실을 저장소의 `project_local` 계층에, 프로젝트와 무관한 선호를 사용자 범위에 저장합니다. 등록된 계층이 없거나 Git 저장소 밖이면 `search`와 `recall`은 사용자 범위 기억만 조회하며, `remember`는 프로젝트와 무관한 선호·개인 메모만 사용자 범위에 저장하고 프로젝트 사실은 사용자 범위에 대신 저장하지 않고 거부합니다. `index`, `status`, `setup`은 바인딩하지 않습니다. `~/.memtomem/config.json`의 저장소 경로는 절대 경로이거나 `~`로 시작해야 하며, 상대 경로는 플러그인 디렉터리 기준으로 해석되어 의도와 다른 저장소를 엽니다.
+플러그인 서버는 **사용자 범위**로 시작됩니다. `agy`가 플러그인 디렉터리에서 서버를 실행하므로 프로젝트 컨텍스트가 없으며, 인덱싱할 경로는 절대 경로로 지정해야 합니다.
 
-`agy`는 플러그인 서버의 이름을 `memtomem_memtomem`으로 지정하므로, 직접 등록한 `memtomem` 항목을 대체하지 않고 서버 두 개가 실행됩니다. 둘 중 하나만 남기세요. `agy mcp remove memtomem`으로 수동 항목을 제거하면 서버 하나만 실행됩니다. 수동 항목과 플러그인 스킬을 함께 유지하려면 `mm doctor --mcp-client agy --reconcile keep-manual`로 확인한 뒤 `--apply`를 붙여 실행합니다(`keep-plugin`은 반대로 수동 항목을 제거합니다). 플러그인을 업데이트하면 포함된 서버가 복원될 수 있으므로 다시 설치한 뒤 검사를 다시 실행합니다. `agy mcp list`는 직접 등록한 항목만 보여 주고 플러그인 서버는 표시하지 않으며, 플러그인은 `agy plugin list`에서 확인합니다. 어느 쪽을 제거하기 전에 `mem_status`가 보고하는 데이터베이스 경로를 비교하세요. 자세한 내용은 [플러그인 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-antigravity-plugin/README.md)를 참고하세요.
+0.7.4부터는 `search`, `recall`, `remember`와 프로젝트 워크플로 3개를 합친 총 6개 스킬이 실행 전에 작업 중인 저장소에 서버를 먼저 바인딩합니다. `git rev-parse --show-toplevel`이 출력한 루트 경로로 `mem_do`를 통해 [`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding)를 호출하며, 도구가 동일한 루트를 반환할 때만 계속 진행합니다(상위 디렉터리의 계층만 등록되어 상위 경로가 반환되는 경우를 포함해 루트가 일치하지 않으면 프로젝트 워크플로를 중단합니다). 저장소에는 등록된 계층(`mm mem init --scope project_local`)이 있어야 합니다. 바인딩은 서버 프로세스가 재시작될 때까지 유지되므로 다른 저장소에서 작업하려면 먼저 서버를 재시작하세요.
+
+바인딩된 뒤에는 `search`와 `recall`이 사용자 범위 기억과 해당 저장소의 프로젝트 기억을 함께 조회하고, `remember`는 프로젝트 사실을 저장소의 `project_local` 계층에, 프로젝트와 무관한 선호를 사용자 범위에 저장합니다. 등록된 계층이 없거나 Git 저장소 밖이면 `search`와 `recall`은 사용자 범위 기억만 조회하며, `remember`는 프로젝트와 무관한 선호·개인 메모만 사용자 범위에 저장하고 프로젝트 관련 정보는 저장하지 않습니다. `index`, `status`, `setup`은 바인딩하지 않습니다.
+
+`~/.memtomem/config.json`의 저장소 경로는 절대 경로이거나 `~`로 시작해야 하며, 상대 경로는 플러그인 디렉터리 기준으로 해석되어 의도와 다른 저장소를 엽니다.
+
+`agy`는 플러그인 서버의 이름을 `memtomem_memtomem`으로 지정하므로, 직접 등록한 `memtomem` 항목을 대체하지 않고 서버 두 개가 실행됩니다. 둘 중 하나만 남기세요. `agy mcp remove memtomem`으로 수동 항목을 제거하면 서버 하나만 실행됩니다.
+
+수동 항목과 플러그인 스킬을 함께 유지하려면 `mm doctor --mcp-client agy --reconcile keep-manual`로 확인한 뒤 `--apply`를 붙여 실행합니다(`keep-plugin`은 반대로 수동 항목을 제거합니다). 플러그인을 업데이트하면 포함된 서버가 복원될 수 있으므로 다시 설치한 뒤 검사를 다시 실행합니다.
+
+`agy mcp list`는 직접 등록한 항목만 보여 주고 플러그인 서버는 표시하지 않으며, 플러그인은 `agy plugin list`에서 확인합니다. 어느 쪽을 제거하기 전에 `mem_status`가 보고하는 데이터베이스 경로를 비교하세요. 자세한 내용은 [플러그인 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-antigravity-plugin/README.md)를 참고하세요.
 
 ## 연결 확인
 
@@ -425,7 +477,7 @@ mem_status를 호출해서 데이터베이스 경로, 임베딩 제공자, 청�
 5. GUI에서 수동 명령을 찾지 못하면 `command -v memtomem-server`로 절대 경로를 확인해 설정에 사용합니다.
 6. 데이터베이스 경로나 네임스페이스가 다르면 [문제 해결](/ko/guides/troubleshooting/)을 이어서 확인합니다.
 
-플러그인 설치만으로 프로젝트 인덱싱, 내장 기억 가져오기, 파일 감시, 대화 전체 저장이 실행되지는 않습니다. 이런 작업은 [기존 자료 인덱싱·가져오기](/ko/ltm/index-and-import/)에서 명시적으로 실행하세요.
+플러그인 설치만으로 프로젝트 인덱싱, 내장 기억 가져오기, 파일 감시, 대화 전체 저장이 실행되지는 않습니다. 이런 작업은 [기존 자료 인덱싱·가져오기](/ko/ltm/index-and-import/)에서 직접 실행하세요.
 
 ## 다음 단계
 

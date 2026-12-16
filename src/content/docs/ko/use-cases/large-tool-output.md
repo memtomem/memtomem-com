@@ -16,7 +16,7 @@ memtomem-stm(STM)은 MCP 서버와 에이전트 사이의 프록시입니다. `s
 ## 직접 확인할 사용 흐름
 
 1. [빠른 시작](/ko/guides/quickstart/)을 완료하되, 초기화는 `mm init --preset english --non-interactive --mcp skip`으로 합니다(빠른 시작의 Minimal 프리셋 대신). 프리셋별 차이는 [프리셋 선택](/ko/guides/installation/#프리셋-선택)에 있습니다. 검증 실행에서 키워드 검색만 쓰는 Minimal 프리셋은 관련성이 가장 높은 결과도 점수가 0.0164로 서피싱 기본 기준(`min_score` 0.017)보다 낮아, 아무것도 붙지 않았습니다. 이미 Minimal로 만든 저장소를 바꾸기 전에는 [설치](/ko/guides/installation/) 안내를 확인하세요.
-2. [MCP 서버에 STM 추가](/ko/stm/first-proxy/)대로 STM을 설치하고 AI 클라이언트에 등록합니다. 그 가이드는 LTM 경고가 있어도 성공으로 보지만, 이 사례에는 LTM 연결이 필요합니다. `mms health`로 LTM 연결을 확인합니다. 이 명령은 CLI의 설정과 환경으로 점검하므로, 클라이언트가 STM을 띄울 때의 `PATH`·LTM 명령·저장소가 같은지도 확인합니다. 연결 방식은 [LTM 연결](/ko/stm/surfacing/#ltm-연결)에 있습니다.
+2. [MCP 서버에 STM 추가](/ko/stm/first-proxy/) 안내에 따라 STM을 설치하고 AI 클라이언트에 등록합니다. 프록시 설정은 LTM 경고가 있어도 완료할 수 있습니다. 이 예제에서는 LTM에도 연결해야 합니다. `mms health`로 LTM 연결을 확인합니다. 이 명령은 CLI의 설정과 환경으로 점검하므로, 클라이언트가 STM을 시작할 때의 `PATH`·LTM 명령·저장소가 같은지도 확인합니다. 연결 방식은 [LTM 연결](/ko/stm/surfacing/#ltm-연결)에 있습니다.
 3. 아래 샘플 서버를 `docs_fixture.py`로 저장합니다. 검증에 쓴 서버이며, 읽기 전용 도구 하나가 8개 섹션짜리 runbook을 Markdown 텍스트 블록 하나로 돌려줍니다. 마지막 섹션의 맨 끝에 표식이 있습니다.
 
    ```python
@@ -52,9 +52,9 @@ memtomem-stm(STM)은 MCP 서버와 에이전트 사이의 프록시입니다. `s
    mms add docs --command uv --args "run --no-project --with mcp==2.3.0 python '/ABSOLUTE/PATH/docs_fixture.py'" --prefix docs --compression selective --validate
    ```
 
-   자신의 서버를 쓰려면 그 서버가 샘플처럼 긴 Markdown 페이지를 텍스트로 돌려주어야 합니다. 텍스트 블록이 둘 이상이고 그중 하나라도 `annotations`나 `_meta`가 붙은 응답은 압축과 서피싱을 건너뜁니다. 기본 전달 방식에서는 `structuredContent`에 본문 사본이 있으면 목차와 함께 본문이 그대로 전달됩니다. Python MCP SDK는 `str`을 돌려주는 도구에 이 사본을 기본으로 붙이므로, 위 샘플은 `structured_output=False`를 지정했습니다.
+   직접 운영하는 서버로 실습하려면 샘플처럼 긴 Markdown 페이지를 텍스트로 반환하도록 설정하세요. 텍스트 블록이 둘 이상이고 그중 하나라도 `annotations`나 `_meta`가 붙은 응답은 압축과 서피싱을 건너뜁니다. 기본 전달 방식에서는 `structuredContent`에 본문 사본이 있으면 목차와 함께 본문이 그대로 전달됩니다. Python MCP SDK는 `str`을 돌려주는 도구에 이 사본을 기본으로 붙이므로, 위 샘플은 `structured_output=False`를 지정했습니다.
 
-   새로 추가한 upstream은 STM이 시작할 때 연결되므로, 추가한 뒤 AI 클라이언트를 다시 시작합니다.
+   새로 추가한 upstream은 STM이 시작할 때 연결되므로, 등록을 마치면 AI 클라이언트를 다시 시작하세요.
 
 4. 관련 결정을 memtomem에 저장합니다.
 
@@ -89,8 +89,8 @@ memtomem-stm(STM)은 MCP 서버와 에이전트 사이의 프록시입니다. `s
 ## 동작 조건
 
 - **압축:** 정리된 응답이 문자 예산(기본 최대 16,000자) 안에 들어오면 목차로 바꾸지 않습니다.
-- **서피싱:** 자동 서피싱은 정리된 응답이 기본 5,000자(`min_response_chars`) 이상일 때만 시도합니다. 에이전트가 `_context_query` 인자를 직접 넘기면 이 길이 조건만 건너뜁니다. 검색어는 `query`·`path` 같은 도구 인자에서 만들고, 단어가 기본 3개(`min_query_tokens`)보다 적으면 도구 이름의 단어를 덧붙입니다. 예시의 `billing rollback`에는 `search docs`가 더해집니다. 그래도 짧으면 검색하지 않습니다. 한 번 붙은 기억은 세션을 넘는 중복 제거 창(기본 7일) 동안 다시 붙지 않습니다.
-- **캐시:** 목차처럼 후속 호출용 키가 담긴 응답은 캐시에 저장하지 않습니다. 같은 인자로 다시 부른 짧은 읽기 전용 호출은 캐시에서 응답할 수 있습니다.
+- **서피싱:** 자동 서피싱은 정리된 응답이 기본 5,000자(`min_response_chars`) 이상일 때만 시도합니다. 에이전트가 `_context_query` 인자를 직접 넘기면 이 길이 조건만 건너뜁니다. 검색어는 `query`·`path` 같은 도구 인자에서 만들고, 단어가 기본 3개(`min_query_tokens`)보다 적으면 도구 이름의 단어를 덧붙입니다. 예시의 `billing rollback`에는 `search docs`가 더해집니다. 그래도 짧으면 검색하지 않습니다. 한 번 표시한 기억은 세션이 바뀌어도 중복 제거 기간(기본 7일) 동안 다시 표시하지 않습니다.
+- **캐시:** 목차처럼 후속 호출용 키가 담긴 응답은 캐시에 저장하지 않습니다. 응답이 짧은 읽기 전용 도구를 같은 인자로 다시 호출하면 캐시에서 응답할 수 있습니다.
 
 전체 설정은 [압축 전략](/ko/stm/compression/)과 [관련 기억 자동 표시](/ko/stm/surfacing/)에 있습니다. 섹션 구분이 없는 긴 텍스트를 순서대로 읽는 경우에는 오프셋 기반 `stm_proxy_read_more`를 쓰는 `progressive` 전달을 참고하세요.
 
@@ -111,11 +111,11 @@ memtomem-stm 0.7.10, memtomem 0.7.13(English 프리셋), 위의 결정 하나와
 | STM이 처음 전달한 응답(목차 1,740 + 서피싱 블록) | 2,536 |
 | `stm_proxy_select_chunks`로 받은 롤백 절차 섹션 | 2,350 |
 
-- `ROLLBACK_GATE_TERN58`은 첫 MCP 결과 전체에 없고 선택 응답에만 있었습니다. 서피싱 블록의 청크 ID는 저장한 결정의 ID와 같았습니다.
+- `ROLLBACK_GATE_TERN58`은 첫 MCP 응답에는 없었고 섹션을 선택한 뒤 받은 응답에만 있었습니다. 서피싱 블록의 청크 ID는 저장한 결정의 ID와 같았습니다.
 - 앞선 실행에서 Python MCP SDK(`mcp` 2.3.0)의 기본값을 그대로 둔 서버는 `structuredContent`에 본문 사본을 함께 넣었고, STM은 텍스트 블록만 목차로 바꾼 채 그 사본을 그대로 전달했습니다.
 - 같은 저장소를 Minimal 프리셋(키워드 검색만)으로 두었을 때는 STM이 서피싱을 건너뛰었습니다(`no_results_score`).
-- 짧은 상태 도구를 추가한 앞선 실행에서 그 도구를 두 번 부르자 두 번째는 캐시에서 응답했고, 목차 응답은 캐시에 저장되지 않았습니다(`stm_admin`의 `proxy_stats`: `Cache hits: 1`, `Unstorable: 1`).
+- 앞선 실행에서 응답이 짧은 상태 확인 도구를 추가해 두 번 호출했습니다. 두 번째 호출에는 캐시에서 응답했고, 목차 응답은 캐시에 저장되지 않았습니다(`stm_admin`의 `proxy_stats`: `Cache hits: 1`, `Unstorable: 1`).
 
-이 데모는 실제 작업에서의 토큰 절감률, 에이전트가 올바른 섹션을 고르는지, 서피싱된 기억이 항상 관련 있는지를 입증하지 않습니다. 진행이 막힌 단계는 [문제 해결](/ko/guides/troubleshooting/)에서 확인하세요.
+실제 작업에서의 토큰 절감률은 이 데모만으로 알 수 없습니다. 에이전트가 올바른 섹션을 선택하는지, 자동으로 표시한 기억이 항상 작업과 관련이 있는지도 별도로 확인해야 합니다. 단계별 오류 해결 방법은 [문제 해결](/ko/guides/troubleshooting/)에서 확인하세요.
 
 **다음:** [STM 개요](/ko/stm/overview/), [Hermes Agent 기억 자동 불러오기](/ko/use-cases/hermes-agent/) 또는 [클라이언트 간 기억 공유](/ko/use-cases/shared-memory/).

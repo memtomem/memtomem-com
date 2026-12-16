@@ -7,7 +7,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 
 값이 겹치면 CLI 옵션, 환경 변수, 설정 파일, 내장 기본값 순으로 앞의 값이 우선 적용됩니다.
 
-이 레퍼런스는 `memtomem` 0.7.17이 지원하는 설정을 빠짐없이 문서화합니다. 추천 항목만 추린 목록이 아니며, 업스트림이 제공하는 모든 옵션을 그대로 유지합니다. STM 설정(접두사 `MEMTOMEM_STM_`)은 [STM 환경 변수](/ko/stm/configuration/)에 정리되어 있습니다.
+`memtomem` 0.7.17이 지원하는 모든 설정을 정리했습니다. STM 설정(접두사 `MEMTOMEM_STM_`)은 [STM 환경 변수](/ko/stm/configuration/)에 정리되어 있습니다.
 
 ## LTM (memtomem) — 접두사 `MEMTOMEM_`
 
@@ -29,8 +29,8 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 |---|---|---|
 | `MEMTOMEM_EMBEDDING__PROVIDER` | `none` / `onnx` / `ollama` / `openai` | `"none"` |
 | `MEMTOMEM_EMBEDDING__MODEL` | 선택한 제공자의 모델명 | `""` |
-| `MEMTOMEM_EMBEDDING__DIMENSION` | 벡터 차원 수. 모델과 일치해야 함 | `0` |
-| `MEMTOMEM_EMBEDDING__ONNX_VARIANT` | 로컬 ONNX 정밀도: `fp32`, `int8-arm64`, `int8-avx2`, `int8-avx512`, `int8-avx512-vnni`. 변경하려면 재시작과 명시적인 인덱스 이전이 필요합니다. | `"fp32"` |
+| `MEMTOMEM_EMBEDDING__DIMENSION` | 벡터 차원 수. 모델의 출력 차원과 일치해야 함 | `0` |
+| `MEMTOMEM_EMBEDDING__ONNX_VARIANT` | 로컬 ONNX 정밀도: `fp32`, `int8-arm64`, `int8-avx2`, `int8-avx512`, `int8-avx512-vnni`. 값을 바꾸면 직접 인덱스를 이전하고 다시 시작해야 합니다. | `"fp32"` |
 | `MEMTOMEM_EMBEDDING__ONNX_ARTIFACT_PATH` | 체크섬이 포함된 `manifest.json`과 함께 로컬에서 내보낸 양자화 아티팩트 디렉터리. `fp32`가 아닌 모든 변형에 필요하며 자동 대체 경로는 없습니다. | `""` |
 | `MEMTOMEM_EMBEDDING__BASE_URL` | Ollama / OpenAI 호환 엔드포인트 | `""` |
 | `MEMTOMEM_EMBEDDING__API_KEY` | 유료 제공자의 API 키 | `""` |
@@ -71,9 +71,9 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 | `MEMTOMEM_INDEXING__ENRICH_CHUNK_CONTEXT` | 청크 컨텍스트에 캐시된 LLM 설명을 추가합니다. 하드 예산 모드가 필요합니다. | `false` |
 | `MEMTOMEM_INDEXING__STRUCTURED_CHUNK_MODE` | JSON/YAML/TOML 청킹 모드: `original` 또는 `recursive` | `"original"` |
 | `MEMTOMEM_INDEXING__PARAGRAPH_SPLIT_THRESHOLD` | 긴 산문을 문단 단위로 나누는 토큰 임계값 | `800` |
-| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | 파일 감시기가 시작될 때(MCP 서버 또는 Web UI) 그 시점에 있는 인덱스 루트를 한 번 스캔해, 꺼져 있던 동안 추가된 파일을 반영 | `false` |
+| `MEMTOMEM_INDEXING__STARTUP_BACKFILL` | MCP 서버나 웹 UI가 파일 감시기를 시작할 때 기존 인덱스 루트를 한 번 검사해 중지 중에 추가된 파일을 반영 | `false` |
 | `MEMTOMEM_INDEXING__WATCHER_BACKEND` | 감시 백엔드. `auto`는 macOS에서 폴링을, 그 외 환경에서 네이티브 이벤트를 사용하며 `native` 또는 `polling`으로 지정할 수 있습니다. | `"auto"` |
-| `MEMTOMEM_INDEXING__WATCHER_POLL_INTERVAL_MS` | 폴링 백엔드가 감시 디렉터리를 다시 검사하는 간격(100–60000 ms). 네이티브 백엔드는 이 값을 사용하지 않습니다. 간격이 짧을수록 수정 사항을 빨리 반영하지만, 감시하는 모든 서버 프로세스에서 유휴 시 CPU 사용량이 늘어납니다. 두 검사 사이에 되돌려진 변경은 감지하지 않습니다. 변경 사항은 서버를 다시 시작해야 적용됩니다. | `10000` |
+| `MEMTOMEM_INDEXING__WATCHER_POLL_INTERVAL_MS` | 폴링 백엔드가 감시 디렉터리를 다시 검사하는 간격(100–60000 ms). 네이티브 백엔드는 이 값을 사용하지 않습니다. 간격이 짧을수록 수정 사항을 빨리 반영하지만, 감시하는 모든 서버 프로세스에서 대기 중에도 CPU 사용량이 늘어납니다. 두 검사 사이에 되돌려진 변경은 감지하지 않습니다. 변경 사항은 서버를 다시 시작해야 적용됩니다. | `10000` |
 | `MEMTOMEM_INDEXING__WATCHER_DEBOUNCE_MS` | 자동 재인덱싱 전 대기하는 안정화 시간(1–30000 ms) | `5000` |
 | `MEMTOMEM_INDEXING__WATCHER_MAX_WAIT_MS` | 편집이 계속되어도 이벤트를 모으는 최대 시간(1–30000 ms) | `30000` |
 | `MEMTOMEM_INDEXING__AUTO_SUMMARIZE` | LLM 설정 시 소스별 AI 요약 생성 | `false` |
@@ -113,7 +113,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 |---|---|---|
 | `MEMTOMEM_RERANK__ENABLED` | 하이브리드 검색 결과 리랭킹 활성화. 실행 중에도 변경 가능 | `false` |
 | `MEMTOMEM_RERANK__PROVIDER` | `fastembed`(로컬 ONNX) / `cohere`(외부 API) / `local`(sentence-transformers `CrossEncoder`, 로컬). `local`을 쓰려면 `sentence-transformers`를 별도로 설치해야 하며, memtomem extra에는 포함되어 있지 않습니다. 이때 `MEMTOMEM_RERANK__MODEL`에는 sentence-transformers 모델명(예: `cross-encoder/ms-marco-MiniLM-L-6-v2`)을 지정합니다. 일반적으로는 `fastembed`를 권장합니다 | `"fastembed"` |
-| `MEMTOMEM_RERANK__MODEL` | 모델명. 형식은 공급자에 따라 다릅니다(fastembed 카탈로그 ID, Cohere Rerank 모델, sentence-transformers 모델명). `fastembed`에서 비영어 콘텐츠에는 `onnx-community/gte-multilingual-reranker-base`(341 MB, memtomem이 fastembed에 직접 등록하므로 별도 설정 불필요. 0.7.17부터 체크섬을 검증한 고정 리비전을 불러옴. [모델 다운로드](/ko/guides/privacy/#모델-다운로드) 참고) 권장. 기존 `jinaai/jina-reranker-v2-base-multilingual`도 계속 동작하지만 1.1 GB이며 모델 라이선스(CC-BY-NC-4.0)가 상업적 사용을 허용하지 않음. 어떤 `mm init` 프리셋도 리랭커를 켜지 않으므로 `MEMTOMEM_RERANK__ENABLED=true`와 함께 지정 | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
+| `MEMTOMEM_RERANK__MODEL` | 모델명. 형식은 제공자에 따라 다릅니다(fastembed 카탈로그 ID, Cohere Rerank 모델, sentence-transformers 모델명). `fastembed`에서 비영어 콘텐츠에는 `onnx-community/gte-multilingual-reranker-base`(341 MB, memtomem이 fastembed에 직접 등록하므로 별도 설정 불필요. 0.7.17부터 체크섬을 검증한 고정 리비전을 불러옴. [모델 다운로드](/ko/guides/privacy/#모델-다운로드) 참고) 권장. 기존 `jinaai/jina-reranker-v2-base-multilingual`도 계속 동작하지만 1.1 GB이며 모델 라이선스(CC-BY-NC-4.0)가 상업적 사용을 허용하지 않음. 어떤 `mm init` 프리셋도 리랭커를 켜지 않으므로 `MEMTOMEM_RERANK__ENABLED=true`와 함께 지정 | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
 | `MEMTOMEM_RERANK__API_KEY` | `provider=cohere`일 때만 필요 | `""` |
 | `MEMTOMEM_RERANK__OVERSAMPLE` | `response_top_k` 대비 풀 배수. 풀 크기 = `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`. | `2` |
 | `MEMTOMEM_RERANK__MIN_POOL` | 하한선 — 리랭커가 받는 후보 수의 최솟값 | `20` |
@@ -282,7 +282,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 
 ### 상태 모니터
 
-상태 확인과 자동 유지보수를 주기적으로 수행하는 백그라운드 작업입니다. 원본이 사라진 자료 출처는 삭제하지 않고 보류하여 검색에서만 제외합니다(인덱스 루트와 `indexing.retain_missing_dirs` 양쪽 아래의 출처는 다른 이유로 보류되지 않은 한 계속 검색됩니다). 청크 삭제는 `mm gc orphan-sources --apply`로 직접 실행해야 합니다.
+백그라운드에서 주기적으로 상태를 점검하고 유지보수 작업을 실행합니다. 원본이 사라진 자료 출처는 삭제하지 않고 보류하여 검색에서만 제외합니다(인덱스 루트와 `indexing.retain_missing_dirs` 양쪽 아래의 출처는 다른 이유로 보류되지 않은 한 계속 검색됩니다). 청크 삭제는 `mm gc orphan-sources --apply`로 직접 실행해야 합니다.
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -292,7 +292,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | `MEMTOMEM_HEALTH_WATCHDOG__DEEP_INTERVAL_SECONDS` | 정밀 검사 주기 | `3600` |
 | `MEMTOMEM_HEALTH_WATCHDOG__MAX_SNAPSHOTS` | 보관 스냅샷 수 상한 | `1000` |
 | `MEMTOMEM_HEALTH_WATCHDOG__ORPHAN_CLEANUP_THRESHOLD` | 자동 유지보수가 원본이 사라진 자료 출처를 보류하기 시작하는 개수 기준 | `10` |
-| `MEMTOMEM_HEALTH_WATCHDOG__AUTO_MAINTENANCE` | 자동 유지보수 수행 | `true` |
+| `MEMTOMEM_HEALTH_WATCHDOG__AUTO_MAINTENANCE` | 자동 유지보수 실행 | `true` |
 
 <a id="scheduler"></a>
 
@@ -318,13 +318,13 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | `MEMTOMEM_SESSION_SUMMARY__MAX_SUMMARY_LINKS` | 요약 청크에서 원본 청크로 쓰는 링크 상한 | `50` |
 | `MEMTOMEM_SESSION_SUMMARY__EXPANSION_LOOKUP_TOP_K` | 검색 결과를 보완할 때 확인할 세션 요약 청크 수 | `3` |
 | `MEMTOMEM_SESSION_SUMMARY__EXPANSION_SCORE_THRESHOLD` | 결과 보완에 필요한 최소 요약 점수 | `0.3` |
-| `MEMTOMEM_SESSION_SUMMARY__EXPANSION_RESCUE_WEIGHT` | 세션 요약을 통해 추가한 원본 파일 결과의 RRF 입력 가중치 | `0.5` |
+| `MEMTOMEM_SESSION_SUMMARY__EXPANSION_RESCUE_WEIGHT` | 세션 요약으로 추가한 원본 파일 결과의 RRF 입력 가중치 | `0.5` |
 
 <a id="session-tracing-세션-실행-추적"></a>
 
 ### 세션 실행 추적
 
-세션 명령 실행 기록을 JSONL 파일에 남기고, 선택에 따라 Langfuse에도 보냅니다. 기본값은 비활성화입니다. `payload_mode`의 기본값인 `metadata`는 본문을 기록하지 않습니다. `redacted`는 비밀값을 가린 본문, `full`은 전체 본문을 기록합니다. 0.7.10부터 이 설정은 MCP로 변경할 수 없습니다. `mem_config`와 `mem_do(action="config")`는 값을 읽을 수는 있지만 변경은 거부하고 터미널 명령 `mm config set session_trace.<field> <value>`를 안내합니다. `mm config set`과 Web UI의 `PATCH /api/config`로는 계속 변경할 수 있습니다.
+세션 명령 실행 기록을 JSONL 파일에 남기고, 선택에 따라 Langfuse에도 보냅니다. 기본값은 비활성화입니다. `payload_mode`의 기본값인 `metadata`는 본문을 기록하지 않습니다. `redacted`는 비밀값을 가린 본문, `full`은 전체 본문을 기록합니다. 0.7.10부터 이 설정은 MCP로 변경할 수 없습니다. `mem_config`와 `mem_do(action="config")`는 값을 읽기만 하며 변경을 요청하면 터미널 명령 `mm config set session_trace.<field> <value>`를 안내합니다. `mm config set`과 Web UI의 `PATCH /api/config`로는 계속 변경할 수 있습니다.
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
@@ -361,7 +361,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | `MEMTOMEM_CONTEXT_GATEWAY__EXPERIMENTAL_CLAUDE_PROJECTS_SCAN` | `~/.claude/projects/<encoded>` 디렉터리명을 프로젝트 루트로 복원해 스캔(검증되지 않은 후보까지 포함) | `false` |
 | `MEMTOMEM_CONTEXT_GATEWAY__AUTO_DISPLAY_CONFIGURED_PROJECTS` | 탐색 후보 중 알려진 실행 환경 표시 파일(`.claude`/`.gemini`/`.codex`/`.agents`/`.kimi`/`.memtomem`)이 있는 프로젝트만 자동 표시 | `true` |
 
-User 계층에 쓰려면 클라이언트에서 명시적으로 확인해야 합니다. `USER_TIER_ENABLED` 설정 필드는 없습니다.
+사용자(User) 범위에 저장하려면 클라이언트에서 직접 승인해야 합니다. `USER_TIER_ENABLED` 설정 필드는 없습니다.
 
 ### 유지보수
 
@@ -395,7 +395,7 @@ User 계층에 쓰려면 클라이언트에서 명시적으로 확인해야 합�
 
 ## 기준 릴리스 소스의 기본값
 
-위 기본값은 초기화 프리셋을 적용하기 전의 스키마 선언값이며, `mm init`을 실행하면 제공자·차원·메모리 경로가 변경될 수 있습니다. OTLP와 Langfuse는 명시적으로 활성화(opt-in)해야 하며, 자식 MCP 프로세스에 환경 변수를 전달한 뒤 다시 연결해야 적용됩니다.
+위 기본값은 초기화 프리셋을 적용하기 전의 스키마 선언값이며, `mm init`을 실행하면 제공자·차원·메모리 경로가 변경될 수 있습니다. OTLP와 Langfuse는 직접 켜야 하며, 자식 MCP 프로세스에 환경 변수를 전달한 뒤 다시 연결해야 적용됩니다.
 
 ### Core 추가 설정
 

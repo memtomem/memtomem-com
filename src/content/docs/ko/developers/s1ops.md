@@ -17,7 +17,7 @@ python -m pip install s1ops==0.22.0
 
 ## 첫 예측 기록하기
 
-아래 코드를 `quickstart.py`로 저장하고 `python quickstart.py`를 실행하세요. 이진 질문(`noul`)의 `p`는 ‘예’일 확률입니다. 0.1이면 ‘아니요’에 대한 신뢰도가 90%입니다.
+아래 코드를 `quickstart.py`로 저장하고 `python quickstart.py`를 실행하세요. 이진 질문(`noul`)의 `p`는 ‘예’일 확률입니다. `p`가 0.1이면 ‘아니요’라는 답의 신뢰도는 90%입니다.
 
 ```python
 import s1ops as s1

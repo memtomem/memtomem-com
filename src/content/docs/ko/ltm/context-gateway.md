@@ -55,9 +55,9 @@ Context Gateway는 세 가지 **계층**(tier)에 기준본을 보관합니다. 
 
 `user` 계층은 여러 프로젝트에서 사용하는 개인 라이브러리이며 파일은 홈 디렉터리에 저장됩니다. Web UI에서는 User 계층 작업이 프로젝트 바깥에 파일을 쓰기 전에 "Write outside the project?" 확인 창을 띄우고, 수정할 경로를 보여 준 뒤 승인한 경우에만 저장합니다. CLI에는 `user` 계층용 확인 창이 없습니다. `mm context sync`는 프로젝트 밖의 설정 파일에 쓰기 전에 확인을 요청하며 `--yes`로 이 확인을 건너뛸 수 있습니다. `mm context init`과 `mm context sync`가 `user` 계층의 에이전트·스킬·명령을 쓸 때는 확인을 요청하지 않습니다.
 
-`project_local` 기준본은 git에 포함되지 않으며(gitignore 처리) AI 도구의 에이전트·스킬·명령 경로로도 배포되지 않습니다.
+`project_local` 기준본은 Git에 포함되지 않으며(gitignore 처리) AI 도구의 에이전트·스킬·명령 경로로도 배포되지 않습니다.
 
-`project_shared`는 git으로 추적되므로 비밀값을 포함하면 안 됩니다. 비밀값이 발견되면 쓰기를 거부하며 `--force`로 우회할 수 없습니다. git 이력에 비밀값이 남을 수 있기 때문입니다. `user`와 `project_local`에서는 내용을 확인한 뒤 다시 시도할 수 있지만 `project_shared`에는 저장할 수 없습니다. 설정 동기화는 더 엄격합니다. 기준본 `.memtomem/settings.json`은 대상 계층과 관계없이 git으로 추적되므로, 자격 증명이 들어 있으면 모든 계층에서 거부하며 `--force-unsafe`로 우회할 수 없습니다. 기준본에서 비밀값을 제거한 뒤 `mm context sync --include=settings`를 다시 실행하세요.
+`project_shared`는 Git으로 추적되므로 비밀값을 포함하면 안 됩니다. 비밀값이 발견되면 쓰기를 거부하며 `--force`로 우회할 수 없습니다. Git 이력에 비밀값이 남을 수 있기 때문입니다. `user`와 `project_local`에서는 내용을 확인한 뒤 다시 시도할 수 있지만 `project_shared`에는 저장할 수 없습니다. 설정 동기화는 더 엄격합니다. 기준본 `.memtomem/settings.json`은 대상 계층과 관계없이 Git으로 추적되므로, 자격 증명이 들어 있으면 모든 계층에서 거부하며 `--force-unsafe`로 우회할 수 없습니다. 기준본에서 비밀값을 제거한 뒤 `mm context sync --include=settings`를 다시 실행하세요.
 
 ## 자주 쓰는 레시피
 
@@ -86,7 +86,7 @@ mm context init --include agents --scope project_local
 mm context diff --include agents --scope project_local
 ```
 
-`project_local` 기준본은 git에 포함되지 않고 AI 도구 경로로도 전송되지 않습니다. 준비가 끝나면 `mm context move`로 `project_shared`에 옮기고 `mm context sync --scope project_shared`를 실행하세요.
+`project_local` 기준본은 Git에 포함되지 않고 AI 도구 경로로도 전송되지 않습니다. 준비가 끝나면 `mm context move`로 `project_shared`에 옮기고 `mm context sync --scope project_shared`를 실행하세요.
 
 <a id="기존-런타임-파일을-store로-pull"></a>
 ### 기존 AI 도구의 파일을 Store로 Pull
