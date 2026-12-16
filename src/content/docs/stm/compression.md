@@ -1,6 +1,6 @@
 ---
 title: Compression Strategies
-description: 10 compression strategies, auto-selection logic, and query-aware budget allocation.
+description: Compare 10 compression strategies and learn how STM chooses one and divides the response budget based on your query.
 ---
 
 > New here? Start with the [STM Overview](/stm/overview/) to see the full pipeline in context first.
@@ -103,7 +103,9 @@ Each tier checks the floor — if satisfied, that strategy's output is used. The
   - A result that still falls short, such as a structural cut, takes its fallback as before.
 - **Explicit `retention_floor`:** a tool `retention_floor` overrides a server one, which overrides the global ladder; `null` inherits and an explicit `0` opts that level out. An explicit `retention_floor` applies even with `min_result_retention: 0` (but not to the annotated multi-block exception above). A tool set to `1.0`, for example, is preserved in full rather than cut to its character budget.
 
-The `llm_summary` strategy has its own **timeout guard**: the `llm_timeout_seconds` field (default `60`s) on the per-server / per-tool `llm` block. A slow or stuck LLM endpoint no longer blocks the proxy — on timeout, STM falls back to `truncate` so the agent still receives a bounded response. An empty or whitespace-only summary makes the compressor fall back to the truncated original, recorded as `llm_summary→llm_empty_fallback` when that result clears the retention floor; if it does not, the retention guard replaces it as for any other result (for example `llm_summary→progressive_fallback`). Because the endpoint answered, an empty summary does not count as a circuit-breaker failure. Anthropic responses are read from every text block, not only the first.
+The `llm_summary` strategy has its own **timeout guard**: the `llm_timeout_seconds` field (default `60`s) on the per-server / per-tool `llm` block. A slow or stuck LLM endpoint no longer blocks the proxy — on timeout, STM falls back to `truncate` so the agent still receives a bounded response. An empty or whitespace-only summary makes the compressor fall back to the truncated original, recorded as `llm_summary→llm_empty_fallback` when that result clears the retention floor; if it does not, the retention guard replaces it as for any other result (for example `llm_summary→progressive_fallback`).
+
+Because the endpoint answered, an empty summary does not count as a circuit-breaker failure. Anthropic responses are read from every text block, not only the first.
 
 ## Compression Budget Tuning
 
@@ -116,6 +118,12 @@ This feedback loop is driven by the `stm_compression_feedback` tool; accumulated
 
 ## Recovery boundaries
 
-Progressive delivery retains the cleaned source after upstream limits, not an unlimited byte-for-byte copy of the original response. Pending selections are memory-backed by default; SQLite persistence is opt-in. With `pending_store: "sqlite"`, a `selective`, `hybrid` or `progressive` response that would be stored there and matches STM's credential patterns is not written to `pending_selections.db`: it comes back uncached as a boundary-aware truncation (SELECTIVE/HYBRID, `truncate_on_sensitive`) or as the full cleaned response (PROGRESSIVE, `passthrough_on_sensitive`). Email addresses do not trigger it. Entries expire under their TTL; `progressive.ttl_seconds: 0` expires immediately, delivering the first chunk with an expiry notice. An expired ID returns an error, not an automatic upstream refetch. Repeating an original read-only call is a separate, explicit action; do not replay a write just to recover content.
+Progressive delivery retains the cleaned source after upstream limits, not an unlimited byte-for-byte copy of the original response. Pending selections are memory-backed by default; SQLite persistence is opt-in.
 
-Cache key schema 8 uses length-prefixed key framing and Unicode serialization, binds a cached reply to the upstream's connection settings (URL, headers, transport, command), so editing them no longer replays the old connection's reply, and keys each row with an HMAC under a key file beside the database (its path plus `.key`, `proxy_cache.db.key` by default). Older cache rows are discarded on initialization (metrics and feedback are kept), so the response cache and the tool-graph consult cache start empty once after upgrading to 0.7.9; restart running proxies so no process from the previous release keeps writing unkeyed rows. This is separate from deleting LTM memories.
+With `pending_store: "sqlite"`, a `selective`, `hybrid` or `progressive` response that would be stored there and matches STM's credential patterns is not written to `pending_selections.db`: it comes back uncached as a boundary-aware truncation (SELECTIVE/HYBRID, `truncate_on_sensitive`) or as the full cleaned response (PROGRESSIVE, `passthrough_on_sensitive`). Email addresses do not trigger it.
+
+Entries expire under their TTL; `progressive.ttl_seconds: 0` expires immediately, delivering the first chunk with an expiry notice. An expired ID returns an error, not an automatic upstream refetch. Repeating an original read-only call is a separate, explicit action; do not replay a write just to recover content.
+
+Cache key schema 8 uses length-prefixed key framing and Unicode serialization, binds a cached reply to the upstream's connection settings (URL, headers, transport, command), so editing them no longer replays the old connection's reply, and keys each row with an HMAC under a key file beside the database (its path plus `.key`, `proxy_cache.db.key` by default). Older cache rows are discarded on initialization (metrics and feedback are kept), so the response cache and the tool-graph consult cache start empty once after upgrading to 0.7.9; restart running proxies so no process from the previous release keeps writing unkeyed rows.
+
+This is separate from deleting LTM memories.

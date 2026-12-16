@@ -1,6 +1,6 @@
 ---
 title: Operations and Web API
-description: Readiness, API validation, indexing outcomes, upgrades, and production safety.
+description: Check server readiness, validate API requests, verify indexing results, and plan production upgrades.
 ---
 
 ## Readiness and API documentation

@@ -1,9 +1,9 @@
 ---
 title: Hybrid Search
-description: How BM25 keyword + dense vector + RRF fusion search works and how to tune it.
+description: Learn how reciprocal rank fusion (RRF) combines BM25 keyword and dense vector results and how to tune hybrid search.
 ---
 
-> New to memtomem? Start with the [Memory Persistence Across Sessions](/ltm/memory-persistence/) tutorial to see the basic search flow in action first.
+> For a first example of saving and finding a memory, see [Memory Persistence Across Sessions](/ltm/memory-persistence/).
 
 memtomem's hybrid search combines keyword search and semantic search, so one query uses both exact term matching and meaning-based similarity.
 

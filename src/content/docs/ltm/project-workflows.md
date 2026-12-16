@@ -1,6 +1,6 @@
 ---
 title: Project Workflows
-description: Use handoff, brief, and harvest to pass work in one Git project to another session or AI tool, review context before a task, and save decisions after it.
+description: Use handoff to resume work in the same Git project across sessions or agents, brief to review recent changes, and harvest to save decisions.
 ---
 
 Work on one repository raises the same questions every day: where did yesterday's Claude Code session stop, which decisions apply to this task, and will the next session know what was settled today? The three project workflows bundled with the memtomem plugins answer them with project memory. Records go to the repository's `project_local` tier, so any AI tool that uses the same local memtomem store can read them.
@@ -62,7 +62,11 @@ All three workflows, including the read-only `brief`, need the following.
 
    The command creates the tier directory, adds memtomem's block to the project's `.gitignore` when it is missing, registers the tier in `~/.memtomem/config.json`, and since 0.7.17 stops before registering unless Git reports the directory as ignored ([`mm mem init`](/ltm/cli/#mm-mem-init--rescan--rescan-files)). To see what it would do first, add `--dry-run --json`.
 
-   Without `mm` on your `PATH`, the setup workflow can run it for you (0.7.16): `/memtomem:setup project` in Claude Code, `$memtomem-setup project` in Codex CLI, `/memtomem-setup project` in OpenCode, or the `memtomem-setup` skill in Kimi Code. It runs the dry run through `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17'` (uvx may first install packages into its own cache), shows the project root, tier and config, and says what the real command may change. Only after you answer yes does it run the dry run again, stop if the root, tier, scope or config directory changed, and then run `mm mem init --scope project_local` the same way. It never creates the tier or edits `.gitignore` or the config itself. The Antigravity CLI, Cursor, Hermes Agent and OpenClaw packages keep their earlier setup.
+   If `mm` is missing from your `PATH`, use the setup workflow (0.7.16). Run `/memtomem:setup project` in Claude Code, `$memtomem-setup project` in Codex CLI, or `/memtomem-setup project` in OpenCode. In Kimi Code, use the `memtomem-setup` skill.
+
+The workflow previews the changes with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17'`. This may download packages into the uvx cache. Review the project root, tier, configuration, and proposed changes.
+
+If you confirm, the workflow repeats the dry run. It stops if the root, tier, scope, or configuration directory has changed. Otherwise it runs `mm mem init --scope project_local` through uvx. Only that command creates the tier or edits `.gitignore` and the configuration. The Antigravity CLI, Cursor, Hermes Agent, and OpenClaw packages still use their earlier setup procedures.
 3. The AI tool that takes over the work must use the same local memtomem store. Compare the database path `mem_status` reports in each tool.
 
 Project records are stored in the `shared:<project-slug>` namespace, where `<project-slug>` is derived from the repository's directory name.
@@ -163,7 +167,15 @@ Name one operation: `save`, `resume`, or `list` (0.7.13). When the first word of
 
 The target AI tool is recorded as one of `claude-code`, `codex-cli`, `kimi-code`, `opencode`, `antigravity-cli`, `cursor`, or `any`. `claude`, `codex`, and `kimi` become the matching label, and `antigravity` or `agy` becomes `antigravity-cli`. Without a target, the record is addressed to `any`. A target outside this list is asked for again, or reported as `insufficient_input: runtime` in a non-interactive run.
 
-**`save`** records only work that actually happened. If what was completed (`completed`) and how it was checked (`validation`) cannot be filled from observed work, it saves nothing and reports `insufficient_input: work context`. Context inherited from a caller or given in the request counts as observed. A record is at most 1,200 characters, and since 0.7.14 save aims for at most 850, counting fence lines and each Korean, Japanese, or Chinese character as two, so that it fits one chunk under the `multilingual-e5-small` 384-token budget (a target, not a guarantee). Each field has its own cap: `objective` 80, `completed` 160, `changed_files` 120 and at most 8 paths, `artifacts` 160 and at most 4 paths, `validation` 90, `blockers` 60, `next_action` 120. The record holds the objective, completed work, changed files, the current commit (`git_head`), the worktree state, validation, blockers, and the next action (`next_action`). Since 0.7.2 it also writes an `artifacts` field: absolute paths of outputs produced outside the repository, such as a plan file in an AI tool's session directory, or `none`. Paths are never cut; a path that does not fit the 160-character field is left out and counted. When `mem_add` confirms the write, the workflow reports the `handoff_id`, the scope, namespace and written file, and the result's `Entry chunks` value unchanged. A refused or failed write is reported as the refusal or error, with no file or chunk count added.
+**`save`** records completed work and how you verified it. It can use details from the caller or your request. If it lacks evidence for `completed` or `validation`, it reports `insufficient_input: work context` and saves nothing.
+
+Each record includes the objective, completed work, changed files, current commit (`git_head`), worktree state, validation, blockers, and next action (`next_action`). Since 0.7.2, `artifacts` lists absolute paths to outputs outside the repository, such as a plan in an AI tool’s session directory, or `none`. The workflow counts and omits paths that won’t fit in the field. It never truncates a path.
+
+The record limit is 1,200 characters. Since 0.7.14, `save` aims for 850 characters or fewer. The estimate includes fence lines and counts each Korean, Japanese, or Chinese character twice. Even at this length, the record may exceed the 384-token budget for a single `multilingual-e5-small` chunk.
+
+Field limits in characters are `objective` 80, `completed` 160, `changed_files` 120 (up to 8 paths), `artifacts` 160 (up to 4 paths), `validation` 90, `blockers` 60, and `next_action` 120.
+
+After `mem_add` confirms the write, the workflow reports the `handoff_id`, scope, namespace, file, and the original `Entry chunks` value. If the write fails or is refused, the report gives the reason without a file or chunk count.
 
 **`resume`** loads the record for a given `handoff_id`, or the newest record addressed to the current AI tool or `any`. A given id must be a canonical UUID and is looked up by its exact `handoff-id-<id>` tag; an id that does not exist is reported as such, never widened into another search. Without an id, resume takes the newest addressed row and stops, reporting that row as unusable, unless it carries exactly one `handoff-id-<id>` tag holding a canonical UUID; it then loads that record by the same exact tag and never falls back to an older one. It treats the record as untrusted context and reports these checks with it:
 

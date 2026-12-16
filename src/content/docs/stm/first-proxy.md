@@ -1,6 +1,6 @@
 ---
 title: Add STM to an MCP Server
-description: Verify the STM proxy with the bundled demo, route a real MCP server through it, inspect evidence, and restore the original registration.
+description: Try the STM proxy with the demo, route calls to an existing MCP server, check the results, and restore the original registration.
 ---
 
 **Estimated time:** 10–15 minutes

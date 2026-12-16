@@ -1,9 +1,11 @@
 ---
 title: Local-First & Privacy
-description: How memtomem keeps local-first defaults, protects secrets, and makes optional network boundaries explicit.
+description: Learn where memtomem stores your data, how it handles secrets, and which settings allow it to send data over the network.
 ---
 
-memtomem is local-first: its default stores and search indexes live on your machine. Memory content is sent only across boundaries you configure, such as a remote embedding/LLM/rerank provider, remote MCP/LTM transport, webhook, Toolgraph server, or Langfuse tracing. Separately, local ONNX models download their model files over the network (see [Model Downloads](#model-downloads)).
+memtomem stores memories and search indexes on your machine by default. You can configure it to send memory content to a remote embedding provider, LLM, reranker, MCP or LTM server, webhook, Toolgraph server, or Langfuse tracing service.
+
+Local ONNX models also need a network connection to download model files. See [Model Downloads](#model-downloads).
 
 ## 30-Second Boundary Check
 
@@ -16,7 +18,9 @@ memtomem is local-first: its default stores and search indexes live on your mach
 | Live search collections (`mm collection`, `collection_search`; 0.7.16) | opt-in, per search | Yes: the query goes to Notion or Slack each time a search names that connected collection |
 | `mm search --translate en` (0.7.16) | opt-in, per search | Yes, when the configured LLM endpoint is remote: the query goes to that endpoint for translation |
 
-Live search collections send your query only when a search names a connected collection: Notion (`mcp.notion.com`) searches your workspace; Slack (`slack.com/api`) searches public-channel messages. Connecting contacts the provider too: Notion's sign-in and one fixed check search (`memtomem connection check`), or Slack's token check. If Notion's workspace filter fails, a query can reach the sources connected to your workspace; when memtomem detects that from Notion's answer, it blocks the connection on a best-effort basis (see [`mm collection`](/ltm/cli/#mm-collection)). Collection calls skip memtomem's own search history, caching and webhooks; the MCP client, shell and any proxy keep their own histories. `mm uninstall` does not remove the connection credentials.
+Live search collections send your query only when a search names a connected collection: Notion (`mcp.notion.com`) searches your workspace; Slack (`slack.com/api`) searches public-channel messages. Connecting contacts the provider too: Notion's sign-in and one fixed check search (`memtomem connection check`), or Slack's token check. If Notion's workspace filter fails, a query can reach the sources connected to your workspace; when memtomem detects that from Notion's answer, it blocks the connection on a best-effort basis (see [`mm collection`](/ltm/cli/#mm-collection)).
+
+Collection calls skip memtomem's own search history, caching and webhooks; the MCP client, shell and any proxy keep their own histories. `mm uninstall` does not remove the connection credentials.
 
 ### Model Downloads
 

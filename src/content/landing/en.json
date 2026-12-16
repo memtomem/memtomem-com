@@ -1,13 +1,13 @@
 {
 	"head": {
-		"title": "memtomem — Long & Short-Term Memory Infrastructure for AI Agents",
-		"description": "Turn your notes, docs, and code into searchable, local-first memory that MCP-compatible AI agents can use across sessions and agents.",
-		"structuredDescription": "MCP-native memory infrastructure for AI agents. STM + LTM separated architecture for cross-session, cross-agent knowledge sharing."
+		"title": "memtomem — Local memory for AI coding agents",
+		"description": "Save project decisions in Markdown and search your notes, docs, and code from Claude Code, Codex, or another MCP client.",
+		"structuredDescription": "memtomem is a local MCP server for storing and searching project notes. An optional proxy can shorten tool responses and add relevant notes."
 	},
 	"hero": {
-		"badge": "Memory infrastructure for AI agents · Apache 2.0",
-		"titleHtml": "Yesterday's work in <span class=\"nowrap\">Claude Code</span>,<br><em>picked up in Codex today</em>",
-		"sub": "Whether you return to the same tool or switch to another, your project's memory stays in Markdown files you own. Each step below runs only when you invoke it.",
+		"badge": "Local memory for coding agents · Apache 2.0",
+		"titleHtml": "Start in <span class=\"nowrap\">Claude Code</span>.<br><em>Continue in Codex.</em>",
+		"sub": "Save a checkpoint in your project’s Markdown files. In your next session, pick up where you left off, even if you switch agents. You choose when to run each step.",
 		"cta": {
 			"quickStart": "Quick Start",
 			"github": "GitHub"
@@ -16,15 +16,15 @@
 	"loop": {
 		"save": {
 			"when": "End of a session · Claude Code",
-			"bodyHtml": "Writes one checkpoint record into the project's <code>.memtomem/memories.local</code>."
+			"bodyHtml": "Saves a checkpoint in <code>.memtomem/memories.local</code>."
 		},
 		"resume": {
 			"when": "Next session · Codex CLI",
-			"bodyHtml": "Lists active handoffs, then loads one and checks it against the live commit."
+			"bodyHtml": "Lists pending handoffs, then loads a checkpoint and compares it with the current Git commit."
 		},
 		"harvest": {
 			"when": "After a few commits · Claude Code",
-			"bodyHtml": "Saves decisions, bug causes, and preferences back into the same files."
+			"bodyHtml": "Records decisions, the causes of bugs, and your preferences in the same files."
 		}
 	},
 	"install": {
@@ -41,40 +41,40 @@
 		"pluginNoteHtml": "Install the CLI first, then run <code>mm mem init --scope project_local</code> once from your repository root."
 	},
 	"features": {
-		"lead": "A memory layer.",
-		"text": "Tools have MCP, safety has Guardrails, observability has Langfuse. Memory needs a layer of its own.",
+		"lead": "What your agent can remember",
+		"text": "Save a decision once and look up the reason behind it in another session. You can also search files you already have.",
 		"cards": {
 			"hybridSearch": {
-				"title": "Searchable Long-Term Memory",
-				"bodyHtml": "Finds exact identifiers and meaning-based matches across your notes, docs, and code. The minimal preset searches by keyword; enable embeddings to fuse BM25 with dense vectors."
+				"title": "Search notes and code",
+				"bodyHtml": "Find a function by name or a decision by topic. The minimal preset uses BM25 keyword search. Enable embeddings to include semantic matches."
 			},
 			"projectWorkflows": {
-				"title": "Memory Across Sessions & Agents",
-				"bodyHtml": "Carry work between Claude Code, Codex, and Antigravity CLI with <code>handoff</code>, <code>brief</code>, and <code>harvest</code>. Namespaces scope searches; they are not access-control boundaries."
+				"title": "Resume work in another agent",
+				"bodyHtml": "Switch between Claude Code, Codex, and Antigravity CLI with <code>handoff</code>, <code>brief</code>, and <code>harvest</code>. Namespaces narrow searches but do not restrict access."
 			},
 			"contextGateway": {
 				"title": "Context Gateway",
-				"bodyHtml": "Keep master skills, commands, and subagents in the <code>.memtomem/</code> Store. Pull runtime copies in after a preview, then Push the reviewed version to selected runtimes."
+				"bodyHtml": "Manage skills, commands, and subagents in <code>.memtomem/</code>. Preview changes before you pull them from an agent, then push the reviewed version to the agents you choose."
 			},
 			"surfacing": {
-				"title": "Proactive Surfacing",
-				"bodyHtml": "The optional STM proxy can attach relevant memories to the MCP tool responses it routes. Each item carries an id, so your agent can rate or invalidate it."
+				"title": "Show related notes",
+				"bodyHtml": "The optional STM proxy can add related notes to MCP tool responses. Your agent can use each note’s ID to rate it or mark it as outdated."
 			},
 			"compression": {
-				"title": "Token-Aware Compression",
-				"bodyHtml": "STM can compress responses from the MCP tools it routes before they reach your agent. Configured budgets and gates decide when, and actual savings depend on the response."
+				"title": "Shorten long responses",
+				"bodyHtml": "Set a character or token budget for MCP tool responses. STM can shorten responses that exceed the budget. Savings vary with the content."
 			},
 			"privacy": {
-				"title": "Local-First & Private",
-				"bodyHtml": "SQLite storage and local ONNX inference need no GPU or cloud account. Ollama, OpenAI-compatible, Cohere, and Langfuse integrations are optional and can contact the services you configure."
+				"title": "Keep data local",
+				"bodyHtml": "SQLite and local ONNX models run without a GPU or cloud account. If you enable Ollama, an OpenAI-compatible service, Cohere, or Langfuse, memtomem can send data to the configured endpoint."
 			}
 		}
 	},
 	"stmTrial": {
-		"lead": "Try it on a long response.",
-		"text": "Read one bundled tool response directly and through STM, then compare how much reaches the agent.",
+		"lead": "Compare a tool response with and without STM",
+		"text": "See how many characters reach the agent when it reads the same sample issue thread both ways.",
 		"requires": "Needs the STM package:",
-		"note": "Sample output from a bundled synthetic issue thread. The comparison runs locally, needs no network, LTM or client registration, and changes no configuration.",
+		"note": "The example uses synthetic data and runs offline without LTM or a registered client. It leaves your settings unchanged.",
 		"guideLink": "Connect your own MCP server →",
 		"compare": {
 			"label": "Characters that reached the agent",
@@ -84,22 +84,22 @@
 		}
 	},
 	"architecture": {
-		"lead": "Two layers.",
-		"text": "A long-term memory server and an optional STM proxy, connected over MCP.",
+		"lead": "How LTM and STM work together",
+		"text": "Connect your agent to the long-term memory server (LTM) over MCP. Add the optional STM proxy to shorten tool responses or include related notes.",
 		"ltmOverview": "LTM Overview",
 		"stmOverview": "STM Overview",
-		"clientsLabel": "Core AI Runtimes / Others",
+		"clientsLabel": "AI agents and MCP clients",
 		"otherClients": "Other MCP clients",
 		"stmRole": "STM Proxy",
 		"surfacing": "Surfacing",
 		"ltmRole": "LTM Server",
 		"ltmTools": "9 Core MCP tools",
 		"upstream": "Upstream MCP Servers",
-		"caption": "Other MCP clients and framework adapters connect through the same MCP standard."
+		"caption": "You can also connect other MCP clients and framework adapters."
 	},
 	"nextSteps": {
-		"lead": "Next steps.",
-		"text": "Start with the ten-minute check, then expand to the task you need.",
+		"lead": "Choose a guide",
+		"text": "New to memtomem? Save and retrieve a note in ten minutes. If you already have a store, choose a task below.",
 		"cards": {
 			"quickstart": {
 				"title": "Quick Start",
@@ -108,12 +108,12 @@
 			},
 			"connectClient": {
 				"title": "Connect an AI Client",
-				"bodyHtml": "Connect Claude Code, Codex, or another MCP client and verify <code>mem_status</code>.",
+				"bodyHtml": "Connect Claude Code, Codex, or another MCP client. Call <code>mem_status</code> to check the connection.",
 				"tag": "Connection"
 			},
 			"vibeCoding": {
-				"title": "Recover a Coding Decision and Its Source",
-				"bodyHtml": "Retrieve a saved reason and its ADR source in a new session.",
+				"title": "Find a past decision",
+				"bodyHtml": "Start a new session and find the reasoning and architecture decision record behind a code change.",
 				"tag": "Use Case"
 			},
 			"langgraph": {
@@ -124,7 +124,7 @@
 		}
 	},
 	"footer": {
-		"tagline": "MCP-native memory infrastructure for AI agents",
+		"tagline": "Local memory for AI agents",
 		"start": {
 			"heading": "Get started"
 		},

@@ -1,6 +1,6 @@
 ---
 title: Let Hermes Agent Recall Past Decisions Without Being Asked
-description: "A synthetic decision walkthrough for Hermes Agent users: a saved decision enters each turn's context without a tool call, and Hermes's built-in memory becomes searchable in the same store."
+description: "Use a sample decision to see how Hermes Agent includes it in each turn without a tool call. Search Hermes’s built-in memories in the same store."
 ---
 
 **For:** Hermes Agent users. **Format:** a short setup and one question, with no notebook or sample project.

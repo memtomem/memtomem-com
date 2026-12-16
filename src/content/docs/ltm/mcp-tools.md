@@ -1,6 +1,6 @@
 ---
 title: LTM MCP Tools
-description: How memtomem exposes memory features to MCP clients.
+description: Connect an MCP client to memtomem and use its memory tools.
 ---
 
 memtomem exposes its LTM features as MCP tools. New users should keep the default `core` mode: it gives agents the common tools directly and routes everything else through `mem_do`, which keeps the agent's visible tool list small.

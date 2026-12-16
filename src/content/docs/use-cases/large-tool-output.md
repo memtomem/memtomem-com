@@ -1,6 +1,6 @@
 ---
 title: Read Only the Section You Need From a Long MCP Response, With the Related Decision Attached
-description: "A synthetic runbook walkthrough for STM users: an 18,000-character tool response arrives as a table of contents, only the needed section is fetched, and a related past decision is attached automatically."
+description: "Try STM with a sample runbook. Preview an 18,000-character tool response as a table of contents, fetch one section, and see the related decision STM adds automatically."
 ---
 
 **For:** agent users who already run MCP servers. **Format:** setup commands, a short sample MCP server, and two tool calls.

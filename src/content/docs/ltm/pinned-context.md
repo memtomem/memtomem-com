@@ -1,6 +1,6 @@
 ---
 title: Pinned Context and Review-First Memory
-description: Compose bounded instructions before retrieval and review proposed memories before durable writes.
+description: Set limits on the instructions included before a search and review proposed memories before saving them.
 ---
 
 Pinned Context stores small Markdown facts or instructions that must appear

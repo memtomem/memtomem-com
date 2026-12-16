@@ -1,9 +1,9 @@
 ---
 title: Memory Persistence Across Sessions
-description: Store a memory in one session and recall it in the next — the core memtomem flow, in under 5 minutes.
+description: Save a memory in one session and retrieve it in another in under five minutes.
 ---
 
-AI agents start new sessions without the full prior transcript. With memtomem connected, content explicitly written through its tools is **persisted to disk** and can be retrieved by later sessions and agents connected to the same store and namespace. This tutorial walks through that flow end-to-end.
+A new session may lack the transcript of an earlier conversation. When you ask an agent to save a memory with memtomem, it **writes the memory to disk**. In this tutorial, you’ll retrieve it from a new session. Another agent can also find it if it uses the same store and namespace.
 
 ## Prerequisites
 
@@ -15,7 +15,9 @@ In your first agent session, say in plain language:
 
 > **"Remember this: our team paused the migration this quarter. Reason: waiting on legal review."**
 
-The agent calls `mem_add` under the hood. The result identifies the Markdown path, namespace, indexed chunk count, and source file so you can verify what was written. `- Chunks indexed` counts the whole file's re-index; since 0.7.11 `- Entry chunks` also reports how many indexed chunks the new entry's lines fall in (`unknown` when the count cannot be determined from the chunk spans).
+Your agent calls `mem_add`. Check the Markdown path, namespace, indexed chunk count, and source file in the result to verify the write.
+
+`- Chunks indexed` counts all chunks in the file after reindexing. Since 0.7.11, `- Entry chunks` counts the chunks that contain lines from the new entry. It shows `unknown` if the chunk spans don’t provide enough information.
 
 If the agent does not choose the write tool, use the explicit path for your client:
 

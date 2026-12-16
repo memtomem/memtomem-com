@@ -1,9 +1,11 @@
 ---
 title: Proactive Surfacing
-description: Real-time surfacing per tool call, relevance gating, feedback-based auto-tuning.
+description: Learn when STM adds memories to tool responses, how it checks relevance, and how feedback affects future results.
 ---
 
-Traditional RAG only provides relevant information when the agent explicitly requests a search. memtomem-stm's proactive surfacing observes proxied MCP calls, infers the current working context, and **automatically** injects matching memories from LTM into the response — no explicit query needed. `mms hook` extends this surfacing path to supported Claude Code native-tool `PostToolUse` events as `additionalContext`.
+When a tool call goes through memtomem-stm, the proxy can use the call to search LTM and add matching memories to the response. The agent doesn’t need to request a separate search. This feature is called **proactive surfacing**.
+
+For supported native tools in Claude Code, `mms hook` returns the memories as `additionalContext` on `PostToolUse` events.
 
 :::note[Surfacing on a keyword-only store]
 With the default settings, ordinary search hits from a store made with the Minimal [preset](/guides/installation/#preset-choice) (keyword search only) are not surfaced: they score below the default `min_score`. Use the English or Korean-optimized preset, which also searches with embeddings. See [score filtering](#relevance-gating).
@@ -41,7 +43,9 @@ STM needs a search query before it can ask LTM for memories. A per-tool query te
 | 3 | Call arguments, combined | Useful argument values combine into one query. Paths and search patterns can be split into words (`/src/auth/jwt_handler.py` → `src auth jwt handler py`), longer text contributes its first sentence, and keys such as `query` and `name` also accept short values. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the exact rules |
 | 4 | Tool name | Added to the argument tokens when they fall short of `min_query_tokens` (proxied calls only) |
 
-Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip step 4. They build the query from the call's arguments (paths and shell commands) and skip surfacing when fewer than `min_query_tokens` remain — except queries made only of path-argument tokens (such as a bare `Read`), which require `max(1, min_query_tokens - 1)` tokens (`2` at the default `3`): a built-in `Read` of `tests/test_server_tools.py` (`server tools`) or `/etc/hosts` (`etc hosts`) surfaces, while `CHANGELOG.md` (`CHANGELOG`) does not. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the rules.
+Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip step 4. They build the query from the call's arguments (paths and shell commands) and skip surfacing when fewer than `min_query_tokens` remain — except queries made only of path-argument tokens (such as a bare `Read`), which require `max(1, min_query_tokens - 1)` tokens (`2` at the default `3`): a built-in `Read` of `tests/test_server_tools.py` (`server tools`) or `/etc/hosts` (`etc hosts`) surfaces, while `CHANGELOG.md` (`CHANGELOG`) does not.
+
+The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the rules.
 
 `_context_query` is accepted by the proxy, but it is added to advertised upstream schemas only when `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true`. The default is `false`, so ordinary agents are not asked to synthesize this private hint.
 
@@ -82,7 +86,13 @@ STM automatically scales these defaults to the agent's context window size:
 
 ## Feedback Loop
 
-Each memory in the surfaced block shows a relevance bucket — `[weak]` / `[related]` / `[strong]` — instead of a raw provider-dependent score. Buckets split a `[min_score, top]` band into thirds. For results stamped `rrf`, the top is `sum(rrf_weights) / (rrf_k + 1)`, computed from the `runtime_profile` of the Core session that served the search. It falls back to the `2/61` baseline (about 0.033) when the profile is missing, invalid or not a two-leg (BM25 + dense) fusion, or when an older daemon omits the stamp. Results without a `score_scale` stamp (compact format, older cores), or with a label STM does not recognize, keep the `[min_score, 1.0]` band. A result stamped with a known non-RRF scale, such as reranker logits, gets no bucket label, because no band is meaningful for it. Each memory also exposes its own `memory_id` (a backticked token), so the agent can rate a whole event or rate individual memories one at a time:
+Each memory in the surfaced block shows a relevance bucket — `[weak]` / `[related]` / `[strong]` — instead of a raw provider-dependent score. Buckets split a `[min_score, top]` band into thirds.
+
+For results stamped `rrf`, the top is `sum(rrf_weights) / (rrf_k + 1)`, computed from the `runtime_profile` of the Core session that served the search. It falls back to the `2/61` baseline (about 0.033) when the profile is missing, invalid or not a two-leg (BM25 + dense) fusion, or when an older daemon omits the stamp.
+
+Results without a `score_scale` stamp (compact format, older cores), or with a label STM does not recognize, keep the `[min_score, 1.0]` band. A result stamped with a known non-RRF scale, such as reranker logits, gets no bucket label, because no band is meaningful for it.
+
+Each memory also exposes its own `memory_id` (a backticked token), so the agent can rate a whole event or rate individual memories one at a time:
 
 - Whole event: `stm_surfacing_feedback(surfacing_id=..., rating="helpful")`
 - Specific memories: `stm_surfacing_feedback(surfacing_id=..., ratings=[{"memory_id": ..., "rating": "not_relevant"}])`

@@ -19,7 +19,9 @@ Keep the displayed database path. You will compare it with the client result.
 
 Manual MCP-only entries use the `memtomem-server` command. `memtomem` and `mm` are terminal CLIs and must not be used as MCP server commands. Official plugins may supply their own pinned launch command.
 
-For a client that runs memtomem's [`harvest` workflow](/ltm/project-workflows/#harvest) (Claude Code, Codex CLI, OpenCode, Kimi Code, Antigravity CLI), the manual entries below also set `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`. It is not a setting: it exposes the one tool the workflow needs outside `topic` mode, and the server reads it at launch, before any configuration, so `~/.memtomem/config.json` cannot provide it. Settings still come from that file. The entries for other clients leave it out. The [Cursor plugin](#cursor-plugin) runs the workflow too, and its bundled server already sets the variable.
+The manual entries for Claude Code, Codex CLI, OpenCode, Kimi Code, and Antigravity CLI set `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`. This makes the tool available to the [`harvest` workflow](/ltm/project-workflows/#harvest) outside `topic` mode.
+
+The server reads this environment variable at launch, before loading settings from `~/.memtomem/config.json`. Setting it in that file has no effect. Other manual entries omit it. The [Cursor plugin](#cursor-plugin) already sets it for its bundled server.
 
 Pick **one** client below. If that client already has both a plugin and a manual MCP entry, use its matching rule instead of assuming that one copy is always removed:
 
@@ -119,7 +121,11 @@ mm upgrade --version 0.7.17
 mm --version
 ```
 
-`mm upgrade` keeps the extras it detects from the existing `uv tool` install; check the `Extras:` line of `mm upgrade --dry-run` first (see [`mm upgrade`](/ltm/cli/#mm-upgrade)). Without such an install, run `uv tool install --python 3.12 'memtomem[all]==0.7.17'` (it needs a Python 3.12 uv can find or download; see [Quick Start](/guides/quickstart/#1-install)): a base-only `memtomem==0.7.17` lacks the ONNX dependencies that the `mm init` English and Korean presets use, and reports them missing instead of indexing. With any other version, or no `mm` at all, the hooks skip every prompt and edit; at session start the plugin tells Claude which version it found, and each skip is logged to `~/.claude/memtomem-automation/hook.log` (`$CLAUDE_PLUGIN_DATA/hook.log` when Claude Code sets it).
+`mm upgrade` keeps the extras it detects in your existing `uv tool` installation. Check the `Extras:` line in `mm upgrade --dry-run` first. See [`mm upgrade`](/ltm/cli/#mm-upgrade).
+
+If you haven’t installed memtomem with `uv tool`, run `uv tool install --python 3.12 'memtomem[all]==0.7.17'`. Make sure uv can find or download Python 3.12. See [Quick Start](/guides/quickstart/#1-install). The base package (`memtomem==0.7.17`) lacks the ONNX dependencies required by the English and Korean presets in `mm init`. Without them, indexing fails with a missing dependency error.
+
+If `mm` is missing or has a different version, the hooks skip every prompt and edit. The plugin reports the detected version to Claude at session start and logs each skip to `~/.claude/memtomem-automation/hook.log` (`$CLAUDE_PLUGIN_DATA/hook.log` when Claude Code sets it).
 
 ## Codex CLI
 
@@ -194,7 +200,11 @@ Kimi Code runs the `harvest` workflow, so its entry also keeps `"env": {"MEMTOME
 mm init --mcp kimi
 ```
 
-Re-running that command is a reconfiguration, not an upgrade: it replaces the whole `mcpServers.memtomem` entry, including environment variables you added. To upgrade an existing entry, edit it in place. An entry whose `command` is `uvx` launches the exact release it pins: move the pin, and when its `args` name an extra (`memtomem[all]`, `memtomem[onnx]`) without asking for a Python, put `"--python", "3.12"` at the front of `args`. An entry that runs an installed interpreter with `-m memtomem.server`, which `mm init` writes from a persistent install, runs whatever memtomem that environment has: upgrade memtomem there (`mm upgrade` for a `uv tool` install), then restart Kimi Code.
+Running the command again replaces the entire `mcpServers.memtomem` entry, including any environment variables you added. To upgrade, edit the existing entry.
+
+If `command` is `uvx`, update the pinned version. If `args` specifies an extra (`memtomem[all]` or `memtomem[onnx]`) without a Python version, add `"--python", "3.12"` at the start of `args`.
+
+For a persistent installation, `mm init` registers an interpreter that runs `-m memtomem.server`. Upgrade memtomem in that environment (use `mm upgrade` for a `uv tool` installation), then restart Kimi Code.
 
 memtomem writes Kimi entries only to the current Kimi Code home. A memtomem entry left in the legacy `~/.kimi/mcp.json` (or under `$KIMI_SHARE_DIR`) is not updated, and `mm uninstall` only reports it, so remove it yourself.
 
@@ -208,7 +218,7 @@ The Cursor plugin bundles an exact-pinned memtomem MCP server and the nine memor
 
 - Cursor 3.27.22 or later, the version the plugin was verified against;
 - `uv` on the `PATH` Cursor starts MCP servers with. The plugin starts the server with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`;
-- Python 3.12. If uv cannot find one, it downloads one on first start. Where uv may not download Python (`python-downloads = "never"` or `"manual"`) or is offline, the server does not start: install a Python 3.12 first (`uv python install 3.12` works under `"manual"`, not under `"never"`), or skip the plugin, install memtomem with the Python you have, and register `memtomem-server` manually.
+- Python 3.12. By default, uv downloads it on first launch if needed. If you’re offline or have set `python-downloads = "never"` or `"manual"`, install Python 3.12 before starting the server. The command `uv python install 3.12` can download it with `"manual"` but not with `"never"`. Alternatively, skip the plugin, install memtomem with your current Python version, and register `memtomem-server` manually.
 
 Until the plugin is listed in the Cursor Marketplace, install it as a local plugin from the 0.7.17 release. Cursor loads a symlinked local plugin only when the link resolves inside `~/.cursor/plugins/local`, so copy the directory:
 
@@ -220,9 +230,19 @@ git clone --branch v0.7.17 --depth 1 https://github.com/memtomem/memtomem.git me
 
 Run **Developer: Reload Window**, then check under **Customize** that the memtomem MCP server and its nine skills are listed. On a Cursor Enterprise team, an admin has to allow local plugin imports first. Clone the release tag rather than `main`: right after a version bump, `main` can pin a memtomem release that is not on PyPI yet, and the server then fails to start.
 
-The copy runs only after the clone succeeds; if `memtomem-v0.7.17` already exists, the clone fails and nothing is copied, so remove or rename that directory first. To update, clone the new release's tag the same way into its own directory, then replace the installed copy: delete `~/.cursor/plugins/local/memtomem` and copy the new clone's `packages/memtomem-cursor-plugin` there, then reload the window. The clone is needed only for the copy; delete it once the plugin is installed if you do not want to keep it. Copying onto an existing `~/.cursor/plugins/local/memtomem` nests the new bundle inside the old one and leaves the old one active. To remove the plugin, delete `~/.cursor/plugins/local/memtomem`; your memories stay in `~/.memtomem`.
+The copy runs only if the clone succeeds. If `memtomem-v0.7.17` already exists, rename or remove that directory before cloning. You can delete the clone after copying the plugin.
 
-Cursor starts the plugin's server in your home directory, not in the open workspace, so the server begins at **user scope**. The skills bind it to your repository the way the Antigravity CLI skills do. Binding needs a registered tier in the repository (`mm mem init --scope project_local`) and lasts until the server restarts. Once bound, search and recall also read the repository's project memory, and remember saves a project fact to its `project_local` tier. Without a tier, or outside a Git repository, search and recall read user-scope memory only, remember saves only cross-project preferences and personal notes and refuses a project fact, and the three project workflows stop. The binding step runs `git rev-parse --show-toplevel` in Cursor's terminal, so a Cursor hook that blocks shell commands, including a Claude Code hook Cursor imports, stops the skill before it binds. Remember, index, setup and the three project workflows run only when you invoke them with `/skill-name`. Storage paths in `~/.memtomem/config.json` must be absolute or start with `~`; a relative path resolves against your home directory and opens a different store.
+To update, clone the new release tag into a separate directory. Delete the installed copy at `~/.cursor/plugins/local/memtomem`, copy the new clone’s `packages/memtomem-cursor-plugin` there, and reload the window. Copying into the existing directory would leave the old plugin active and put the new bundle inside it.
+
+To uninstall, delete `~/.cursor/plugins/local/memtomem`. Your memories stay in `~/.memtomem`.
+
+Cursor starts the plugin server in your home directory, so it begins at **user scope**. As in Antigravity CLI, the skills bind the server to your repository. Register a tier with `mm mem init --scope project_local`. The binding lasts until the server restarts.
+
+Once bound, search and recall also include project memories. The remember skill saves project facts to `project_local`. Without a registered tier or outside a Git repository, search and recall use only user memory. Remember can still save cross-project preferences and personal notes, but it refuses project facts. All three project workflows stop.
+
+Binding runs `git rev-parse --show-toplevel` in Cursor’s terminal. If a Cursor hook blocks shell commands, the skill stops before it can bind. This includes hooks imported from Claude Code.
+
+Remember, index, setup, and the three project workflows run only when you invoke them with `/skill-name`. In `~/.memtomem/config.json`, use absolute storage paths or start them with `~`. Relative paths resolve against your home directory and open a different store.
 
 The plugin does not replace a hand-registered `memtomem` entry in `~/.cursor/mcp.json` or a project's `.cursor/mcp.json`: both servers run. Remove the manual entry so only one server runs, after comparing the database path `mem_status` reports. See the [plugin README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-cursor-plugin/README.md) for details.
 
@@ -272,7 +292,7 @@ The official plugin package provides the memtomem MCP server and six memory skil
 - Hermes Agent 0.21.5 or later;
 - MCP support in Hermes's environment (`hermes-agent[mcp]`). Without it, Hermes loads the skills but starts no MCP server, and logs the reason only at debug level;
 - `uv` on `PATH`. Installed at the 0.7.17 commit below, the plugin starts the server with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' --with 'huggingface-hub>=1.20' memtomem-server`. Installed from the catalog, it starts the release of the catalog's pinned commit, which can be older;
-- Python 3.12. If uv cannot find one, it downloads one on first start. Where uv may not download Python (`python-downloads = "never"` or `"manual"`) or is offline, the server does not start: install a Python 3.12 first (`uv python install 3.12` works under `"manual"`, not under `"never"`), or skip the plugin, install memtomem with the Python you have, and register `memtomem-server` manually.
+- Python 3.12. By default, uv downloads it on first launch if needed. If you’re offline or have set `python-downloads = "never"` or `"manual"`, install Python 3.12 before starting the server. The command `uv python install 3.12` can download it with `"manual"` but not with `"never"`. Alternatively, skip the plugin, install memtomem with your current Python version, and register `memtomem-server` manually.
 
 Install it from the Hermes plugin catalog:
 
@@ -288,9 +308,13 @@ hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-h
 
 Look up another release's commit with `git ls-remote --exit-code https://github.com/memtomem/memtomem "refs/tags/v<version>" "refs/tags/v<version>^{}"`. If it prints two lines, use the SHA on the line that ends in `^{}`. If the plugin is already installed, reinstall with `--force --ref <new-commit-sha>`.
 
-Start a new Hermes session, ask it for memtomem status, and confirm the database path matches `mm status`. The plugin's server starts with the `onnx` extra only, without the Korean tokenizer: if the store is set to `search.tokenizer: kiwipiepy` (the `mm init` Korean-optimized preset), the status shows a `tokenizer_fallback` warning (`tokenizer_switch_pending` instead while a tokenizer switch has not taken effect in that server), and Korean queries with particles or endings miss notes indexed the other way. The repair gives the `korean` extra to every memtomem process that opens the store, then rebuilds the keyword index; follow the [plugin README's Korean keyword search steps](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search) in order.
+Start a new Hermes session, ask it for memtomem status, and confirm the database path matches `mm status`. The plugin's server starts with the `onnx` extra only, without the Korean tokenizer: if the store is set to `search.tokenizer: kiwipiepy` (the `mm init` Korean-optimized preset), the status shows a `tokenizer_fallback` warning (`tokenizer_switch_pending` instead while a tokenizer switch has not taken effect in that server), and Korean queries with particles or endings miss notes indexed the other way.
 
-The package runs memtomem at **user scope**. The server starts in the plugin directory, so it has no project context and paths given to indexing must be absolute. The [project workflows](/ltm/project-workflows/) (handoff, brief, harvest), which need a project, are not included. The bundled workflows do not bind a project on their own ([`mem_project_bind`](/ltm/mcp-tools/#project-binding), new in 0.7.1), and the `remember` workflow always saves at user scope. Storage paths in `~/.memtomem/config.json` must be absolute or start with `~`. A relative path resolves against the plugin directory and opens a different store.
+The repair gives the `korean` extra to every memtomem process that opens the store, then rebuilds the keyword index; follow the [plugin README's Korean keyword search steps](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-plugin/README.md#korean-keyword-search) in order.
+
+The package runs memtomem at **user scope**. The server starts in the plugin directory, so it has no project context and paths given to indexing must be absolute. The [project workflows](/ltm/project-workflows/) (handoff, brief, harvest), which need a project, are not included. The bundled workflows do not bind a project on their own ([`mem_project_bind`](/ltm/mcp-tools/#project-binding), new in 0.7.1), and the `remember` workflow always saves at user scope.
+
+Storage paths in `~/.memtomem/config.json` must be absolute or start with `~`. A relative path resolves against the plugin directory and opens a different store.
 
 For MCP-only setup, add this entry to `~/.hermes/config.yaml`, then start a new session:
 
@@ -301,13 +325,25 @@ mcp_servers:
     args: []
 ```
 
-Either way, Hermes passes MCP servers only a small allowlist of environment variables, plus variables from an external secret source you configured in Hermes. A `MEMTOMEM_*` setting exported in your shell does not reach the server. memtomem reads a `.env` file itself at startup, searching upward from its installed location rather than the plugin or launch directory (for a `uvx` launch that is normally `~/.env`), unless `PYTHON_DOTENV_DISABLED=1` is set. The plugin's server entry sets it, so a `.env` file does not configure the plugin's server. A manual entry without that variable still reads the file, and only its `MEMTOMEM_*` settings apply. The plugin's entry also sets `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` and holds `huggingface-hub` at 1.20 or later, so its Hugging Face model downloads use neither a saved `hf auth login` token nor `HF_TOKEN`. For a gated or private model, use a manual entry without that variable and with `HF_TOKEN` under `env:`. If the database path differs from `mm status`, check these differences first. A manual entry can set the values it needs under `env:`.
+Either way, Hermes passes MCP servers only a small allowlist of environment variables, plus variables from an external secret source you configured in Hermes. A `MEMTOMEM_*` setting exported in your shell does not reach the server. memtomem reads a `.env` file itself at startup, searching upward from its installed location rather than the plugin or launch directory (for a `uvx` launch that is normally `~/.env`), unless `PYTHON_DOTENV_DISABLED=1` is set.
+
+The plugin's server entry sets it, so a `.env` file does not configure the plugin's server. A manual entry without that variable still reads the file, and only its `MEMTOMEM_*` settings apply.
+
+The plugin's entry also sets `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` and holds `huggingface-hub` at 1.20 or later, so its Hugging Face model downloads use neither a saved `hf auth login` token nor `HF_TOKEN`. For a gated or private model, use a manual entry without that variable and with `HF_TOKEN` under `env:`.
+
+If the database path differs from `mm status`, check these differences first. A manual entry can set the values it needs under `env:`.
 
 Hermes resolves MCP servers by name. If the plugin is also enabled, the `mcp_servers.memtomem` entry in `config.yaml` wins and only one server runs. Remove that entry to switch to the plugin's server. A different name such as `mcp_servers.memtomem-local` is not deduplicated, so both servers run. `hermes mcp list` shows only the `config.yaml` entries, not the plugin's server.
 
 ### Per-Turn Recall (Memory Provider)
 
-`memtomem-memory` is a Hermes memory provider: a Hermes plugin that finds relevant memories on each conversation turn and adds them to that turn's context. Without a model tool call, on every user turn other than greetings, short acknowledgements and slash commands, it makes one `mem_search(record=False, rerank=False)` call through Hermes's own MCP connection to the MCP entry named `memtomem` and, by default, adds up to five results within 4,000 characters of result bullets, not counting the heading. On memtomem 0.7.8 or later, it also passes `namespace="!system"` (searching every non-system namespace even while a session namespace is open) and `deadline_ms` (`rpc_timeout_seconds` minus 1 s) to bound server-side processing. A search that does not finish within 300 ms is not used for that turn. Recall itself does not write (`record=False` records no access counts or query history), and the provider starts no server of its own; if you opt in with `mirror_writes: true` under `memory.memtomem-memory` (off by default, requires memtomem 0.7.8 or later), it mirrors saves, replacements, and removals from Hermes's built-in `MEMORY.md` / `USER.md` to memtomem via `mem_do(action="hermes_mirror_apply")` and renders `hermes-mirror/<profile hash>/<target>.md` under the first `memory_dirs` directory.
+`memtomem-memory` is a Hermes plugin that adds relevant memories to each turn’s context. It skips greetings, short acknowledgments, and slash commands. For other user turns, it calls `mem_search(record=False, rerank=False)` once through the existing Hermes MCP connection named `memtomem`. The model doesn’t need to call a tool, and the plugin starts no server of its own.
+
+By default, the plugin includes up to five results. The bullets can contain up to 4,000 characters in total, excluding the heading. Hermes omits results that take more than 300 ms to arrive.
+
+With memtomem 0.7.8 or later, the plugin also passes `namespace="!system"` to search all non-system namespaces, even with a session namespace open. It sets `deadline_ms` to `rpc_timeout_seconds` minus 1 s to limit server processing time. Recall leaves access counts and query history unchanged (`record=False`).
+
+To mirror saves, replacements, and removals from Hermes’s built-in `MEMORY.md` and `USER.md`, set `mirror_writes: true` under `memory.memtomem-memory`. This option is off by default and requires memtomem 0.7.8 or later. The plugin calls `mem_do(action="hermes_mirror_apply")` and writes `hermes-mirror/<profile hash>/<target>.md` under the first directory in `memory_dirs`.
 
 It requires:
 
@@ -384,7 +420,7 @@ The Antigravity CLI plugin bundles an exact-pinned memtomem MCP server and nine 
 
 - Antigravity CLI (`agy`) 1.4.7 or later;
 - `uv` on `PATH`. The plugin starts the server with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`;
-- Python 3.12. If uv cannot find one, it downloads one on first start. Where uv may not download Python (`python-downloads = "never"` or `"manual"`) or is offline, the server does not start: install a Python 3.12 first (`uv python install 3.12` works under `"manual"`, not under `"never"`), or skip the plugin, install memtomem with the Python you have, and register `memtomem-server` manually.
+- Python 3.12. By default, uv downloads it on first launch if needed. If you’re offline or have set `python-downloads = "never"` or `"manual"`, install Python 3.12 before starting the server. The command `uv python install 3.12` can download it with `"manual"` but not with `"never"`. Alternatively, skip the plugin, install memtomem with your current Python version, and register `memtomem-server` manually.
 
 Install the 0.7.17 release:
 
@@ -394,9 +430,17 @@ agy plugin install https://github.com/memtomem/memtomem/tree/v0.7.17/packages/me
 
 The plugin is copied to `~/.gemini/config/plugins/memtomem`. Start a new `agy` session to load it. To update, run `agy plugin uninstall memtomem` and install again; your memories stay in `~/.memtomem`.
 
-The plugin's server starts at **user scope**. `agy` starts it in the plugin directory, so it has no project context and paths given to indexing must be absolute. Since 0.7.4, six skills (search, recall, remember, and the three project workflows) first bind the server to the repository you are working in: they call [`mem_project_bind`](/ltm/mcp-tools/#project-binding) through `mem_do` with the root that `git rev-parse --show-toplevel` prints, and continue only when the tool names that same root. A parent directory, which the server returns when only a parent's tier is registered, stops a project workflow, and so does any other result. The repository needs a registered tier (`mm mem init --scope project_local`). A binding lasts until the server process restarts, so working in a second repository needs a restart first. Once bound, search and recall read user-scope memory together with the repository's project memory, and remember saves a project fact to the repository's `project_local` tier and a cross-project preference to user scope. Without a registered tier, or outside a Git repository, search and recall read user-scope memory only, and remember still saves cross-project preferences and personal notes at user scope but refuses a project fact rather than saving it there. Index, status and setup do not bind. Storage paths in `~/.memtomem/config.json` must be absolute or start with `~`; a relative path resolves against the plugin directory and opens a different store.
+The plugin’s server starts at **user scope**. Because `agy` starts it in the plugin directory, the server has no project context. Use absolute paths for indexing. In `~/.memtomem/config.json`, use absolute storage paths or start them with `~`. Relative paths resolve against the plugin directory and open a different store.
 
-`agy` names the plugin's server `memtomem_memtomem`, so it does not replace a hand-registered `memtomem` entry: both servers run. Keep one. Remove the manual entry with `agy mcp remove memtomem` so only one server runs, or keep the manual entry and the plugin's skills with `mm doctor --mcp-client agy --reconcile keep-manual`, then `--apply` (`keep-plugin` removes the manual entry instead). A plugin update can restore the bundled server, so rerun the check after reinstalling. `agy mcp list` shows only the hand-registered entries, not the plugin's server; `agy plugin list` shows the plugin. Compare the database path `mem_status` reports before removing either. See the [plugin README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-antigravity-plugin/README.md) for details.
+Since 0.7.4, search, recall, remember, and the three project workflows first try to bind the server to your repository. They call [`mem_project_bind`](/ltm/mcp-tools/#project-binding) through `mem_do` with the root returned by `git rev-parse --show-toplevel`. Project workflows continue only if the tool returns that exact root. If only a parent directory has a registered tier, the server returns the parent and the workflow stops.
+
+Register a tier with `mm mem init --scope project_local`. The binding lasts until the server restarts. Restart it before switching repositories. Once bound, search and recall include both user and project memories. The remember skill saves project facts to `project_local` and cross-project preferences to user scope.
+
+Outside a Git repository or without a registered tier, search and recall use only user memory. The remember skill still saves cross-project preferences and personal notes at user scope but refuses to save project facts there. Index, status, and setup do not bind the server.
+
+`agy` names the plugin's server `memtomem_memtomem`, so it does not replace a hand-registered `memtomem` entry: both servers run. Keep one. Remove the manual entry with `agy mcp remove memtomem` so only one server runs, or keep the manual entry and the plugin's skills with `mm doctor --mcp-client agy --reconcile keep-manual`, then `--apply` (`keep-plugin` removes the manual entry instead).
+
+A plugin update can restore the bundled server, so rerun the check after reinstalling. `agy mcp list` shows only the hand-registered entries, not the plugin's server; `agy plugin list` shows the plugin. Compare the database path `mem_status` reports before removing either. See the [plugin README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-antigravity-plugin/README.md) for details.
 
 ## Verify the Connection
 

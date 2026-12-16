@@ -1,19 +1,19 @@
 ---
 title: LTM Overview
-description: What memtomem is — an MCP-native long-term memory server for AI agents.
+description: Use a local MCP server to save and retrieve memories across AI agents and sessions.
 ---
 
 [LTM interactive preview](/ltm/)
 
 ## What is memtomem?
 
-memtomem gives your AI agent **memory that persists across sessions and across agents**. It runs as a local MCP server — your agent reaches it through the tool calling it already uses, and past information becomes searchable.
+memtomem is a local MCP server that lets AI agents **save and search notes across sessions**. Your agent uses its existing MCP tools to look up decisions, project notes, and other information you’ve saved.
 
 ## Use It When
 
-- **You keep re-explaining yesterday's decisions in today's session** — memtomem solves the "every new session is a blank slate" problem. Walk through the flow in [Memory Persistence Across Sessions](/ltm/memory-persistence/).
-- **You want notes or docs to be searchable by your agent** — point `mm index ~/notes` at a folder of Markdown / structured files and every MCP-connected agent can query it.
-- **Multiple agents need to share the same knowledge** — Claude Code, Cursor, Codex CLI, and any other MCP client share one memory store.
+- **Resume work in a new session.** Save a decision today and ask your agent to find it tomorrow. See [Memory Persistence Across Sessions](/ltm/memory-persistence/).
+- **Search your notes.** Run `mm index ~/notes` to index Markdown and other supported files. Connected MCP clients can then search that folder.
+- **Share decisions across agents.** Connect Claude Code, Cursor, Codex CLI, or another MCP client to the same store.
 
 ## Get Started
 
@@ -21,9 +21,9 @@ Install memtomem and verify storage and search in [Quick Start](/guides/quicksta
 
 ## Core Concepts
 
-- **Hybrid Search** — BM25 keyword + dense vector search merged via RRF, so both exact identifiers and meaning-based queries find matches. See [Hybrid Search](/ltm/hybrid-search/).
-- **Namespaces** — Per-agent routing scopes (`agent-runtime:{id}`) plus a `shared` scope for cross-agent knowledge. They organize retrieval and are not access-control boundaries. See [Multi-Agent Collaboration](/ltm/multi-agent/).
-- **Lifecycle Policies** — `auto_archive` / `auto_expire` / `auto_promote` / `auto_tag` run on a background scheduler, so memories are aged and promoted automatically.
+- **Hybrid Search** — Reciprocal rank fusion (RRF) combines BM25 keyword matches with dense vector results, so you can search for an exact identifier or describe a concept. See [Hybrid Search](/ltm/hybrid-search/).
+- **Namespaces** — Use `agent-runtime:{id}` for an individual agent or `shared` for several agents. Namespaces organize search results. They do not enforce access control. See [Multi-Agent Collaboration](/ltm/multi-agent/).
+- **Lifecycle Policies** — A background scheduler can archive, expire, promote, or tag memories according to your settings (`auto_archive`, `auto_expire`, `auto_promote`, `auto_tag`).
 
 ## Architecture
 
@@ -43,9 +43,9 @@ memtomem runs as a local-first MCP server. SQLite storage and ONNX embeddings st
 |---|---|---|
 | **Role** | Persistent storage & search | Real-time proxy & compression |
 | **Required?** | Yes (core) | Optional |
-| **How it works** | Agent calls `mem_search` when needed | Relevant memories can be injected into calls routed through the STM proxy or supported hooks |
+| **How it works** | The agent calls `mem_search` when it needs information | The STM proxy or a supported hook can add relevant memories to tool responses |
 
-The default setup is LTM alone. If you want token-optimized responses with proactive memory injection, add [memtomem-stm](/stm/overview/) as a proxy in front.
+By default, memtomem runs LTM alone. To compress tool responses and include relevant memories automatically, route calls through the [memtomem-stm](/stm/overview/) proxy.
 
 ## Package Info
 

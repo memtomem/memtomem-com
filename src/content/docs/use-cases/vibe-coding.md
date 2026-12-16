@@ -1,9 +1,9 @@
 ---
 title: Pick Up Coding Without Re-explaining Decisions
-description: "A synthetic project walkthrough for coding-agent users: save a decision, reopen a session, and retrieve its reason and source."
+description: "Save a decision in a sample project, then ask your coding agent to find the reason and source in a new session."
 ---
 
-**For:** coding-agent and vibe-coding users. **Format:** prompts and a small sample project, not a Python notebook.
+**For:** anyone using a coding agent. **Format:** prompts and a small sample project. You won’t need a Python notebook.
 
 <a id="first-handoff"></a>
 

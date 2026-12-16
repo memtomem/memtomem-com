@@ -1,6 +1,6 @@
 ---
 title: STM Environment Variables
-description: Every memtomem-stm (STM) environment variable with its default, plus the MEMTOMEM_STM_ prefix, double-underscore nesting, and resolution order.
+description: Look up STM environment variables and defaults. Learn how the MEMTOMEM_STM_ prefix, double underscores for nested settings, and configuration precedence work.
 ---
 
 memtomem-stm (STM) uses [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) with `env_prefix` + `env_nested_delimiter="__"`. **Nested settings use double underscore** — `MEMTOMEM_STM_PROXY__CACHE__ENABLED`, not `MEMTOMEM_STM_PROXY_CACHE_ENABLED`.

@@ -1,18 +1,18 @@
 ---
 title: Choose Your Path
-description: Start with the memtomem task you want to complete, from a first memory to STM proxying and team sharing.
+description: Choose a guide to saving your first memory, setting up the STM proxy, or sharing memories with a team.
 ---
 
-You do not need every memtomem feature at once. Pick the outcome you need now, finish one working path, and add another layer only when it becomes useful.
+Choose a task below. Each guide explains what to install and how to check that it works.
 
 ## Start Here
 
-| I want to… | Start with | You are done when… |
+| Task | Guide | How to check |
 |---|---|---|
 | Choose a System 1 threshold | [Compare s1ops policies](/use-cases/s1ops/) | compare routing errors with review volume |
 | Try a coding-agent scenario | [Coding decisions and source recall](/use-cases/vibe-coding/) | a saved reason and ADR source are retrieved |
 | Add memory to LangGraph | [Model-free beginner notebooks](/use-cases/langgraph/) | both Korean notebooks print six PASS checks without an API key |
-| Prove that memory storage and search work | [Quick Start](/guides/quickstart/) | `mm search` returns the memory you just added |
+| Save and retrieve a memory | [Quick Start](/guides/quickstart/) | `mm search` returns the memory you just added |
 | Recall a decision in a new AI session | [Memory Across Sessions](/ltm/memory-persistence/) | a new session returns the saved reason and source |
 | Connect Claude Code, Codex, or another MCP client | [Connect an AI Client](/guides/connect-ai-client/) | the client can call `mem_status` |
 | Search existing notes, docs, code, or built-in AI memory | [Index and Import Existing Content](/ltm/index-and-import/) | a known phrase returns with its source path |

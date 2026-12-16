@@ -1,6 +1,6 @@
 ---
 title: Pick Up a Claude Code Decision in Codex
-description: "A synthetic decision walkthrough for people who use more than one AI client: a decision one client saves is found by another client's new session in the same memtomem store."
+description: "Save a sample decision in one AI client and find it in a new session in another client connected to the same memtomem store."
 ---
 
 **For:** people who use more than one AI client, such as Claude Code and Codex. **Format:** prompts for each client, with no notebook or sample project.

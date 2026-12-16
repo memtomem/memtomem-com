@@ -1,6 +1,6 @@
 ---
 title: Index and Import Existing Content
-description: Make a notes folder or built-in Claude, Codex, and Gemini/Antigravity memory searchable with a verified, reversible workflow.
+description: Index a notes folder or built-in memories from Claude, Codex, or Gemini/Antigravity. Check the results and undo the import if needed.
 ---
 
 **Estimated time:** 10 minutes
@@ -51,7 +51,7 @@ Use the same `mm index` flow for Markdown, Python, JavaScript, TypeScript, JSON,
 
 ## Path B: Import Built-In AI Memory
 
-Always preview first. Replace each example path with a source that actually exists on your machine.
+Preview the changes first. Replace the example paths with paths to files or folders on your machine.
 
 ### Claude Code
 

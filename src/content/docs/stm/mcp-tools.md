@@ -1,6 +1,6 @@
 ---
 title: STM MCP Tools
-description: STM proxy exposes 5 model-facing tools, an stm_admin dispatcher carrying 8 observability actions, and an opt-in formation tool.
+description: Explore the 5 tools STM exposes to the model, the 8 monitoring actions available through stm_admin, and the optional formation tool.
 ---
 
 When you want to see how much the proxy is saving, clear a stale cache, or tune what gets surfaced, memtomem-stm exposes **control tools** over MCP. Alongside proxying upstream MCP tools, it provides **5** model-facing tools, the `stm_admin` dispatcher, and the opt-in `stm_memory_propose` formation tool.
