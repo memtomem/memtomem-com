@@ -57,7 +57,7 @@ const LOOP_COMMANDS = ['/memtomem:handoff save', '$memtomem-brief', '$memtomem-h
 const figures = [
 	{
 		id: 'stm-flow',
-		pages: ['src/content/docs/stm/overview.md', 'src/content/docs/ko/stm/overview.md', 'src/content/docs/zh-cn/stm/overview.md'],
+		pages: ['src/content/docs/stm/overview.md', 'src/content/docs/ko/stm/overview.md', 'src/content/docs/zh-cn/stm/overview.md', 'src/content/docs/ja/stm/overview.md'],
 		descNames: ['CLEAN', 'COMPRESS', 'SURFACE'],
 		check({ svg, after }) {
 			// Stage boxes, read bottom to top, are the numbered pipeline and its bold summary line.
@@ -79,10 +79,10 @@ const figures = [
 	},
 	{
 		id: 'search-flow',
-		pages: ['src/content/docs/ltm/hybrid-search.md', 'src/content/docs/ko/ltm/hybrid-search.md', 'src/content/docs/zh-cn/ltm/hybrid-search.md'],
+		pages: ['src/content/docs/ltm/hybrid-search.md', 'src/content/docs/ko/ltm/hybrid-search.md', 'src/content/docs/zh-cn/ltm/hybrid-search.md', 'src/content/docs/ja/ltm/hybrid-search.md'],
 		descNames: ['BM25', 'RRF', 'mem_search', 'mm search', 'embedding.provider=none'],
 		// The rerank box's title and note on each page, in page order.
-		args: [['Rerank', 'optional · off by default'], ['리랭크', '선택 · 기본값 꺼짐'], ['重排序', '可选 · 默认关闭']],
+		args: [['Rerank', 'optional · off by default'], ['리랭크', '선택 · 기본값 꺼짐'], ['重排序', '可选 · 默认关闭'], ['リランク', '任意 · デフォルトで無効']],
 		async check({ svg, after }, rerank) {
 			// The engine names in the table that follows are box titles in the figure.
 			const table = after.find((child) => child.type === 'table');
@@ -95,8 +95,8 @@ const figures = [
 			const env = JSON.parse(await read('src/data/upstream-snapshot.json')).core.environment;
 			const notes = ofClass(svg, 'fd-note').map(textOf);
 			assert.ok(notes.some((note) => note.endsWith(`k = ${env.MEMTOMEM_SEARCH__RRF_K}`)), `RRF k is not ${env.MEMTOMEM_SEARCH__RRF_K}`);
-			const results = notes.find((note) => /^top_k[,，]/.test(note));
-			assert.match(results ?? '', new RegExp(`^top_k(?:, |，)\\S+ ${env.MEMTOMEM_SEARCH__DEFAULT_TOP_K}$`));
+			const results = notes.find((note) => /^top_k[,，、]/.test(note));
+			assert.match(results ?? '', new RegExp(`^top_k(?:, |，|、)\\S+ ${env.MEMTOMEM_SEARCH__DEFAULT_TOP_K}$`));
 			// Reranking is drawn as the one dashed box, and its note says the snapshot's default.
 			assert.equal(env.MEMTOMEM_RERANK__ENABLED, false, 'the figure draws reranking as off by default');
 			const dashed = ofClass(svg, 'fd-optional', 'rect');
@@ -111,7 +111,7 @@ const figures = [
 	},
 	{
 		id: 'loop-flow',
-		pages: ['src/content/docs/ltm/project-workflows.md', 'src/content/docs/ko/ltm/project-workflows.md', 'src/content/docs/zh-cn/ltm/project-workflows.md'],
+		pages: ['src/content/docs/ltm/project-workflows.md', 'src/content/docs/ko/ltm/project-workflows.md', 'src/content/docs/zh-cn/ltm/project-workflows.md', 'src/content/docs/ja/ltm/project-workflows.md'],
 		descNames: [...LOOP_COMMANDS, '.memtomem/memories.local'],
 		check({ svg, tree }) {
 			// Every command drawn is one the page's "Where they ship" table lists for the host named in

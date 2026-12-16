@@ -1,0 +1,194 @@
+---
+title: インストール
+description: Python 3.12 以降で uv、pipx、pip を使って memtomem と memtomem-stm をインストールし、埋め込みプロバイダーを選び、各パッケージのファイルの保存場所を確認します。
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+<a id="requirements"></a>
+## 必要なもの
+
+- **Python 3.12 以降**（下の `uv` コマンドでは 3.12 に固定しています。表の下の注記を参照）
+- **pip**、**uv**、**pipx** のいずれか
+- セマンティック検索用の埋め込みプロバイダー：`mm init` の実行中に選びます（下の[埋め込みプロバイダー](#embedding-providers)を参照）。最初は省略できます。選ぶまでは、キーワード検索だけを使います。
+
+<a id="which-installer-should-i-use"></a>
+### どのインストーラーを使うか
+
+| 状況 | 推奨 | 理由 |
+|---|---|---|
+| 初めてのインストール | `uv tool install --python 3.12 'memtomem[all]'` | 分離された環境に CLI を常設し、このサイトで使うすべての機能をまとめて入れられる |
+| すでに pipx で CLI 環境を管理している | `pipx install 'memtomem[all]'` | 同じツール管理の流れを続けられる |
+| プロジェクトの依存関係、または管理された仮想環境 | `pip install 'memtomem[all]'` | パッケージのバージョンをその環境の中に固定できる |
+
+インストールの前に `uv --version` を確認します。pipx または pip の場合は `python --version` を確認してください（Windows で `python` が使えない場合は `py --version`）。このサイトで `--python 3.12` を指定している `uv tool install` と `uvx` のコマンドは、Python 3.12 で動作します。uv は見つかった 3.12 を使い、なければデフォルトで自動的にダウンロードします。uv による Python のダウンロードが設定で禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、新しいバージョンの Python しかないコンピューターでは、`No interpreter found for Python 3.12` と表示されて停止します。その場合は、先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` ならダウンロードできますが、`"never"` ではできません）、コマンドの `3.12` を手元の Python のバージョンに変更してください（例: `--python 3.13`）。モデルをダウンロードせずに最短で始めるには、先に Minimal プリセットで[クイックスタート](/ja/guides/quickstart/)を完了してください。
+
+<a id="ltm-server-memtomem"></a>
+## LTM サーバー（memtomem）
+
+<Tabs syncKey="pkg-manager">
+  <TabItem label="uv (recommended)">
+    ```bash
+    uv tool install --python 3.12 'memtomem[all]'
+    ```
+  </TabItem>
+  <TabItem label="pipx">
+    ```bash
+    pipx install 'memtomem[all]'
+    ```
+  </TabItem>
+  <TabItem label="pip">
+    ```bash
+    pip install 'memtomem[all]'
+    ```
+  </TabItem>
+</Tabs>
+
+初回のインストールには `[all]` を推奨します。このサイトの主な説明と同じ構成で、ONNX の密ベクトル埋め込み、韓国語トークナイザー、Ollama / OpenAI プロバイダー、コードのチャンク分割、Web UI、Langfuse トレース、LangGraph Store アダプター、ライブ検索コレクションが含まれます。容量を抑えたい場合は、extras を外して BM25 だけをインストールします。
+
+```bash
+uv tool install --python 3.12 memtomem      # no extras — dense search, Web UI, Korean tokenizer unavailable until added
+```
+
+機能は、たとえば `uv tool install --reinstall 'memtomem[onnx,web]'` で後から追加できます。
+
+インストールしたら、実行ファイルを確認します。バージョンが古い場合は、パッケージのメタデータを更新してアップグレードしてください。
+
+```bash
+mm --version
+uv tool install 'memtomem[all]' --refresh
+```
+
+<a id="optional-extras"></a>
+### オプションの extras
+
+次の extras は `[all]` に含まれています。構成を絞りたい場合は、個別にインストールしてください。
+
+| Extra | 説明 | コマンド |
+|---|---|---|
+| `onnx` | fastembed によるローカル埋め込み（推奨のデフォルト） | `pip install "memtomem[onnx]"` |
+| `ollama` | Ollama プロバイダーのクライアント | `pip install "memtomem[ollama]"` |
+| `openai` | OpenAI プロバイダーのクライアント | `pip install "memtomem[openai]"` |
+| `korean` | kiwipiepy による韓国語の形態素解析 | `pip install "memtomem[korean]"` |
+| `code` | tree-sitter による AST チャンク分割（Python / JS / TS） | `pip install "memtomem[code]"` |
+| `web` | FastAPI + uvicorn の Web UI | `pip install "memtomem[web]"` |
+| `langfuse` | Langfuse による可観測性トレース | `pip install "memtomem[langfuse]"` |
+| `langgraph` | `MemtomemStore` と `MemtomemBaseStore` のアダプター | `pip install "memtomem[langgraph]"` |
+| `collections` | [ライブ検索コレクション](/ja/ltm/cli/#mm-collection)用の OS の認証情報ストア（`keyring`）（0.7.16） | `pip install "memtomem[collections]"` |
+| `all` | すべて | `pip install "memtomem[all]"` |
+
+### `mm` CLI
+
+インストール後によく使うコマンドは次のとおりです。
+
+| コマンド | 用途 |
+|---|---|
+| `mm init` | 対話形式のセットアップウィザード |
+| `mm status` | インストール後の DB / 設定 / 埋め込みの動作確認 |
+| `mm search <query>` | ナレッジベースを検索する |
+| `mm add <content>` | メモリを追加する |
+| `mm web` | Web UI のダッシュボードを起動する（http://localhost:8080） |
+| `mm --version` · `mm version` | インストール済みのバージョンを表示する |
+
+すべてのコマンド（`ingest`、`session`、`context`、`wiki`、`watchdog`、`schedule`、`tags`、`upgrade`、`uninstall` を含む）は、[CLI リファレンス](/ja/ltm/cli/)を参照してください。
+
+MCP サーバー本体は、コンソールスクリプト `memtomem-server` として提供されます。手動で実行する必要はなく、登録後に MCP クライアントが起動します。リリース済みの全クライアントについて、プラグイン、スコープ、設定ファイル、再起動、確認の手順を、[AI クライアントを接続](/ja/guides/connect-ai-client/)にまとめています。
+
+<a id="preset-choice"></a>
+### プリセットの選択
+
+| ウィザードでの表示 | 使われる処理 | ダウンロードとネットワーク | 適した用途 |
+|---|---|---|---|
+| Minimal | BM25 のキーワード検索のみ | モデルのダウンロードなし | 最初の動作確認と、正確な識別子の検索 |
+| English (Recommended) | ローカルの ONNX 埋め込み（リランカーなし） | ローカルモデルを一度だけダウンロード | 主に英語のプロジェクト |
+| Korean-optimized | 多言語の埋め込み + 韓国語トークナイザー（リランカーなし） | ローカルモデルを一度だけダウンロード | 韓国語または多言語のノート |
+
+CLI で指定する値は `--preset minimal`、`--preset english`、`--preset korean` です。対話形式の `mm init` で Enter を押した場合の初期値は、`onnx` がインストール済みなら **English**（`[2]`）、それ以外は **Minimal**（`[1]`）です。MCP 登録の質問では、`claude` CLI が `PATH` にあれば **Claude Code**（`[1]`）、それ以外は **Skip**（`[3]`）が初期値です。リモートの埋め込み、LLM、リランカーのエンドポイントを選ぶと、メモリのテキストとクエリがそのサービスに送られるという注意が表示されます。リモートの Ollama や OpenAI 互換プロバイダーは、明示的に選んだ場合にだけ使われます。
+
+<a id="stm-proxy-memtomem-stm"></a>
+## STM プロキシ（memtomem-stm）
+
+STM は任意です。関連メモリの自動提示やツール応答の圧縮が必要な場合は、LTM のクイックスタートが動作してからインストールしてください。自動提示を使うには、上の English または Korean-optimized プリセットを選びます。デフォルト設定では、Minimal ストアで通常のキーワード検索に一致しただけのメモリは[除外されます](/ja/stm/surfacing/#relevance-gating)。
+
+<Tabs syncKey="pkg-manager">
+  <TabItem label="uv (recommended)">
+    ```bash
+    uv tool install memtomem-stm
+    ```
+  </TabItem>
+  <TabItem label="pipx">
+    ```bash
+    pipx install memtomem-stm
+    ```
+  </TabItem>
+  <TabItem label="pip">
+    ```bash
+    pip install memtomem-stm
+    ```
+  </TabItem>
+  <TabItem label="uvx (no install)">
+    ```bash
+    uvx memtomem-stm --help
+    ```
+    一時的な実行専用です。クライアントに登録して常用するには、`uv tool install` またはほかのタブの方法を使ってください。
+  </TabItem>
+</Tabs>
+
+<a id="optional-extras-1"></a>
+### オプションの extras
+
+| Extra | 説明 | コマンド |
+|---|---|---|
+| `langfuse` | Langfuse による可観測性トレース | `pip install "memtomem-stm[langfuse]"` |
+| `langchain` | 任意の LangChain 連携。アダプターと MCP の依存関係の互換性を確認してください | `pip install "memtomem-stm[langchain]"` |
+
+### `mms` CLI
+
+インストール後、次のコマンドを使えます。
+
+| コマンド | 用途 |
+|---|---|
+| `mms init --demo --client auto` | ネットワーク不要の初回デモと、検出したクライアントへの登録 |
+| `mms doctor` | 設定、クライアントの登録、上流サーバー、任意の LTM を検証する |
+| `mms register --client claude\|codex\|auto` | 対応するクライアントに STM を登録または更新する |
+| `mms add <name> --command <cmd>` | 上流の MCP サーバーを登録する |
+| `mms add --from-clients` | 既存の MCP クライアントの設定から上流サーバーをまとめて取り込む |
+| `mms eject <name>` | 取り込んだサーバーを元のクライアントに戻し、STM から登録を解除する |
+| `mms list` | 登録済みのサーバーを一覧表示する（SURFACING 列付き） |
+| `mms status` | 設定の概要：有効かどうかとサーバー数 |
+| `mms health` | 上流サーバーへの接続と、LTM の関連メモリを提示できる状態かを調べる |
+| `mms project route` | 選んだプロジェクトの MCP を STM 経由にする変更をプレビューする（`--apply` で書き込み） |
+| `mms --version` | インストール済みのバージョンを表示する |
+
+STM プロキシ本体は、コンソールスクリプト `memtomem-stm` として提供されます。LTM と同じく、手動で起動する必要はありません。`mms init --client ...`、`mms register --client ...`（`<python> -P -m memtomem_stm` を書き込みます）、または汎用の JSON エントリで STM を MCP クライアントに登録すると、クライアントが自動的に起動します。STM はプロキシの設定を `~/.memtomem/stm_proxy.json` に書き込みます。`mms add` / `mms init` が管理するため、手動で編集することはほとんどありません。
+
+<a id="file-locations"></a>
+## ファイルの保存場所
+
+memtomem は、ローカルのデータベースと設定をホームディレクトリに保存します。デフォルトの ONNX を使う処理は手元のコンピューター内で完結します。任意で使うリモートの埋め込み、LLM、リランク、トレースのプロバイダーは、設定に応じたリクエストデータをそれぞれのエンドポイントに送信します。
+
+| パス | 内容 |
+|---|---|
+| `~/.memtomem/memtomem.db` | LTM の SQLite ストア（チャンク + ベクトル） |
+| `~/.memtomem/config.json` | `mm init` が書き込む LTM の設定 |
+| `~/.memtomem/stm_proxy.json` | `mms init` と `mms add` が管理する STM プロキシの設定 |
+| `~/.memtomem/logs/web.log` | バックグラウンドの Web UI のログ（`mm web -b`） |
+
+設定ディレクトリは `MEMTOMEM_*` 環境変数で変更できます（[設定](/ja/ltm/configuration/)を参照）。
+
+<a id="embedding-providers"></a>
+## 埋め込みプロバイダー
+
+**どれを選べばよいかわからない場合**は、**ONNX** から始めてください。推論はローカルで行われ、無料で、追加のデーモンや API キーも不要です。後から `mm init` を再実行するか、`MEMTOMEM_EMBEDDING__PROVIDER` を設定して切り替えられます（アンダースコアは 2 つです。入れ子になった pydantic-settings のキーは `__` で区切ります）。プロバイダーごとの GPU、費用、セットアップの違いは、[埋め込みプロバイダーの比較](/ja/ltm/configuration/#embedding-provider-comparison)を参照してください。
+
+<a id="tech-stack"></a>
+## 技術スタック
+
+| 分類 | 技術 |
+|----------|-----------|
+| MCP | FastMCP（stdio、SSE、Streamable HTTP） |
+| フレームワーク | Pydantic v2、Click（CLI）、FastAPI（Web UI） |
+| データベース | SQLite（FTS5 全文検索）、sqlite-vec（ベクトル検索） |
+| コード解析 | tree-sitter（Python、JS、TS の AST） |
+| 韓国語 | kiwipiepy 形態素解析器（任意） |
+| 可観測性 | Langfuse（任意） |

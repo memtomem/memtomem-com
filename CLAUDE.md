@@ -18,7 +18,7 @@ Deployed via **GitHub Pages** using GitHub Actions (`.github/workflows/deploy.ym
 ```bash
 npm install          # install dependencies
 npm run dev          # dev server (localhost:4321)
-npm run check:docs   # versions, CLI/config surface, EN/KO/ZH, code fences
+npm run check:docs   # versions, CLI/config surface, EN/KO/ZH/JA, code fences
 npm run check:types  # astro check (TypeScript in .astro and src/**/*.ts)
 npm test             # node --test scripts/*.test.mjs
 npm run build        # production build → dist/
@@ -33,7 +33,8 @@ src/
   pages/index.astro       # Landing page: <StarlightPage> (splash, empty sidebar) + <Landing>
   pages/ko/index.astro    # Korean landing page
   pages/zh-cn/index.astro # Simplified Chinese landing page
-  content/landing/        # Landing copy: en.json, ko.json, zh-cn.json (strict schema in lib/landing-schema.ts)
+  pages/ja/index.astro    # Japanese landing page
+  content/landing/        # Landing copy: en.json, ko.json, zh-cn.json, ja.json (strict schema in lib/landing-schema.ts)
   components/landing/     # Landing sections; hrefs, ids, commands and tags live here, not in the copy
   components/chrome/      # SiteFooter (landing footer), ProductSwitch (product tabs)
   components/starlight/   # Starlight overrides: SiteTitle (header tabs), Sidebar (tabs below 72rem), Hero and Footer (landing only)
@@ -54,7 +55,7 @@ src/
 public/guides/, public/reference/, public/ko/…  # Hash-preserving redirects for moved doc URLs
 ```
 
-**Key distinction**: the landing (`src/pages/index.astro`, `src/pages/ko/index.astro`, `src/pages/zh-cn/index.astro`) is not a content-collection doc: it renders the landing components inside `<StarlightPage>`, so it shares the docs header, search, theme and language switch. Its body is `.landing.not-content`, outside Markdown typography. All other pages under `src/content/docs/` use the Starlight docs layout with sidebar, search, and table of contents.
+**Key distinction**: the landing (`src/pages/index.astro`, `src/pages/ko/index.astro`, `src/pages/zh-cn/index.astro`, `src/pages/ja/index.astro`) is not a content-collection doc: it renders the landing components inside `<StarlightPage>`, so it shares the docs header, search, theme and language switch. Its body is `.landing.not-content`, outside Markdown typography. All other pages under `src/content/docs/` use the Starlight docs layout with sidebar, search, and table of contents.
 
 Navigation is configured in `src/data/site-nav.mjs`: three documentation topics (Guides including Use Cases, LTM, STM), each with its own sidebar, passed to `starlight-sidebar-topics` in `astro.config.mjs`. ProductSwitch links to standalone LTM, STM and s1ops pages, then Guides. The LTM and STM tabs stay active in their respective docs. Slugs must match file paths under `src/content/docs/`, and every document belongs to exactly one tab (`npm run check:docs` enforces both).
 
@@ -67,13 +68,13 @@ Navigation is configured in `src/data/site-nav.mjs`: three documentation topics 
 
 ## Language
 
-The root locale is **English**; `/ko/` is its Korean mirror and `/zh-cn/` its Simplified Chinese mirror (Simplified only). Every English document must keep the same-path Korean and Chinese documents in sync. Chinese pages keep the English fragment ids through `<a id="english-slug"></a>` above each translated heading, and their links use `/zh-cn/` plus the English fragment. Landing copy exists in all three languages (`src/content/landing/{en,ko,zh-cn}.json`); `scripts/landing-copy.test.mjs` keeps their keys, inline markup and code identical.
+The root locale is **English**; `/ko/` is its Korean mirror, `/zh-cn/` its Simplified Chinese mirror (Simplified only) and `/ja/` its Japanese mirror. Every English document must keep the same-path Korean, Chinese and Japanese documents in sync. Chinese and Japanese pages keep the English fragment ids through `<a id="english-slug"></a>` above each translated heading, and their links use `/zh-cn/` or `/ja/` plus the English fragment. Landing copy exists in all four languages (`src/content/landing/{en,ko,zh-cn,ja}.json`); `scripts/landing-copy.test.mjs` keeps their keys, inline markup and code identical.
 
 ## Documentation Contract
 
 - Keep the site as an exhaustive mirror of supported upstream CLI and configuration options. Do not collapse the reference into a recommended-only subset.
 - Use `src/data/docs-contract.json` as the reviewed snapshot for Core, STM, and OpenCode versions, tool counts, CLI groups, and environment-variable hashes.
-- Update English, Korean and Chinese together. `npm run check:docs` enforces the mirrors and critical contract details; `npm run build` also validates generated internal routes and fragments.
+- Update English, Korean, Chinese and Japanese together. `npm run check:docs` enforces the mirrors and critical contract details; `npm run build` also validates generated internal routes and fragments.
 - On a Core or STM version bump, add the superseded version to the explicit `STALE_VERSIONS` list in `scripts/upstream-contract.mjs` (both checkers use it); do not replace it with a site-wide lower-semver rule that would reject historical notes or independently versioned integrations. Entries match on a version boundary, so a prefix such as `0.1.2` does not flag historical `v0.1.23` notes. Leave a superseded version out when the docs still date features or record runs to it ("(0.7.13)", "From before 0.7.13"), or when it is a current version of another package; `stalePins()` still rejects its install pins and tagged links. Record each exclusion in the comment above the list.
 - Prefer first-success flows in beginner pages (`mm init → mm status → mm add → mm search`; `mms init --demo --client auto → mms doctor`) while retaining the full option surface in reference pages.
 - `.mcp.json` is local tooling state and must remain untracked unless the user explicitly changes that policy.

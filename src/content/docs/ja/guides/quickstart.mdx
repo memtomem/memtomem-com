@@ -1,0 +1,104 @@
+---
+title: クイックスタート
+description: AI クライアントを接続する前に、10 分で memtomem をインストールし、メモリの保存と検索を確認します。
+---
+
+**所要時間**: 10 分
+
+**目標**: ローカルストレージを初期化し、メモリを 1 件追加して、ターミナルから検索します。
+
+この手順で使うのは LTM だけです。既存のノートフォルダ、埋め込みモデル、クラウドアカウント、MCP クライアント、STM プロキシは必要ありません。
+
+<a id="1-install"></a><a id="1-check-the-prerequisites"></a>
+## 1. 前提条件を確認する
+
+memtomem には Python 3.12 以降が必要です。このガイドでは、`uv` を使って CLI を常用できる形でインストールする方法を推奨します。
+
+```bash
+uv --version
+uv python find 3.12   # uv が使える Python 3.12 がすでにあれば、そのパスを表示
+```
+
+このサイトで `--python 3.12` を指定している `uv tool install` と `uvx` のコマンドは、Python 3.12 で動作します。uv は見つかった 3.12 を使い、なければデフォルトで自動的にダウンロードします。uv による Python のダウンロードが設定で禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、新しいバージョンの Python しかないコンピューターでは、`No interpreter found for Python 3.12` と表示されて停止します。その場合は、先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` ならダウンロードできますが、`"never"` ではできません）、コマンドの `3.12` を手元の Python のバージョンに変更してください（例: `--python 3.13`）。
+
+`uv` がない場合は、[uv の公式インストールガイド](https://docs.astral.sh/uv/getting-started/installation/)に従ってインストールし、ターミナルを開き直してから、もう一度 `uv --version` を実行します。
+
+<a id="2-run-setup"></a><a id="2-install-and-initialize"></a>
+## 2. インストールして初期化する
+
+```bash
+uv tool install --python 3.12 'memtomem[all]'
+mm --version
+mm init --preset minimal --non-interactive --mcp skip
+```
+
+Minimal プリセットはキーワード検索を使い、埋め込みモデルをダウンロードしません。`--mcp skip` を付けると MCP の登録を省略するため、最初の動作確認がクライアントの設定に左右されません。
+
+シェルで `mm` が見つからない場合は、`uv tool update-shell` を実行してターミナルを開き直します。古いバージョンが表示される場合は、パッケージのメタデータを更新します。
+
+```bash
+uv tool install 'memtomem[all]' --refresh
+```
+
+<a id="3-verify-a-memory-round-trip"></a>
+## 3. メモリの保存と検索を確認する
+
+<a id="3-local-check"></a>
+
+何も追加しないうちに、新しいストアの状態を確認します。
+
+```bash
+mm status
+```
+
+ストレージとデータベースのパスが表示されます。新しいストアでは、チャンク数が 0 でも正常です。続いて、メモリを 1 件追加して検索します。
+
+```bash
+mm add "トラフィックを切り替える前にリリースの smoke test を実行する" --tags release,decision
+mm search "smoke test"
+```
+
+保存した文と、その出典である Markdown ファイルのパスが結果に表示されれば成功です。ローカルストア、書き込み、インデックス、キーワード検索がすべて動作していることを確認できました。
+
+:::tip[最初の動作確認が完了]
+ここで終えてもかまいません。MCP と STM は、後から必要に応じて追加するものです。メモリの永続的な保存と検索には必要ありません。
+:::
+
+<a id="add-semantic-search-later"></a>
+### 後からセマンティック検索を追加する
+
+対話形式のプリセット選択では、Minimal、English (Recommended)、Korean-optimized を選べます。それぞれの検索方式とダウンロードされるものについては、[プリセットの選択](/ja/guides/installation/#preset-choice)を参照してください。
+
+埋め込みプロバイダーを変更する場合は、最初の動作確認を終えてから `mm init` を再実行します。既存のインデックスの埋め込みモデルを変更する前に、[インストール](/ja/guides/installation/)を確認してください。
+
+STM の[関連メモリの自動提示](/ja/stm/surfacing/)を使う予定がある場合は、埋め込みを使うプリセットに切り替えてください。デフォルト設定では、Minimal ストアで通常のキーワード検索に一致しただけのメモリは提示されません。このクイックスタートですでに Minimal ストアを作成しているため、切り替えにはベクトルの再構築も必要です。手順は [`mm init`](/ja/ltm/cli/#mm-init) を参照してください。
+
+<a id="optional-practice--your-first-handoff"></a>
+## 任意の練習 · はじめての引き継ぎ
+
+まず[ブラウザのシミュレーション](/ja/ltm/#handoff)を試してください。実際に引き継ぎを行うには、[プラグインを接続](/ja/guides/connect-ai-client/)し、Git プロジェクトのルートで `mm mem init --scope project_local` を一度実行します。このコマンドはプロジェクトメモリを登録し、設定と `.gitignore` を変更することがあります。
+
+同じプロジェクトと同じローカルストアを使う 2 つのセッションで、[はじめての引き継ぎの手順](/ja/use-cases/vibe-coding/#first-handoff)を進めます。保存した ID から、検証結果と次の作業を呼び出せることを確認してください。
+
+<a id="6-open-the-web-ui"></a>
+<a id="open-the-web-ui"></a>
+## Web UI を開く
+
+最初の動作確認は CLI だけで完了します。検索結果、出典、タグ、設定、Context Gateway をブラウザで確認するには、次のコマンドを実行します。
+
+```bash
+mm web --open
+```
+
+開発者やメンテナー向けのページには `mm web --dev` が必要です。通常の利用では不要です。
+
+<a id="next"></a>
+## 次のステップ
+
+- <a id="4-connect-your-mcp-client"></a>[AI クライアントを接続](/ja/guides/connect-ai-client/) — クライアントを 1 つ登録し、`mem_status` で確認します。Claude Code と Codex では、公式プラグインの利用を推奨します。プラグインのインストールや MCP の登録だけでは、プロジェクト全体のインデックス化、ファイルの監視、組み込みメモリの取り込み、会話の保存は自動的に行われません。
+- <a id="5-index-existing-notes"></a><a id="5-add-and-search-memory"></a><a id="5-add-and-search"></a>[既存コンテンツのインデックス化と取り込み](/ja/ltm/index-and-import/) — `mm index` または `mm ingest` を、ドライランと出典付きの検索で確認しながら使います
+- [セッションをまたぐメモリ](/ja/ltm/memory-persistence/) — 保存した決定事項を新しいセッションで検索します
+- <a id="optional-add-stm-later"></a>[MCP サーバーに STM を追加](/ja/stm/first-proxy/) — MCP ワークフローで応答の圧縮、キャッシュ、LTM の関連メモリの自動提示が必要な場合にだけ追加します。`mms eject` で元の設定に戻せます
+- [ローカルファーストとプライバシー](/ja/guides/privacy/) — ローカルでのデフォルト動作と、有効にした場合だけ発生するネットワーク接続
+- [トラブルシューティング](/ja/guides/troubleshooting/) — 失敗した手順ごとの具体的な対処法
+- [目的に合った始め方](/ja/guides/choose-your-path/) — やりたいことから次の作業を探します

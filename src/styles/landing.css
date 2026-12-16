@@ -13,8 +13,8 @@
 	overflow-wrap: break-word;
 	line-break: strict;
 }
-/* Chinese has no spaces between words, so keep-all would stop it from wrapping. */
-:root[lang='zh-CN'] .landing { word-break: normal; }
+/* Chinese and Japanese have no spaces between words, so keep-all would stop them from wrapping. */
+:root:is([lang='zh-CN'], [lang='ja']) .landing { word-break: normal; }
 
 /* Korean breaks only between words (keep-all), so let headings balance their lines
    and keep paragraphs from ending on a single short word. Code may still wrap anywhere. */

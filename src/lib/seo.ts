@@ -4,10 +4,10 @@ import { localeIds, locales, route, type Locale } from './landing';
 
 type HeadEntry = { tag: 'title' | 'meta' | 'link' | 'script'; attrs?: Record<string, string>; content?: string };
 
-const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR', 'zh-cn': 'zh_CN' };
+const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR', 'zh-cn': 'zh_CN', ja: 'ja_JP' };
 
 /**
- * Opens the Korean or Simplified Chinese landing for a first visit to / from a
+ * Opens the Korean, Simplified Chinese or Japanese landing for a first visit to / from a
  * browser whose first language is that one (Traditional Chinese stays on English). Runs before paint, landing pages only (crawlers and the
  * English canonical are unaffected). A choice made on the site sticks: arriving
  * at any landing from another page of the site (the language picker, the
@@ -15,15 +15,15 @@ const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR', 'zh-cn': 'z
  */
 function localeRedirect(locale: Locale): string {
 	const here = JSON.stringify(locale);
-	const targets = JSON.stringify({ ko: route('ko', '/'), 'zh-cn': route('zh-cn', '/') });
-	return `;(function(){try{var k='mm-locale',r=document.referrer,s=r&&new URL(r).origin===location.origin;if(s){localStorage.setItem(k,${here});return}if(${here}!=='en')return;var v=localStorage.getItem(k);if(v===null){var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';v=/^ko\\b/i.test(l)?'ko':/^zh(?!-(hant|tw|hk|mo)\\b)\\b/i.test(l)?'zh-cn':null}var t=${targets};if(v&&Object.hasOwn(t,v)){localStorage.setItem(k,v);location.replace(t[v]+location.search+location.hash)}}catch(e){}})()`;
+	const targets = JSON.stringify({ ko: route('ko', '/'), 'zh-cn': route('zh-cn', '/'), ja: route('ja', '/') });
+	return `;(function(){try{var k='mm-locale',r=document.referrer,s=r&&new URL(r).origin===location.origin;if(s){localStorage.setItem(k,${here});return}if(${here}!=='en')return;var v=localStorage.getItem(k);if(v===null){var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';v=/^ko\\b/i.test(l)?'ko':/^zh(?!-(hant|tw|hk|mo)\\b)\\b/i.test(l)?'zh-cn':/^ja\\b/i.test(l)?'ja':null}var t=${targets};if(v&&Object.hasOwn(t,v)){localStorage.setItem(k,v);location.replace(t[v]+location.search+location.hash)}}catch(e){}})()`;
 }
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
  * Head entries the landing adds to Starlight's. Starlight already writes the
- * description, canonical, hreflang (en, ko, zh-CN, x-default), sitemap, og:title/url/
+ * description, canonical, hreflang (en, ko, zh-CN, ja, x-default), sitemap, og:title/url/
  * description/site_name and twitter:card, and src/routeData.ts swaps in the
  * locale's card image. Starlight merges same-key tags, so the title here replaces
  * its "title | memtomem" form; alternate links are not merged and so are left out.

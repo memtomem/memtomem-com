@@ -9,7 +9,7 @@ import { selectAll } from 'hast-util-select';
 import { topics, topicSlugs } from '../../src/data/site-nav.mjs';
 
 const root = process.cwd();
-const locales = { en: '', ko: '/ko', 'zh-cn': '/zh-cn' };
+const locales = { en: '', ko: '/ko', 'zh-cn': '/zh-cn', ja: '/ja' };
 const others = (locale) => Object.keys(locales).filter((id) => id !== locale);
 const entries = topicSlugs();
 const route = (locale, slug) => `${locales[locale]}/${slug}/`;
@@ -36,7 +36,7 @@ for (const locale of Object.keys(locales)) {
   test(`${locale}: use cases stay under Guides`, async () => {
     const tree = await page(locale, 'guides/quickstart');
     const group = selectAll('#starlight__sidebar details', tree).find(el =>
-      selectAll('summary span', el).some(span => span.children[0]?.value === { en: 'Use Cases', ko: '활용 사례', 'zh-cn': '使用场景' }[locale]));
+      selectAll('summary span', el).some(span => span.children[0]?.value === { en: 'Use Cases', ko: '활용 사례', 'zh-cn': '使用场景', ja: '活用例' }[locale]));
     assert.ok(group);
     assert.deepEqual(hrefs(selectAll('a[href]', group)), ['vibe-coding', 'langgraph', 'hermes-agent', 'large-tool-output', 'shared-memory', 's1ops'].map(slug => route(locale, 'use-cases/' + slug)));
   });

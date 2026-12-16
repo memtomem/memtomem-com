@@ -1,13 +1,14 @@
 import { getEntry } from 'astro:content';
 import type { LandingCopy } from './landing-schema';
 
-export type Locale = 'en' | 'ko' | 'zh-cn';
+export type Locale = 'en' | 'ko' | 'zh-cn' | 'ja';
 
 /** Every locale, in language-picker order, with its name in its own language and its BCP 47 tag. */
 export const locales: Record<Locale, { name: string; lang: string }> = {
 	en: { name: 'English', lang: 'en' },
 	ko: { name: '한국어', lang: 'ko' },
 	'zh-cn': { name: '简体中文', lang: 'zh-CN' },
+	ja: { name: '日本語', lang: 'ja' },
 };
 export const localeIds = Object.keys(locales) as Locale[];
 

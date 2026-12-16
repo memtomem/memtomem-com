@@ -26,8 +26,11 @@ const allFiles = await walk(docsRoot);
 const docs = allFiles.filter((file) => /\.mdx?$/.test(file));
 const inLocale = (file, locale) => path.relative(docsRoot, file).startsWith(locale + path.sep);
 const koreanDocs = docs.filter((file) => inLocale(file, 'ko'));
-const chineseDocs = docs.filter((file) => inLocale(file, 'zh-cn'));
-const englishDocs = docs.filter((file) => !inLocale(file, 'ko') && !inLocale(file, 'zh-cn'));
+// Locales that keep the English fragment ids on translated headings.
+const anchoredLocales = { 'zh-cn': 'Chinese', ja: 'Japanese' };
+const anchoredDocs = Object.entries(anchoredLocales)
+  .flatMap(([locale, language]) => docs.filter((file) => inLocale(file, locale)).map((file) => ({ file, locale, language })));
+const englishDocs = docs.filter((file) => !['ko', ...Object.keys(anchoredLocales)].some((locale) => inLocale(file, locale)));
 const sidebarFile = path.join(root, 'astro.config.mjs');
 const siteNavFile = path.join(root, 'src/data/site-nav.mjs');
 // Landing pages are assembled from pages, components, a layout, helpers and the
@@ -97,8 +100,10 @@ for (const file of englishDocs) {
   const rel = path.relative(docsRoot, file);
   const koFile = path.join(docsRoot, 'ko', rel);
   if (!sourceText.has(koFile)) errors.push(`${relative(file)}: missing Korean mirror ${relative(koFile)}`);
-  const zhFile = path.join(docsRoot, 'zh-cn', rel);
-  if (!sourceText.has(zhFile)) errors.push(`${relative(file)}: missing Chinese mirror ${relative(zhFile)}`);
+  for (const [locale, language] of Object.entries(anchoredLocales)) {
+    const mirror = path.join(docsRoot, locale, rel);
+    if (!sourceText.has(mirror)) errors.push(`${relative(file)}: missing ${language} mirror ${relative(mirror)}`);
+  }
 }
 
 for (const file of koreanDocs) {
@@ -107,10 +112,11 @@ for (const file of koreanDocs) {
   if (!sourceText.has(enFile)) errors.push(`${relative(file)}: missing English mirror ${relative(enFile)}`);
 }
 
-// A Simplified Chinese page follows its English page: the same links, headings and code
+// A Simplified Chinese or Japanese page follows its English page: the same links, headings and code
 // blocks. It keeps the English fragment ids (explicit anchors where the heading is
-// translated), so one fragment works in both locales.
-const linkTargets = (text) => markdownLinks(fromMarkdown(text)).map((url) => url.replace(/^\/zh-cn(?=\/)/, '')).sort();
+// translated), so one fragment works in every locale.
+const linkTargets = (text, locale) => markdownLinks(fromMarkdown(text))
+  .map((url) => locale && url.startsWith(`/${locale}/`) ? url.slice(locale.length + 1) : url).sort();
 const outline = (text) => fromMarkdown(text).children
   .filter((node) => node.type === 'heading' || node.type === 'code')
   .map((node) => node.type === 'heading' ? `h${node.depth}` : `code:${node.lang ?? ''}`);
@@ -138,8 +144,11 @@ const headingFragments = (text) => {
   }
   return found;
 };
-if (contract.guides.landingPluginInstall.prerequisiteRoute['zh-cn'] !== `/zh-cn${contract.guides.landingPluginInstall.prerequisiteRoute.en}`) {
-  errors.push('docs-contract.json: guides.landingPluginInstall.prerequisiteRoute.zh-cn must be the English route under /zh-cn');
+for (const locale of Object.keys(anchoredLocales)) {
+  const { prerequisiteRoute } = contract.guides.landingPluginInstall;
+  if (prerequisiteRoute[locale] !== `/${locale}${prerequisiteRoute.en}`) {
+    errors.push(`docs-contract.json: guides.landingPluginInstall.prerequisiteRoute.${locale} must be the English route under /${locale}`);
+  }
 }
 // Bold that CommonMark does not close stays in the page as literal asterisks. It happens when
 // the closing ** follows punctuation and touches the next word, as in `**标签：**正文`.
@@ -147,11 +156,11 @@ if (contract.guides.landingPluginInstall.prerequisiteRoute['zh-cn'] !== `/zh-cn$
 const literalBold = (node, source) => (node.type === 'text' && node.value.includes('**') && source.slice(node.position.start.offset, node.position.end.offset).includes('**')
   ? [node.value]
   : (node.children ?? []).flatMap((child) => literalBold(child, source)));
-for (const file of chineseDocs) {
+for (const { file } of anchoredDocs) {
   for (const text of literalBold(fromMarkdown(sourceText.get(file)), sourceText.get(file))) errors.push(`${relative(file)}: bold is not closed: ${text.slice(0, 60)}`);
 }
-for (const file of chineseDocs) {
-  const enFile = path.join(docsRoot, path.relative(path.join(docsRoot, 'zh-cn'), file));
+for (const { file, locale, language } of anchoredDocs) {
+  const enFile = path.join(docsRoot, path.relative(path.join(docsRoot, locale), file));
   const text = sourceText.get(file);
   const english = sourceText.get(enFile);
   if (english === undefined) {
@@ -159,9 +168,9 @@ for (const file of chineseDocs) {
     continue;
   }
   for (const url of markdownLinks(fromMarkdown(text))) {
-    if (url.startsWith('/') && !url.startsWith('/zh-cn/')) errors.push(`${relative(file)}: link leaves the Chinese locale: ${url}`);
+    if (url.startsWith('/') && !url.startsWith(`/${locale}/`)) errors.push(`${relative(file)}: link leaves the ${language} locale: ${url}`);
   }
-  if (JSON.stringify(linkTargets(text)) !== JSON.stringify(linkTargets(english))) errors.push(`${relative(file)}: link targets differ from the English page`);
+  if (JSON.stringify(linkTargets(text, locale)) !== JSON.stringify(linkTargets(english))) errors.push(`${relative(file)}: link targets differ from the English page`);
   if (JSON.stringify(outline(text)) !== JSON.stringify(outline(english))) errors.push(`${relative(file)}: headings or code blocks differ from the English page`);
   // Each heading answers to the fragment of the English heading in the same position.
   const fragments = headingFragments(text);
@@ -254,14 +263,15 @@ for (const kind of ['core', 'stm']) {
   const enConfig = path.join(docsRoot, `${product}/configuration.md`);
   const koConfig = path.join(docsRoot, `ko/${product}/configuration.md`);
   const zhConfig = path.join(docsRoot, `zh-cn/${product}/configuration.md`);
+  const jaConfig = path.join(docsRoot, `ja/${product}/configuration.md`);
   const otherKind = kind === 'core' ? 'stm' : 'core';
-  for (const file of [enConfig, koConfig, zhConfig]) {
+  for (const file of [enConfig, koConfig, zhConfig, jaConfig]) {
     const foreign = tableEnvironment(sourceText.get(file) ?? '', otherKind);
     if (foreign.length) errors.push(`${relative(file)}: ${otherKind} environment rows on the ${product} page: ${foreign.join(',')}`);
   }
   const enValues = tableEnvironment(sourceText.get(enConfig) ?? '', kind);
   const expected = contract.configuration[`${kind}Environment`];
-  for (const [locale, config] of [['ko', koConfig], ['zh', zhConfig]]) {
+  for (const [locale, config] of [['ko', koConfig], ['zh', zhConfig], ['ja', jaConfig]]) {
     const values = tableEnvironment(sourceText.get(config) ?? '', kind);
     if (JSON.stringify(enValues) === JSON.stringify(values)) continue;
     const enOnly = enValues.filter((value) => !values.includes(value));
@@ -280,7 +290,8 @@ for (const kind of ['core', 'stm']) {
 const quickstartPairs = [
   path.join(docsRoot, 'guides/quickstart.mdx'),
   path.join(docsRoot, 'ko/guides/quickstart.mdx'),
-  path.join(docsRoot, 'zh-cn/guides/quickstart.mdx')
+  path.join(docsRoot, 'zh-cn/guides/quickstart.mdx'),
+  path.join(docsRoot, 'ja/guides/quickstart.mdx')
 ];
 for (const file of quickstartPairs) {
   const text = sourceText.get(file);
@@ -298,11 +309,12 @@ function pairedGuideFiles(slug) {
   return [
     path.join(docsRoot, `${slug}.md`),
     path.join(docsRoot, 'ko', `${slug}.md`),
-    path.join(docsRoot, 'zh-cn', `${slug}.md`)
+    path.join(docsRoot, 'zh-cn', `${slug}.md`),
+    path.join(docsRoot, 'ja', `${slug}.md`)
   ];
 }
 
-const localeOf = (file) => ['ko', 'zh-cn'].find((locale) => inLocale(file, locale)) ?? 'en';
+const localeOf = (file) => ['ko', ...Object.keys(anchoredLocales)].find((locale) => inLocale(file, locale)) ?? 'en';
 
 for (const slug of contract.guides.pairedTaskSlugs) {
   for (const file of pairedGuideFiles(slug)) {
@@ -438,7 +450,7 @@ for (const file of pairedGuideFiles('stm/first-proxy')) {
   }
 }
 
-const modeHeadings = { en: '## Tool-Mode Differences', ko: '## 도구 모드에 따른 차이', 'zh-cn': '## 工具模式的差异' };
+const modeHeadings = { en: '## Tool-Mode Differences', ko: '## 도구 모드에 따른 차이', 'zh-cn': '## 工具模式的差异', ja: '## ツールモードによる違い' };
 for (const file of pairedGuideFiles('ltm/multi-agent')) {
   const text = sourceText.get(file);
   for (const action of contract.guides.coreMultiAgentActions) {
@@ -535,7 +547,7 @@ function codeLines(node, found = []) {
 }
 
 const stmTrial = contract.guides.landingStmTrial;
-for (const [locale, prefix] of [['en', ''], ['ko', 'ko/'], ['zh-cn', 'zh-cn/']]) {
+for (const [locale, prefix] of [['en', ''], ['ko', 'ko/'], ['zh-cn', 'zh-cn/'], ['ja', 'ja/']]) {
   const reference = path.join(docsRoot, `${prefix}stm/cli.md`);
   const samples = codeBlocksInH3Section(sourceText.get(reference) ?? '', stmTrial.command)
     .filter((node) => node.lang === 'text')
@@ -580,7 +592,7 @@ for (const file of pairedGuideFiles('stm/cli')) {
 }
 
 for (const file of pairedGuideFiles('ltm/cli')) {
-  const match = sourceText.get(file).match(/## (?:Complete Command Index|전체 명령 인덱스|完整命令索引)\n([\s\S]*?)(?=\n## )/);
+  const match = sourceText.get(file).match(/## (?:Complete Command Index|전체 명령 인덱스|完整命令索引|全コマンドの一覧)\n([\s\S]*?)(?=\n## )/);
   if (!match) {
     errors.push(`${relative(file)}: complete Core command index not found`);
     continue;
@@ -653,7 +665,7 @@ for (const file of docs) {
 const snapshot = JSON.parse(await readFile(path.join(root, 'src/data/upstream-snapshot.json'), 'utf8'));
 const sdkVersions = JSON.parse(await readFile(path.join(root, 'src/data/sdk-versions.json'), 'utf8'));
 for (const [product, version] of Object.entries(sdkVersions)) {
-  for (const prefix of ['', 'ko/', 'zh-cn/']) {
+  for (const prefix of ['', 'ko/', 'zh-cn/', 'ja/']) {
     const page = path.join(docsRoot, prefix + 'developers/' + product + '.md');
     assertContains(page, product + (product === 'memtomem' ? '[langgraph]' : '') + '==' + version);
     assertContains(path.join(docsRoot, prefix + 'developers.md'), product + ' · ' + version);
@@ -672,7 +684,7 @@ if (errors.length) {
 }
 
 console.log(
-  `Documentation contract passed: ${englishDocs.length} pages in English, Korean and Chinese, `
+  `Documentation contract passed: ${englishDocs.length} pages in English, Korean, Chinese and Japanese, `
   + `${contract.configuration.coreEnvironment.count} Core env vars, `
   + `${contract.configuration.stmEnvironment.count} STM env vars.`
 );

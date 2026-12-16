@@ -11,7 +11,7 @@ interface Props {
 const { placement } = Astro.props;
 const { topics } = Astro.locals.starlightSidebarTopics;
 const locale = (Astro.locals.starlightRoute.locale ?? 'en') as Locale;
-const label = { en: 'Products and guides', ko: '제품 및 가이드', 'zh-cn': '产品与指南' }[locale];
+const label = { en: 'Products and guides', ko: '제품 및 가이드', 'zh-cn': '产品与指南', ja: '製品とガイド' }[locale];
 const guides = topics.find((topic) => topic.link === route(locale, '/guides/quickstart/'));
 if (!guides) throw new Error('Missing Guides navigation');
 const developers = topics.find((topic) => topic.link === route(locale, '/developers/'));

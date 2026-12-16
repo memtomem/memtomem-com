@@ -7,7 +7,7 @@ import '../styles/landing.css';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const repo = 'https://github.com/memtomem/s1ops';
-// The s1ops demo and Workbench have English and Korean UIs; Chinese pages open the English one.
+// The s1ops demo and Workbench have English and Korean UIs; Chinese and Japanese pages open the English one.
 const appLang = locale === 'ko' ? 'ko' : 'en';
 const demo = `https://memtomem.github.io/s1ops/?lang=${appLang}`;
 const text = productCopy(locale);
@@ -33,7 +33,7 @@ const number = new Intl.NumberFormat(locales[locale].lang);
 				<a class="btn" href={demo} hreflang={appLang}>{text.try} ↗</a>
 				<a class="btn ghost" href="#start">{text.start}</a>
 			</div>
-			<a href={route(locale, '/developers/s1ops/')}>{{ en: 'Python SDK docs', ko: 'Python SDK 문서', 'zh-cn': 'Python SDK 文档' }[locale]} →</a>
+			<a href={route(locale, '/developers/s1ops/')}>{{ en: 'Python SDK docs', ko: 'Python SDK 문서', 'zh-cn': 'Python SDK 文档', ja: 'Python SDK ドキュメント' }[locale]} →</a>
 			<p class="note">{text.note}</p>
 		</div>
 		<section class="preview" aria-labelledby="sim-title">
@@ -89,7 +89,7 @@ const number = new Intl.NumberFormat(locales[locale].lang);
 			))}
 		</div>
 		<p class="explanation">{text.boundary}</p>
-		<a href={route(locale, '/use-cases/s1ops/')}>{{ en: 'Use case · Compare routing errors and review volume', ko: '활용 사례 · 자동 분류 오류와 검토량 비교', 'zh-cn': '使用场景 · 比较自动分类错误与审核量' }[locale]} →</a>
+		<a href={route(locale, '/use-cases/s1ops/')}>{{ en: 'Use case · Compare routing errors and review volume', ko: '활용 사례 · 자동 분류 오류와 검토량 비교', 'zh-cn': '使用场景 · 比较自动分类错误与审核量', ja: '活用例 · 振り分けの誤りとレビュー件数を比較' }[locale]} →</a>
 	</section>
 	<section class="block">
 		<h2>{text.heading}</h2>

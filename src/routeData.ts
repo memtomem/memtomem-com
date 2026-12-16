@@ -3,9 +3,10 @@ import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
 const cards: Record<string, string> = {
 	ko: 'https://memtomem.com/og-image-ko.png',
 	'zh-cn': 'https://memtomem.com/og-image-zh-cn.png',
+	ja: 'https://memtomem.com/og-image-ja.png',
 };
 
-// Docs pages share the config-wide head; Korean and Chinese pages show their own link-preview card.
+// Docs pages share the config-wide head; translated pages show their own link-preview card.
 export const onRequest = defineRouteMiddleware((context) => {
 	const route = context.locals.starlightRoute;
 	const card = cards[route.locale ?? ''];

@@ -181,7 +181,8 @@
       "prerequisiteRoute": {
         "en": "/ltm/project-workflows/#before-you-start",
         "ko": "/ko/ltm/project-workflows/#시작하기-전에",
-        "zh-cn": "/zh-cn/ltm/project-workflows/#before-you-start"
+        "zh-cn": "/zh-cn/ltm/project-workflows/#before-you-start",
+        "ja": "/ja/ltm/project-workflows/#before-you-start"
       }
     },
     "landingStmTrial": {
@@ -199,7 +200,8 @@
       "guideRoute": {
         "en": "/stm/first-proxy/",
         "ko": "/ko/stm/first-proxy/",
-        "zh-cn": "/zh-cn/stm/first-proxy/"
+        "zh-cn": "/zh-cn/stm/first-proxy/",
+        "ja": "/ja/stm/first-proxy/"
       }
     },
     "quickstartSequence": [
@@ -297,6 +299,10 @@
         "zh-cn": [
           "只运行一个服务器",
           "两个服务器都会运行"
+        ],
+        "ja": [
+          "サーバーは 1 つだけ起動",
+          "サーバーが 2 つ起動"
         ]
       }
     },
@@ -304,7 +310,8 @@
       "headings": {
         "en": "MCP servers or tools appear twice",
         "ko": "MCP 서버나 도구가 두 번 보임",
-        "zh-cn": "MCP 服务器或工具出现两次"
+        "zh-cn": "MCP 服务器或工具出现两次",
+        "ja": "MCP サーバーやツールが 2 回表示される"
       },
       "requiredTokens": [
         "/mcp",
