@@ -1,0 +1,104 @@
+---
+title: 快速上手
+description: 在连接 AI 客户端之前，用 10 分钟安装 memtomem，并验证一条记忆能够保存和找回。
+---
+
+**预计用时**： 10 分钟
+
+**目标**： 初始化本地存储，添加一条记忆，然后在终端中把它找回来。
+
+本教程只使用 LTM，不需要现成的笔记文件夹、嵌入模型、云账号、MCP 客户端或 STM 代理。
+
+<a id="1-install"></a><a id="1-check-the-prerequisites"></a>
+## 1. 检查前提条件
+
+memtomem 需要 Python 3.12 或更高版本。本指南建议使用 `uv` 持久安装 CLI。
+
+```bash
+uv --version
+uv python find 3.12   # 如果 uv 已有可用的 Python 3.12，会显示其路径
+```
+
+本站中带有 `--python 3.12` 的 `uv tool install` 和 `uvx` 命令都会在 Python 3.12 上运行：uv 会使用找到的 3.12；如果没有，默认会自动下载。如果配置禁止 uv 自动下载 Python（`python-downloads = "never"` 或 `"manual"`），或者当前处于离线状态，那么在只装有更新版本 Python 的电脑上，命令会报错 `No interpreter found for Python 3.12` 并停止。此时请先安装 Python 3.12（`uv python install 3.12` 在 `"manual"` 下可以下载，在 `"never"` 下不行），或者把命令中的 `3.12` 改成已安装的 Python 版本，例如 `--python 3.13`。
+
+如果没有 `uv`，请按照 [uv 官方安装指南](https://docs.astral.sh/uv/getting-started/installation/)安装，重新打开终端，然后再次运行 `uv --version`。
+
+<a id="2-run-setup"></a><a id="2-install-and-initialize"></a>
+## 2. 安装并初始化
+
+```bash
+uv tool install --python 3.12 'memtomem[all]'
+mm --version
+mm init --preset minimal --non-interactive --mcp skip
+```
+
+Minimal 预设使用关键词检索，不会下载嵌入模型。`--mcp skip` 会跳过 MCP 注册，让首次验证不依赖任何客户端配置。
+
+如果 shell 找不到 `mm`，请运行 `uv tool update-shell`，然后重新打开终端。如果显示的是旧版本，请刷新软件包元数据：
+
+```bash
+uv tool install 'memtomem[all]' --refresh
+```
+
+<a id="3-verify-a-memory-round-trip"></a>
+## 3. 验证记忆的保存与找回
+
+<a id="3-local-check"></a>
+
+在添加任何内容之前，先检查新建的存储：
+
+```bash
+mm status
+```
+
+输出中应显示存储路径和数据库路径。新存储的分块（chunk）数量为 0 属于正常情况。现在添加一条记忆并检索它：
+
+```bash
+mm add "切换流量之前先运行发布 smoke test" --tags release,decision
+mm search "smoke test"
+```
+
+结果中应包含刚才保存的句子及其 Markdown 来源路径。这说明本地存储、写入路径、索引和关键词检索都能正常工作。
+
+:::tip[首次验证完成]
+到这里就可以停下了。MCP 和 STM 是后续的可选项，持久存储和检索并不依赖它们。
+:::
+
+<a id="add-semantic-search-later"></a>
+### 以后再添加语义检索
+
+交互式预设选择界面提供 Minimal、English (Recommended) 和 Korean-optimized。各预设的检索方式和下载内容请参阅[预设选择](/zh-cn/guides/installation/#preset-choice)。
+
+首次验证成功后，如果想更换嵌入提供方，请重新运行 `mm init`。更改现有索引的嵌入模型之前，请先阅读[安装](/zh-cn/guides/installation/)。
+
+如果计划使用 STM 的[主动呈现相关记忆](/zh-cn/stm/surfacing/)功能，请切换到带嵌入模型的预设：在默认设置下，STM 不会主动呈现 Minimal 存储中普通的关键词检索结果。由于本教程已经创建了 Minimal 存储，切换时还需要重建向量，具体步骤请参阅 [`mm init`](/zh-cn/ltm/cli/#mm-init)。
+
+<a id="optional-practice--your-first-handoff"></a>
+## 可选练习 · 第一次任务交接
+
+先[在浏览器中体验模拟演示](/zh-cn/ltm/#handoff)。要进行真实的交接，请[连接插件](/zh-cn/guides/connect-ai-client/)，并在 Git 项目根目录运行一次 `mm mem init --scope project_local`。此命令会注册项目记忆，并可能更改你的配置和 `.gitignore`。
+
+在使用同一项目和同一本地存储的两个会话中，按照[首次交接教程](/zh-cn/use-cases/vibe-coding/#first-handoff)操作，并确认通过保存的 ID 能够找回验证结果和下一步任务。
+
+<a id="6-open-the-web-ui"></a>
+<a id="open-the-web-ui"></a>
+## 打开 Web UI
+
+完成首次验证只需要 CLI。如果想在浏览器中查看检索结果、来源、标签、设置和 Context Gateway，请运行：
+
+```bash
+mm web --open
+```
+
+面向开发者和维护者的页面需要使用 `mm web --dev`，日常使用不需要。
+
+<a id="next"></a>
+## 后续步骤
+
+- <a id="4-connect-your-mcp-client"></a>[连接 AI 客户端](/zh-cn/guides/connect-ai-client/) — 注册一个客户端并验证 `mem_status`。Claude Code 和 Codex 用户建议使用官方插件。安装插件或注册 MCP 不会自动索引整个项目、监视文件、导入内置记忆或保存对话。
+- <a id="5-index-existing-notes"></a><a id="5-add-and-search-memory"></a><a id="5-add-and-search"></a>[索引与导入现有内容](/zh-cn/ltm/index-and-import/) — 使用 `mm index` 或 `mm ingest`，支持试运行（dry run）和带来源的检索
+- [跨会话记忆](/zh-cn/ltm/memory-persistence/) — 在新会话中找回保存过的决策
+- <a id="optional-add-stm-later"></a>[为 MCP 服务器添加 STM](/zh-cn/stm/first-proxy/) — 仅在 MCP 工作流需要响应压缩、缓存或主动呈现 LTM 记忆时添加；`mms eject` 可恢复原来的配置
+- [本地优先与隐私](/zh-cn/guides/privacy/) — 本地默认行为与需要主动启用的网络连接
+- [故障排查](/zh-cn/guides/troubleshooting/) — 针对失败步骤的具体解决办法
+- [选择适合的起点](/zh-cn/guides/choose-your-path/) — 按目标查找下一步任务

@@ -15,10 +15,12 @@ const contract = JSON.parse(await readFile(path.join(root, 'src/data/docs-contra
 const copy = {
   en: JSON.parse(await readFile(path.join(root, 'src/content/landing/en.json'), 'utf8')),
   ko: JSON.parse(await readFile(path.join(root, 'src/content/landing/ko.json'), 'utf8')),
+  'zh-cn': JSON.parse(await readFile(path.join(root, 'src/content/landing/zh-cn.json'), 'utf8')),
 };
 const built = {
   en: await readFile(path.join(root, 'dist/index.html'), 'utf8'),
   ko: await readFile(path.join(root, 'dist/ko/index.html'), 'utf8'),
+  'zh-cn': await readFile(path.join(root, 'dist/zh-cn/index.html'), 'utf8'),
 };
 const route = contract.guides.landingPluginInstall.prerequisiteRoute;
 
@@ -53,7 +55,7 @@ const tierSteps = (tree, panel) => selectAll(`#${panel} .install-steps code`, tr
   .filter((el) => el.children[0]?.value === contract.guides.landingPluginInstall.tierCommand);
 const panelLink = (tree, panel) => one(tree, `#${panel} a[href]`);
 
-for (const locale of ['en', 'ko']) {
+for (const locale of ['en', 'ko', 'zh-cn']) {
   test(`built landing check accepts the ${locale} landing`, () => {
     assert.deepEqual(checkLanding(page(locale), locale, contract, copy[locale]), []);
   });
@@ -290,7 +292,7 @@ test('headline text decodes references and reads <br> as a space on both sides',
   assert.notEqual(copyHeadline('Long &amp; Short'), copyHeadline('Long Short'));
 });
 
-for (const locale of ['en', 'ko']) {
+for (const locale of ['en', 'ko', 'zh-cn']) {
   test(`${locale} landing renders one h1 with the hero.titleHtml text`, async () => {
     const copy = JSON.parse(await readFile(path.join(root, `src/content/landing/${locale}.json`), 'utf8'));
     const headings = selectAll('h1', fromHtml(built[locale]));

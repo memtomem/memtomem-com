@@ -9,7 +9,8 @@ import { selectAll } from 'hast-util-select';
 import { topics, topicSlugs } from '../../src/data/site-nav.mjs';
 
 const root = process.cwd();
-const locales = { en: '', ko: '/ko' };
+const locales = { en: '', ko: '/ko', 'zh-cn': '/zh-cn' };
+const others = (locale) => Object.keys(locales).filter((id) => id !== locale);
 const entries = topicSlugs();
 const route = (locale, slug) => `${locales[locale]}/${slug}/`;
 
@@ -35,7 +36,7 @@ for (const locale of Object.keys(locales)) {
   test(`${locale}: use cases stay under Guides`, async () => {
     const tree = await page(locale, 'guides/quickstart');
     const group = selectAll('#starlight__sidebar details', tree).find(el =>
-      selectAll('summary span', el).some(span => span.children[0]?.value === (locale === 'ko' ? '활용 사례' : 'Use Cases')));
+      selectAll('summary span', el).some(span => span.children[0]?.value === { en: 'Use Cases', ko: '활용 사례', 'zh-cn': '使用场景' }[locale]));
     assert.ok(group);
     assert.deepEqual(hrefs(selectAll('a[href]', group)), ['vibe-coding', 'langgraph', 'hermes-agent', 'large-tool-output', 'shared-memory', 's1ops'].map(slug => route(locale, 'use-cases/' + slug)));
   });
@@ -89,14 +90,14 @@ for (const locale of Object.keys(locales)) {
     test(`${locale}: ${id} preview, navigation and guides`, async () => {
       const tree = await page(locale, id);
       const here = route(locale, id);
-      const other = route(locale === 'ko' ? 'en' : 'ko', id);
+      const other = others(locale).map((alt) => route(alt, id));
       for (const place of ['header', 'sidebar', 'landing']) {
         assert.deepEqual(tabLinks(tree, place), order);
         assert.deepEqual(currentTabs(tree, place), [here]);
       }
-      assert.deepEqual(hrefs(selectAll('a.footer-lang', tree)), [other]);
+      assert.deepEqual(hrefs(selectAll('a.footer-lang', tree)), other);
       assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + here]);
-      assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + other));
+      for (const alt of other) assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + alt));
       assert.equal(selectAll('h1#_top', tree).length, 1);
       assert.equal(selectAll('#preview input[type=radio]', tree).length, 3);
       assert.equal(selectAll('#preview input[checked]', tree).length, 1);
@@ -114,27 +115,29 @@ for (const locale of Object.keys(locales)) {
     const tree = await page(locale, 's1ops');
     const product = route(locale, 's1ops');
     assert.ok(hrefs(selectAll('.s1ops a', tree)).includes(route(locale, 'developers/s1ops')));
-    const other = route(locale === 'ko' ? 'en' : 'ko', 's1ops');
+    const other = others(locale).map((alt) => route(alt, 's1ops'));
+    // The demo and Workbench have English and Korean UIs only.
+    const appLang = locale === 'ko' ? 'ko' : 'en';
     for (const placement of ['header', 'sidebar', 'landing']) {
       assert.deepEqual(currentTabs(tree, placement), [product]);
       assert.deepEqual(tabLinks(await page(locale, ''), placement), order);
       assert.deepEqual(tabLinks(tree, placement), order);
     }
-    assert.deepEqual(hrefs(selectAll('a.footer-lang', tree)), [other]);
+    assert.deepEqual(hrefs(selectAll('a.footer-lang', tree)), other);
     const titles = selectAll('h1#_top', tree);
     assert.equal(titles.length, 1);
     assert.match(titles[0].children[0].value, /System 1.*LLMOps|LLMOps.*System 1/);
     assert.deepEqual(selectAll('.comparison h3', tree).map((el) => el.children[0].value), ['System 1', 'System 2']);
-    assert.equal(selectAll(`a[href="https://memtomem.github.io/s1ops/?lang=${locale}"][hreflang="${locale}"]`, tree).length, 2);
+    assert.equal(selectAll(`a[href="https://memtomem.github.io/s1ops/?lang=${appLang}"][hreflang="${appLang}"]`, tree).length, 2);
     assert.equal(selectAll('input[name="policy"]', tree).length, 3);
     assert.deepEqual(selectAll('[data-route]', tree).map(el => String(el.properties.dataRoute)), ['65', '80', '95']);
     assert.equal(selectAll('.capacity', tree).length, 3);
     assert.ok(hrefs(selectAll('.s1ops a', tree)).includes('https://github.com/memtomem/s1ops#from-sdk-to-first-analysis'));
-    assert.equal(selectAll('.setup bdi', tree)[0].children.map(n => n.value).join(''), `http://127.0.0.1:28765/?lang=${locale}`);
+    assert.equal(selectAll('.setup bdi', tree)[0].children.map(n => n.value).join(''), `http://127.0.0.1:28765/?lang=${appLang}`);
     assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('s1ops==0.22.0')));
     assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('ghcr.io/memtomem/s1ops-community:0.22.0')));
     assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + product]);
-    assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + other));
+    for (const alt of other) assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + alt));
   });
 
   test(`${locale}: previous/next follow the tab's sidebar order and stop at its edges`, async () => {
@@ -154,11 +157,10 @@ for (const locale of Object.keys(locales)) {
   });
 }
 
-test('the sitemap lists the landing pages and every document in both locales', async () => {
+test('the sitemap lists the landing pages and every document in every locale', async () => {
   const xml = fromHtml(await readFile(path.join(root, 'dist/sitemap-0.xml'), 'utf8'));
   const urls = selectAll('loc', xml).map((el) => el.children.map((c) => c.value).join('')).sort();
-  const expected = ['https://memtomem.com/', 'https://memtomem.com/ko/',
-    'https://memtomem.com/s1ops/', 'https://memtomem.com/ko/s1ops/',
-    ...Object.keys(locales).flatMap((locale) => ['ltm', 'stm', ...entries.map(e => e.slug)].map(slug => `https://memtomem.com${encodeURI(route(locale, slug))}`))].sort();
+  const expected = [...Object.values(locales).map((base) => `https://memtomem.com${base}/`),
+    ...Object.keys(locales).flatMap((locale) => ['ltm', 'stm', 's1ops', ...entries.map(e => e.slug)].map(slug => `https://memtomem.com${encodeURI(route(locale, slug))}`))].sort();
   assert.deepEqual(urls, expected);
 });

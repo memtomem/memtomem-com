@@ -1,0 +1,12 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import MemoryProduct from '../../components/MemoryProduct.astro';
+import { memoryCopy } from '../../lib/memory-products';
+
+const locale = 'zh-cn';
+const product = 'ltm';
+const { title, description } = memoryCopy(locale, product);
+---
+<StarlightPage frontmatter={{ title: product.toUpperCase() + ' · ' + title, description, template: 'splash', hero: {} }} hasSidebar sidebar={[]}>
+	<MemoryProduct locale={locale} product={product} />
+</StarlightPage>

@@ -1,0 +1,136 @@
+{
+	"head": {
+		"title": "memtomem — 面向 AI 智能体的长短期记忆基础设施",
+		"description": "把笔记、文档和代码变成可检索、本地优先的记忆，让兼容 MCP 的 AI 智能体跨会话、跨智能体使用。",
+		"structuredDescription": "面向 AI 智能体的 MCP 原生记忆基础设施。STM 与 LTM 分离的架构支持跨会话、跨智能体共享知识。"
+	},
+	"hero": {
+		"badge": "面向 AI 智能体的记忆基础设施 · Apache 2.0",
+		"titleHtml": "昨天在 <span class=\"nowrap\">Claude Code</span> 里做的工作，<br><em>今天在 Codex 里接着做</em>",
+		"sub": "无论继续使用同一个工具，还是换成另一个，项目记忆都保存在你自己掌控的 Markdown 文件中。下面的每一步只在你主动调用时运行。",
+		"cta": {
+			"quickStart": "快速上手",
+			"github": "GitHub"
+		}
+	},
+	"loop": {
+		"save": {
+			"when": "会话结束时 · Claude Code",
+			"bodyHtml": "向项目的 <code>.memtomem/memories.local</code> 写入一条检查点记录。"
+		},
+		"resume": {
+			"when": "下一个会话 · Codex CLI",
+			"bodyHtml": "列出待处理的交接，加载其中一条，并与当前提交核对。"
+		},
+		"harvest": {
+			"when": "几次提交之后 · Claude Code",
+			"bodyHtml": "把决策、缺陷原因和偏好保存回同一组文件。"
+		}
+	},
+	"install": {
+		"tablistLabel": "安装",
+		"copy": {
+			"label": "复制",
+			"done": "已复制",
+			"fail": "请手动选择"
+		},
+		"cliLead": "安装",
+		"quickStartLink": "10 分钟快速上手 →",
+		"codexLead": "新建会话",
+		"prerequisiteLink": "开始之前 →",
+		"pluginNoteHtml": "请先安装 CLI，然后在仓库根目录运行一次 <code>mm mem init --scope project_local</code>。"
+	},
+	"features": {
+		"lead": "独立的记忆层。",
+		"text": "工具有 MCP，安全有 Guardrails，可观测性有 Langfuse。记忆也需要属于自己的一层。",
+		"cards": {
+			"hybridSearch": {
+				"title": "可检索的长期记忆",
+				"bodyHtml": "在笔记、文档和代码中，既能精确查找标识符，也能按含义匹配。Minimal 预设只使用关键词检索；启用嵌入后，会融合 BM25 与稠密向量检索。"
+			},
+			"projectWorkflows": {
+				"title": "跨会话、跨智能体的记忆",
+				"bodyHtml": "使用 <code>handoff</code>、<code>brief</code> 和 <code>harvest</code>，在 Claude Code、Codex 和 Antigravity CLI 之间接续工作。命名空间只划分检索范围，不是访问控制边界。"
+			},
+			"contextGateway": {
+				"title": "Context Gateway",
+				"bodyHtml": "将技能、命令和子智能体的主版本保存在 <code>.memtomem/</code> Store 中。预览后用 Pull 取回各运行环境中的副本，再用 Push 将审核过的版本发送到选定的运行环境。"
+			},
+			"surfacing": {
+				"title": "主动呈现相关记忆",
+				"bodyHtml": "可选的 STM 代理能在其转发的 MCP 工具响应中附上相关记忆。每条记忆都带有 ID，智能体可以对其评分或将其标记为失效。"
+			},
+			"compression": {
+				"title": "兼顾 token 用量的压缩",
+				"bodyHtml": "STM 可以在其转发的 MCP 工具响应到达智能体之前进行压缩。是否压缩由配置的预算和条件决定，实际节省量因响应而异。"
+			},
+			"privacy": {
+				"title": "本地优先与隐私",
+				"bodyHtml": "SQLite 存储和本地 ONNX 推理不需要 GPU 或云账号。Ollama、OpenAI 兼容 API、Cohere 和 Langfuse 集成均为可选项，启用后可能会连接你配置的服务。"
+			}
+		}
+	},
+	"stmTrial": {
+		"lead": "用一段长响应试试。",
+		"text": "分别直接读取和经由 STM 读取同一段内置工具响应，比较实际到达智能体的内容量。",
+		"requires": "需要安装 STM 软件包：",
+		"note": "以上是使用内置合成 issue 讨论串得到的示例输出。对比在本地运行，不需要网络、LTM 或客户端注册，也不会更改任何配置。",
+		"guideLink": "连接自己的 MCP 服务器 →",
+		"compare": {
+			"label": "到达智能体的字符数",
+			"direct": "直连 MCP",
+			"stm": "经由 STM",
+			"fewer": "此示例减少 {percent}%"
+		}
+	},
+	"architecture": {
+		"lead": "两层架构。",
+		"text": "长期记忆服务器与可选的 STM 代理通过 MCP 连接。",
+		"ltmOverview": "LTM 概览",
+		"stmOverview": "STM 概览",
+		"clientsLabel": "主要 AI 工具 / 其他",
+		"otherClients": "其他 MCP 客户端",
+		"stmRole": "STM 代理",
+		"surfacing": "呈现相关记忆",
+		"ltmRole": "LTM 服务器",
+		"ltmTools": "9 个 Core MCP 工具",
+		"upstream": "上游 MCP 服务器",
+		"caption": "其他 MCP 客户端和框架适配器也通过同一 MCP 标准连接。"
+	},
+	"nextSteps": {
+		"lead": "后续步骤。",
+		"text": "先用十分钟完成基本验证，再扩展到你需要的任务。",
+		"cards": {
+			"quickstart": {
+				"title": "快速上手",
+				"bodyHtml": "安装 LTM，保存一条记忆，再把它找回来。",
+				"tag": "入门"
+			},
+			"connectClient": {
+				"title": "连接 AI 客户端",
+				"bodyHtml": "连接 Claude Code、Codex 或其他 MCP 客户端，并验证 <code>mem_status</code>。",
+				"tag": "连接"
+			},
+			"vibeCoding": {
+				"title": "找回编码决策及其来源",
+				"bodyHtml": "在新会话中找回保存过的理由及其 ADR 来源。",
+				"tag": "使用场景"
+			},
+			"langgraph": {
+				"title": "无需模型即可构建 LangGraph 记忆",
+				"bodyHtml": "从两个无需 API 密钥即可运行的入门笔记本开始。",
+				"tag": "使用场景"
+			}
+		}
+	},
+	"footer": {
+		"tagline": "面向 AI 智能体的 MCP 原生记忆基础设施",
+		"start": {
+			"heading": "开始使用"
+		},
+		"guides": {
+			"heading": "指南"
+		},
+		"project": "项目"
+	}
+}

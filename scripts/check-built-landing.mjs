@@ -50,7 +50,7 @@ function decode(href) {
 
 /**
  * @param {string} html rendered landing page
- * @param {'en' | 'ko'} locale
+ * @param {'en' | 'ko' | 'zh-cn'} locale
  * @param {object} contract src/data/docs-contract.json
  * @param {object} copy src/content/landing/<locale>.json
  * @returns {string[]} errors
@@ -67,13 +67,16 @@ export function checkLanding(html, locale, contract, copy) {
   ];
 }
 
+const home = { en: '/', ko: '/ko/', 'zh-cn': '/zh-cn/' };
+const langTag = { en: 'en', ko: 'ko', 'zh-cn': 'zh-CN' };
+
 // The landing renders in the Starlight frame: one title without the docs suffix,
 // one canonical and one link per hreflang, and one h1 that the skip link targets.
 function checkHead(all, locale) {
   const errors = [];
   const head = all.find((el) => el.tagName === 'head');
   const inHead = head ? elements(head) : [];
-  const pageUrl = `https://memtomem.com${locale === 'en' ? '' : '/ko'}/`;
+  const pageUrl = `https://memtomem.com${home[locale]}`;
   const titles = all.filter((el) => el.tagName === 'title').map(text);
   if (titles.length !== inHead.filter((el) => el.tagName === 'title').length) errors.push(`${locale}: <title> outside <head>`);
   if (titles.length !== 1 || !titles[0] || titles[0].includes(' | ')) {
@@ -87,16 +90,15 @@ function checkHead(all, locale) {
     if (found.length !== 1 || found[0] !== href) errors.push(`${locale}: expected one ${label} to ${href}; found ${found.join(', ') || 'none'}`);
   };
   expectOne('canonical', links('canonical'), pageUrl);
-  expectOne('hreflang en', links('alternate', 'en'), 'https://memtomem.com/');
-  expectOne('hreflang ko', links('alternate', 'ko'), 'https://memtomem.com/ko/');
+  for (const id of Object.keys(home)) expectOne(`hreflang ${langTag[id]}`, links('alternate', langTag[id]), `https://memtomem.com${home[id]}`);
   expectOne('hreflang x-default', links('alternate', 'x-default'), 'https://memtomem.com/');
   const skips = all.filter((el) => el.tagName === 'a' && (el.properties.className ?? []).includes('sl-skip-link')).map((el) => String(el.properties.href));
   if (skips.length !== 1 || skips[0] !== '#_top') errors.push(`${locale}: expected one skip link to #_top; found ${skips.join(', ') || 'none'}`);
-  const other = locale === 'en' ? 'ko' : 'en';
-  const langLinks = all.filter((el) => el.tagName === 'footer').flatMap((footer) => elements(footer))
-    .filter((el) => el.tagName === 'a' && el.properties.hrefLang === other).map((el) => String(el.properties.href));
-  const otherUrl = other === 'en' ? '/' : '/ko/';
-  if (langLinks.length !== 1 || langLinks[0] !== otherUrl) errors.push(`${locale}: footer needs one plain link to ${otherUrl} (hreflang ${other}); found ${langLinks.join(', ') || 'none'}`);
+  const footerLinks = all.filter((el) => el.tagName === 'footer').flatMap((footer) => elements(footer)).filter((el) => el.tagName === 'a');
+  for (const other of Object.keys(home).filter((id) => id !== locale)) {
+    const langLinks = footerLinks.filter((el) => el.properties.hrefLang === langTag[other]).map((el) => String(el.properties.href));
+    if (langLinks.length !== 1 || langLinks[0] !== home[other]) errors.push(`${locale}: footer needs one plain link to ${home[other]} (hreflang ${langTag[other]}); found ${langLinks.join(', ') || 'none'}`);
+  }
   const headings = all.filter((el) => el.tagName === 'h1');
   if (headings.length !== 1 || headings[0].properties.id !== '_top') {
     errors.push(`${locale}: expected one h1#_top; found ${headings.map((el) => `h1#${el.properties.id ?? ''}`).join(', ') || 'none'}`);
@@ -116,7 +118,7 @@ function checkTaskRoutes(all, locale, slugs) {
     .filter((el) => el.tagName === 'a' && el.properties.href !== undefined)
     .map((el) => decode(String(el.properties.href))));
   for (const slug of slugs) {
-    const route = `${locale === 'en' ? '' : '/ko'}/${slug}/`;
+    const route = `${home[locale]}${slug}/`;
     if (!hrefs.has(route)) errors.push(`${locale}: no landing body or footer link to ${route}`);
   }
   return errors;
@@ -209,7 +211,7 @@ function checkStmTrial(tree, all, locale, trial, labels) {
   } else {
     const mismatch = firstMismatch(text(outputs[0]).split('\n'), trial.output);
     if (mismatch) errors.push(`${locale}: #try-stm <pre> differs from guides.landingStmTrial.output at ${mismatch}`);
-    // CLI output is English on both landings.
+    // CLI output is English on every landing.
     if (outputs[0].properties.lang !== 'en') errors.push(`${locale}: #try-stm <pre> needs lang="en"; found ${outputs[0].properties.lang ?? 'none'}`);
   }
 
@@ -273,7 +275,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = process.cwd();
   const contract = JSON.parse(await readFile(path.join(root, 'src/data/docs-contract.json'), 'utf8'));
   const errors = [];
-  for (const [locale, file] of [['en', 'dist/index.html'], ['ko', 'dist/ko/index.html']]) {
+  for (const [locale, file] of [['en', 'dist/index.html'], ['ko', 'dist/ko/index.html'], ['zh-cn', 'dist/zh-cn/index.html']]) {
     const copy = JSON.parse(await readFile(path.join(root, `src/content/landing/${locale}.json`), 'utf8'));
     errors.push(...checkLanding(await readFile(path.join(root, file), 'utf8'), locale, contract, copy));
   }

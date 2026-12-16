@@ -1,13 +1,15 @@
 ---
 import ProductSwitch from './chrome/ProductSwitch.astro';
 import { productCopy } from '../lib/s1ops';
-import { route, type Locale } from '../lib/landing';
+import { locales, route, type Locale } from '../lib/landing';
 import '../styles/landing.css';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const repo = 'https://github.com/memtomem/s1ops';
-const demo = `https://memtomem.github.io/s1ops/?lang=${locale}`;
+// The s1ops demo and Workbench have English and Korean UIs; Chinese pages open the English one.
+const appLang = locale === 'ko' ? 'ko' : 'en';
+const demo = `https://memtomem.github.io/s1ops/?lang=${appLang}`;
 const text = productCopy(locale);
 // Baseline cohort in the Community demo. Keep the preview local, including without JS.
 const policies = [
@@ -18,7 +20,7 @@ const policies = [
 const total = 1200;
 const capacity = 500;
 const confidence = 87;
-const number = new Intl.NumberFormat(locale);
+const number = new Intl.NumberFormat(locales[locale].lang);
 ---
 <div class="landing not-content s1ops">
 	<ProductSwitch placement="landing" />
@@ -28,10 +30,10 @@ const number = new Intl.NumberFormat(locale);
 			<h1 id="_top">{text.headline}</h1>
 			<p class="hero-sub">{text.description}</p>
 			<div class="hero-actions">
-				<a class="btn" href={demo} hreflang={locale}>{text.try} ↗</a>
+				<a class="btn" href={demo} hreflang={appLang}>{text.try} ↗</a>
 				<a class="btn ghost" href="#start">{text.start}</a>
 			</div>
-			<a href={route(locale, '/developers/s1ops/')}>{locale === 'ko' ? 'Python SDK 문서' : 'Python SDK docs'} →</a>
+			<a href={route(locale, '/developers/s1ops/')}>{{ en: 'Python SDK docs', ko: 'Python SDK 문서', 'zh-cn': 'Python SDK 文档' }[locale]} →</a>
 			<p class="note">{text.note}</p>
 		</div>
 		<section class="preview" aria-labelledby="sim-title">
@@ -87,7 +89,7 @@ const number = new Intl.NumberFormat(locale);
 			))}
 		</div>
 		<p class="explanation">{text.boundary}</p>
-		<a href={route(locale, '/use-cases/s1ops/')}>{locale === 'ko' ? '활용 사례 · 자동 분류 오류와 검토량 비교' : 'Use case · Compare routing errors and review volume'} →</a>
+		<a href={route(locale, '/use-cases/s1ops/')}>{{ en: 'Use case · Compare routing errors and review volume', ko: '활용 사례 · 자동 분류 오류와 검토량 비교', 'zh-cn': '使用场景 · 比较自动分类错误与审核量' }[locale]} →</a>
 	</section>
 	<section class="block">
 		<h2>{text.heading}</h2>
@@ -109,14 +111,14 @@ const number = new Intl.NumberFormat(locale);
 				<h3>{text.workbench}</h3>
 				<p>{text.docker}</p>
 				<code>docker run --rm -p 127.0.0.1:28765:8765 ghcr.io/memtomem/s1ops-community:0.22.0</code>
-				<p class="note">{text.launch} <bdi>http://127.0.0.1:28765/?lang={locale}</bdi></p>
+				<p class="note">{text.launch} <bdi>http://127.0.0.1:28765/?lang={appLang}</bdi></p>
 				<a href={repo + '/releases/latest'}>{text.download} ↗</a>
 				<a href={route(locale, '/developers/s1ops/workbench/')}>{text.guide} →</a>
 			</div>
 		</div>
 		<p class="privacy">{text.privacy}</p>
 		<div class="hero-actions">
-			<a class="btn" href={demo} hreflang={locale}>{text.try} ↗</a>
+			<a class="btn" href={demo} hreflang={appLang}>{text.try} ↗</a>
 			<a class="btn ghost" href={repo}>GitHub ↗</a>
 		</div>
 	</section>

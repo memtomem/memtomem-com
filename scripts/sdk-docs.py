@@ -1,4 +1,4 @@
-"""Generate bilingual references from the installed public wheel and run the printed examples."""
+"""Generate localized references from the installed public wheel and run the printed examples."""
 import argparse
 import base64
 import importlib
@@ -14,6 +14,7 @@ import time
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+LOCALES = ("en", "ko", "zh-cn")
 DOCS = ROOT / "src/content/docs"
 # Keep the package inputs independent. Only the reviewed adapter surface is listed for memtomem.
 MEMORY = {
@@ -22,61 +23,88 @@ MEMORY = {
     "MemtomemHybridStore": "put get search search_with_diagnostics asearch_with_diagnostics delete list_namespaces",
 }
 
+# Values follow the order of LOCALES.
 NOTES = {
     "MemtomemStore.add": ("Write Markdown and return file and chunk metadata. Use a dedicated memory directory for experiments.",
-                          "Markdown을 쓰고 파일과 청크 정보를 반환합니다. 실습용 메모리 디렉터리를 따로 두세요."),
+                          "Markdown을 쓰고 파일과 청크 정보를 반환합니다. 실습용 메모리 디렉터리를 따로 두세요.",
+                          "写入 Markdown，并返回文件和分块的元数据。做实验时，请使用专用的记忆目录。"),
     "MemtomemStore.search": ("Retrieve ranked chunks. Read content and source from each hit before using it.",
-                             "순위가 매겨진 청크를 가져옵니다. 각 결과의 content와 source를 확인하세요."),
+                             "순위가 매겨진 청크를 가져옵니다. 각 결과의 content와 source를 확인하세요.",
+                             "取得按排名排列的分块。使用之前，请先查看每条命中的 content 和 source。"),
     "MemtomemBaseStore.put": ("Save a JSON object under a tuple namespace and key. Reusing the pair replaces the value.",
-                              "튜플 네임스페이스와 키로 JSON 객체를 저장합니다. 같은 조합을 다시 쓰면 값이 바뀝니다."),
+                              "튜플 네임스페이스와 키로 JSON 객체를 저장합니다. 같은 조합을 다시 쓰면 값이 바뀝니다.",
+                              "以元组命名空间和键保存 JSON 对象。再次使用相同的组合会替换原值。"),
     "MemtomemBaseStore.get": ("Return the item or None. Read item.value to access the stored object.",
-                              "항목 또는 None을 반환합니다. 저장한 객체는 item.value로 읽습니다."),
+                              "항목 또는 None을 반환합니다. 저장한 객체는 item.value로 읽습니다.",
+                              "返回条目或 None。保存的对象用 item.value 读取。"),
     "MemtomemStore.get": ("Look up a chunk by UUID. A missing chunk or one outside the current project boundary returns None.",
-                          "UUID로 청크를 조회합니다. 청크가 없거나 현재 프로젝트 범위를 벗어나면 None을 반환합니다."),
+                          "UUID로 청크를 조회합니다. 청크가 없거나 현재 프로젝트 범위를 벗어나면 None을 반환합니다.",
+                          "按 UUID 查找分块。分块不存在或位于当前项目边界之外时，返回 None。"),
     "MemtomemBaseStore.search": ("Search a namespace prefix. Without embeddings, query ranking uses token overlap. TTL is unsupported.",
-                                 "네임스페이스 접두사로 범위를 지정합니다. 임베딩이 없으면 검색어와 겹치는 토큰으로 순위를 매깁니다. TTL은 지원하지 않습니다."),
+                                 "네임스페이스 접두사로 범위를 지정합니다. 임베딩이 없으면 검색어와 겹치는 토큰으로 순위를 매깁니다. TTL은 지원하지 않습니다.",
+                                 "按命名空间前缀搜索。没有嵌入时，根据与查询重叠的 token 排名。不支持 TTL。"),
     "MemtomemHybridStore.put": ("Store a JSON object and update its search index. Use index=False to keep a value out of query results.",
-                                "JSON 객체를 저장하고 검색 인덱스를 갱신합니다. index=False로 저장하면 검색어를 사용한 조회에서 제외됩니다."),
+                                "JSON 객체를 저장하고 검색 인덱스를 갱신합니다. index=False로 저장하면 검색어를 사용한 조회에서 제외됩니다.",
+                                "保存 JSON 对象并更新其搜索索引。使用 index=False 可以让该值不出现在带查询的结果中。"),
     "MemtomemHybridStore.get": ("Read an exact namespace and key. Missing or expired items return None.",
-                                "네임스페이스와 키로 조회합니다. 항목이 없거나 만료되었으면 None을 반환합니다."),
+                                "네임스페이스와 키로 조회합니다. 항목이 없거나 만료되었으면 None을 반환합니다.",
+                                "按确切的命名空间和键读取。条目不存在或已过期时，返回 None。"),
     "MemtomemHybridStore.search": ("Pass a query for ranked matches. Omit it to browse by most recent update, including unindexed items.",
-                                   "검색어를 주면 관련도순으로 조회합니다. 생략하면 인덱싱하지 않은 항목까지 최근 수정순으로 조회합니다."),
+                                   "검색어를 주면 관련도순으로 조회합니다. 생략하면 인덱싱하지 않은 항목까지 최근 수정순으로 조회합니다.",
+                                   "传入查询可得到按相关性排列的匹配。省略查询则按最近更新的顺序浏览，包括未索引的条目。"),
     "MemtomemHybridStore.search_with_diagnostics": (
         "Returns a dict with `items` (SearchItem objects) and `diagnostics`. Check `effective_mode` and `fallback_reason` to see how the query ran.",
-        "`items`(SearchItem 목록)와 `diagnostics`가 담긴 딕셔너리를 반환합니다. 실제 검색 방식은 `effective_mode`에서, 다른 방식으로 전환한 이유는 `fallback_reason`에서 확인하세요."),
+        "`items`(SearchItem 목록)와 `diagnostics`가 담긴 딕셔너리를 반환합니다. 실제 검색 방식은 `effective_mode`에서, 다른 방식으로 전환한 이유는 `fallback_reason`에서 확인하세요.",
+        "返回包含 `items`（SearchItem 对象）和 `diagnostics` 的字典。请查看 `effective_mode` 和 `fallback_reason`，了解查询的实际运行方式。"),
     "MemtomemHybridStore.asearch_with_diagnostics": (
         "Await this method inside an async node. It returns the same fields as `search_with_diagnostics`.",
-        "비동기 노드에서는 이 메서드를 await로 호출합니다. 반환 필드는 `search_with_diagnostics`와 같습니다."),
+        "비동기 노드에서는 이 메서드를 await로 호출합니다. 반환 필드는 `search_with_diagnostics`와 같습니다.",
+        "在异步节点中用 await 调用该方法。返回的字段与 `search_with_diagnostics` 相同。"),
     "DecisionGate.evaluate_noul": ("Pass the raw yes probability in [0, 1]. Check the returned GateDecision for escalation.",
-                                   "0부터 1 사이의 원본 ‘예’ 확률을 전달합니다. 반환된 GateDecision에서 검토 여부를 확인하세요."),
+                                   "0부터 1 사이의 원본 ‘예’ 확률을 전달합니다. 반환된 GateDecision에서 검토 여부를 확인하세요.",
+                                   "传入 [0, 1] 范围内“是”的原始概率。请查看返回的 GateDecision，确认是否需要转交审核。"),
     "DecisionStore.trace": ("Use a call ID from logs to retrieve up to 25 steps from the same dataset.",
-                            "로그의 호출 ID로 같은 데이터셋의 단계를 최대 25개씩 조회합니다."),
+                            "로그의 호출 ID로 같은 데이터셋의 단계를 최대 25개씩 조회합니다.",
+                            "使用日志中的调用 ID，从同一数据集中取得最多 25 个步骤。"),
     "DecisionStore.report": ("Read cumulative metrics. The optional since revision returns None when unchanged.",
-                             "누적 지표를 읽습니다. since로 지정한 리비전에서 변경이 없으면 None을 반환합니다."),
+                             "누적 지표를 읽습니다. since로 지정한 리비전에서 변경이 없으면 None을 반환합니다.",
+                             "读取累计指标。指定可选的 since 修订版本时，如果没有变化则返回 None。"),
     "MemtomemStore": ("Use an async context manager for Markdown writes and indexed retrieval. Await its methods.",
-                      "비동기 컨텍스트에서 Markdown을 기록하고 검색합니다. 메서드는 await로 호출하세요."),
+                      "비동기 컨텍스트에서 Markdown을 기록하고 검색합니다. 메서드는 await로 호출하세요.",
+                      "使用异步上下文管理器写入 Markdown 并检索索引。其方法需要用 await 调用。"),
     "MemtomemBaseStore": ("Use JSON records with tuple namespaces and LangGraph. Requires the langgraph extra.",
-                          "튜플로 지정한 네임스페이스에 JSON 데이터를 저장하고 LangGraph에서 읽을 수 있습니다. `memtomem[langgraph]`를 설치하세요."),
+                          "튜플로 지정한 네임스페이스에 JSON 데이터를 저장하고 LangGraph에서 읽을 수 있습니다. `memtomem[langgraph]`를 설치하세요.",
+                          "在 LangGraph 中使用以元组命名空间组织的 JSON 记录。需要 langgraph 附加组件。"),
     "MemtomemHybridStore": ("Use a separate SQLite-backed LangGraph store with hybrid retrieval. Requires the langgraph extra.",
-                            "별도 SQLite 저장소에서 하이브리드 검색을 지원합니다. langgraph 추가 패키지가 필요합니다."),
+                            "별도 SQLite 저장소에서 하이브리드 검색을 지원합니다. langgraph 추가 패키지가 필요합니다.",
+                            "使用独立的、基于 SQLite 且支持混合检索的 LangGraph 存储。需要 langgraph 附加组件。"),
     "build_record": ("Create one validated decision dictionary. Omit label until verified. Use model_served=None with an error code for failures.",
-                     "검증된 예측 행을 만듭니다. 정답이 확인될 때까지 label을 생략하세요. 실패 시 model_served=None과 오류 코드를 사용합니다."),
+                     "검증된 예측 행을 만듭니다. 정답이 확인될 때까지 label을 생략하세요. 실패 시 model_served=None과 오류 코드를 사용합니다.",
+                     "创建一条经过校验的决策字典。核实之前请省略 label。失败时，请使用 model_served=None 和错误代码。"),
     "DecisionStore": ("Open a local directory for SQLite ingestion. Use datasets() to look up numeric IDs.",
-                      "로컬 폴더에 SQLite 저장소를 엽니다. datasets()로 숫자 ID를 조회하세요."),
+                      "로컬 폴더에 SQLite 저장소를 엽니다. datasets()로 숫자 ID를 조회하세요.",
+                      "打开用于 SQLite 写入的本地目录。数字 ID 用 datasets() 查找。"),
     "DecisionStore.sync": ("Write one transaction. Replaying an identical record does not increase the count.",
-                           "한 트랜잭션으로 기록합니다. 같은 기록을 다시 전송해도 건수가 늘지 않습니다."),
+                           "한 트랜잭션으로 기록합니다. 같은 기록을 다시 전송해도 건수가 늘지 않습니다.",
+                           "在一个事务中写入。重放相同的记录不会增加计数。"),
     "DecisionStore.analysis": ("seconds=0 includes all time. Positive durations return current and previous windows. unknown counts rows without ingestion times.",
-                               "`seconds=0`이면 전체 기간을 분석합니다. 양수를 지정하면 현재 구간과 직전 구간의 결과를 반환합니다. `unknown`은 수집 시각을 알 수 없는 기록의 수입니다."),
+                               "`seconds=0`이면 전체 기간을 분석합니다. 양수를 지정하면 현재 구간과 직전 구간의 결과를 반환합니다. `unknown`은 수집 시각을 알 수 없는 기록의 수입니다.",
+                               "`seconds=0` 包括全部时间。时长为正数时，返回当前窗口和上一个窗口的结果。`unknown` 统计没有写入时间的行。"),
     "DecisionStore.logs": ("Use through, start, end and bucket from the analysis to page through matching calls.",
-                           "분석 결과의 through, start, end와 bucket으로 일치하는 호출을 페이지별로 조회합니다."),
+                           "분석 결과의 through, start, end와 bucket으로 일치하는 호출을 페이지별로 조회합니다.",
+                           "使用分析结果中的 through、start、end 和 bucket，分页查看匹配的调用。"),
     "DecisionGate": ("Load policies once. Dispatch escalations in your app before consuming a prediction.",
-                     "정책을 한 번 불러오세요. 예측을 사용하기 전에 앱에서 검토 요청을 먼저 처리합니다."),
+                     "정책을 한 번 불러오세요. 예측을 사용하기 전에 앱에서 검토 요청을 먼저 처리합니다.",
+                     "只需载入一次策略。使用预测之前，请先在应用中处理需要转交审核的情况。"),
     "select_threshold": ("Returns a confidence cut or None if the error budget cannot be met.",
-                         "오답률 조건을 만족하는 신뢰도 기준을 반환하며 조건을 만족할 수 없으면 None을 반환합니다."),
+                         "오답률 조건을 만족하는 신뢰도 기준을 반환하며 조건을 만족할 수 없으면 None을 반환합니다.",
+                         "返回置信度阈值；无法满足错误预算时返回 None。"),
     "GateDecision": ("Read escalated before predicted. A candidate may still be present when review is required.",
-                     "predicted보다 escalated를 먼저 확인하세요. 검토가 필요해도 후보 예측은 포함될 수 있습니다."),
+                     "predicted보다 escalated를 먼저 확인하세요. 검토가 필요해도 후보 예측은 포함될 수 있습니다.",
+                     "请先读取 escalated，再读取 predicted。需要审核时，仍可能带有候选预测。"),
     "PolicyEntry": ("Keep the question, served model and primitive aligned with the evaluated data.",
-                    "평가 데이터와 동일한 질문, 실제 응답 모델, 예측 방식을 사용하세요."),
+                    "평가 데이터와 동일한 질문, 실제 응답 모델, 예측 방식을 사용하세요.",
+                    "问题、实际提供服务的模型和预测方式，请与所评估的数据保持一致。"),
 }
 
 
@@ -117,22 +145,24 @@ def signature(name, target):
     return prefix + name + text
 
 
-def render(product, sdk, ko):
-    lang = int(ko)
+def render(product, sdk, locale):
+    lang = LOCALES.index(locale)
     module = sdk if product == "s1ops" else importlib.import_module("memtomem.integrations")
     names = list(sdk.__all__) if product == "s1ops" else list(MEMORY)
     intro = (("Public exports of s1ops. An ellipsis as the label default means the label can be omitted.",
-              "s1ops의 공개 Python API를 소개합니다. label의 기본값이 생략 부호(...)인 경우에는 정답을 입력하지 않아도 됩니다.")
+              "s1ops의 공개 Python API를 소개합니다. label의 기본값이 생략 부호(...)인 경우에는 정답을 입력하지 않아도 됩니다.",
+              "s1ops 的公开导出项。label 默认值为省略号时，表示可以省略该标签。")
              if product == "s1ops" else
              ("Selected public adapters and methods from memtomem.integrations. Install the langgraph extra for both LangGraph stores.",
-              "memtomem.integrations의 주요 어댑터와 메서드를 소개합니다. MemtomemBaseStore와 MemtomemHybridStore를 사용하려면 memtomem[langgraph]를 설치하세요."))[lang]
-    base = ("/ko" if ko else "") + "/developers/" + product + "/"
+              "memtomem.integrations의 주요 어댑터와 메서드를 소개합니다. MemtomemBaseStore와 MemtomemHybridStore를 사용하려면 memtomem[langgraph]를 설치하세요.",
+              "memtomem.integrations 中精选的公开适配器和方法。两个 LangGraph 存储都需要安装 langgraph 附加组件。"))[lang]
+    base = ("" if locale == "en" else "/" + locale) + "/developers/" + product + "/"
     lines = ["---", f"title: {product} Python API", "description: " + intro, "---", "",
              f"**{product} {sdk.__version__}** · [PyPI](https://pypi.org/project/{product}/{sdk.__version__}/) · "
-             + ("[빠른 시작]" if ko else "[Quickstart]") + f"({base})", "", intro, "",
+             + ("[Quickstart]", "[빠른 시작]", "[快速上手]")[lang] + f"({base})", "", intro, "",
              "<!-- Generated by scripts/sdk-docs.py. -->", ""]
     if product == "memtomem":
-        link = "저장소 선택과 검색 진단 예제" if ko else "Choose a store and inspect a search"
+        link = ("Choose a store and inspect a search", "저장소 선택과 검색 진단 예제", "选择存储并检查搜索")[lang]
         lines.extend([f"[{link}]({base}stores/)", ""])
     for name in names:
         target = getattr(module, name)
@@ -206,10 +236,10 @@ def main():
     if sdk.__version__ != versions[args.product]:
         raise SystemExit(f"Install the pinned {args.product} version first")
     seen = {}
-    for locale in ("en", "ko"):
-        directory = DOCS / ("ko" if locale == "ko" else "") / "developers" / args.product
+    for locale in LOCALES:
+        directory = DOCS / ("" if locale == "en" else locale) / "developers" / args.product
         api = directory / "api.md"
-        text = render(args.product, sdk, locale == "ko")
+        text = render(args.product, sdk, locale)
         if args.write:
             api.write_text(text)
         if api.read_text() != text:

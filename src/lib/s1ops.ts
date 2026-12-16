@@ -1,6 +1,7 @@
 import type { Locale } from './landing';
 
-export const productCopy = (locale: Locale) => locale === 'ko' ? {
+const copy = {
+	ko: {
 	headline: 'System 1 모델을 위한 LLMOps',
 	description: 's1ops는 모델 예측의 신뢰도와 실제 정확도를 비교합니다. 분류·선택·점수 예측 중 어떤 결과를 자동으로 처리하고 어떤 결과를 System 2 모델이나 담당자에게 넘길지 정할 수 있습니다.',
 	try: 'Community 데모 열기', start: '시작하기', note: '설치나 로그인 없이 브라우저에서 바로 체험하세요.',
@@ -27,7 +28,8 @@ export const productCopy = (locale: Locale) => locale === 'ko' ? {
 	install: '내 데이터로 시작하기', sdk: '앱에서 기록하기', sdkNote: 'Python 3.11 이상에서 SDK로 예측과 신뢰도를 기록하고 나중에 정답을 추가하세요. 아래 실습에서 합성 데이터 40건 중 32건을 맞힌 모델의 신뢰도와 정확도를 비교하세요.',
 	sdkLink: 'SDK 예제 보기', workbench: 'Workbench에서 분석하기', docker: 'Docker에서 Workbench와 CLI를 실행하세요. 인증된 모니터에서 CSV·JSONL을 가져오고 실패한 호출을 추적하거나 집계 보고서를 내보낼 수 있습니다.',
 	download: 'Docker 이미지 받기', guide: '모니터 설정 가이드', privacy: 'Community는 로컬에 기록을 저장합니다. 집계 결과의 외부 공유는 기본적으로 꺼져 있습니다.',
-} : {
+	},
+	en: {
 	headline: 'LLMOps for System 1 models',
 	description: 'Which instant decisions can you automate? s1ops compares confidence with accuracy for classifications, choices and scores. Test which predictions to accept and which to send to a System 2 model or a human reviewer.',
 	try: 'Open Community demo', start: 'Get started', note: 'Try it in your browser. No installation or account needed.',
@@ -54,4 +56,35 @@ export const productCopy = (locale: Locale) => locale === 'ko' ? {
 	install: 'Start with your data', sdk: 'Record from your app', sdkNote: 'Use the Python 3.11+ SDK to record predictions and confidence, then add labels later. Compare confidence with accuracy for a model that gets 32 of 40 synthetic predictions right.',
 	sdkLink: 'View SDK examples', workbench: 'Analyze in Workbench', docker: 'Run Workbench and the CLI in Docker. Use the authenticated monitor to import CSV or JSONL, trace failed calls and export aggregate reports.',
 	download: 'Download Docker images', guide: 'Set up the monitor', privacy: 'Community stores records locally. External sharing of aggregate reports is off by default.',
-};
+	},
+	'zh-cn': {
+	headline: 'System 1 模型的 LLMOps',
+	description: '哪些即时判断可以放心自动化？s1ops 对比分类、选择和评分的置信度与实际准确率，帮助你确定哪些预测可以直接采用，哪些应交给 System 2 模型或人工审核。',
+	try: '打开 Community 演示', start: '开始使用', note: '直接在浏览器中试用，无需安装或注册账号。演示界面为英文。',
+	example: '工单自动分类', sample: '1,200 条合成工单', threshold: '自动分类所需的最低置信度',
+	policies: ['宽松', '均衡', '严格'], automated: '自动分类', review: '需要审核', errors: '分类错误', accuracy: '自动分类准确率',
+	tip: '试着把阈值从 80% 提高到 95%：分类错误从 71 条降到 4 条，需要审核的工单增加 551 条。',
+	contrast: '同一张工单，两种判断方式',
+	request: '“我被扣了两次款，能只取消其中一笔吗？”',
+	first: 'System 1 模型快速回答范围明确的问题，例如选择客服队列或评定工单的紧急程度。',
+	prediction: '账单问题 · 置信度 87%',
+	second: 'System 2 模型综合多条线索逐步推理。遇到模糊的情况，它可以对照订单记录和取消规则。',
+	reasoning: '先确认是重复扣款还是预授权未释放，再提出处理建议。',
+	route: '自动分配给账单团队', escalate: '交给 System 2 模型或人工审核',
+	capacity: '若审核上限为 500 条：',
+	spare: ' 个审核名额尚有空余。', over: ' 条超出审核上限。',
+	boundary: '此规则只决定工单的去向，实际取消付款需要另行确认。当 s1ops 的 DecisionGate 返回 ESCALATE 时，由你的应用调用推理模型或将工单转入人工队列。',
+	walkthrough: '分析最初的 40 条预测', launch: '启动临时演示后，在同一台电脑上打开此地址',
+	heading: '运行 System 1 模型时的三项检查',
+	steps: [
+		['校准置信度', '在 100 条置信度为 90% 的预测中，是否约有 90 条正确？先用带标签的样本拟合校准器，再用另一份数据集验证。'],
+		['测试分流策略', '在同一份数据上比较不同阈值下的自动化比例和错误数，选择符合错误预算和审核成本的策略。'],
+		['监控漂移', '工单构成变化后，原有策略的效果可能随之改变。在演示中选择 After drift，比较置信度分布和错误数。'],
+	],
+	install: '从自己的数据开始', sdk: '在应用中记录', sdkNote: '使用 Python 3.11+ SDK 记录预测和置信度，之后再补充标签。下面的示例模型在 40 条合成预测中答对 32 条，可用来比较置信度与准确率。',
+	sdkLink: '查看 SDK 示例', workbench: '在 Workbench 中分析', docker: '在 Docker 中运行 Workbench 和 CLI。通过需要身份验证的监控界面导入 CSV 或 JSONL、追踪失败的调用并导出汇总报告。',
+	download: '下载 Docker 镜像', guide: '设置监控界面', privacy: 'Community 将记录保存在本地。汇总报告的外部共享默认关闭。',
+	},
+} satisfies Record<Locale, object>;
+
+export const productCopy = (locale: Locale) => copy[locale];

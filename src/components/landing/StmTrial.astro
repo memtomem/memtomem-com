@@ -1,6 +1,6 @@
 ---
 import docsContract from '../../data/docs-contract.json';
-import { landingCopy, sitePath, type Locale } from '../../lib/landing';
+import { landingCopy, locales, sitePath, type Locale } from '../../lib/landing';
 
 interface Props {
 	locale: Locale;
@@ -8,7 +8,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const { stmTrial: t, install } = await landingCopy(locale);
-// The command, its sample output (CLI output, English in both locales, so lang="en") and the
+// The command, its sample output (CLI output, English in every locale, so lang="en") and the
 // guide route come from the contract, which check:docs ties to the STM reference.
 const trial = docsContract.guides.landingStmTrial;
 // The two counts behind the comparison bars, read from the same sample output.
@@ -22,7 +22,7 @@ const viaStm = count('STM:');
 const bars = direct && viaStm && viaStm < direct
 	? { direct, viaStm, ratio: (viaStm / direct).toFixed(3), percent: Math.round((1 - viaStm / direct) * 100) }
 	: undefined;
-const fmt = new Intl.NumberFormat(locale === 'ko' ? 'ko-KR' : 'en-US');
+const fmt = new Intl.NumberFormat(locales[locale].lang);
 const copy = { 'data-label': install.copy.label, 'data-done': install.copy.done, 'data-fail': install.copy.fail };
 ---
 <section class="section stm-trial" id="try-stm">

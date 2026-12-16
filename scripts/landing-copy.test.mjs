@@ -1,5 +1,5 @@
 // The landing copy is the only part of the landing that differs between locales.
-// These tests keep the two files structurally interchangeable: same keys, same
+// These tests keep the files structurally interchangeable: same keys, same
 // inline markup, and the same literal code in every *Html field.
 //
 // Every *Html check reads one parsed tree. The components render the raw string
@@ -19,6 +19,7 @@ const root = process.cwd();
 const copy = {
   en: JSON.parse(await readFile(path.join(root, 'src/content/landing/en.json'), 'utf8')),
   ko: JSON.parse(await readFile(path.join(root, 'src/content/landing/ko.json'), 'utf8')),
+  'zh-cn': JSON.parse(await readFile(path.join(root, 'src/content/landing/zh-cn.json'), 'utf8')),
 };
 
 /** Every leaf of a copy object as [path, value]. */
@@ -70,7 +71,7 @@ function markupShape(html) {
   return parse(html).children.map(shape).filter(Boolean);
 }
 
-for (const locale of ['en', 'ko']) {
+for (const locale of ['en', 'ko', 'zh-cn']) {
   test(`${locale} landing copy matches the schema`, () => {
     const result = landingSchema.safeParse(copy[locale]);
     assert.ok(result.success, result.error?.message);
@@ -85,21 +86,23 @@ test('landing copy schema rejects an unknown key and a missing card', () => {
 });
 
 test('*Html landing copy round-trips and uses only code, em, br and span.nowrap', () => {
-  for (const locale of ['en', 'ko']) {
+  for (const locale of ['en', 'ko', 'zh-cn']) {
     for (const [at, value] of htmlLeaves(locale)) assert.deepEqual(markupErrors(value), [], `${locale} ${at}`);
   }
 });
 
-test('EN and KO *Html fields carry the same markup and code', () => {
-  // Both files pass the same strict schema above, so they have the same keys.
-  const ko = new Map(htmlLeaves('ko'));
+test('translated *Html fields carry the English markup and code', () => {
+  // Every file passes the same strict schema above, so they have the same keys.
   const fields = htmlLeaves('en');
   assert.ok(fields.length > 0);
-  for (const [at, en] of fields) assert.deepEqual(markupShape(ko.get(at)), markupShape(en), at);
+  for (const locale of ['ko', 'zh-cn']) {
+    const translated = new Map(htmlLeaves(locale));
+    for (const [at, en] of fields) assert.deepEqual(markupShape(translated.get(at)), markupShape(en), `${locale} ${at}`);
+  }
 });
 
 test('plain landing copy fields hold no markup', () => {
-  for (const locale of ['en', 'ko']) {
+  for (const locale of ['en', 'ko', 'zh-cn']) {
     for (const [at, value] of leaves(copy[locale])) {
       if (!/Html$/.test(at)) assert.doesNotMatch(String(value), /<[a-z/]/i, `${locale} ${at} is escaped text; move markup to an *Html field`);
     }

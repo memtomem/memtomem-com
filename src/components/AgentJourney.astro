@@ -2,7 +2,7 @@
 import { landingCopy, route, type Locale } from '../lib/landing';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const t = (en: string, ko: string) => locale === 'ko' ? ko : en;
+const t = (en: string, ko: string, zh: string) => ({ en, ko, 'zh-cn': zh })[locale];
 const { install: { copy } } = await landingCopy(locale);
 const agents = [
 	{ name: 'Claude Code', id: 'claude-code', prefix: '/memtomem:' },
@@ -11,46 +11,46 @@ const agents = [
 ];
 const steps = [
 	{
-		name: t('Save', '인계 저장'), action: 'handoff save',
-		title: t('Leave a checkpoint', '작업을 넘길 때'),
-		body: t('The retry limit is in place. Two tests passed. Save the remaining task before closing this session.', '재시도 횟수를 제한하고 테스트 두 개를 통과했습니다. 세션을 닫기 전에 남은 작업을 기록하세요.'),
-		key: t('Handoff saved', '인계 기록 저장'),
-		result: t('Next task · Test what happens on a third retry.', '다음 작업 · 세 번째 재시도가 차단되는지 확인하기'),
+		name: t('Save', '인계 저장', '保存'), action: 'handoff save',
+		title: t('Leave a checkpoint', '작업을 넘길 때', '交出任务时'),
+		body: t('The retry limit is in place. Two tests passed. Save the remaining task before closing this session.', '재시도 횟수를 제한하고 테스트 두 개를 통과했습니다. 세션을 닫기 전에 남은 작업을 기록하세요.', '重试次数已限制，两项测试已通过。关闭会话前，先保存剩余任务。'),
+		key: t('Handoff saved', '인계 기록 저장', '交接已保存'),
+		result: t('Next task · Test what happens on a third retry.', '다음 작업 · 세 번째 재시도가 차단되는지 확인하기', '下一步 · 测试第三次重试时的行为。'),
 	},
 	{
-		name: t('Brief', '현황 확인'), action: 'brief',
-		title: t('Start a new session', '새 세션을 열 때'),
-		body: t('Open the same Git project in the receiving agent. A brief lists recent decisions and pending handoff IDs without changing your store.', '받는 도구에서 같은 Git 프로젝트를 엽니다. brief는 저장소를 변경하지 않고 최근 결정과 대기 중인 인계 ID를 보여줍니다.'),
-		key: t('Pending handoff', '대기 중인 인계'),
-		result: t('One matching ID. The checkpoint contents have not been loaded yet.', '대상과 일치하는 ID가 하나 있습니다. 아직 작업 내용은 불러오지 않았습니다.'),
+		name: t('Brief', '현황 확인', '查看简报'), action: 'brief',
+		title: t('Start a new session', '새 세션을 열 때', '开始新会话时'),
+		body: t('Open the same Git project in the receiving agent. A brief lists recent decisions and pending handoff IDs without changing your store.', '받는 도구에서 같은 Git 프로젝트를 엽니다. brief는 저장소를 변경하지 않고 최근 결정과 대기 중인 인계 ID를 보여줍니다.', '在接手的智能体中打开同一个 Git 项目。brief 会列出近期决策和待处理的交接 ID，不会改动存储。'),
+		key: t('Pending handoff', '대기 중인 인계', '待处理的交接'),
+		result: t('One matching ID. The checkpoint contents have not been loaded yet.', '대상과 일치하는 ID가 하나 있습니다. 아직 작업 내용은 불러오지 않았습니다.', '有一个匹配的 ID。检查点内容尚未加载。'),
 	},
 	{
-		name: t('Resume', '이어받기'), action: 'handoff resume',
-		title: t('Check the work before continuing', '작업을 이어받을 때'),
-		body: t('Load the latest matching checkpoint and compare it with the current Git state. To choose a specific record, append its full UUID to resume.', '가장 최근의 일치하는 기록을 불러와 현재 Git 상태와 대조합니다. 특정 기록을 고르려면 resume 뒤에 실제 UUID 전체를 붙이세요.'),
-		key: t('Commit matches', '커밋 일치'),
-		result: t('Two tests passed. Add a test for a third retry and run it before committing.', '테스트 두 개가 통과했습니다. 세 번째 재시도를 막는 테스트를 추가해 실행한 뒤 커밋하세요.'),
+		name: t('Resume', '이어받기', '继续'), action: 'handoff resume',
+		title: t('Check the work before continuing', '작업을 이어받을 때', '接手任务时'),
+		body: t('Load the latest matching checkpoint and compare it with the current Git state. To choose a specific record, append its full UUID to resume.', '가장 최근의 일치하는 기록을 불러와 현재 Git 상태와 대조합니다. 특정 기록을 고르려면 resume 뒤에 실제 UUID 전체를 붙이세요.', '加载最近一条匹配的检查点，并与当前 Git 状态对照。如需指定某条记录，请在 resume 后附上完整的 UUID。'),
+		key: t('Commit matches', '커밋 일치', '提交一致'),
+		result: t('Two tests passed. Add a test for a third retry and run it before committing.', '테스트 두 개가 통과했습니다. 세 번째 재시도를 막는 테스트를 추가해 실행한 뒤 커밋하세요.', '两项测试已通过。为第三次重试添加测试，运行后再提交。'),
 	},
 	{
-		name: t('Harvest', '결정 기록'), action: 'harvest',
-		title: t('Keep the reasoning', '작업을 마쳤을 때'),
-		body: t('The new test passed and the fix is committed. Review the session and recent commits for decisions worth keeping.', '새 테스트가 통과해 수정 사항을 커밋했습니다. 세션과 최근 커밋에서 오래 남길 결정을 추립니다.'),
-		key: t('Project decision', '프로젝트 결정'),
-		result: t('Limit retries to two because a third retry exceeds the five-second timeout.', '세 번째 재시도는 제한 시간 5초를 넘기므로 재시도는 두 번까지 허용합니다.'),
+		name: t('Harvest', '결정 기록', '沉淀决策'), action: 'harvest',
+		title: t('Keep the reasoning', '작업을 마쳤을 때', '任务完成时'),
+		body: t('The new test passed and the fix is committed. Review the session and recent commits for decisions worth keeping.', '새 테스트가 통과해 수정 사항을 커밋했습니다. 세션과 최근 커밋에서 오래 남길 결정을 추립니다.', '新测试已通过，修复也已提交。从本次会话和近期提交中整理值得保留的决策。'),
+		key: t('Project decision', '프로젝트 결정', '项目决策'),
+		result: t('Limit retries to two because a third retry exceeds the five-second timeout.', '세 번째 재시도는 제한 시간 5초를 넘기므로 재시도는 두 번까지 허용합니다.', '重试最多两次，因为第三次重试会超过 5 秒超时。'),
 	},
 ];
 ---
 <section class="journey" id="handoff" aria-labelledby="journey-title">
-	<h2 id="journey-title">{t('One task across two sessions', '두 세션에서 한 작업 이어가기')}</h2>
-	<p>{t('Try a simulated handoff. Only sample data changes on this page. No agent runs or project files are written.', '예시로 작업 인계를 체험해 보세요. 화면의 데이터만 바뀝니다. 에이전트를 실행하거나 프로젝트 파일을 수정하지 않습니다.')}</p>
+	<h2 id="journey-title">{t('One task across two sessions', '두 세션에서 한 작업 이어가기', '一项任务，跨两个会话')}</h2>
+	<p>{t('Try a simulated handoff. Only sample data changes on this page. No agent runs or project files are written.', '예시로 작업 인계를 체험해 보세요. 화면의 데이터만 바뀝니다. 에이전트를 실행하거나 프로젝트 파일을 수정하지 않습니다.', '体验一次模拟交接。页面上只有示例数据会变化，不会运行智能体，也不会写入项目文件。')}</p>
 	<div class="agents" hidden>
-		{[t('First session', '보내는 세션'), t('Next session', '받는 세션')].map((label, i) => (
+		{[t('First session', '보내는 세션', '交出方会话'), t('Next session', '받는 세션', '接手方会话')].map((label, i) => (
 			<label>{label}
 				<select>{agents.map((a,j) => <option value={a.id} data-prefix={a.prefix} selected={j===i}>{a.name}</option>)}</select>
 			</label>
 		))}
 	</div>
-	<div class="steps" hidden role="group" aria-label={t('Workflow steps', '작업 단계')}>
+	<div class="steps" hidden role="group" aria-label={t('Workflow steps', '작업 단계', '工作流步骤')}>
 		{steps.map((s,i) => <button type="button" aria-pressed={i===0}>{i+1} · {s.name}</button>)}
 	</div>
 	<div aria-live="polite" aria-atomic="true">
@@ -69,14 +69,14 @@ const steps = [
 					<strong>{s.key}</strong>
 					{i < 3 && <small> · ID 7e2d91ac…</small>}
 					<p>{s.result}</p>
-					{i === 3 && <p>{t('Find it next time with', '다음 세션에서 찾기')} <code class="followup">$memtomem-brief retry</code></p>}
+					{i === 3 && <p>{t('Find it next time with', '다음 세션에서 찾기', '下次可这样找回')} <code class="followup">$memtomem-brief retry</code></p>}
 				</div>
 			</article>
 		))}
 	</div>
 	<div class="actions">
-		<a href={route(locale, '/use-cases/vibe-coding/#first-handoff')}>{t('Try it in a real project', '내 프로젝트에서 따라 하기')} →</a>
-		<button class="btn" type="button" hidden data-next={t('Next', '다음 단계')} data-reset={t('Start over', '처음부터')}>{t('Next', '다음 단계')}</button>
+		<a href={route(locale, '/use-cases/vibe-coding/#first-handoff')}>{t('Try it in a real project', '내 프로젝트에서 따라 하기', '在真实项目中尝试')} →</a>
+		<button class="btn" type="button" hidden data-next={t('Next', '다음 단계', '下一步')} data-reset={t('Start over', '처음부터', '重新开始')}>{t('Next', '다음 단계', '下一步')}</button>
 	</div>
 </section>
 <script>

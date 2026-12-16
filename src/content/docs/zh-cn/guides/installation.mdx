@@ -1,0 +1,194 @@
+---
+title: 安装
+description: 在 Python 3.12+ 上用 uv、pipx 或 pip 安装 memtomem 和 memtomem-stm，选择嵌入提供商，并了解各软件包的文件位置。
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+<a id="requirements"></a>
+## 系统要求
+
+- **Python 3.12+**（下文的 `uv` 命令固定使用 3.12，见表格下方的说明）
+- **pip**、**uv** 或 **pipx**
+- 用于语义搜索的嵌入提供商：在 `mm init` 过程中选择（见下文[嵌入提供商](#embedding-providers)）。一开始可以跳过；选择之前，memtomem 只使用关键词搜索。
+
+<a id="which-installer-should-i-use"></a>
+### 该用哪个安装工具？
+
+| 情形 | 推荐选择 | 原因 |
+|---|---|---|
+| 首次安装 | `uv tool install --python 3.12 'memtomem[all]'` | 独立且持久的 CLI，包含本站用到的全部功能 |
+| 已用 pipx 管理 CLI | `pipx install 'memtomem[all]'` | 沿用现有的工具管理方式 |
+| 项目依赖或受控的虚拟环境 | `pip install 'memtomem[all]'` | 软件包版本保留在该环境内 |
+
+安装前请检查 `uv --version`；使用 pipx 或 pip 时检查 `python --version`（在 Windows 上如果没有 `python`，请用 `py --version`）。本站带有 `--python 3.12` 的 `uv tool install` 和 `uvx` 命令在 Python 3.12 上运行：uv 会使用已有的 3.12，默认在没有时下载。如果不允许 uv 下载 Python（配置中为 `python-downloads = "never"` 或 `"manual"`）或处于离线状态，而机器上只有更新的 Python，命令会以 `No interpreter found for Python 3.12` 停止。请先安装 Python 3.12（`uv python install 3.12` 在 `"manual"` 下可以下载，在 `"never"` 下不行），或把命令中的 `3.12` 改成你已有的 Python，例如 `--python 3.13`。想以最短路径开始且不下载模型，请先用 Minimal 预设完成[快速上手](/zh-cn/guides/quickstart/)。
+
+<a id="ltm-server-memtomem"></a>
+## LTM 服务器（memtomem）
+
+<Tabs syncKey="pkg-manager">
+  <TabItem label="uv (recommended)">
+    ```bash
+    uv tool install --python 3.12 'memtomem[all]'
+    ```
+  </TabItem>
+  <TabItem label="pipx">
+    ```bash
+    pipx install 'memtomem[all]'
+    ```
+  </TabItem>
+  <TabItem label="pip">
+    ```bash
+    pip install 'memtomem[all]'
+    ```
+  </TabItem>
+</Tabs>
+
+首次安装推荐 `[all]`，因为它与主要文档一致：ONNX 稠密嵌入、韩语分词器、Ollama / OpenAI 提供商、代码分块、Web UI、Langfuse 追踪、LangGraph Store 适配器和实时搜索集合。如果希望占用更小，可以去掉附加组件，只安装 BM25：
+
+```bash
+uv tool install --python 3.12 memtomem      # no extras — dense search, Web UI, Korean tokenizer unavailable until added
+```
+
+之后可以按需添加功能，例如 `uv tool install --reinstall 'memtomem[onnx,web]'`。
+
+安装后请确认可执行文件；如果版本看起来较旧，请刷新软件包元数据后升级：
+
+```bash
+mm --version
+uv tool install 'memtomem[all]' --refresh
+```
+
+<a id="optional-extras"></a>
+### 可选附加组件
+
+下列附加组件都包含在 `[all]` 中。希望占用更小时，可以单独安装。
+
+| 附加组件 | 说明 | 命令 |
+|---|---|---|
+| `onnx` | fastembed 本地嵌入（推荐的默认选项） | `pip install "memtomem[onnx]"` |
+| `ollama` | Ollama 提供商客户端 | `pip install "memtomem[ollama]"` |
+| `openai` | OpenAI 提供商客户端 | `pip install "memtomem[openai]"` |
+| `korean` | kiwipiepy 韩语形态分析 | `pip install "memtomem[korean]"` |
+| `code` | tree-sitter AST 分块（Python / JS / TS） | `pip install "memtomem[code]"` |
+| `web` | FastAPI + uvicorn Web UI | `pip install "memtomem[web]"` |
+| `langfuse` | Langfuse 可观测性追踪 | `pip install "memtomem[langfuse]"` |
+| `langgraph` | `MemtomemStore` 和 `MemtomemBaseStore` 适配器 | `pip install "memtomem[langgraph]"` |
+| `collections` | 供[实时搜索集合](/zh-cn/ltm/cli/#mm-collection)使用的操作系统凭据存储（`keyring`）（0.7.16） | `pip install "memtomem[collections]"` |
+| `all` | 全部 | `pip install "memtomem[all]"` |
+
+### `mm` CLI
+
+安装后最常用的命令：
+
+| 命令 | 用途 |
+|---|---|
+| `mm init` | 交互式设置向导 |
+| `mm status` | 安装后检查数据库、配置和嵌入的状态 |
+| `mm search <query>` | 搜索知识库 |
+| `mm add <content>` | 添加一条记忆 |
+| `mm web` | 启动 Web UI 仪表板（http://localhost:8080） |
+| `mm --version` · `mm version` | 打印已安装的版本 |
+
+完整命令列表（包括 `ingest`、`session`、`context`、`wiki`、`watchdog`、`schedule`、`tags`、`upgrade`、`uninstall`）见 [CLI 参考](/zh-cn/ltm/cli/)。
+
+MCP 服务器本身以控制台脚本 `memtomem-server` 的形式提供。你无需手动运行，完成注册后由 MCP 客户端启动。所有已发布客户端的插件、范围、配置文件、重启和验证方法，见[连接 AI 客户端](/zh-cn/guides/connect-ai-client/)。
+
+<a id="preset-choice"></a>
+### 选择预设
+
+| 向导中的名称 | 使用的提供商 | 下载与网络边界 | 适合 |
+|---|---|---|---|
+| Minimal | 仅 BM25 关键词搜索 | 不下载模型 | 首次冒烟测试和精确标识符 |
+| English (Recommended) | 本地 ONNX 嵌入（不含重排序器） | 下载一次本地模型 | 以英文为主的项目 |
+| Korean-optimized | 多语言嵌入 + 韩语分词器（不含重排序器） | 下载一次本地模型 | 韩文或多语言笔记 |
+
+CLI 参数仍为 `--preset minimal`、`--preset english` 和 `--preset korean`。在交互式 `mm init` 中直接按 Enter，安装了 `onnx` 时默认为 **English**（`[2]`），否则为 **Minimal**（`[1]`）；在 MCP 注册提示中，`claude` CLI 位于 `PATH` 时默认为 **Claude Code**（`[1]`），否则为 **Skip**（`[3]`）。选择远程嵌入、LLM 或重排序端点时，会提示记忆文本和查询将发送到该服务。远程 Ollama 或兼容 OpenAI 的提供商始终需要显式选择。
+
+<a id="stm-proxy-memtomem-stm"></a>
+## STM 代理（memtomem-stm）
+
+STM 是可选的。如果需要主动呈现相关记忆（surfacing）或压缩工具响应，请在走通 LTM 快速上手流程后再安装。要使用主动呈现，请选择上面的 English 或 Korean-optimized 预设：在默认设置下，来自 Minimal 存储的普通关键词命中会被[过滤掉](/zh-cn/stm/surfacing/#relevance-gating)。
+
+<Tabs syncKey="pkg-manager">
+  <TabItem label="uv (recommended)">
+    ```bash
+    uv tool install memtomem-stm
+    ```
+  </TabItem>
+  <TabItem label="pipx">
+    ```bash
+    pipx install memtomem-stm
+    ```
+  </TabItem>
+  <TabItem label="pip">
+    ```bash
+    pip install memtomem-stm
+    ```
+  </TabItem>
+  <TabItem label="uvx (no install)">
+    ```bash
+    uvx memtomem-stm --help
+    ```
+    仅用于临时执行。如需永久安装并注册客户端，请使用 `uv tool install` 或其他标签页中的方式。
+  </TabItem>
+</Tabs>
+
+<a id="optional-extras-1"></a>
+### 可选附加组件
+
+| 附加组件 | 说明 | 命令 |
+|---|---|---|
+| `langfuse` | Langfuse 可观测性追踪 | `pip install "memtomem-stm[langfuse]"` |
+| `langchain` | 可选的 LangChain 集成；请确认适配器与 MCP 依赖的兼容性 | `pip install "memtomem-stm[langchain]"` |
+
+### `mms` CLI
+
+安装后可以使用以下命令：
+
+| 命令 | 用途 |
+|---|---|
+| `mms init --demo --client auto` | 首次使用：无需网络的演示 + 注册检测到的客户端 |
+| `mms doctor` | 检查配置、客户端注册、上游服务器和可选的 LTM |
+| `mms register --client claude\|codex\|auto` | 在受支持的客户端中注册或更新 STM |
+| `mms add <name> --command <cmd>` | 注册上游 MCP 服务器 |
+| `mms add --from-clients` | 从已有的 MCP 客户端配置中批量导入上游服务器 |
+| `mms eject <name>` | 把导入的服务器恢复到原客户端，并从 STM 中取消注册 |
+| `mms list` | 列出已注册的服务器（含 SURFACING 列） |
+| `mms status` | 配置摘要：启用标志和服务器数量 |
+| `mms health` | 探测上游连接以及 LTM 主动呈现是否就绪 |
+| `mms project route` | 预览让选定的项目 MCP 经由 STM 的路由（`--apply` 会写入） |
+| `mms --version` | 打印已安装的版本 |
+
+STM 代理本身以控制台脚本 `memtomem-stm` 的形式提供。与 LTM 一样，你无需手动启动：通过 `mms init --client ...`、`mms register --client ...`（写入 `<python> -P -m memtomem_stm`）或通用 JSON 条目在 MCP 客户端中注册 STM 后，客户端会自动启动它。STM 把代理配置写入 `~/.memtomem/stm_proxy.json`，由 `mms add` / `mms init` 管理，很少需要手动编辑。
+
+<a id="file-locations"></a>
+## 文件位置
+
+memtomem 把本地数据库和配置保存在主目录下。默认的 ONNX 路径完全在本机运行；可选的远程嵌入、LLM、重排序和追踪提供商会把所配置的请求数据发送到各自的端点。
+
+| 路径 | 内容 |
+|---|---|
+| `~/.memtomem/memtomem.db` | LTM 的 SQLite 存储（分块 + 向量） |
+| `~/.memtomem/config.json` | 由 `mm init` 写入的 LTM 配置 |
+| `~/.memtomem/stm_proxy.json` | 由 `mms init` 和 `mms add` 管理的 STM 代理配置 |
+| `~/.memtomem/logs/web.log` | 后台 Web UI 的日志（来自 `mm web -b`） |
+
+可以用 `MEMTOMEM_*` 环境变量更改配置目录（见[配置](/zh-cn/ltm/configuration/)）。
+
+<a id="embedding-providers"></a>
+## 嵌入提供商
+
+**不确定选哪个**？请从 **ONNX** 开始：推理在本地进行，免费，也不需要额外的守护进程或 API 密钥。之后可以重新运行 `mm init` 或设置 `MEMTOMEM_EMBEDDING__PROVIDER` 来更换（注意是双下划线，嵌套的 pydantic-settings 键以 `__` 为分隔符）。各提供商的 GPU、费用和设置方法，见[嵌入提供商比较](/zh-cn/ltm/configuration/#embedding-provider-comparison)。
+
+<a id="tech-stack"></a>
+## 技术栈
+
+| 类别 | 技术 |
+|----------|-----------|
+| MCP | FastMCP（stdio、SSE、Streamable HTTP） |
+| 框架 | Pydantic v2、Click（CLI）、FastAPI（Web UI） |
+| 数据库 | SQLite（FTS5 全文搜索）、sqlite-vec（向量搜索） |
+| 代码解析 | tree-sitter（Python、JS、TS AST） |
+| 韩语 | kiwipiepy 形态分析器（可选） |
+| 可观测性 | Langfuse（可选） |

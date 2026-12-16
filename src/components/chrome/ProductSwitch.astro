@@ -2,7 +2,7 @@
 // Product tabs include the docs topics and the standalone s1ops page. The header
 // shows them from 72rem up; below that they sit at the top of the sidebar. The
 // landing hides its sidebar from 50rem, so it shows its own row from 50 to 72rem.
-import { landingPage, route } from '../../lib/landing';
+import { landingPage, route, type Locale } from '../../lib/landing';
 
 interface Props {
 	placement: 'header' | 'sidebar' | 'landing';
@@ -10,8 +10,8 @@ interface Props {
 
 const { placement } = Astro.props;
 const { topics } = Astro.locals.starlightSidebarTopics;
-const locale = Astro.locals.starlightRoute.lang === 'ko' ? 'ko' : 'en';
-const label = locale === 'ko' ? '제품 및 가이드' : 'Products and guides';
+const locale = (Astro.locals.starlightRoute.locale ?? 'en') as Locale;
+const label = { en: 'Products and guides', ko: '제품 및 가이드', 'zh-cn': '产品与指南' }[locale];
 const guides = topics.find((topic) => topic.link === route(locale, '/guides/quickstart/'));
 if (!guides) throw new Error('Missing Guides navigation');
 const developers = topics.find((topic) => topic.link === route(locale, '/developers/'));

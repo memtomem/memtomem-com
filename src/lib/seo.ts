@@ -1,35 +1,34 @@
 import docsContract from '../data/docs-contract.json';
 import type { LandingCopy } from './landing-schema';
-import { route, type Locale } from './landing';
+import { localeIds, locales, route, type Locale } from './landing';
 
 type HeadEntry = { tag: 'title' | 'meta' | 'link' | 'script'; attrs?: Record<string, string>; content?: string };
 
-const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR' };
+const ogLocale: Record<Locale, string> = { en: 'en_US', ko: 'ko_KR', 'zh-cn': 'zh_CN' };
 
 /**
- * Opens the Korean landing for a first visit to / from a browser whose first
- * language is Korean. Runs before paint, landing pages only (crawlers and the
+ * Opens the Korean or Simplified Chinese landing for a first visit to / from a
+ * browser whose first language is that one (Traditional Chinese stays on English). Runs before paint, landing pages only (crawlers and the
  * English canonical are unaffected). A choice made on the site sticks: arriving
- * at either landing from another page of the site (the language picker, the
+ * at any landing from another page of the site (the language picker, the
  * logo) records that locale, and a recorded locale wins over the browser's.
  */
 function localeRedirect(locale: Locale): string {
 	const here = JSON.stringify(locale);
-	const ko = JSON.stringify(route('ko', '/'));
-	return `;(function(){try{var k='mm-locale',r=document.referrer,s=r&&new URL(r).origin===location.origin;if(s){localStorage.setItem(k,${here});return}if(${here}!=='en')return;var v=localStorage.getItem(k);if(v===null){var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';v=/^ko\\b/i.test(l)?'ko':null}if(v==='ko'){localStorage.setItem(k,'ko');location.replace(${ko}+location.search+location.hash)}}catch(e){}})()`;
+	const targets = JSON.stringify({ ko: route('ko', '/'), 'zh-cn': route('zh-cn', '/') });
+	return `;(function(){try{var k='mm-locale',r=document.referrer,s=r&&new URL(r).origin===location.origin;if(s){localStorage.setItem(k,${here});return}if(${here}!=='en')return;var v=localStorage.getItem(k);if(v===null){var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';v=/^ko\\b/i.test(l)?'ko':/^zh(?!-(hant|tw|hk|mo)\\b)\\b/i.test(l)?'zh-cn':null}var t=${targets};if(v&&Object.hasOwn(t,v)){localStorage.setItem(k,v);location.replace(t[v]+location.search+location.hash)}}catch(e){}})()`;
 }
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
  * Head entries the landing adds to Starlight's. Starlight already writes the
- * description, canonical, hreflang (en, ko, x-default), sitemap, og:title/url/
+ * description, canonical, hreflang (en, ko, zh-CN, x-default), sitemap, og:title/url/
  * description/site_name and twitter:card, and src/routeData.ts swaps in the
- * Korean card image. Starlight merges same-key tags, so the title here replaces
+ * locale's card image. Starlight merges same-key tags, so the title here replaces
  * its "title | memtomem" form; alternate links are not merged and so are left out.
  */
 export function landingHead(locale: Locale, copy: LandingCopy): HeadEntry[] {
-	const other: Locale = locale === 'en' ? 'ko' : 'en';
 	const url = `https://memtomem.com${route(locale, '/')}`;
 	const jsonLd = {
 		'@context': 'https://schema.org',
@@ -39,7 +38,7 @@ export function landingHead(locale: Locale, copy: LandingCopy): HeadEntry[] {
 				name: 'memtomem',
 				description: copy.head.structuredDescription,
 				url,
-				inLanguage: locale,
+				inLanguage: locales[locale].lang,
 				softwareVersion: docsContract.core.version,
 				applicationCategory: 'DeveloperApplication',
 				operatingSystem: 'Cross-platform',
@@ -48,7 +47,7 @@ export function landingHead(locale: Locale, copy: LandingCopy): HeadEntry[] {
 				offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 				author: { '@type': 'Organization', name: 'DAPADA Inc.' },
 			},
-			{ '@type': 'WebSite', name: 'memtomem', url: 'https://memtomem.com/', inLanguage: locale },
+			{ '@type': 'WebSite', name: 'memtomem', url: 'https://memtomem.com/', inLanguage: locales[locale].lang },
 		],
 	};
 	return [
@@ -56,7 +55,7 @@ export function landingHead(locale: Locale, copy: LandingCopy): HeadEntry[] {
 		{ tag: 'title', content: escapeHtml(copy.head.title) },
 		{ tag: 'meta', attrs: { name: 'theme-color', content: '#534AB7' } },
 		{ tag: 'meta', attrs: { property: 'og:locale', content: ogLocale[locale] } },
-		{ tag: 'meta', attrs: { property: 'og:locale:alternate', content: ogLocale[other] } },
+		...localeIds.filter((id) => id !== locale).map((id): HeadEntry => ({ tag: 'meta', attrs: { property: 'og:locale:alternate', content: ogLocale[id] } })),
 		{ tag: 'meta', attrs: { name: 'twitter:title', content: copy.head.title } },
 		{ tag: 'meta', attrs: { name: 'twitter:description', content: copy.head.description } },
 		{ tag: 'script', content: localeRedirect(locale) },

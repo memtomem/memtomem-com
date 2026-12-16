@@ -23,8 +23,9 @@ export default defineConfig({
 			locales: {
 				root: { label: 'English', lang: 'en' },
 				ko: { label: '한국어', lang: 'ko' },
+				'zh-cn': { label: '简体中文', lang: 'zh-CN' },
 			},
-			// Swaps the link-preview card on Korean pages (the head below is shared).
+			// Swaps the link-preview card on Korean and Chinese pages (the head below is shared).
 			routeMiddleware: './src/routeData.ts',
 			head: [
 				{
@@ -75,7 +76,7 @@ export default defineConfig({
 			},
 			plugins: [
 				// The landing pages render in the Starlight frame without a topic.
-				starlightSidebarTopics(topics, { exclude: ['/', '/ko', '/s1ops', '/ko/s1ops', '/ltm', '/ko/ltm', '/stm', '/ko/stm'] }),
+				starlightSidebarTopics(topics, { exclude: ['', '/ko', '/zh-cn'].flatMap((base) => [base || '/', `${base}/s1ops`, `${base}/ltm`, `${base}/stm`]) }),
 				starlightLlmsTxt({
 					projectName: 'memtomem',
 					description: 'MCP-native long and short-term memory infrastructure for AI agents. LTM (memtomem) provides persistent storage and hybrid search; STM (memtomem-stm) adds proxy-time compression and proactive memory surfacing.',
