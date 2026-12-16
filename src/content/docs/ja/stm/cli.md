@@ -525,7 +525,7 @@ mms gateway explain server::tool [--config PATH] [--json]
 
 `mode` はデフォルトでプレビューを表示します。`--apply` はバンドルの取得元を有効にし、Toolgraph の問い合わせのプロファイルを STM の公開設定にアトミックに合わせます。`explain` は、バンドルの 1 つの判定について報告します。
 
-`status` と `explain` は、サーバーの起動時と同じく、ファイルに `MEMTOMEM_STM_*` の環境を適用します。ただし、ファイルのスキーマの検証に失敗した場合は、サーバーが環境とデフォルト値で起動できるときでも、`config_invalid` と報告します。`--json` の文書には、環境で設定された gateway のフィールドが示されます（`env_overrides`）。`mode` は、表示または書き込むフィールドを環境が上書きしている場合、stderr に警告を表示します。`--apply` の後は、サーバーがバンドルを使えなくなるような、バンドルのパスとプロファイルの問題も警告します。`strict` では、プロキシを有効にしたサーバーは起動を拒否します。それぞれの結果と条件は、上流リポジトリの [gateway CLI リファレンス](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/reference/cli-gateway.md)にあります。
+`status` と `explain` は、サーバーの起動時と同じく、ファイルに `MEMTOMEM_STM_*` の環境を適用します。ただし、ファイルのスキーマの検証に失敗した場合は、サーバーが環境とデフォルト値で起動できるときでも、`config_invalid` と報告します。`--json` の文書には、環境で設定された gateway のフィールドが示されます（`env_overrides`）。`mode` は、表示または書き込むフィールドを環境が上書きしている場合、stderr に警告を表示します。`--apply` の後は、サーバーがバンドルを使えなくなるような、バンドルのパスとプロファイルの問題も警告します。このような問題があると、`strict` では、プロキシを有効にしたサーバーは起動を拒否します。それぞれの結果と条件は、上流リポジトリの [gateway CLI リファレンス](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/reference/cli-gateway.md)にあります。
 
 ### `mms host`
 

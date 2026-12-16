@@ -18,7 +18,7 @@ description: ツール呼び出しごとのリアルタイムの提示、関連�
 Tool call → Size check → Context extraction → Relevance gate → LTM search → Result filtering → Inject into response
 ```
 
-`min_response_chars` より短い応答は、呼び出しに明示的な `_context_query` がない限り、関連メモリの提示をスキップします。サーキットブレーカーが開いている間は、すべての呼び出しをスキップします。関連性の確認は LTM を呼び出す前に行われ、`exclude_tools` または `write_tool_patterns` に一致するツール、`context_tools` で無効にしたツール、レート制限を超えた呼び出し、最近のクエリと類似しすぎるクエリをスキップします（[安全のための仕組み](#safety-mechanisms)を参照）。結果の絞り込みは、LTM が返した内容に適用されます。
+`min_response_chars` より短い応答は、呼び出しに明示的な `_context_query` がない限り、関連メモリの提示をスキップします。サーキットブレーカーが開いている間は、すべての呼び出しで関連メモリの提示をスキップします。関連性の確認は LTM を呼び出す前に行われ、`exclude_tools` または `write_tool_patterns` に一致するツール、`context_tools` で無効にしたツール、レート制限を超えた呼び出し、最近のクエリと類似しすぎるクエリをスキップします（[安全のための仕組み](#safety-mechanisms)を参照）。結果の絞り込みは、LTM が返した内容に適用されます。
 
 エージェントのコードを変更する必要はありませんが、呼び出しは STM または対応するホストのフックを通る必要があります。上流の MCP サーバーへの直接の呼び出しは STM を通りません。Claude Code の組み込みツールでは、`mms hook --host claude` をホストのフックとして登録してください（[`mms hook`](/ja/stm/cli/#mms-hook) を参照）。デフォルトで待機中のローカルデーモンを使うため、フックが繰り返し呼び出されても、LTM の起動を毎回待つ必要はありません。
 
