@@ -17,7 +17,7 @@ const copy = {
 	route: '결제 담당으로 자동 분류', escalate: 'System 2 모델 또는 담당자에게 검토 요청',
 	capacity: '검토 가능 건수를 500건으로 가정하면',
 	spare: '건 더 검토할 수 있습니다.', over: '건이 한도를 넘습니다.',
-	boundary: '이 기준은 문의를 어디로 보낼지 결정합니다. 실제 결제 취소에는 별도 확인이 필요합니다. s1ops의 DecisionGate가 ESCALATE를 반환하면 앱이 추론 모델을 호출하거나 담당자에게 검토를 요청합니다.',
+	boundary: '이 기준에 따라 문의를 처리할 곳이 달라집니다. 실제 결제 취소에는 별도 확인이 필요합니다. s1ops의 DecisionGate가 ESCALATE를 반환하면 앱이 추론 모델을 호출하거나 담당자에게 검토를 요청합니다.',
 	walkthrough: '예측 40건으로 첫 분석 따라 하기', launch: '임시 데모를 실행한 뒤 같은 컴퓨터에서 열 주소',
 	heading: 'System 1 모델을 운영할 때 확인할 세 가지',
 	steps: [

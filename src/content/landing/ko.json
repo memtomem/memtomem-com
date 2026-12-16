@@ -20,7 +20,7 @@
 		},
 		"resume": {
 			"when": "다음 세션 · Codex CLI",
-			"bodyHtml": "대기 중인 handoff를 확인합니다. 불러온 기록은 현재 커밋과 맞는지 검사합니다."
+			"bodyHtml": "대기 중인 인계 기록을 확인합니다. 기록을 불러오면 현재 커밋과 일치하는지 검사합니다."
 		},
 		"harvest": {
 			"when": "커밋 몇 건 이후 · Claude Code",
@@ -50,11 +50,11 @@
 			},
 			"projectWorkflows": {
 				"title": "다른 에이전트에서 작업 이어 가기",
-				"bodyHtml": "<code>handoff</code>, <code>brief</code>, <code>harvest</code>로 Claude Code, Codex, Antigravity CLI 사이에서 작업을 이어 갑니다. 네임스페이스는 검색 범위를 나눌 뿐, 접근 제어 경계는 아닙니다."
+				"bodyHtml": "<code>handoff</code>, <code>brief</code>, <code>harvest</code>로 Claude Code, Codex, Antigravity CLI 사이에서 작업을 이어 갑니다. 네임스페이스는 검색 범위를 나누며 접근 권한을 제한하지 않습니다."
 			},
 			"contextGateway": {
 				"title": "Context Gateway",
-				"bodyHtml": "스킬·명령·서브에이전트의 기준본을 <code>.memtomem/</code> Store에 보관합니다. 실행 환경의 파일은 미리 확인한 뒤 Pull로 가져오고, 검토한 기준본은 Push로 보냅니다."
+				"bodyHtml": "스킬·명령·서브에이전트의 기준본을 <code>.memtomem/</code> 저장소에 보관합니다. 실행 환경의 파일은 미리 확인한 뒤 Pull로 가져오고, 검토한 기준본은 Push로 보냅니다."
 			},
 			"surfacing": {
 				"title": "관련 기억 자동 표시",

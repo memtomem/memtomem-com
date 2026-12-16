@@ -310,7 +310,7 @@ sync_records(path: 'str | Path', rows: 'Iterable[dict[str, Any]]') -> 'SyncResul
 
 ## `build_record`
 
-검증된 예측 행을 만듭니다. 정답이 확인될 때까지 label을 생략하세요. 실패 시 model_served=None과 오류 코드를 사용합니다.
+입력값을 검증한 뒤 예측 기록을 만듭니다. 정답을 모르면 label을 생략하세요. 호출에 실패하면 model_served=None과 오류 코드를 지정하세요.
 
 ```text
 build_record(
@@ -1021,7 +1021,7 @@ DecisionGate.primitive_of(question_id: 'str') -> 'str | None'
 
 ### `DecisionGate.evaluate_noul`
 
-0부터 1 사이의 원본 ‘예’ 확률을 전달합니다. 반환된 GateDecision에서 검토 여부를 확인하세요.
+모델이 ‘예’라고 예측한 확률을 0부터 1 사이의 값으로 그대로 전달하세요. GateDecision에서 검토가 필요한지 확인할 수 있습니다.
 
 ```text
 DecisionGate.evaluate_noul(
