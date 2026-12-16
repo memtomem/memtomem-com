@@ -1,6 +1,7 @@
 {
-  "design/og-image.html": "190fe9a2eac9fc1581b206acefc2c9fafa8560a16a9aaa8cb3e6b4c477f0c016",
+  "design/og-image.html": "41380a0e11e58a4e369f3ca455094b41d23d249228183cf020845e685215d3e1",
   "public/og-image.png": "64f4878984ee0fcb3ade3a08cca03c112a41567987e69d37876d4b2082edca95",
   "public/og-image-ko.png": "2bb396bf7c191aff477d4f5a1f6a9c4db3c0e27bcaf1da29aa6b6b5112973b95",
-  "public/og-image-zh-cn.png": "a304ad5ecd0c425a7787f30df29a6581fbcb7b79cf566b55ac5db8e8bbb1cc46"
+  "public/og-image-zh-cn.png": "a304ad5ecd0c425a7787f30df29a6581fbcb7b79cf566b55ac5db8e8bbb1cc46",
+  "public/og-image-ja.png": "dacc65326334c90c0cbe4b7482d01f1977556d34c0764ea0deb78778717921fd"
 }

@@ -1,8 +1,8 @@
 <!doctype html>
 <!--
-  Source of the link-preview cards: public/og-image.png (#en), public/og-image-ko.png (#ko)
-  and public/og-image-zh-cn.png (#zh-cn). All are 1200x630. The headline must match the landing <h1>, hero.titleHtml in
-  src/content/landing/{en,ko,zh-cn}.json; scripts/og-image.test.mjs checks that and the PNG sizes.
+  Source of the link-preview cards: public/og-image.png (#en), public/og-image-ko.png (#ko),
+  public/og-image-zh-cn.png (#zh-cn) and public/og-image-ja.png (#ja). All are 1200x630. The headline must match the landing <h1>, hero.titleHtml in
+  src/content/landing/{en,ko,zh-cn,ja}.json; scripts/og-image.test.mjs checks that and the PNG sizes.
   The card names no counts or versions, so new release numbers cannot make it stale.
   design/og-image.json records the hashes of this file and the PNGs; it shows which files
   were reviewed together, not that the PNGs were rendered from this source, so look at them.
@@ -10,6 +10,7 @@
   Render after `npm ci`, from the repository root. On macOS the card's `uv tool install` box
   renders in SF Mono; elsewhere it falls back to Menlo or monospace.
   Chinese text renders in PingFang SC on macOS; Pretendard has no Simplified Chinese glyphs.
+  Japanese text renders in Hiragino Sans on macOS, with Latin text in Pretendard.
   The first line downloads the browser the pinned Playwright needs when it is not in the
   user's Playwright cache yet:
 
@@ -20,6 +21,8 @@
       "file://$PWD/design/og-image.html#ko" public/og-image-ko.png
     npx -y playwright@1.64.0 screenshot --viewport-size=1200,630 --wait-for-timeout=500 \
       "file://$PWD/design/og-image.html#zh-cn" public/og-image-zh-cn.png
+    npx -y playwright@1.64.0 screenshot --viewport-size=1200,630 --wait-for-timeout=500 \
+      "file://$PWD/design/og-image.html#ja" public/og-image-ja.png
 -->
 <html lang="en">
 <head>
@@ -30,6 +33,13 @@
 	font-family: 'Pretendard Variable';
 	src: url('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
 	font-weight: 45 920;
+}
+/* Pretendard has kana but no kanji, so Japanese text takes only its Latin glyphs. */
+@font-face {
+	font-family: 'Pretendard Latin';
+	src: url('../node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
+	font-weight: 45 920;
+	unicode-range: U+0000-024F, U+2000-206F;
 }
 /* Card palette: the dark docs theme, from src/styles/custom.css and src/styles/tokens.css.
    Same rules as the landing: one purple (--sl-color-accent), no glows or gradients. */
@@ -54,7 +64,8 @@ body {
 .card { position: absolute; inset: 0; padding: 72px 88px; display: none; flex-direction: column; }
 body[data-lang="en"] .card[lang="en"],
 body[data-lang="ko"] .card[lang="ko"],
-body[data-lang="zh-cn"] .card[lang="zh-cn"] { display: flex; }
+body[data-lang="zh-cn"] .card[lang="zh-cn"],
+body[data-lang="ja"] .card[lang="ja"] { display: flex; }
 .wordmark { font-size: 32px; font-weight: 600; letter-spacing: -0.8px; }
 .wordmark .m { color: var(--accent); }
 .wordmark .t { color: var(--white); }
@@ -64,6 +75,8 @@ h1 { font-size: 64px; font-weight: 700; line-height: 1.16; letter-spacing: -1.3p
 .card[lang="ko"] h1 { letter-spacing: -1.6px; }
 .card[lang="zh-cn"] { font-family: 'Pretendard Variable', 'PingFang SC', 'Noto Sans SC', sans-serif; }
 .card[lang="zh-cn"] h1 { letter-spacing: 0; }
+.card[lang="ja"] { font-family: 'Pretendard Latin', 'Hiragino Sans', 'Noto Sans JP', sans-serif; }
+.card[lang="ja"] h1 { font-size: 58px; letter-spacing: 0; }
 h1 em { font-style: normal; color: var(--accent); }
 .sub { font-size: 25px; line-height: 1.5; color: var(--gray-2); margin-top: 22px; }
 .foot { display: flex; gap: 12px; align-items: center; }
@@ -120,9 +133,22 @@ h1 em { font-style: normal; color: var(--accent); }
 		<div class="chip">无需 GPU</div>
 	</div>
 </div>
+<div class="card" lang="ja">
+	<div class="wordmark"><span class="m">mem</span><span class="t">to</span><span class="m">mem</span></div>
+	<div class="main">
+		<div class="badge">オープンソース · MCP ネイティブ · Apache 2.0</div>
+		<h1>昨日 Claude Code で進めた作業を、<br><em>今日は Codex で続きから</em></h1>
+		<p class="sub">プロジェクトのメモリは自分で管理する Markdown に残り、次のセッションでも別のエージェントでも使えます</p>
+	</div>
+	<div class="foot">
+		<div class="install"><span class="d">$</span>uv tool install 'memtomem[all]'</div>
+		<div class="chip">デフォルトはローカル保存</div>
+		<div class="chip">GPU 不要</div>
+	</div>
+</div>
 <div class="url">memtomem.com</div>
 <script>
-	document.body.dataset.lang = ['ko', 'zh-cn'].find((id) => location.hash === '#' + id) ?? 'en';
+	document.body.dataset.lang = ['ko', 'zh-cn', 'ja'].find((id) => location.hash === '#' + id) ?? 'en';
 </script>
 </body>
 </html>

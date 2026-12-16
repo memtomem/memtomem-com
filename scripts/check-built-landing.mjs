@@ -50,7 +50,7 @@ function decode(href) {
 
 /**
  * @param {string} html rendered landing page
- * @param {'en' | 'ko' | 'zh-cn'} locale
+ * @param {'en' | 'ko' | 'zh-cn' | 'ja'} locale
  * @param {object} contract src/data/docs-contract.json
  * @param {object} copy src/content/landing/<locale>.json
  * @returns {string[]} errors
@@ -67,8 +67,8 @@ export function checkLanding(html, locale, contract, copy) {
   ];
 }
 
-const home = { en: '/', ko: '/ko/', 'zh-cn': '/zh-cn/' };
-const langTag = { en: 'en', ko: 'ko', 'zh-cn': 'zh-CN' };
+const home = { en: '/', ko: '/ko/', 'zh-cn': '/zh-cn/', ja: '/ja/' };
+const langTag = { en: 'en', ko: 'ko', 'zh-cn': 'zh-CN', ja: 'ja' };
 
 // The landing renders in the Starlight frame: one title without the docs suffix,
 // one canonical and one link per hreflang, and one h1 that the skip link targets.
@@ -275,7 +275,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const root = process.cwd();
   const contract = JSON.parse(await readFile(path.join(root, 'src/data/docs-contract.json'), 'utf8'));
   const errors = [];
-  for (const [locale, file] of [['en', 'dist/index.html'], ['ko', 'dist/ko/index.html'], ['zh-cn', 'dist/zh-cn/index.html']]) {
+  for (const [locale, file] of [['en', 'dist/index.html'], ['ko', 'dist/ko/index.html'], ['zh-cn', 'dist/zh-cn/index.html'], ['ja', 'dist/ja/index.html']]) {
     const copy = JSON.parse(await readFile(path.join(root, `src/content/landing/${locale}.json`), 'utf8'));
     errors.push(...checkLanding(await readFile(path.join(root, file), 'utf8'), locale, contract, copy));
   }

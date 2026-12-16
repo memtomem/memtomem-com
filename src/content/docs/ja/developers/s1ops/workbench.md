@@ -1,0 +1,56 @@
+---
+title: Workbench で分析する
+description: 同じローカルストアを Docker で開き、期間を比較して個々の呼び出しまで調べます。
+---
+
+<a id="start-the-authenticated-monitor"></a>
+## 認証付きのモニターを起動する
+
+先に[クイックスタート](/ja/developers/s1ops/)を実行します。macOS または Linux の同じフォルダで Docker を起動し、OpenSSL が使えるターミナルで次のコマンドを実行してください。モニターには、マウントしたディレクトリへの書き込み権限が必要です。アップグレードの前には、既存のストアをバックアップし、書き込みを行う古いプロセスを停止します。
+
+```bash
+(
+  set -eu
+  keys=$(mktemp -d)
+  trap 'rm -f "$keys/key"; rmdir "$keys"' EXIT
+  (umask 077 && openssl rand -hex 32 > "$keys/key")
+  echo "Password file: $keys/key"
+  docker run --rm --user "$(id -u):$(id -g)" \
+    -p 127.0.0.1:8776:8765 \
+    -v "$PWD/monitor:/data" -v "$keys/key:/run/key:ro" \
+    ghcr.io/memtomem/s1ops-community:0.22.0 \
+    s1 web --monitor --workspace /data --host 0.0.0.0 \
+    --bridge-key-file /run/key
+)
+```
+
+`http://127.0.0.1:8776/?lang=en` を開きます。ユーザー名は `s1ops`、パスワードはコマンドが表示したパスワードファイルの内容です。パスワードは他人に見せないでください。Ctrl+C を押すとモニターが停止し、一時キーが消去されます。データベースはディスクに残ります。
+
+<a id="find-the-mistakes"></a>
+## 誤りを見つける
+
+1. **Connect data → Python SDK** を選びます。ストアにはすでにサンプルが入っています。データセットを確認し、**refunds** を選んで **Analysis & logs** を開きます。
+2. しきい値 0.8 で、全体の正解率 75% と、採用した 30 件の予測の誤り 0 件を比較します。**60–<70%** のバーをクリックすると、10 件の呼び出しを調べられます。トレースを開いて元の判断を確認してください。
+3. 絞り込みを解除します。直前の 1 時間と比較するには **Last hour** を選びます。**Follow live** は、新しいバッチが届くたびに結果を更新します。ページを移動するかバーを選ぶと、呼び出しの一覧は固定されます。
+4. [アプリケーションのサンプル](/ja/developers/s1ops/examples/)を実行した場合は、**app** に切り替えて失敗だけを表示し、`TIMEOUT` を検索します。
+
+<a id="reproduce-the-drilldown-in-python"></a>
+## 同じ絞り込みを Python で再現する
+
+最初の取り込みから 1 時間以内に、SDK の環境を有効化した 2 つ目のターミナルで次のコードを実行します。
+
+```python
+import s1ops as s1
+
+store = s1.DecisionStore("monitor")
+dataset = next(d["id"] for d in store.datasets()["items"]
+               if d["name"] == "refunds")
+report = store.analysis(dataset, seconds=3600, threshold=0.8)
+window = report["current"]
+print(window["calls"], report["previous"]["calls"], report["unknown"])
+page = store.logs(dataset, bucket=6, through=report["through"],
+                  start=window["start"], end=window["end"])
+print(page["total"])
+```
+
+**40 0 0**（現在、直前、時刻不明）、続いて **10** が表示されます。クエリは最初に取り込んだ時刻を使い、再送してもその時刻は変わりません。1 時間を過ぎている場合は、`seconds=0` を指定して全期間に切り替えてください。時刻のない古い行は、全期間の結果にだけ含まれます。一覧が空の場合は、マウントしたパスか選択したデータセットが異なっていることがよくあります。[バックアップと復元](https://github.com/memtomem/s1ops/blob/v0.22.0/docs/MONITOR.md#back-up-and-restore)
