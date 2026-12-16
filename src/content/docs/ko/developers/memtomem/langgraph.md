@@ -1,6 +1,6 @@
 ---
 title: LangGraph에서 설정 불러오기
-description: 컴파일한 그래프에 Store를 전달하고 노드에서 읽습니다.
+description: 그래프를 컴파일할 때 저장소를 연결하고 노드에서 사용자별 언어 설정을 읽습니다.
 ---
 
 [빠른 시작](/ko/developers/memtomem/)의 환경에서 실행하세요. 그래프 상태는 이번 호출의 입력과 결과를 담고, Store는 호출 사이에 언어 설정을 유지합니다.
@@ -30,4 +30,4 @@ for user in ("user-101", "user-102"):
     print(graph.invoke({"user": user, "language": ""})["language"])
 ```
 
-첫 사용자는 **ko**, 설정이 없는 사용자는 기본값 **en**이 출력됩니다. `compile(store=...)`에는 `MemtomemBaseStore`를 전달합니다. Markdown 검색은 비동기 노드에서 `MemtomemStore.search`를 직접 호출하세요. [실습 노트북](/ko/use-cases/langgraph/)
+첫 번째 사용자에게는 저장된 값 **ko**가, 언어 설정이 없는 두 번째 사용자에게는 기본값 **en**이 출력됩니다. `compile(store=...)`에는 `MemtomemBaseStore`를 전달합니다. Markdown 검색은 비동기 노드에서 `MemtomemStore.search`를 직접 호출하세요. [실습 노트북](/ko/use-cases/langgraph/)

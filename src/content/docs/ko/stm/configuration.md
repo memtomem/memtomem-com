@@ -328,7 +328,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_CEILING` | 기본 자동 튜닝 상한. 명시적 `min_score`를 포함하도록 검증 시 확장. 실행 중에는 배치에서 도달 가능한 기준값으로도 상한을 둠([피드백 루프](/ko/stm/surfacing/#피드백-루프) 참고) | `0.05` |
 | `MEMTOMEM_STM_SURFACING__INCLUDE_SESSION_CONTEXT` | 검색어를 만들 때 사용할 수 있는 세션 맥락 포함 | `true` |
 | `MEMTOMEM_STM_SURFACING__FIRE_WEBHOOK` | 관련 기억 검색 결과에 대해 LTM에 설정된 웹훅 실행 요청 | `true` |
-| `MEMTOMEM_STM_SURFACING__MAX_INJECTION_CHARS` | 주입되는 기억 전체 문자 상한 | `3000` |
+| `MEMTOMEM_STM_SURFACING__MAX_INJECTION_CHARS` | 응답에 추가할 기억의 최대 글자 수(전체 합계) | `3000` |
 | `MEMTOMEM_STM_SURFACING__CONTEXT_WINDOW_SIZE` | 각 검색 결과 주변에서 요청할 LTM 인접 청크 수 | `0` |
 | `MEMTOMEM_STM_SURFACING__RESULT_CONTENT_MAX_CHARS` | `structured` 결과 하나의 내용 길이 상한 | `500` |
 | `MEMTOMEM_STM_SURFACING__PREVIEW_MAX_CHARS` | `compact` 미리보기 하나의 내용 길이 상한 | `300` |
@@ -350,7 +350,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_URL` | `sse` / `streamable_http` LTM 엔드포인트 URL | `""` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_HEADERS` | 네트워크 LTM 전송용 정적 헤더(JSON object) | `null` |
 
-관련 기억 자동 제시는 STM을 거친 호출이나 지원되는 클라이언트 훅에만 적용됩니다. 각 AI 도구가 자체로 관리하는 기억 계층이 아니며, STM과 무관한 직접 MCP 호출에 내용을 암묵적으로 주입하지 않습니다.
+STM 프록시나 지원되는 클라이언트 훅을 거친 호출에만 관련 기억을 자동으로 추가합니다. 이 기능은 각 AI 도구의 내장 기억과 별개입니다. STM을 거치지 않는 직접 MCP 호출에는 적용되지 않습니다.
 
 <a id="hook--daemon"></a>
 

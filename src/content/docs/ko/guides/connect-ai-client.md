@@ -34,7 +34,7 @@ memtomem의 [`harvest` 워크플로](/ko/ltm/project-workflows/#harvest)를 실�
 
 ## Claude Code
 
-공식 플러그인 설치를 권장합니다. Core 0.7.17과 함께 배포된 플러그인 버전은 0.5.55이며 Core 0.7.17을 포함합니다.
+공식 플러그인을 권장합니다. 플러그인 0.5.55에는 함께 출시된 Core 0.7.17이 포함되어 있습니다.
 
 ```text
 /plugin marketplace add memtomem/memtomem
@@ -328,7 +328,7 @@ hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-h
 
 `--enable`은 필요하지 않으며, 설치 중 활성화 여부를 묻는 질문에는 어느 쪽으로 답해도 됩니다. memory provider는 `memory.provider`에 지정되면 활성화됩니다. 단, `hermes plugins disable`로 `plugins.disabled`에 추가된 provider는 `hermes plugins enable memtomem-memory`를 실행해야 로드됩니다.
 
-이어서 `~/.hermes/config.yaml`(또는 프로필의 `config.yaml`)에서 provider를 선택하고 `memtomem` MCP 항목에 대한 접근을 허용한 뒤 새 세션을 시작합니다.
+이어서 `~/.hermes/config.yaml` 또는 프로필의 `config.yaml`에서 제공자(provider)를 선택하세요. `memtomem` MCP 항목에 접근을 허용한 뒤 새 세션을 시작하세요.
 
 ```yaml
 memory:

@@ -2,7 +2,7 @@ import type { Locale } from './landing';
 
 export const productCopy = (locale: Locale) => locale === 'ko' ? {
 	headline: 'System 1 모델을 위한 LLMOps',
-	description: 'AI의 빠른 판단을 어디까지 자동으로 처리해도 될까요? s1ops는 분류·선택·점수 예측의 신뢰도와 실제 정확도를 비교해, 어떤 판단을 그대로 쓰고 어떤 판단을 System 2 모델이나 사람에게 넘길지 정하도록 돕습니다.',
+	description: 's1ops는 모델 예측의 신뢰도와 실제 정확도를 비교합니다. 분류·선택·점수 예측 중 어떤 결과를 자동으로 처리하고 어떤 결과를 System 2 모델이나 담당자에게 넘길지 정할 수 있습니다.',
 	try: 'Community 데모 열기', start: '시작하기', note: '설치나 로그인 없이 브라우저에서 바로 체험하세요.',
 	example: '문의 자동 분류', sample: '합성 티켓 1,200건', threshold: '자동 분류에 필요한 최소 신뢰도',
 	policies: ['완화', '균형', '엄격'], automated: '자동 분류', review: '검토 필요', errors: '자동 분류 오류', accuracy: '자동 분류 정확도',
