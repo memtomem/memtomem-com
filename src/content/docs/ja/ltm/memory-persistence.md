@@ -59,8 +59,8 @@ mm search "migration"
 
 ```text
 Claude Code: /memtomem:search migration legal review
-Codex CLI: Use $memtomem-search to find "migration legal review" and show the source.
-Other MCP clients: Call mem_search for "migration legal review" and show the source path.
+Codex CLI: $memtomem-search で "migration legal review" を検索し、出典も表示してください。
+その他の MCP クライアント: mem_search で "migration legal review" を検索し、出典のパスも表示してください。
 ```
 
 新しいセッションが memtomem の出典から決定事項と理由の両方を返せば成功です。出典のないもっともらしい回答は、この確認では十分ではありません。

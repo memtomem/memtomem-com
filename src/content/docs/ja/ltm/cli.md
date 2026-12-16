@@ -208,7 +208,7 @@ mm recall --namespace project-x --format plain
 
 ヘッダーの **Advanced** を有効にすると、Tags と Timeline、Dedup、Age-out、Export/Import の設定が表示されます。`--dev` を渡す（または `MEMTOMEM_WEB__MODE=dev` を設定する）と、保守担当者向けのページ **Sessions、Search Runs、Quality Lab、Working Memory、Procedures、Health Report、Redaction** が追加されます。
 
-0.7.9 以降、`/api/*` は、別のループバックポートを含むほかのオリジンからのブラウザのリクエストを拒否し、`GET` の読み取りと書き込みのどちらにも `403` を返します。`Origin` または `Referer` ヘッダーを送らない、ブラウザ以外のツールは、この確認を通過します。0.7.10 以降、そのようなツールの `GET /api/search` は、引き続き結果を返しますが、記録されません（アクセス回数、検索履歴、フィードバック用の `query_run_id` は残りません）。また、`GET /api/session` の `csrf` の値を `X-Memtomem-CSRF` ヘッダーで送らない限り、結果とクエリ拡張のキャッシュを使わずに実行されます。`--trusted-origin <hostname>` には、ポートではなくホスト名を指定し、そのホストのすべてのポートからのリクエストを許可します（例: `mm web --trusted-origin localhost`）。
+0.7.9 以降、`/api/*` は、別のループバックポートを含むほかのオリジンからのブラウザのリクエストを拒否し、`GET` の読み取りと書き込みのどちらにも `403` を返します。`Origin` または `Referer` ヘッダーを送らない、ブラウザ以外のツールは、この確認を通過します。0.7.10 以降、そのようなツールが `GET /api/session` の `csrf` の値を `X-Memtomem-CSRF` ヘッダーで送らない場合、`GET /api/search` は引き続き結果を返しますが、記録されず（アクセス回数、検索履歴、フィードバック用の `query_run_id` は残りません）、結果とクエリ拡張のキャッシュも使いません。`--trusted-origin <hostname>` には、ポートではなくホスト名を指定し、そのホストのすべてのポートからのリクエストを許可します（例: `mm web --trusted-origin localhost`）。
 
 ```bash
 mm web                               # default: http://localhost:8080 (prod tier)

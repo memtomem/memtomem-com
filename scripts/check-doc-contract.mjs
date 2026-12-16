@@ -115,7 +115,8 @@ for (const file of koreanDocs) {
 // A Simplified Chinese or Japanese page follows its English page: the same links, headings and code
 // blocks. It keeps the English fragment ids (explicit anchors where the heading is
 // translated), so one fragment works in every locale.
-const linkTargets = (text) => markdownLinks(fromMarkdown(text)).map((url) => url.replace(/^\/(?:zh-cn|ja)(?=\/)/, '')).sort();
+const linkTargets = (text, locale) => markdownLinks(fromMarkdown(text))
+  .map((url) => locale && url.startsWith(`/${locale}/`) ? url.slice(locale.length + 1) : url).sort();
 const outline = (text) => fromMarkdown(text).children
   .filter((node) => node.type === 'heading' || node.type === 'code')
   .map((node) => node.type === 'heading' ? `h${node.depth}` : `code:${node.lang ?? ''}`);
@@ -169,7 +170,7 @@ for (const { file, locale, language } of anchoredDocs) {
   for (const url of markdownLinks(fromMarkdown(text))) {
     if (url.startsWith('/') && !url.startsWith(`/${locale}/`)) errors.push(`${relative(file)}: link leaves the ${language} locale: ${url}`);
   }
-  if (JSON.stringify(linkTargets(text)) !== JSON.stringify(linkTargets(english))) errors.push(`${relative(file)}: link targets differ from the English page`);
+  if (JSON.stringify(linkTargets(text, locale)) !== JSON.stringify(linkTargets(english))) errors.push(`${relative(file)}: link targets differ from the English page`);
   if (JSON.stringify(outline(text)) !== JSON.stringify(outline(english))) errors.push(`${relative(file)}: headings or code blocks differ from the English page`);
   // Each heading answers to the fragment of the English heading in the same position.
   const fragments = headingFragments(text);
