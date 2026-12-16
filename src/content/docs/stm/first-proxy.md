@@ -58,7 +58,13 @@ For another JSON-based client, use the Python interpreter of the environment whe
 
 Restart the client after registration.
 
-> **Upgrading from before 0.7.8 (`GHSA-2p94-5932-5f3p`):** existing host registrations are kept on upgrade and should be refreshed so Python launches with `-P` (pass `--config <path>` too if you registered a non-default proxy config): run `mms register --client json --replace-registration` in projects with `.mcp.json`, `mms register --client claude --replace-registration` for Claude Code user scope, or `mms register --client codex --replace-registration` for Codex; for hand-edited host configs, insert `"-P"` before `"-m"` in `args`. If `~/.memtomem/stm_proxy.json` still has an older demo upstream, set `upstream_servers.demo.args` to `["-P", "-m", "memtomem_stm.demo_server"]` (`mms init --demo --resume` leaves an existing entry unchanged). Then quit MCP hosts and stop old daemons with `mms daemon stop --all` on macOS/Linux (on Windows `--all` does not signal them, so end old daemon processes from Task Manager; if an OTLP `endpoint` fails 0.7.8 validation, fix it first because `mms daemon` loads the config).
+> **Upgrading from before 0.7.8 (`GHSA-2p94-5932-5f3p`):** Upgrading preserves existing host registrations. Refresh them so Python starts with `-P`. Include `--config <path>` if you registered a custom proxy configuration.
+>
+> Run `mms register --client json --replace-registration` in projects with `.mcp.json`, `mms register --client claude --replace-registration` for Claude Code user scope, or `mms register --client codex --replace-registration` for Codex. For manually edited host configurations, insert `"-P"` before `"-m"` in `args`.
+>
+> If `~/.memtomem/stm_proxy.json` still has an older demo upstream, set `upstream_servers.demo.args` to `["-P", "-m", "memtomem_stm.demo_server"]` (`mms init --demo --resume` leaves an existing entry unchanged).
+>
+> Then quit MCP hosts and stop old daemons with `mms daemon stop --all` on macOS/Linux (on Windows `--all` does not signal them, so end old daemon processes from Task Manager; if an OTLP `endpoint` fails 0.7.8 validation, fix it first because `mms daemon` loads the config).
 
 ## 2. Call the Proxied Demo Tool
 
@@ -87,7 +93,7 @@ The demo is complete when:
 
 ## 3. Add a Real MCP Server
 
-The safest path discovers existing client registrations and lets you select which ones to import:
+Find existing client registrations, then choose which ones to import.
 
 ```bash
 mms add --from-clients --validate

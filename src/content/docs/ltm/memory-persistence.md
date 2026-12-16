@@ -39,7 +39,7 @@ To verify from the CLI:
 mm search "migration paused"
 ```
 
-The entry you just saved should appear at the top. You can also run `mm web` to browse the dashboard visually.
+The new entry should appear at the top. Run `mm web` to view it in the dashboard.
 
 ## End the Session
 

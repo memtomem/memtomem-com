@@ -221,7 +221,7 @@ Shared LLM backend used by `query_expansion.strategy=llm`, consolidation summari
 | `MEMTOMEM_WEBHOOK__EVENTS` | Event types to send (JSON list, APPEND merge) | `["add","delete","search"]` |
 | `MEMTOMEM_WEBHOOK__SECRET` | HMAC signing secret | `""` |
 | `MEMTOMEM_WEBHOOK__TIMEOUT_SECONDS` | HTTP timeout | `10` |
-| `MEMTOMEM_WEBHOOK__ALLOW_PRIVATE_HOSTS` | Allow delivery to a receiver on this machine or LAN. When off, the URL's host must not resolve to a private, loopback, link-local or reserved address, checked where the socket opens and not only at startup. | `false` |
+| `MEMTOMEM_WEBHOOK__ALLOW_PRIVATE_HOSTS` | Allow delivery to a receiver on this machine or LAN. When disabled, the host must not resolve to a private, loopback, link-local, or reserved address. The server checks this at startup and again when opening the socket. | `false` |
 | `MEMTOMEM_WEBHOOK__PROXY` | Explicit forward proxy (`http://` or `https://`). Webhooks never use an ambient `HTTP(S)_PROXY`; with a proxy set, the proxy connects to the receiver and the address policy is the proxy's to enforce. | `""` |
 
 ### Consolidation schedule
@@ -318,7 +318,7 @@ User-tier writes are protected by explicit host-write confirmation; there is no 
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_MAINTENANCE__EXPERIMENTAL_DUPLICATE_BRIEF` | Experimental. When `true`, `mem_dedup_scan` prints, under each member of a candidate pair, what the store holds about it (heading, namespace, scope, tags, validity window, read-only flag, position in its source, relations and links) and a line naming the fields the two members differ on. The scan still selects and orders pairs the same way and changes nothing; output is about three times as long per pair. Set it in `config.json` or with this variable; `mm config set` and `mem_config` do not change it | `false` |
+| `MEMTOMEM_MAINTENANCE__EXPERIMENTAL_DUPLICATE_BRIEF` | Experimental. When `true`, `mem_dedup_scan` lists the stored details for each member of a candidate pair (heading, namespace, scope, tags, validity window, read-only flag, position in its source, relations and links) and identifies the fields that differ. The scan remains read-only and selects and orders pairs as before. Output per pair is about three times longer. Set it in `config.json` or with this variable; `mm config set` and `mem_config` do not change it | `false` |
 
 ### Advanced / operator paths
 

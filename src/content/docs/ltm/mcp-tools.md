@@ -67,11 +67,19 @@ mem_do(action="version")
 
 Use `mem_do(action="help")` from your MCP client to see the action catalog for the installed version. Help takes either `category` (a whole category with its usage notes) or `action` (one action's parameters); any other key is refused.
 
-The v0.7.17 registry has 95 current tools and 92 `mem_do` actions; 0.7.16 adds the `collection_list` and `collection_search` actions, 0.7.15 adds `mem_decision_record`, 0.7.11 adds `mem_dedup_remove`, 0.7.9 removes the nine Context Gateway write tools from MCP (run them with `mm context` instead; read-only `context_detect`, `context_diff`, and `context_compose` remain), 0.7.8 adds the `hermes_mirror_apply` action, 0.7.2 added
-`mem_update_coverage` ([Update Coverage](#update-coverage)), and 0.7.1 added
-`mem_project_bind` ([Project Binding](#project-binding)). Pinned Context adds `mem_pinned_list/get/set/delete` and
-`mem_context_compose`; review-first formation adds
-`mem_formation_scan` and `mem_candidate_propose/list/review/recover/evidence`. Full mode also includes `mem_quality_replay` for deterministic Quality Lab replays. By-id `edit` and `delete` refuse chunks indexed from explicit paths outside all of managed memory roots, registered project tiers, and `~/.memtomem/uploads` with `source_unmanaged` (0.7.9).
+The v0.7.17 registry has 95 current tools and 92 `mem_do` actions.
+
+- 0.7.16 added the `collection_list` and `collection_search` actions.
+- 0.7.15 added `mem_decision_record`.
+- 0.7.11 added `mem_dedup_remove`.
+- 0.7.9 removed the nine Context Gateway write tools from MCP. Run them with `mm context`. The read-only actions `context_detect`, `context_diff`, and `context_compose` remain available.
+- 0.7.8 added the `hermes_mirror_apply` action.
+- 0.7.2 added `mem_update_coverage` ([Update Coverage](#update-coverage)).
+- 0.7.1 added `mem_project_bind` ([Project Binding](#project-binding)).
+
+Pinned Context adds `mem_pinned_list/get/set/delete` and `mem_context_compose`. Review-first formation adds `mem_formation_scan` and `mem_candidate_propose/list/review/recover/evidence`. Full mode also includes `mem_quality_replay` for deterministic Quality Lab replays.
+
+Since 0.7.9, if you call `edit` or `delete` by ID, the tool returns `source_unmanaged` for chunks indexed from explicit paths outside all managed memory roots, registered project tiers, and `~/.memtomem/uploads`.
 
 `mem_do(action="version")` returns the server version, capability map, and a
 secret-free `runtime_profile` describing the effective embedding/rerank runtime
@@ -129,7 +137,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 
 ## Duplicate Warning
 
-After `mem_add` writes a note, it compares the stored vectors of the chunks that write created with existing chunks in the namespaces a default search sees. System namespaces such as `archive:*` are left out, and an active session's namespace does not narrow the check. When an existing chunk is close enough, the result ends with `⚠ Similar memories found:` and up to three of them, each with its storage similarity shown as `(dense 0.97)`, not a percentage. The note is saved either way. Since 0.7.2 the check uses these stored vectors instead of a search, so it no longer reports the note itself and works the same with or without a reranker.
+After saving a note, `mem_add` compares the vectors of its new chunks with stored vectors in the namespaces included in a default search. System namespaces such as `archive:*` are left out, and an active session's namespace does not narrow the check. If similar chunks exist, the result ends with `⚠ Similar memories found:` and up to three matches. Each score appears as a dense similarity value such as `(dense 0.97)`. The note is saved either way. Since 0.7.2 the check uses these stored vectors instead of a search, so it no longer reports the note itself and works the same with or without a reranker.
 
 - Copied or paraphrased content may trigger the warning when its stored vectors reach the threshold. The score depends on the whole entry, including its title, and on the embedding model, and the threshold is provisional until it is calibrated across models. The absence of a warning does not mean the note is unique.
 - The chunks the write created are excluded, including one that merged an earlier entry of the same file with the new note.
@@ -141,7 +149,13 @@ To clean up, list candidate pairs with `mem_do(action="dedup_scan")`. One call s
 mem_do(action="dedup_scan", params={"after": "<chunk-id>"})
 ```
 
-When one pool holds more pairs than `limit` (default 50, at most 500), the last line says how many were cut; scan the same position again with a higher `limit` to see them. Past 500 pairs in one pool, no single call lists them all; since 0.7.14 the last line then names the next `offset` to pass with the same `after`. Follow what the last line asks for the current pool (a higher `limit`, or the next `offset`) until it asks for neither, and only then continue with the next `after`, without `offset`. Pages line up only while each scan gives the same list: exact copies are stable, but the order of near pairs at the vector cut is not promised. A walk in steps is also not one scan of the whole store: exact copies (same content hash) are paired only within a pool, so copies in different pools are found only by the near-duplicate search, which a keyword-only store does not run. Then handle a pair you confirm in one of two ways:
+If a pool contains more pairs than `limit` (default 50, maximum 500), the last line reports how many were omitted. Repeat the scan at the same position with a higher `limit`. For pools with more than 500 pairs, version 0.7.14 and later report the next `offset` to use with the same `after`.
+
+Keep increasing `limit` or following the next `offset` as directed until the current pool is complete. Then advance to the next `after` and omit `offset`.
+
+Each page rescans the pool. Exact matches keep their order, but near matches tied at the cutoff can change between scans. The exact phase compares content hashes only within a pool. Only the near-duplicate search can find copies in separate pools, and keyword-only stores skip that search.
+
+Once you confirm a pair, choose how to handle it.
 
 ```text
 mem_do(action="dedup_merge", params={"keep_id": "<chunk-id>", "delete_ids": ["<chunk-id>"], "dry_run": false})
@@ -149,7 +163,11 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 ```
 
 - `dedup_merge` deletes index rows only. The file still holds the text, so the next index pass brings it back. Without `"dry_run": false`, it only previews the merge.
-- `dedup_remove` (0.7.11) removes `remove_id`'s lines from its file and re-indexes the file, as `mem_delete` does for a chunk whose file exists. Both members' files must exist; to drop a chunk whose source file is gone, use `mem_delete(chunk_id=...)`, which since 0.7.14 removes only that index row, leaves the other chunks of the file alone, and keeps its other refusals (the `project_shared` confirmation, and sources that memtomem does not manage or that are configured read-only). Before it writes, `dedup_remove` checks both members: each member's file and stored rows must still match that file's last index receipt, the two must be in different files, and neither file may have another hard-linked name. A refusal names the member and the reason and removes nothing. A plain `mm index <file>` writes the receipt the check needs; `mm index --force`, the re-index a memory write runs, and index passes with `indexing.enrich_chunk_context` or `indexing.auto_summarize` on do not. The check does not decide whether the two say the same thing, so read both members first. When `remove_id` is a `project_shared` chunk, the call also needs `"confirm_project_shared": true`.
+- `dedup_remove` (0.7.11) removes `remove_id`'s lines from its file and re-indexes the file, as `mem_delete` does for a chunk whose file exists. Both files must exist. To drop a chunk whose source file is gone, use `mem_delete(chunk_id=...)`, which since 0.7.14 removes only that index row, leaves the other chunks of the file alone, and keeps its other refusals (the `project_shared` confirmation, and sources that memtomem does not manage or that are configured read-only).
+
+  Before writing, `dedup_remove` checks both members — each member's file and stored rows must still match that file's last index receipt, the two must be in different files, and neither file may have another hard-linked name. A refusal names the member and the reason and removes nothing.
+
+  A plain `mm index <file>` writes the receipt the check needs; `mm index --force`, the re-index a memory write runs, and index passes with `indexing.enrich_chunk_context` or `indexing.auto_summarize` on do not. The check does not decide whether the two say the same thing, so read both members first. When `remove_id` is a `project_shared` chunk, the call also needs `"confirm_project_shared": true`.
 
 ## Project Binding
 

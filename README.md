@@ -76,4 +76,4 @@ python scripts/sdk-docs.py s1ops --write --docker
 python scripts/sdk-docs.py memtomem --write
 ```
 
-Commit every language of the resulting API page. Omit `--write` to check for drift. CI regenerates the signatures in memory and executes the actual tutorial blocks in temporary directories. The Docker check reads the same synthetic store over an authenticated loopback port. Both matrix jobs must pass before the site can deploy. Keep model credentials and real records out of examples.
+Commit the generated API page for each language. Omit `--write` to check for drift. CI regenerates the signatures in memory and runs the tutorial code in temporary directories. The Docker check reads the same synthetic store over an authenticated loopback port. Both matrix jobs must pass before the site can deploy. Keep model credentials and real records out of examples.

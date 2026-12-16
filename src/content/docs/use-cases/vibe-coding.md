@@ -20,11 +20,11 @@ Imagine you capped checkout retries at two. Two tests pass, but you still need t
 
 In another session, try `$memtomem-brief retry` to find the reasoning, such as why a third retry exceeded the five-second timeout. [Copy commands by agent](/ltm/project-workflows/#agent-commands)
 
-The separate sample below lets you practice storage and retrieval without plugins.
+Use the sample below to practice saving and retrieving memories without plugins.
 
 ## The problem
 
-You agreed on a retry policy yesterday. Today you open a new chat and need its reason again. Permanent rules still belong in `AGENTS.md` or `CLAUDE.md`; memtomem gives you an explicit way to save and retrieve past decisions and evidence.
+Yesterday you chose a retry policy. In a new session today, you need to know why. Keep permanent rules in `AGENTS.md` or `CLAUDE.md`. Use memtomem to save decisions and retrieve the evidence behind them.
 
 This is a **synthetic demonstration**, not a customer testimonial or a measured productivity claim.
 
@@ -75,7 +75,7 @@ The result should identify `/api/auth/legacy-callback`, older-client compatibili
 
 ## What counts as success?
 
-- The new session actually uses the memory tool.
+- The agent calls the memory tool in the new session.
 - The result includes the saved reason and source, not just a plausible answer.
 - The ADR can be retrieved after explicit indexing.
 - If two clients are compared, both show the same store and compatible project context.

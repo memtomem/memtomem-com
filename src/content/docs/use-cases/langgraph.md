@@ -46,7 +46,9 @@ For SQLite search and TTL, see [the four Python adapters and a filtered search e
 `MemtomemBaseStore` implements LangGraph's standard Store interface, with tuple namespaces stored in inspectable JSON files. Its no-embedding search uses lexical overlap, not Core's BM25/RRF pipeline. It does not support TTL.
 
 :::caution[Upgrading to 0.7.4 or later]
-The first time 0.7.4 or later opens a `MemtomemBaseStore`, it moves the record files to `<root>/records.v2/` under a lock file (`<root>/.layout.lock`), so names that differ only in case no longer share a file on macOS and Windows. Stop every process running an older memtomem on that store first. A record an older process writes later in the old layout is moved on the next open when its key is new; if it conflicts with a different existing record, the older process's copy goes to `<root>/quarantine.v2/` to be resolved by hand. The move is not undone automatically; to go back, restore a copy of the store root taken before the upgrade.
+Stop all older memtomem processes that use this store before upgrading. When version 0.7.4 or later first opens a `MemtomemBaseStore`, it moves the records to `<root>/records.v2/` while holding `<root>/.layout.lock`. Names that differ only in case now use separate files on macOS and Windows.
+
+If an older process later writes to the old layout, the next open moves records with new keys. If a record conflicts with a different existing record, the older process’s copy goes to `<root>/quarantine.v2/` for manual review. To undo the migration, restore a backup of the store root from before the upgrade.
 :::
 
 `MemtomemStore` is an async adapter that exposes Core's Markdown write/index/search operations, sessions, and working memory, and is used explicitly inside nodes, not passed as `compile(store=...)`. Without `file=`, its `add()` appends to the [day file](/ltm/cli/#mm-add) of the write's namespace. An `add()` whose target already holds entries in another namespace, or, since 0.7.5, has a day-file name that decodes to another namespace, returns `{"error": "namespace_mix_refused", ...}` and has no override: write to another file or under that file's namespace.

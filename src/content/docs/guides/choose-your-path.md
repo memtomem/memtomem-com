@@ -49,4 +49,4 @@ Installing a plugin or registering the MCP server does **not** automatically:
 
 Use an explicit indexing, import, save, or synchronization workflow when you want one of those outcomes.
 
-Keep permanent project rules in `CLAUDE.md`, `AGENTS.md`, or the equivalent runtime instruction file. Put decisions, findings, and repeatable procedures in memtomem when you want to retrieve them later.
+Keep permanent project rules in `CLAUDE.md`, `AGENTS.md`, or the equivalent runtime instruction file. Save decisions, findings, and reusable procedures in memtomem for later reference.

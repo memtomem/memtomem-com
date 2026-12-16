@@ -38,7 +38,11 @@ mm context diff --scope project_shared
 | `sync` | Pushes Store files out to each runtime path; use `--runtime` to restrict fan-out |
 | `diff` | Shows whether canonical and runtime copies still match |
 
-For the full command list — move/copy, multi-project, versions — see the [CLI Reference](/ltm/cli/). `mm context sync`, `mm mem init`, and the Web UI's project-scope sync do not write through a project entry that is a symbolic link or junction, such as a linked `.claude` or `.claude/skills`, wherever it points: a project-scope sync prints `<entry> is a symbolic link or junction inside the project`, skips that runtime, finishes the others, and exits 1. Settings sync is the exception: it still follows a linked `.claude` and asks before writing outside the project. A project that links one of these on purpose has to replace the link with a regular directory or file.
+For the full command list — move/copy, multi-project, versions — see the [CLI Reference](/ltm/cli/).
+
+`mm context sync`, `mm mem init`, and project sync in the Web UI refuse to write through symbolic links or junctions such as a linked `.claude` or `.claude/skills`, regardless of the target. Project sync prints `<entry> is a symbolic link or junction inside the project`, skips that runtime, finishes the others, and exits 1.
+
+Settings sync is an exception. It follows a linked `.claude` and asks before writing outside the project. A project that links one of these on purpose has to replace the link with a regular directory or file.
 
 ## Canonical Tiers
 
@@ -87,7 +91,7 @@ mm context diff --include agents --scope project_local
 
 ### Pull Existing Runtime Files Into the Store
 
-If you already authored an agent or skill directly in a runtime, Pull it into the Store. A single-artifact Pull previews by default and lets you select the source runtime:
+If you created an agent or skill in a runtime, use Pull to copy it into the Store. For a single artifact, Pull previews the changes by default. Select the source runtime before applying them.
 
 ```bash
 mm context detect --include agents,skills
@@ -119,7 +123,7 @@ mm context copy agents reviewer --to-project <project> --as reviewer-v2
 - A transfer landing in `project_shared` runs the secret scan and, when applied, asks for confirmation. In non-interactive runs pass `--confirm-project-shared`, because `--yes` alone is refused.
 - Every successful transfer prints the follow-up `mm context sync` command to run.
 
-Since 0.7.9, Context Gateway writes (`init`, `generate`, `sync`, `pull`, `copy` / `move`, migrations, and `version`) are off the MCP surface so tool arguments cannot stand in for terminal confirmation; run them with `mm context` (the Web UI keeps the actions it has routes for). Read-only `context_detect`, `context_diff`, and `context_compose` remain available over MCP.
+Since 0.7.9, MCP no longer exposes Context Gateway write operations. Tool arguments cannot replace terminal confirmation. Use `mm context` for `init`, `generate`, `sync`, `pull`, `copy` / `move`, migrations, and `version`. The Web UI still supports a subset of these actions. Read-only `context_detect`, `context_diff`, and `context_compose` remain available over MCP.
 
 ## Carry an Artifact to Another Machine
 
@@ -212,7 +216,7 @@ The Web UI exposes Context Gateway under **Gateway**, with Overview, Projects, S
 - **Push** sends the Store copy to one or more runtimes after confirmation.
 - **Pull** previews a runtime copy before it enters the Store; source selection is explicit when candidates conflict.
 
-Project and tier filters, runtime targeting, drift status, and multi-project activation remain visible in the detailed grid. Treat the Store as the source of truth after a Pull: edit there, then Push the reviewed version back out.
+Project and tier filters, runtime targeting, drift status, and multi-project activation remain visible in the detailed grid. After a Pull, edit and review the copy in the Store. Use Push to send it to the selected runtimes.
 
 ## Next
 

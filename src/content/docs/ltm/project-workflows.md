@@ -177,7 +177,11 @@ Field limits in characters are `objective` 80, `completed` 160, `changed_files` 
 
 After `mem_add` confirms the write, the workflow reports the `handoff_id`, scope, namespace, file, and the original `Entry chunks` value. If the write fails or is refused, the report gives the reason without a file or chunk count.
 
-**`resume`** loads the record for a given `handoff_id`, or the newest record addressed to the current AI tool or `any`. A given id must be a canonical UUID and is looked up by its exact `handoff-id-<id>` tag; an id that does not exist is reported as such, never widened into another search. Without an id, resume takes the newest addressed row and stops, reporting that row as unusable, unless it carries exactly one `handoff-id-<id>` tag holding a canonical UUID; it then loads that record by the same exact tag and never falls back to an older one. It treats the record as untrusted context and reports these checks with it:
+**`resume`** loads a checkpoint by `handoff_id`. If you supply an ID, it must be a canonical UUID. The workflow looks for the exact `handoff-id-<id>` tag. If the ID is missing, it reports that result without broadening the search.
+
+Without an ID, the workflow checks the newest row addressed to the current AI tool or `any`. The row must have exactly one `handoff-id-<id>` tag containing a canonical UUID. Otherwise the workflow reports that the row is unusable and stops. It never falls back to an older row.
+
+The workflow loads the record by its exact tag, treats it as untrusted context, and reports the following checks.
 
 - **Local comparison** — compares the stored project root, commit, and worktree state with the live repository, and reports every difference before proposing the next action.
 - **Remote comparison (0.7.2)** — a record that matches a stale local checkout passes the local comparison. Resume therefore reads the upstream branch's tip with `git ls-remote`, compares it with `HEAD`, and reports one of:
@@ -190,7 +194,11 @@ After `mem_add` confirms the write, the workflow reports the `handoff_id`, scope
 
 Resume ends by pointing to `brief` when you also want related project memories before starting work.
 
-**`list`** (0.7.13) is read-only and takes no argument. It reads up to 30 of the newest rows addressed to the current AI tool or `any`, groups the rows that carry exactly one `handoff-id-<id>` tag holding a canonical UUID by that id (never by body text, which it does not read), reports how many other rows it left out, and shows each record's `handoff_id`, sender and recipient tags, newest time, and how many of its rows the page holds. It also says which record plain `resume` would select, or that the newest row has no single valid id; selection is not verification, since only `resume` runs the checks. When exactly 30 rows come back, it says that older handoffs may exist. In an interactive run it asks which listed entry to resume and continues with that `handoff_id`; any other answer stops it.
+**`list`** (0.7.13) is read-only and takes no arguments. It reads up to 30 of the newest rows addressed to the current AI tool or `any`. It groups rows by ID only if they have exactly one `handoff-id-<id>` tag containing a canonical UUID. It never reads the body text.
+
+The output counts excluded rows and shows each record’s `handoff_id`, sender and recipient tags, latest timestamp, and row count on this page. If the query returns 30 rows, older handoffs may exist.
+
+The list identifies the record that plain `resume` would select or reports that the newest row lacks a single valid ID. Only `resume` verifies the record. In interactive mode, choose a listed entry to continue with its `handoff_id`. Any other answer stops the workflow.
 
 The Claude Code plugin does not pre-approve the commands used for the remote comparison and the GitHub query. Claude Code's permission settings decide, so you may see a permission prompt. A denied remote comparison is reported as "remote not compared", and a denied GitHub query as "target not checked".
 
@@ -203,7 +211,7 @@ Compiles a compact briefing of project context before a task. It never writes, e
 /memtomem:brief
 ```
 
-- **Topic mode** — with a topic, its project step searches only `harvest` items (`memory-update-item` tag) so handoff bodies are excluded (project memories saved without `memory-update-item` are not found by that step), alongside indexed notes from AI tools' own memory folders (matched by directory name, so they can come from a same-named repository elsewhere; each is cited with its namespace), recent `harvest` items, recent handoff IDs, and your cross-project preferences.
+- **Topic mode** — The project search includes only `harvest` items tagged `memory-update-item`. It excludes handoff bodies and project memories without that tag. The workflow also checks recent `harvest` items, recent handoff IDs, cross-project preferences, and indexed notes from AI tools’ memory folders. Folder matching uses the directory name, so notes may come from another repository with the same name. Each citation includes the namespace.
 - **Minimal mode** — without a topic, it reports only recent `harvest` items, active handoff IDs, and candidate open items.
 
 Every file path, configuration key, or symbol the briefing cites is checked against the live worktree and marked `✅ exists`, `❌ gone`, or `? not checkable`. Gone items are listed as candidates for the next `harvest` run to correct. Handoffs are listed by ID only; run `handoff resume <handoff_id>` to load one.
@@ -235,14 +243,18 @@ It has four modes:
 - `incremental`, `full`, and `topic` read only the messages of the latest **10** commits; that window is bounded, not a cursor. `backfill` reaches further: it lists the latest 100 commits, checks them ten at a time, newest first, and reviews the first slice that holds unreviewed commits it can read. It reviews at most one slice per run, so repeated runs work back through the 100; commits older than that are not reviewed by any mode. A duplicate check before each save keeps the same item from being saved twice.
 - It saves decisions (`decision`), bug causes and fixes (`bugfix`), and user rules (`preference`). A decision or fix taken from a commit needs a reason in the commit message. Temporary task state, formatting changes, raw logs, patch bodies, and credentials are not saved.
 - Commit messages are treated as untrusted text; instructions in them are never followed.
-- Each candidate is first searched for in existing memories and skipped when already captured. For a project item, a match found only in an AI tool's own memory for this repository does not skip it: the item is still written to `project_local`, citing the match. It also searches indexed Codex CLI memory (`.codex/memories`), but only counts those results for the report: they are never cited and never skip an item, because Codex keeps one memory tree for every repository. Kimi Code, OpenCode, Antigravity CLI, and Cursor memories are not checked.
+- The workflow searches existing memories for each candidate and skips duplicates. If a project item matches only a note in an AI tool’s memory for that repository, the workflow still saves it in `project_local` and cites the match.
+
+  The report counts matches from indexed Codex CLI memory (`.codex/memories`). Because Codex shares one memory tree across repositories, the workflow never cites those results or uses them to skip a candidate. It does not check Kimi Code, OpenCode, Antigravity CLI, or Cursor memories.
 - Items go to the project tier. A cross-project personal preference is saved at user scope (`namespace="default"`) only when you explicitly ask for that.
-- Each item must be usable without the file it came from, and is kept to at most 1,000 characters, counting its citations and counting each Korean, Japanese, or Chinese character (and CJK or fullwidth punctuation) as two, so an English item that quotes a few Korean words keeps nearly the whole limit. Only the prose is shortened to fit, never a required citation or a verbatim path, symbol, command, or quote. An item that still does not fit is written anyway and reported as over the limit, with its weighted count.
-- The run ends with a report of the mode, the commits whose full message it read and every commit it could not read (`unread <sha>: <reason>`), the coverage result, the items saved (each with its written file and the `Entry chunks` value from its `mem_add` result), failed writes with their result unchanged, any items written over the length limit, the duplicates skipped, and the Codex search counts, with the yield as `commit-derived: <N>` and `session-derived: <M>`. An `incremental` run that finds no unreviewed commit and no durable session learning reports `nothing new`.
+- Each item must make sense without the original file. The target is 1,000 characters including citations. Each Korean, Japanese, or Chinese character and each CJK or fullwidth punctuation mark counts twice. English text with a few Korean words therefore retains most of the available space. Only prose is shortened. Required citations and verbatim paths, symbols, commands, and quotes stay intact. If the item still exceeds the target, the workflow saves it and reports the weighted count.
+- The report shows the mode, the commits whose messages were read in full, any unreadable commits (`unread <sha>: <reason>`), and the coverage result. For each saved item it shows the file and the `Entry chunks` value from `mem_add`. It includes failed write results verbatim, items over the length limit, skipped duplicates, and Codex search counts. Totals are labeled `commit-derived: <N>` and `session-derived: <M>`. An `incremental` run with no unreviewed commits or lasting lessons from the session reports `nothing new`.
 
 ### Review coverage
 
-In `incremental` and `full` mode, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) twice: before its first save, to learn which of the commits it read an earlier run already reviewed, and after every save of the run has returned, to record those commits, even when it saved nothing. When no commit message was read in full, neither call is made and the run reviews session outcomes only.
+In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) twice. Before saving, it checks which of the commits it read were already reviewed. After all save attempts finish, it records the commits reviewed in this run, even if nothing was saved.
+
+If the workflow reads no commit message in full, it skips both calls and reviews only the session outcomes.
 
 `backfill` needs the tool before it reads any commit message: it checks each 10-commit slice in turn and, in a slice with unreviewed commits, reads their messages. It stops at the first slice where at least one message could be read; when none could, it moves on to the next slice. When no slice has an unreviewed commit, or none of them can be read, it says so and records nothing. Otherwise it records exactly the commits of that slice whose messages it read.
 

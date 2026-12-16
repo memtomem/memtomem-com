@@ -347,7 +347,7 @@ To mirror saves, replacements, and removals from Hermes’s built-in `MEMORY.md`
 
 It requires:
 
-- a `memtomem` entry (the plugin above or `mcp_servers.memtomem`) running memtomem **0.6.8 or later** (or **0.7.8 or later** for `mirror_writes`). The provider refuses a server whose structured output does not echo `"recorded": false`, a key added in 0.6.8. The release the Hermes catalog currently pins meets both minimums. A catalog plugin that pins a release older than one of them keeps recall (or mirroring) off; in that case install the plugin at the 0.7.17 commit above or use a manual entry that runs a new enough release;
+- a `memtomem` entry (the plugin above or `mcp_servers.memtomem`) running memtomem **0.6.8 or later** (or **0.7.8 or later** for `mirror_writes`). The provider refuses a server whose structured output does not echo `"recorded": false`, a key added in 0.6.8. The version pinned in the Hermes catalog meets both requirements. If an older plugin disables recall or mirroring because of its version, install the plugin at the 0.7.17 commit above or register a supported version manually;
 - that entry set to `trust: full`. An entry without a `trust` value is treated as `full`.
 
 The provider is listed in the Hermes plugin catalog too. Like the plugin entry, the catalog pins a reviewed commit, so it can trail the newest release:
@@ -377,7 +377,7 @@ plugins:
 
 `hermes memory setup memtomem-memory` asks whether to mirror Hermes's built-in memory (defaulting to no) and writes `memory.provider` and `memory.memtomem-memory.mirror_writes`, not `mcp_allowlist`. If you set the grant with `hermes config set plugins.entries.memtomem-memory.mcp_allowlist '[memtomem]'`, keep the brackets: without them Hermes stores the string `memtomem`, which grants nothing.
 
-The provider shares the connection, call queue and circuit breaker of the model's own memtomem tools. It therefore sends at most one call at a time (recall and mirror writes together) per MCP entry name across the Hermes process, and after a failed call it waits 15 s, then 60 s, then 300 s before trying again. For the settings (`budget_ms`, `top_k`, `mirror_writes` and others) and further behavior, see the [package README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-memory/README.md).
+The provider shares the connection, call queue and circuit breaker of the model's own memtomem tools. Across the Hermes process, each named MCP entry handles one call at a time, including both recall and mirror writes. After consecutive failures, the provider waits 15 s, then 60 s, then 300 s between attempts. For the settings (`budget_ms`, `top_k`, `mirror_writes` and others) and further behavior, see the [package README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-memory/README.md).
 
 ## Antigravity
 
