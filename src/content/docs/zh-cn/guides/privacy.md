@@ -24,9 +24,9 @@ memtomem 以本地优先：默认的存储和搜索索引都位于你的机器�
 
 本地 ONNX 嵌入和重排序在你的机器上运行，但模型文件来自网络。
 
-- **固定版本的模型。**`fp32` 嵌入模型 `intfloat/multilingual-e5-small` 和 `sentence-transformers/all-MiniLM-L6-v2`，以及多语言重排序器 `onnx-community/gte-multilingual-reranker-base`（0.7.17），都从固定的 Hugging Face 修订版获取：只下载 fastembed 会打开的文件，并用 SHA-256 摘要校验每个运行时文件（GTE 重排序器的下载还包括模型卡和许可证文件，这些不校验）。它们没有 fastembed 的备用 URL。如果该修订版已有经过验证的缓存，加载时不需要连接 Hub；设置 `HF_HUB_OFFLINE=1` 时不会下载任何内容。GTE 重排序器无法加载或未通过校验时，会记录到日志，搜索在不重排序的情况下继续。
+- **固定版本的模型**。`fp32` 嵌入模型 `intfloat/multilingual-e5-small` 和 `sentence-transformers/all-MiniLM-L6-v2`，以及多语言重排序器 `onnx-community/gte-multilingual-reranker-base`（0.7.17），都从固定的 Hugging Face 修订版获取：只下载 fastembed 会打开的文件，并用 SHA-256 摘要校验每个运行时文件（GTE 重排序器的下载还包括模型卡和许可证文件，这些不校验）。它们没有 fastembed 的备用 URL。如果该修订版已有经过验证的缓存，加载时不需要连接 Hub；设置 `HF_HUB_OFFLINE=1` 时不会下载任何内容。GTE 重排序器无法加载或未通过校验时，会记录到日志，搜索在不重排序的情况下继续。
 - **其他目录内模型**，包括默认的 `rerank.model` `Xenova/ms-marco-MiniLM-L-6-v2`：需要某个模型而缓存中没有其 Hugging Face 快照时，会从 Hugging Face Hub 下载文件。下载失败时，fastembed 可能会改用自己的下载 URL。只通过这种备用方式缓存的模型没有 Hugging Face 快照，因此联网时每次加载都会重新从 Hub 下载，只有失败时才使用备用副本。
-- **本地构件。**`embedding.onnx_variant` 不是 `fp32` 的嵌入模型，会加载 `embedding.onnx_artifact_path` 中本地导出的构件，而不进行下载。
+- **本地构件**。`embedding.onnx_variant` 不是 `fp32` 的嵌入模型，会加载 `embedding.onnx_artifact_path` 中本地导出的构件，而不进行下载。
 
 获取的只是模型文件（权重、分词器和配置；GTE 重排序器还包括模型卡和许可证文件），不会发送任何记忆内容。memtomem 在这些下载中关闭了 huggingface_hub 的遥测。
 
@@ -60,9 +60,9 @@ memtomem 在多个环节阻止形似凭据、令牌和密钥的内容进入你�
 - **LTM 密钥写入防护** — LTM 的写入路径在保存之前会检查 26 种密钥模式，包括 URL 中的密码、`Authorization: Bearer` 标头，以及 `*_TOKEN=` / `*_SECRET=` 赋值。防护还会读取条目写入时附带的标题和标签，以及解析了 JSON 风格转义（`\"`、`\n`、`\t`、`\uXXXX`）之后的文本副本。令牌模式使用 ASCII 单词边界（`[A-Za-z0-9_]`），因此紧邻韩文（包括韩语助词）、日文假名、汉字，或位于带重音拉丁字母之后的令牌也会被发现并拒绝。以前保存的笔记不会自动重新扫描；请按层用 `mm mem rescan --scope <tier>`（已保存的记忆分块）和 `mm context rescan --scope <tier>`（Context Gateway 构件）检查，两者各自只覆盖自己的存储。
 - **STM 敏感内容检测** — 包含凭据模式的响应（例如 `sk-…`、`ghp_…`、AWS `AKIA…`、JWT、私钥，包括紧邻韩文、假名、汉字或带重音拉丁字母的凭据）不会进入响应缓存和选择遥测。在 `exposure.profile=strict` 下，元数据匹配凭据模式的上游工具会以 `sensitive_metadata` 的理由排除（电子邮件地址不会导致工具被排除），并且即使 `otlp.enabled=false`，也会对照凭据模式检查 `otlp.endpoint`。外部 LLM 压缩的隐私扫描命中时，改为在本地截断。`stm_compression_feedback` 报告的 `missing` 文本如果被标记，会以占位符代替原文保存。随附的 STM 运行时不会把响应写入 LTM。
 - **STM 错误文本摘要** — 异常消息可能会引用 URL 查询、参数或标头的一部分，因此 STM 不保存也不显示它们。
-  - **抛出异常的调用：**经代理的调用抛出异常时，MCP 客户端收到的错误、`proxy_metrics.error_message`、`stm_proxy_health` 中的 `startup connect failed` 行以及 `extract_error` / `index_error` 列只给出异常类型（`ConnectError`、`HTTP 401 (HTTPStatusError)`），运行时日志行也是如此。
-  - **上游的 `isError` 结果：**仍会原样传给客户端，只有保存的记录行会概括为 `upstream isError (<n> chars)`。
-  - **保留的内容：**由 STM 自己生成的失败信息（熔断器打开、响应过大、策略拒绝）保留其消息；记录的回溯保留各帧和每个异常的类名，消息则变为 `[message withheld]`。设置 `MEMTOMEM_STM_LOG_EXCEPTION_TEXT=true` 会在服务器和守护进程日志中恢复完整文本（启动时读取）；钩子和配置失败时的 stderr 行始终不显示该文本。除非设置了 `MEMTOMEM_STM_LOG_DEPENDENCIES`，来自 `memtomem_stm` 之外的日志记录器且低于 WARNING 的记录不会进入日志。
+  - **抛出异常的调用**：经代理的调用抛出异常时，MCP 客户端收到的错误、`proxy_metrics.error_message`、`stm_proxy_health` 中的 `startup connect failed` 行以及 `extract_error` / `index_error` 列只给出异常类型（`ConnectError`、`HTTP 401 (HTTPStatusError)`），运行时日志行也是如此。
+  - **上游的 `isError` 结果**：仍会原样传给客户端，只有保存的记录行会概括为 `upstream isError (<n> chars)`。
+  - **保留的内容**：由 STM 自己生成的失败信息（熔断器打开、响应过大、策略拒绝）保留其消息；记录的回溯保留各帧和每个异常的类名，消息则变为 `[message withheld]`。设置 `MEMTOMEM_STM_LOG_EXCEPTION_TEXT=true` 会在服务器和守护进程日志中恢复完整文本（启动时读取）；钩子和配置失败时的 stderr 行始终不显示该文本。除非设置了 `MEMTOMEM_STM_LOG_DEPENDENCIES`，来自 `memtomem_stm` 之外的日志记录器且低于 WARNING 的记录不会进入日志。
 - **索引时排除凭据** — LTM 索引使用内置的凭据拒绝列表（`oauth_creds.json`、`credentials*`、`id_rsa*`、`*.pem`、`*.key`、`.ssh/**` 等）。用户的 `!negation` 模式无法重新启用这些内置模式所排除的文件。
 - **共享时重新扫描** — `mem_agent_share` 把记忆复制到更大的命名空间时，脱敏防护会重新扫描，并在共享时阻止形似密钥的内容。
 - **Context Gateway** — 写入或移动到 `project_shared` 层（由 git 跟踪）时，一旦检测到密钥就会强制拒绝，也不能用 `--force` 绕过（git 历史是永久的）。`user` 和 `project_local` 层允许在审核后覆盖，但设置同步除外：含有凭据的规范文件 `.memtomem/settings.json` 在任何层都会被拒绝，因为该规范文件由 git 跟踪。
@@ -72,7 +72,7 @@ memtomem 在多个环节阻止形似凭据、令牌和密钥的内容进入你�
 
 STM 的主动呈现功能从每次工具调用中提取查询来搜索 LTM。你可以控制查询文本的保留方式。
 
-- `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT=false` — 不保存原始文本，而是保存以反馈数据库为密钥的 `hmac-sha256:<16-hex>` 摘要（0.7.9 之前写入的行保留其 `sha256:` 摘要）。`surface` webhook 的 `query` 也发送同样的摘要。
+- `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT=false` — 不保存原始文本，而是保存使用反馈数据库的密钥计算的 `hmac-sha256:<16-hex>` 摘要（0.7.9 之前写入的行保留其 `sha256:` 摘要）。`surface` webhook 的 `query` 也发送同样的摘要。
 - `MEMTOMEM_STM_SURFACING__QUERY_RETENTION_DAYS`（默认 `30`）— 超过指定天数后，清除反馈数据库中保留的原始查询文本。
 - **跳过敏感查询（`sensitive_query`）** — 如果查询，或在查询由其派生时的原始参数/模板，匹配凭据或电子邮件模式（包括紧邻韩文、假名、汉字或带重音拉丁字母的凭据，以及后接助词的电子邮件地址），该次调用会在访问 LTM 之前跳过主动呈现：不运行摘要搜索，不提供任何内容（包括 Pinned Context），不产生 `surfacing_events` 行或 `surface` webhook，只记录一条机会记录（`outcome="sensitive_query"`，需 `opportunities_enabled=true`）。这项检查没有关闭开关；对于没有配置模板的工具，只要智能体提供的 `context_query` / `_context_query` 本身没有问题，即使另一个参数带有密钥，仍会进行主动呈现。
 - **机会日志** — 每次进入主动呈现流程的调用，都会记录其结束方式和参数的形态（参数个数、路径深度、常见文件扩展名），绝不记录键或值。可以用 `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED=false` 关闭。
@@ -87,7 +87,7 @@ STM 会导入你现有的 MCP 服务器并进行代理，这一过程可以撤�
 <a id="trust-boundary--best-practices"></a>
 ## 信任边界与最佳实践
 
-- STM 信任你的本地 AI 客户端和你所配置的上游 MCP 服务器。**请只代理你信任的上游服务器。**
+- STM 信任你的本地 AI 客户端和你所配置的上游 MCP 服务器。**请只代理你信任的上游服务器**。
 - 可选的主动呈现守护进程绑定到回环地址（`127.0.0.1`），并以每次启动时生成的随机令牌进行身份验证。不要把 `MEMTOMEM_STM_DAEMON__HOST` 指向非回环地址。
 - LTM Web UI（`mm web`）默认绑定到 `127.0.0.1`，并以 `403` 拒绝浏览器跨源的 `/api/*` 请求（`GET` 和写入），除非用 `--trusted-origin <hostname>` 显式允许该来源。
 - 请通过 [GitHub 安全公告](https://github.com/memtomem/memtomem/security/advisories/new)或 contact@dapada.co.kr 报告漏洞，不要发布到公开 issue。

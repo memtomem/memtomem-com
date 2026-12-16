@@ -3,7 +3,7 @@ title: 让 Hermes Agent 主动召回过往决定
 description: "面向 Hermes Agent 用户的合成演练：无需工具调用，已保存的决定就会进入每一轮的上下文；Hermes 的内置记忆也可以在同一个存储中搜索。"
 ---
 
-**适合：**Hermes Agent 用户。**形式：**简短的设置和一个问题，没有 Notebook 或示例项目。
+**适合**：Hermes Agent 用户。**形式**：简短的设置和一个问题，没有 Notebook 或示例项目。
 
 <a id="the-problem"></a>
 ## 问题
@@ -78,4 +78,4 @@ Hermes 有自己的记忆（`MEMORY.md`、`USER.md`）。在当前配置档的 `
 
 本演示不涉及自动记录对话（召回不写入任何内容）、项目工作流（插件的服务器在项目之外启动）或跨机器同步。未能在默认的 300 毫秒内完成的搜索，不会为该轮添加任何内容。设置和限制见[记忆提供程序一节](/zh-cn/guides/connect-ai-client/#per-turn-recall-memory-provider)。某一步失败时，请查看[故障排查](/zh-cn/guides/troubleshooting/)。
 
-**下一步：**[跨会话记忆](/zh-cn/ltm/memory-persistence/)、[编码智能体场景](/zh-cn/use-cases/vibe-coding/)，或[通过 STM 处理较长的工具输出](/zh-cn/use-cases/large-tool-output/)。
+**下一步**：[跨会话记忆](/zh-cn/ltm/memory-persistence/)、[编码智能体场景](/zh-cn/use-cases/vibe-coding/)，或[通过 STM 处理较长的工具输出](/zh-cn/use-cases/large-tool-output/)。

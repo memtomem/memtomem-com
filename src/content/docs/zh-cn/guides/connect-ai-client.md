@@ -3,9 +3,9 @@ title: 连接 AI 客户端
 description: 将 Claude Code、Codex CLI、Cursor、Windsurf、Claude Desktop、Gemini CLI、Kimi Code、OpenCode、Hermes Agent 或 Antigravity 连接到 memtomem。
 ---
 
-**预计用时：**5–10 分钟
+**预计用时**：5–10 分钟
 
-**目标：**连接一个客户端，调用 `mem_status`，并确认它与 CLI 使用同一个数据库。
+**目标**：连接一个客户端，调用 `mem_status`，并确认它与 CLI 使用同一个数据库。
 
 <a id="before-you-connect"></a>
 ## 连接之前
@@ -63,9 +63,9 @@ uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server
 
 `/memtomem:setup` 会报告这种重复的命名空间，并列出可行的处理方法，但不会自动删除任何注册。请选择你想要的设置：
 
-- **保留插件（推荐）：**用 `claude mcp remove memtomem` 删除手动条目。删除用户范围的条目时加上 `-s user`；项目条目请从 `.mcp.json` 中删除。
-- **只保留手动服务器：**运行 `/plugin uninstall memtomem@memtomem`。
-- **同时使用插件命令和手动服务器：**保留已安装的插件，并以与插件完全相同的签名注册手动条目。例如：
+- **保留插件（推荐）**：用 `claude mcp remove memtomem` 删除手动条目。删除用户范围的条目时加上 `-s user`；项目条目请从 `.mcp.json` 中删除。
+- **只保留手动服务器**：运行 `/plugin uninstall memtomem@memtomem`。
+- **同时使用插件命令和手动服务器**：保留已安装的插件，并以与插件完全相同的签名注册手动条目。例如：
 
   ```bash
   claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.7.17" memtomem-server

@@ -147,10 +147,10 @@ command -v memtomem-server
 
 重复的是 MCP 服务器命名空间和工具，插件的斜杠命令或技能不一定重复。请根据客户端处理：
 
-- **Claude Code：**运行 `/mcp`。插件的签名是 `uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server`；手动条目与之完全一致时只运行一个服务器，命令不同则 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 都会运行。可以用 `claude mcp remove memtomem` 保留插件，或用 `/plugin uninstall memtomem@memtomem` 保留手动服务器。把手动条目改成与插件完全相同的签名，也能继续使用插件命令。
-- **Codex：**运行 `codex mcp list`。`[mcp_servers.memtomem]` 优先于插件，只运行一个服务器。`[mcp_servers.memtomem-local]` 等不同名称会让两个都运行；请改名为 `memtomem`，或删除它以使用插件的服务器。
-- **OpenCode：**把手动条目放在 `mcp.memtomem` 这个确切的键下，或删除它以使用插件的服务器。`mcp."memtomem-local"` 等不同的键会让两个都运行。
-- **Antigravity CLI：**插件的服务器名为 `memtomem_memtomem`，因此手动注册的 `memtomem` 条目总会与它同时运行。请用 `agy mcp remove memtomem` 删除手动条目；或者保留它，并用 `mm doctor --mcp-client agy --reconcile keep-manual --apply` 停用插件的服务器。
+- **Claude Code**：运行 `/mcp`。插件的签名是 `uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server`；手动条目与之完全一致时只运行一个服务器，命令不同则 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 都会运行。可以用 `claude mcp remove memtomem` 保留插件，或用 `/plugin uninstall memtomem@memtomem` 保留手动服务器。把手动条目改成与插件完全相同的签名，也能继续使用插件命令。
+- **Codex**：运行 `codex mcp list`。`[mcp_servers.memtomem]` 优先于插件，只运行一个服务器。`[mcp_servers.memtomem-local]` 等不同名称会让两个都运行；请改名为 `memtomem`，或删除它以使用插件的服务器。
+- **OpenCode**：把手动条目放在 `mcp.memtomem` 这个确切的键下，或删除它以使用插件的服务器。`mcp."memtomem-local"` 等不同的键会让两个都运行。
+- **Antigravity CLI**：插件的服务器名为 `memtomem_memtomem`，因此手动注册的 `memtomem` 条目总会与它同时运行。请用 `agy mcp remove memtomem` 删除手动条目；或者保留它，并用 `mm doctor --mcp-client agy --reconcile keep-manual --apply` 停用插件的服务器。
 
 如果保留手动条目，它会优先：插件的命令和技能会与该服务器通信，并使用手动条目的环境。在 `topic` 模式之外使用插件的 [`harvest` 工作流](/zh-cn/ltm/project-workflows/#review-coverage)时，该条目需要 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`，如[手动注册](/zh-cn/guides/connect-ai-client/#before-you-connect)所示；没有它，只要需要调用 coverage，`harvest` 就会在写入之前停止。
 
@@ -208,10 +208,10 @@ mms doctor
 
 如果链接已连接，但调用仍没有注入任何内容，请检查 0.7.7 和 0.7.8 中新增的四项过滤：
 
-- **仓库范围：**默认情况下，没有固定命名空间的 Claude Code 内置工具调用（`mms hook`）只搜索其 `cwd` 所在仓库的命名空间和 `default`。只有当 Claude Code 为该仓库建有项目目录时才适用；否则会搜索所有命名空间。
-- **排除的命名空间：**默认情况下，无论是钩子调用还是经代理的调用，都不会注入从 `claude-plans` 和 `codex` 检索到的结果。Pinned Context 不受此限制。
-- **过短的查询：**如果内置工具调用的查询少于 `min_query_tokens` 个词元（在 0.7.8+ 中，对于只含路径的原生钩子查询，例如单独的 `Read`，为 `max(1, min_query_tokens - 1)`），会直接跳过而不搜索。
-- **敏感查询（`sensitive_query`）：**在 0.7.8+ 中，如果查询（或在查询由其派生时的原始参数/模板）匹配凭据或电子邮件模式，主动呈现会在访问 LTM 之前停止，不提供任何内容，包括 Pinned Context。
+- **仓库范围**：默认情况下，没有固定命名空间的 Claude Code 内置工具调用（`mms hook`）只搜索其 `cwd` 所在仓库的命名空间和 `default`。只有当 Claude Code 为该仓库建有项目目录时才适用；否则会搜索所有命名空间。
+- **排除的命名空间**：默认情况下，无论是钩子调用还是经代理的调用，都不会注入从 `claude-plans` 和 `codex` 检索到的结果。Pinned Context 不受此限制。
+- **过短的查询**：如果内置工具调用的查询少于 `min_query_tokens` 个词元（在 0.7.8+ 中，对于只含路径的原生钩子查询，例如单独的 `Read`，为 `max(1, min_query_tokens - 1)`），会直接跳过而不搜索。
+- **敏感查询（`sensitive_query`）**：在 0.7.8+ 中，如果查询（或在查询由其派生时的原始参数/模板）匹配凭据或电子邮件模式，主动呈现会在访问 LTM 之前停止，不提供任何内容，包括 Pinned Context。
 
 前两项的关闭方法见[按仓库和命名空间限定范围](/zh-cn/stm/surfacing/#scoping-by-repository-and-namespace)。
 

@@ -315,7 +315,7 @@ STM 自带的过滤器，在公开工具时决定智能体可以看到上游的�
 | `MEMTOMEM_STM_SURFACING__AUTO_TUNE_MIN_SAMPLES` | 开始调整之前所需的最少反馈样本数 | `20` |
 | `MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_INCREMENT` | 阈值调整步长 | `0.002` |
 | `MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_FLOOR` | 自动调整的默认下界；校验时会放宽，以包含显式设置的 `min_score` | `0.005` |
-| `MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_CEILING` | 自动调整的默认上界；校验时会放宽，以包含显式设置的 `min_score`。运行时的提高幅度还以该批次可达到的参考值为上限（见[反馈循环](/zh-cn/stm/surfacing/#feedback-loop)） | `0.05` |
+| `MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_CEILING` | 自动调整的默认上界；校验时会放宽，以包含显式设置的 `min_score`。运行时，上调后的阈值还受该批次可达到的基准值限制（见[反馈循环](/zh-cn/stm/surfacing/#feedback-loop)） | `0.05` |
 | `MEMTOMEM_STM_SURFACING__INCLUDE_SESSION_CONTEXT` | 在生成的查询中包含可用的会话上下文 | `true` |
 | `MEMTOMEM_STM_SURFACING__FIRE_WEBHOOK` | 请求 LTM 针对呈现的结果触发其配置的 webhook | `true` |
 | `MEMTOMEM_STM_SURFACING__MAX_INJECTION_CHARS` | 注入记忆的总字符上限 | `3000` |

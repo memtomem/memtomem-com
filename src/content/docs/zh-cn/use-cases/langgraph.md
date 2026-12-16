@@ -3,7 +3,7 @@ title: 为 LangGraph 工作流提供可重新打开的记忆
 description: 两个韩文 Notebook 区分线程状态、标准的持久 Store 和带来源的 Core 检索，且不需要 LLM。
 ---
 
-**适合：**学习 LangGraph 记忆的 Python 开发者。**Notebook 语言：**韩文，代码标识符保持英文。
+**适合**：学习 LangGraph 记忆的 Python 开发者。**Notebook 语言**：韩文，代码标识符保持英文。
 
 <a id="the-problem"></a>
 ## 问题
@@ -90,6 +90,6 @@ Notebook 06 包含一个需要自行启用的 OpenAI Responses API 单元格。�
 
 模型访问权限、计费、远程追踪、生产环境的检查点恢复以及广泛的 MCP 适配器兼容性，都不在默认验证的范围内。
 
-**下一步：**[Core 记忆概念](/zh-cn/ltm/overview/)、[搜索行为](/zh-cn/ltm/hybrid-search/)，或[编码智能体场景](/zh-cn/use-cases/vibe-coding/)。
+**下一步**：[Core 记忆概念](/zh-cn/ltm/overview/)、[搜索行为](/zh-cn/ltm/hybrid-search/)，或[编码智能体场景](/zh-cn/use-cases/vibe-coding/)。
 
 参考：[LangGraph 记忆](https://docs.langchain.com/oss/python/langgraph/add-memory) · [OpenAI API 设置](https://developers.openai.com/api/docs/quickstart)。

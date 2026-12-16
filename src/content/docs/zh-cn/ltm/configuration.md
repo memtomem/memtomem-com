@@ -41,7 +41,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `MEMTOMEM_EMBEDDING__THREADS` | ONNX Runtime 线程上限（`0` = ORT 默认值） | `4` |
 | `MEMTOMEM_EMBEDDING__PROGRESS_THRESHOLD` | 只有当一个文件产生的分块数超过该阈值时，才输出逐分块进度；`0` 表示始终输出 | `32` |
 
-**ONNX E5 配置下实际生效的默认值。**`PROVIDER=onnx` 且没有设置 `MODEL` 时，Core 会选择 `multilingual-e5-small`，并为以下各项中未设置的项填入 `DIMENSION=384`、`MAX_SEQUENCE_TOKENS=512`、`THREADS=2` 和 `ONNX_BATCH_SIZE=4`。上表的默认值列是*声明*的默认值，适用于该配置之外的情况。在该配置下，`DIMENSION` 不是 `384` 或 `MAX_SEQUENCE_TOKENS` 不是 `512` 时，会在启动时拒绝而不是自动调整；如果你显式设置了声明的默认值 `0` 和 `1024`，也同样会被拒绝。
+**ONNX E5 配置下实际生效的默认值**。`PROVIDER=onnx` 且没有设置 `MODEL` 时，Core 会选择 `multilingual-e5-small`，并为以下各项中未设置的项填入 `DIMENSION=384`、`MAX_SEQUENCE_TOKENS=512`、`THREADS=2` 和 `ONNX_BATCH_SIZE=4`。上表的默认值列是*声明*的默认值，适用于该配置之外的情况。在该配置下，`DIMENSION` 不是 `384` 或 `MAX_SEQUENCE_TOKENS` 不是 `512` 时，会在启动时拒绝而不是自动调整；如果你显式设置了声明的默认值 `0` 和 `1024`，也同样会被拒绝。
 
 <a id="indexing"></a>
 ### 索引
@@ -281,7 +281,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 |---|---|---|
 | `MEMTOMEM_SCHEDULER__ENABLED` | 为已注册的维护任务启用 cron 调度 | `false` |
 | `MEMTOMEM_SCHEDULER__MAX_CONCURRENT_JOBS` | 同时运行的计划任务的最大数量 | `1` |
-| `MEMTOMEM_SCHEDULER__DEFAULT_TIMEZONE` | 计划所用的时区；Phase A 只支持 `utc` | `"utc"` |
+| `MEMTOMEM_SCHEDULER__DEFAULT_TIMEZONE` | 计划所用的时区；Phase A 支持 `utc` | `"utc"` |
 | `MEMTOMEM_SCHEDULER__RUNNER_TIMEOUT_SECONDS` | 单次计划任务运行的超时 | `300` |
 
 <a id="session-summary"></a>

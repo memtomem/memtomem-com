@@ -3,7 +3,7 @@ title: 在 Codex 中接续 Claude Code 的决定
 description: "面向同时使用多个 AI 客户端的用户的合成演练：一个客户端保存的决定，可以由另一个客户端的新会话在同一个 memtomem 存储中找到。"
 ---
 
-**适合：**同时使用多个 AI 客户端（例如 Claude Code 和 Codex）的用户。**形式：**分别用于各客户端的提示词，没有 Notebook 或示例项目。
+**适合**：同时使用多个 AI 客户端（例如 Claude Code 和 Codex）的用户。**形式**：分别用于各客户端的提示词，没有 Notebook 或示例项目。
 
 <a id="the-problem"></a>
 ## 问题
@@ -34,9 +34,9 @@ description: "面向同时使用多个 AI 客户端的用户的合成演练：�
 <a id="when-the-decision-does-not-show-up"></a>
 ## 找不到决定时
 
-- **数据库路径看起来不同：**各客户端启动服务器时的环境可能不同（`HOME`、`MEMTOMEM_*` 变量、配置文件）。请先查看[连接之前](/zh-cn/guides/connect-ai-client/#before-you-connect)。
-- **来自智能体会话的记录：**会话以具名的 `agent_id` 启动时，未显式指定命名空间的 `mem_add` 默认写入 `agent-runtime:<id>` 命名空间（保留值 `agent_id="default"` 不绑定智能体），而默认的 `mem_search` 不会读取该命名空间。要与其他智能体共享，请复制到全局共享命名空间 `shared`。完整流程见[多智能体协作](/zh-cn/ltm/multi-agent/)。
-- **Codex 非交互运行：**`codex exec` 等非交互运行无法向你询问，因此不会执行需要你批准的 MCP 调用。按工具设置的方法见 [Codex CLI](/zh-cn/guides/connect-ai-client/#codex-cli)。
+- **数据库路径看起来不同**：各客户端启动服务器时的环境可能不同（`HOME`、`MEMTOMEM_*` 变量、配置文件）。请先查看[连接之前](/zh-cn/guides/connect-ai-client/#before-you-connect)。
+- **来自智能体会话的记录**：会话以具名的 `agent_id` 启动时，未显式指定命名空间的 `mem_add` 默认写入 `agent-runtime:<id>` 命名空间（保留值 `agent_id="default"` 不绑定智能体），而默认的 `mem_search` 不会读取该命名空间。要与其他智能体共享，请复制到全局共享命名空间 `shared`。完整流程见[多智能体协作](/zh-cn/ltm/multi-agent/)。
+- **Codex 非交互运行**：`codex exec` 等非交互运行无法向你询问，因此不会执行需要你批准的 MCP 调用。按工具设置的方法见 [Codex CLI](/zh-cn/guides/connect-ai-client/#codex-cli)。
 
 <a id="what-counts-as-success"></a>
 ## 怎样才算成功？
@@ -56,4 +56,4 @@ description: "面向同时使用多个 AI 客户端的用户的合成演练：�
 
 本演示不涉及并发写入、跨机器同步、项目层存储的共享（`project_shared`、`project_local`）或自动记录对话。Hermes Agent 也可以使用同一个存储；如需在每一轮自动召回，请查看 [Hermes Agent 召回](/zh-cn/use-cases/hermes-agent/)。某一步失败时，请查看[故障排查](/zh-cn/guides/troubleshooting/)。
 
-**下一步：**[跨会话记忆](/zh-cn/ltm/memory-persistence/)或[多智能体协作](/zh-cn/ltm/multi-agent/)。
+**下一步**：[跨会话记忆](/zh-cn/ltm/memory-persistence/)或[多智能体协作](/zh-cn/ltm/multi-agent/)。

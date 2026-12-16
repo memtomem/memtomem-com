@@ -104,7 +104,7 @@ mm context pull skills reviewer --from claude --diff
 mm context pull skills reviewer --from claude --scope project_shared --apply
 ```
 
-把 Pull 应用到 `project_shared` 时会要求确认。在非交互运行中，请传入 `--confirm-project-shared`，只有 `--yes` 会被拒绝。
+把 Pull 应用到 `project_shared` 时会要求确认。在非交互运行中，请传入 `--confirm-project-shared`，因为仅传入 `--yes` 会被拒绝。
 
 如果 Store 中已有该构件，请加上 `--overwrite`；memtomem 会在替换之前，把当前的 Store 内容作为快照存入其版本历史。提交之前，请审核生成的文件。初次查找时仍可使用按类别的批量 Pull 和 `mm context init`，但当多个运行时包含同一构件时，指定名称的 Pull 最为明确。
 
@@ -125,7 +125,7 @@ mm context copy agents reviewer --to-project <project> --as reviewer-v2
 - `copy` 绝不改动来源，并可以用 `--as` 为副本改名。
 - 每次传输默认只做试运行预览，传入 `--apply` 才会执行。
 - 目标位置有冲突时始终拒绝，不能用 `--force` 绕过。
-- 目标为 `project_shared` 的传输会运行密钥扫描，并在执行时要求确认。在非交互运行中，请传入 `--confirm-project-shared`，只有 `--yes` 会被拒绝。
+- 目标为 `project_shared` 的传输会运行密钥扫描，并在执行时要求确认。在非交互运行中，请传入 `--confirm-project-shared`，因为仅传入 `--yes` 会被拒绝。
 - 每次成功传输后，都会打印接下来要运行的 `mm context sync` 命令。
 
 自 0.7.9 起，Context Gateway 的写入操作（`init`、`generate`、`sync`、`pull`、`copy` / `move`、迁移和 `version`）不再通过 MCP 提供，避免以工具参数代替终端中的确认；请用 `mm context` 运行（Web UI 保留其已有路由对应的操作）。只读的 `context_detect`、`context_diff` 和 `context_compose` 仍可通过 MCP 使用。

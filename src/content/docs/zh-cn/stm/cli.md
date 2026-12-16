@@ -142,7 +142,7 @@ mms add --from-clients --prune       # also remove the direct registration from 
 
 `mms init`、`mms add --from-clients` 和 `mms prune` 还会列出绕过 STM 的服务器，但不导入它们：
 
-- **Claude Code 插件服务器：**`claude` 位于 `PATH` 中时，它们会在当前目录运行 `claude plugin list --json`，并按 `/mcp` 显示的形式（`plugin:<plugin>:<server>`）列出已启用插件注册的每个 MCP 服务器。STM 不代理这些服务器。要让其中某个服务器经由 STM，请用 `mms add … --validate` 添加它，然后停用插件自带的副本。`--json` 在 `plugin_bypass` 中给出这些行，`plugin_bypass_disables_unread` 说明为何无法检查在 `/mcp` 中停用的服务器（`"no_key"`、`"no_config"`，没有记录原因时为 `null`）；共用写入防护返回的外层结构（`config_env_rejected`、配置锁错误）不带这两个键；设置在查找之前停止时，`mms init` 的结果文档把两者都设为 `null`。
+- **Claude Code 插件服务器**：`claude` 位于 `PATH` 中时，它们会在当前目录运行 `claude plugin list --json`，并按 `/mcp` 显示的形式（`plugin:<plugin>:<server>`）列出已启用插件注册的每个 MCP 服务器。STM 不代理这些服务器。要让其中某个服务器经由 STM，请用 `mms add … --validate` 添加它，然后停用插件自带的副本。`--json` 在 `plugin_bypass` 中给出这些行，`plugin_bypass_disables_unread` 说明为何无法检查在 `/mcp` 中停用的服务器（`"no_key"`、`"no_config"`，没有记录原因时为 `null`）；共用写入防护返回的外层结构（`config_env_rejected`、配置锁错误）不带这两个键；设置在查找之前停止时，`mms init` 的结果文档把两者都设为 `null`。
 - 命令查找范围之外的 **Codex 注册**，只列出名称（`--json`：`codex_extra_servers`，无法取得列表时为 `null`）。
 
 `mms import` 和 `mms host status|scan|sync` 会在 stderr 打印同样的服务器，但没有这些 JSON 字段，也绝不导入或移除插件的服务器；`mms doctor` 则以 WARN 行报告。这些宿主 CLI 的列表查询是可选的，可能会发出网络请求；设置 `MMS_NO_HOST_PROBE=1` 可以跳过。
@@ -368,28 +368,28 @@ mms stats [--config PATH] [--tool TOOL] [--source mcp|hook] [--all-time | --week
 
 CLI 只能看到保存在磁盘上的指标；进程内的实时计数器仍可以通过可观测性 MCP 工具查看。
 
-- **压缩测量：**压缩统计测量的是主动呈现之前的初始响应文本，不包括后续的 `stm_proxy_read_more` 读取。
+- **压缩测量**：压缩统计测量的是主动呈现之前的初始响应文本，不包括后续的 `stm_proxy_read_more` 读取。
   - 显式的 `progressive` 响应分块时，其行记录的是第一个分块加页脚，因此这些工具的节省百分比会上升。
   - 对于在采用这种计算方式之前记录的成功 MCP 行，`mms stats` 会给出警告。
   - `--json` 摘要增加 `initial_response_calls`、`unclassified_mcp_calls` 和 `measurement` 说明。
   - `Context query supplied on N of M observed live MCP responses` 行统计在保留的、记录了查询来源的实时 MCP 行中（M），有多少带有智能体提供的 `_context_query` 参数（N）。M 为零时、使用 `--source hook` 时以及使用 `--all-time` 时，不显示该行（`--json`：`compression.context_query`）。
   - 使用实验性[结构化传递](/zh-cn/stm/compression/#structured-chunk-delivery)的调用在单独的 `Structured delivery:` 行统计（调用数、序列化后的基础字符数、测得的 MCP 字节数；`--json`：`compression.structured_delivery`），不计入节省比例。
-- **`--all-time`：**把压缩、progressive 传递和主动呈现部分切换为全部时间的总计；主动呈现故障仍使用 7 天的窗口。`--json` 在 `compression_scope`、`progressive_scope` 和 `surfacing_scope` 中给出各部分的范围（`retained` 或 `all_time`）。progressive 和主动呈现的全部时间总计，由保留的行与 0.8.0 或更高版本的进程所安装的汇总合并而成，因此不包括在此之前清除的行；汇总缺失或未通过检查的部分，不报告全部时间总计。钩子状态计数的汇总不可信时，会回退到保留的行（此时文本输出标为 `(retained rows)`）；条件见[上游 CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)。压缩的全部时间总计为保留的行加上 `proxy_metrics_daily` 表，该表保存每个已删除行的每日汇总（按日期、来源、服务器和工具）。该表在 0.7.7 或更高版本的指标写入方（MCP 服务器、`mms hook` 或 `mms tune`）首次打开指标数据库时安装；在此之前清理的行无法恢复，**Incomplete before** 行会报告时间和数量。0.7.10 或更高版本的写入方首次打开数据库时，还会在 `proxy_metrics` 中添加 `hook_compression_status` 列，以及第二个绝不清理的表 `proxy_metrics_hook_status_daily`，用于保留被清理行的钩子状态；共用该文件的较早 STM 仍会写入行，这些行读取为 `not recorded`。
-- **`--week`：**把报告替换为当前 UTC 日期及之前六天的按工具摘要：针对每个经代理的 MCP 工具，显示调用数、节省的初始文本字符数、缓存避免的上游调用数，以及 `read_more` / `select_chunks` 后续调用数，然后按工具显示 `mms hook` 的观测结果。可以用 `--tool` 和 `--source` 筛选；与 `--all-time` 一起使用属于用法错误。节省的字符数只统计初始响应，并且只来自其计算方式支持该统计的调用，因此涵盖的调用可能少于调用数。STM 无法计算的数值显示为 `n/a`（在 `--json` 中为 `null`），这并不等于零。没有 MCP 活动时，报告会说明如何产生活动：通过 STM 进行一次只读调用，然后重新运行；没有配置上游时，先运行 `mms add --import`。`--json` 打印自己的文档（`start_utc`、`through_utc`、`mcp`、`hook`、`available`、`errors`，以及配置状态和筛选条件）。各字段及其为 `n/a` 的情况见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)。
-- **缓存：**`Proxy / Cache` 部分根据绝不清理的每日表 `proxy_cache_daily`，报告响应缓存的查找次数（命中、未命中、不可存储）、可存储查找的命中率，以及由缓存提供的字符数；该表从 0.7.11 或更高版本的写入方创建它时开始计数。`proxy.enabled`、`proxy.cache.enabled` 或 `proxy.metrics.enabled` 为 false 时，报告 `Not collecting`。`--source hook` 会省略该部分，因为只有经代理的工具才会缓存。`--json`：`cache`。
-- **重置压缩历史：**这只清除压缩历史；缓存、progressive 传递和主动呈现保留各自的历史（这些表见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)）。请在一个事务中删除两个表的行，先删除 `proxy_metrics`：`BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`。如果顺序相反，正在删除的行会重新填入每日表；使用事务可以防止另一个进程在两条语句之间写入。删除 `proxy_metrics_daily` 的行时，第三个触发器还会删除同一日期、服务器和工具的钩子状态行，因此只要该触发器存在，同样的语句也会重置 `proxy_metrics_hook_status_daily`。只要还有向每日表写入的触发器，就不要 `DROP` 任何一个每日表：否则每次清理都会以 `no such table` 失败，并回滚触发它的写入，启动时的对账也会失败。
-- **按来源的行：**同时存在经代理的 MCP 工具和 `mms hook` 的行时，压缩部分会在汇总下打印 `mcp` 行和 `hook` 行，各有自己的节省比例；没有文本字符的来源（例如所有行都是结构化传递）改为显示 `no text ratio`。`--json` 以 `compression_by_source` 给出它们，指定 `--source` 时为 `null`。自 0.7.10 起，`mms hook` 在行的 `server` 中把宿主记录为 `builtin:<host>`（`builtin:claude`、`builtin:codex`, …）；升级之前写入的行仍为 `builtin`，因此同一工具可能两者都有，以 `server = 'builtin'` 进行的查询也不再匹配新的钩子行。按宿主拆分能提供更多信息时，`hook` 行会按宿主拆分：无法替换输出的宿主（Codex、Cursor、Kimi）标为 `measured only`，没有宿主的行归为 `(host not recorded)`，能够替换输出的每个宿主会有一行 `status:`，按压缩阶段的决定统计其行数（例如 `compressed`、`below_threshold`，或注册中没有 `--host claude` 时的 `replacement_not_requested`）。`--json` 增加 `hook_by_host` 和 `hook_status`。按工具的表中，server 列宽为 14 个字符。
-- **Progressive 传递：**该部分比较为分页响应产生的字符数与传递给智能体的字符数。每次记录的读取都会计入，因此重复读取可能让比例超过 100%。它会应用 `--tool` 筛选，但不应用 `--source`；除非指定 `--all-time`，否则以保留的最早一行结尾；在 `--json` 中为 `progressive`。
-- **配置状态：**普通报告的 `Config :` 行以及两种 `--json` 文档中的 `config_status`，值为 `ok`、`missing`、`invalid`，或在 `MEMTOMEM_STM_PROXY` 块被拒绝时为 `env_rejected`（见 [`config_env_rejected`](#--json-failure-documents)）。
-- **无效的配置文件：**此时 `mms stats` 读取的是服务器根据环境构建的配置，而不是内置默认值。它会读取由环境变量移动的数据库，`Enabled` / `Servers` 行（在 `--json` 中为 `enabled` / `servers`）报告环境中的值。
-- **错误计数：**由代理自身的调用路径记录的 `lock_timeout` 和 `internal_error` 行计为错误。升级之前记录的行不会改写。
-- **主动呈现：**
+- **`--all-time`**：把压缩、progressive 传递和主动呈现部分切换为全部时间的总计；主动呈现故障仍使用 7 天的窗口。`--json` 在 `compression_scope`、`progressive_scope` 和 `surfacing_scope` 中给出各部分的范围（`retained` 或 `all_time`）。progressive 和主动呈现的全部时间总计，由保留的行与 0.8.0 或更高版本的进程所安装的汇总合并而成，因此不包括在此之前清除的行；汇总缺失或未通过检查的部分，不报告全部时间总计。钩子状态计数的汇总不可信时，会回退到保留的行（此时文本输出标为 `(retained rows)`）；条件见[上游 CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)。压缩的全部时间总计为保留的行加上 `proxy_metrics_daily` 表，该表保存每个已删除行的每日汇总（按日期、来源、服务器和工具）。该表在 0.7.7 或更高版本的指标写入方（MCP 服务器、`mms hook` 或 `mms tune`）首次打开指标数据库时安装；在此之前清理的行无法恢复，**Incomplete before** 行会报告时间和数量。0.7.10 或更高版本的写入方首次打开数据库时，还会在 `proxy_metrics` 中添加 `hook_compression_status` 列，以及第二个绝不清理的表 `proxy_metrics_hook_status_daily`，用于保留被清理行的钩子状态；共用该文件的较早 STM 仍会写入行，这些行读取为 `not recorded`。
+- **`--week`**：把报告替换为当前 UTC 日期及之前六天的按工具摘要：针对每个经代理的 MCP 工具，显示调用数、节省的初始文本字符数、缓存避免的上游调用数，以及 `read_more` / `select_chunks` 后续调用数，然后按工具显示 `mms hook` 的观测结果。可以用 `--tool` 和 `--source` 筛选；与 `--all-time` 一起使用属于用法错误。节省的字符数只统计初始响应，并且只来自其计算方式支持该统计的调用，因此涵盖的调用可能少于调用数。STM 无法计算的数值显示为 `n/a`（在 `--json` 中为 `null`），这并不等于零。没有 MCP 活动时，报告会说明如何产生活动：通过 STM 进行一次只读调用，然后重新运行；没有配置上游时，先运行 `mms add --import`。`--json` 打印自己的文档（`start_utc`、`through_utc`、`mcp`、`hook`、`available`、`errors`，以及配置状态和筛选条件）。各字段及其为 `n/a` 的情况见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)。
+- **缓存**：`Proxy / Cache` 部分根据绝不清理的每日表 `proxy_cache_daily`，报告响应缓存的查找次数（命中、未命中、不可存储）、可存储查找的命中率，以及由缓存提供的字符数；该表从 0.7.11 或更高版本的写入方创建它时开始计数。`proxy.enabled`、`proxy.cache.enabled` 或 `proxy.metrics.enabled` 为 false 时，报告 `Not collecting`。`--source hook` 会省略该部分，因为只有经代理的工具才会缓存。`--json`：`cache`。
+- **重置压缩历史**：这只清除压缩历史；缓存、progressive 传递和主动呈现保留各自的历史（这些表见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)）。请在一个事务中删除两个表的行，先删除 `proxy_metrics`：`BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`。如果顺序相反，正在删除的行会重新填入每日表；使用事务可以防止另一个进程在两条语句之间写入。删除 `proxy_metrics_daily` 的行时，第三个触发器还会删除同一日期、服务器和工具的钩子状态行，因此只要该触发器存在，同样的语句也会重置 `proxy_metrics_hook_status_daily`。只要还有向每日表写入的触发器，就不要 `DROP` 任何一个每日表：否则每次清理都会以 `no such table` 失败，并回滚触发它的写入，启动时的对账也会失败。
+- **按来源的行**：同时存在经代理的 MCP 工具和 `mms hook` 的行时，压缩部分会在汇总下打印 `mcp` 行和 `hook` 行，各有自己的节省比例；没有文本字符的来源（例如所有行都是结构化传递）改为显示 `no text ratio`。`--json` 以 `compression_by_source` 给出它们，指定 `--source` 时为 `null`。自 0.7.10 起，`mms hook` 在行的 `server` 中把宿主记录为 `builtin:<host>`（`builtin:claude`、`builtin:codex`, …）；升级之前写入的行仍为 `builtin`，因此同一工具可能两者都有，以 `server = 'builtin'` 进行的查询也不再匹配新的钩子行。按宿主拆分能提供更多信息时，`hook` 行会按宿主拆分：无法替换输出的宿主（Codex、Cursor、Kimi）标为 `measured only`，没有宿主的行归为 `(host not recorded)`，能够替换输出的每个宿主会有一行 `status:`，按压缩阶段的决定统计其行数（例如 `compressed`、`below_threshold`，或注册中没有 `--host claude` 时的 `replacement_not_requested`）。`--json` 增加 `hook_by_host` 和 `hook_status`。按工具的表中，server 列宽为 14 个字符。
+- **Progressive 传递**：该部分比较为分页响应产生的字符数与传递给智能体的字符数。每次记录的读取都会计入，因此重复读取可能让比例超过 100%。它会应用 `--tool` 筛选，但不应用 `--source`；除非指定 `--all-time`，否则以保留的最早一行结尾；在 `--json` 中为 `progressive`。
+- **配置状态**：普通报告的 `Config :` 行以及两种 `--json` 文档中的 `config_status`，值为 `ok`、`missing`、`invalid`，或在 `MEMTOMEM_STM_PROXY` 块被拒绝时为 `env_rejected`（见 [`config_env_rejected`](#--json-failure-documents)）。
+- **无效的配置文件**：此时 `mms stats` 读取的是服务器根据环境构建的配置，而不是内置默认值。它会读取由环境变量移动的数据库，`Enabled` / `Servers` 行（在 `--json` 中为 `enabled` / `servers`）报告环境中的值。
+- **错误计数**：由代理自身的调用路径记录的 `lock_timeout` 和 `internal_error` 行计为错误。升级之前记录的行不会改写。
+- **主动呈现**：
   - 只有已显示的事件计为主动呈现。
   - 被扣留的调用（保留对照组）显示在单独的 `withheld (holdout)` 行，机会日志显示在 `opportunities` 行。只有在有可计数的内容时，才会出现相应的行。
-- **按工具的行：**表和 `by_tool` 按服务器和工具对两个来源的行分组，因此钩子工具会针对每个宿主标签各出现一次。
-- **按工具的 `tuner_calls`：**在保留行模式的 `--json` 中，工具的 `calls` 统计所有匹配的行，`tuner_calls` 统计自动调优器使用的行。标记为元数据直通的行会从调优器的数据中剔除，因此不计入 `tuner_calls`。没有 `compression_strategy` 列的数据库会统计所有行。全部时间的 `by_tool` 条目没有 `tuner_calls`。
-- **未知的值：**STM 自身词汇之外的评分或主动呈现决定，计入 `other`。
-- **`--json` 错误：**各部分 `error` 字段中的存储错误（`compression`、`progressive`、`surfacing`、`cache`；使用 `--week` 时为 `errors` 对象）显示为其类型，例如 `DatabaseError (SQLITE_CORRUPT)`。
+- **按工具的行**：表和 `by_tool` 按服务器和工具对两个来源的行分组，因此钩子工具会针对每个宿主标签各出现一次。
+- **按工具的 `tuner_calls`**：在保留行模式的 `--json` 中，工具的 `calls` 统计所有匹配的行，`tuner_calls` 统计自动调优器使用的行。标记为元数据直通的行会从调优器的数据中剔除，因此不计入 `tuner_calls`。没有 `compression_strategy` 列的数据库会统计所有行。全部时间的 `by_tool` 条目没有 `tuner_calls`。
+- **未知的值**：STM 自身词汇之外的评分或主动呈现决定，计入 `other`。
+- **`--json` 错误**：各部分 `error` 字段中的存储错误（`compression`、`progressive`、`surfacing`、`cache`；使用 `--week` 时为 `errors` 对象）显示为其类型，例如 `DatabaseError (SQLITE_CORRUPT)`。
 
 ### `mms tune`
 

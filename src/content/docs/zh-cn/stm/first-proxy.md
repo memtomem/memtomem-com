@@ -3,9 +3,9 @@ title: 把 STM 接入 MCP 服务器
 description: 用随附的演示验证 STM 代理，让真实的 MCP 服务器经由它调用，查看依据，并恢复原来的注册。
 ---
 
-**预计用时：**10–15 分钟
+**预计用时**：10–15 分钟
 
-**目标：**通过 STM 调用一个工具，在持久化的指标中确认该调用，并了解如何撤销更改。
+**目标**：通过 STM 调用一个工具，在持久化的指标中确认该调用，并了解如何撤销更改。
 
 <a id="is-stm-the-right-layer"></a>
 ## STM 适合当前需求吗？
@@ -60,7 +60,7 @@ mms register --client auto
 
 注册后请重启客户端。
 
-> **从 0.7.8 之前的版本升级（`GHSA-2p94-5932-5f3p`）：**升级会保留已有的宿主注册，请更新它们，让 Python 以 `-P` 启动（如果注册的是非默认的代理配置，还要传入 `--config <path>`）：在有 `.mcp.json` 的项目中运行 `mms register --client json --replace-registration`，Claude Code 用户范围运行 `mms register --client claude --replace-registration`，Codex 运行 `mms register --client codex --replace-registration`；手动编辑的宿主配置，请在 `args` 中把 `"-P"` 插入到 `"-m"` 之前。如果 `~/.memtomem/stm_proxy.json` 中还有旧的演示上游，请把 `upstream_servers.demo.args` 设为 `["-P", "-m", "memtomem_stm.demo_server"]`（`mms init --demo --resume` 不会更改已有条目）。然后退出 MCP 宿主，并在 macOS/Linux 上用 `mms daemon stop --all` 停止旧的守护进程（在 Windows 上，`--all` 不会向它们发送信号，请在任务管理器中结束旧的守护进程；如果 OTLP `endpoint` 未通过 0.7.8 的检查，请先修正，因为 `mms daemon` 会加载该配置）。
+> **从 0.7.8 之前的版本升级（`GHSA-2p94-5932-5f3p`）**：升级会保留已有的宿主注册，请更新它们，让 Python 以 `-P` 启动（如果注册的是非默认的代理配置，还要传入 `--config <path>`）：在有 `.mcp.json` 的项目中运行 `mms register --client json --replace-registration`，Claude Code 用户范围运行 `mms register --client claude --replace-registration`，Codex 运行 `mms register --client codex --replace-registration`；手动编辑的宿主配置，请在 `args` 中把 `"-P"` 插入到 `"-m"` 之前。如果 `~/.memtomem/stm_proxy.json` 中还有旧的演示上游，请把 `upstream_servers.demo.args` 设为 `["-P", "-m", "memtomem_stm.demo_server"]`（`mms init --demo --resume` 不会更改已有条目）。然后退出 MCP 宿主，并在 macOS/Linux 上用 `mms daemon stop --all` 停止旧的守护进程（在 Windows 上，`--all` 不会向它们发送信号，请在任务管理器中结束旧的守护进程；如果 OTLP `endpoint` 未通过 0.7.8 的检查，请先修正，因为 `mms daemon` 会加载该配置）。
 
 <a id="2-call-the-proxied-demo-tool"></a>
 ## 2. 调用经代理的演示工具
@@ -146,11 +146,11 @@ mms remove demo
 <a id="if-verification-fails"></a>
 ## 如果验证失败
 
-- **客户端中没有 STM：**重新运行 `mms register --client ...`，然后重启客户端。
-- **没有列出经代理的工具：**运行 `mms health --names`。它会报告连接状态，并列出因组合名称超过 64 个字符而省略的工具。
-- **某个工具消失：**缩短 STM 服务器名称和上游前缀，最终组合的名称不能超过 64 个字符。
-- **指标一直为空：**确认客户端调用的是 MCP 别名，而不是内置工具。
-- **只有 LTM 主动呈现失败：**运行 `mms health`；即使可选的 LTM 链接不可用，代理也可以正常工作。如果链接正常，但 Minimal 预设的存储没有呈现任何内容，见[分数过滤](/zh-cn/stm/surfacing/#relevance-gating)。
+- **客户端中没有 STM**：重新运行 `mms register --client ...`，然后重启客户端。
+- **没有列出经代理的工具**：运行 `mms health --names`。它会报告连接状态，并列出因组合名称超过 64 个字符而省略的工具。
+- **某个工具消失**：缩短 STM 服务器名称和上游前缀，最终组合的名称不能超过 64 个字符。
+- **指标一直为空**：确认客户端调用的是 MCP 别名，而不是内置工具。
+- **只有 LTM 主动呈现失败**：运行 `mms health`；即使可选的 LTM 链接不可用，代理也可以正常工作。如果链接正常，但 Minimal 预设的存储没有呈现任何内容，见[分数过滤](/zh-cn/stm/surfacing/#relevance-gating)。
 
 <a id="next"></a>
 ## 下一步

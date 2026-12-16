@@ -121,8 +121,31 @@ const headingIds = (text) => {
   return fromMarkdown(body).children.filter((node) => node.type === 'heading').map((node) => slugger.slug(mdastText(node)));
 };
 const anchorIds = (text) => [...text.matchAll(/<a id="([^"]+)"><\/a>/g)].map((match) => match[1]);
+// For each heading, its own id and the anchors between it and the block before it.
+const headingFragments = (text) => {
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, '');
+  const ids = headingIds(text);
+  const found = [];
+  let anchors = [];
+  for (const node of fromMarkdown(body).children) {
+    if (node.type === 'heading') {
+      found.push([ids[found.length], ...anchors]);
+      anchors = [];
+      continue;
+    }
+    const source = body.slice(node.position.start.offset, node.position.end.offset);
+    anchors = /^(?:<a id="[^"]+"><\/a>\s*)+$/.test(source) ? [...anchors, ...anchorIds(source)] : [];
+  }
+  return found;
+};
 if (contract.guides.landingPluginInstall.prerequisiteRoute['zh-cn'] !== `/zh-cn${contract.guides.landingPluginInstall.prerequisiteRoute.en}`) {
   errors.push('docs-contract.json: guides.landingPluginInstall.prerequisiteRoute.zh-cn must be the English route under /zh-cn');
+}
+// Bold that CommonMark does not close stays in the page as literal asterisks. It happens when
+// the closing ** follows punctuation and touches the next word, as in `**标签：**正文`.
+const literalBold = (node) => (node.type === 'text' && node.value.includes('**') ? [node.value] : (node.children ?? []).flatMap(literalBold));
+for (const file of chineseDocs) {
+  for (const text of literalBold(fromMarkdown(sourceText.get(file)))) errors.push(`${relative(file)}: bold is not closed: ${text.slice(0, 60)}`);
 }
 for (const file of chineseDocs) {
   const enFile = path.join(docsRoot, path.relative(path.join(docsRoot, 'zh-cn'), file));
@@ -137,6 +160,11 @@ for (const file of chineseDocs) {
   }
   if (JSON.stringify(linkTargets(text)) !== JSON.stringify(linkTargets(english))) errors.push(`${relative(file)}: link targets differ from the English page`);
   if (JSON.stringify(outline(text)) !== JSON.stringify(outline(english))) errors.push(`${relative(file)}: headings or code blocks differ from the English page`);
+  // Each heading answers to the fragment of the English heading in the same position.
+  const fragments = headingFragments(text);
+  for (const [index, id] of headingIds(english).entries()) {
+    if (fragments[index] && !fragments[index].includes(id)) errors.push(`${relative(file)}: heading ${index + 1} does not have the English fragment id ${id}`);
+  }
   const ids = new Set([...headingIds(text), ...anchorIds(text)]);
   for (const id of [...headingIds(english), ...anchorIds(english)]) {
     if (!ids.has(id)) errors.push(`${relative(file)}: missing English fragment id ${id}`);

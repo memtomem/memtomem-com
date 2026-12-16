@@ -3,7 +3,7 @@ title: 只读取长 MCP 响应中需要的章节，并附上相关决定
 description: "面向 STM 用户的合成运维手册演练：18,000 个字符的工具响应以目录形式返回，只取需要的章节，相关的过往决定会自动附上。"
 ---
 
-**适合：**已在使用 MCP 服务器的智能体用户。**形式：**设置命令、一个简短的示例 MCP 服务器和两次工具调用。
+**适合**：已在使用 MCP 服务器的智能体用户。**形式**：设置命令、一个简短的示例 MCP 服务器和两次工具调用。
 
 <a id="the-problem"></a>
 ## 问题
@@ -91,9 +91,9 @@ memtomem-stm（STM）是位于 MCP 服务器和智能体之间的代理。对于
 <a id="when-each-part-applies"></a>
 ## 各部分何时生效
 
-- **压缩：**清理后的响应在字符预算之内时（默认最多 16,000 个字符），不会转换成 TOC。
-- **主动呈现：**默认只有清理后的响应不少于 5,000 个字符时（`min_response_chars`），才会自动尝试。智能体显式传入 `_context_query` 参数时，只跳过这项长度检查。搜索查询来自 `query` 或 `path` 等工具参数；默认少于 3 个词时（`min_query_tokens`），会加入工具名称中的词。示例中的 `billing rollback` 会加上 `search docs`。如果查询仍然太短，则不进行搜索。已经附上的记忆，在跨会话去重窗口内（默认 7 天）不会再次附上。
-- **缓存：**带有后续调用所需键的响应（例如目录）不会缓存。以相同参数重复的简短只读调用可以由缓存提供。
+- **压缩**：清理后的响应在字符预算之内时（默认最多 16,000 个字符），不会转换成 TOC。
+- **主动呈现**：默认只有清理后的响应不少于 5,000 个字符时（`min_response_chars`），才会自动尝试。智能体显式传入 `_context_query` 参数时，只跳过这项长度检查。搜索查询来自 `query` 或 `path` 等工具参数；默认少于 3 个词时（`min_query_tokens`），会加入工具名称中的词。示例中的 `billing rollback` 会加上 `search docs`。如果查询仍然太短，则不进行搜索。已经附上的记忆，在跨会话去重窗口内（默认 7 天）不会再次附上。
+- **缓存**：带有后续调用所需键的响应（例如目录）不会缓存。以相同参数重复的简短只读调用可以由缓存提供。
 
 全部设置见[压缩策略](/zh-cn/stm/compression/)和[主动呈现相关记忆](/zh-cn/stm/surfacing/)。对于没有章节结构、需要按顺序阅读的长文本，请参阅 `progressive` 传递方式，它使用基于偏移量的 `stm_proxy_read_more`。
 
@@ -123,4 +123,4 @@ memtomem-stm（STM）是位于 MCP 服务器和智能体之间的代理。对于
 
 本演示并不证明实际工作中能节省多少 token，也不证明智能体总能选对章节，或所呈现的记忆总是相关。某一步失败时，请查看[故障排查](/zh-cn/guides/troubleshooting/)。
 
-**下一步：**[STM 概览](/zh-cn/stm/overview/)、[Hermes Agent 召回](/zh-cn/use-cases/hermes-agent/)，或[跨客户端共享记忆](/zh-cn/use-cases/shared-memory/)。
+**下一步**：[STM 概览](/zh-cn/stm/overview/)、[Hermes Agent 召回](/zh-cn/use-cases/hermes-agent/)，或[跨客户端共享记忆](/zh-cn/use-cases/shared-memory/)。

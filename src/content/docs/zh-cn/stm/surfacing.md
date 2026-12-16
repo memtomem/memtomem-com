@@ -100,7 +100,7 @@ STM 会根据智能体的上下文窗口大小自动调整以下默认值：
 - **not_relevant** → 提高 `min_score`（过滤更严格）
 - **already_known** → 计为负面反馈，并用于本地降权和去重
 
-提高幅度的上限为 `min(auto_tune_score_ceiling, max(batch reference, min_score))`，因此高于批次基准的已配置 `min_score` 会保留，不会降低。批次基准会向下舍入到 Core 发送分数时的精度：
+上调后的 `min_score` 不会超过 `min(auto_tune_score_ceiling, max(batch reference, min_score))`，因此高于批次基准的已配置 `min_score` 会保留，不会降低。批次基准会向下舍入到 Core 发送分数时的精度：
 
 - `rrf` 结果：其 `score_ceiling` 标记（没有有效标记时为 `2/61`），保留 4 位小数（`2/61` → `0.0327`）。
 - 没有 `score_scale`，或标签无法被 STM 识别的结果：`2/61`，保留 2 位小数（`0.03`）。
@@ -158,9 +158,9 @@ export MEMTOMEM_STM_SURFACING__PROJECT_SCOPE_FROM_CWD=false
 - **跨会话去重** — 默认 TTL 为 `604800s`（7 天），由 `MEMTOMEM_STM_SURFACING__DEDUP_TTL_SECONDS` 设置
 - **注入大小上限** — 默认每次注入 `3000 chars`
 - **本地反馈降权** — 多次被评为 `not_relevant` 或 `already_known` 的记忆，一旦达到 `feedback_demotion_negative_threshold`（默认 `3` 个不同事件），就会在注入之前过滤掉
-- **查询文本隐私** — `query_retention_days` 默认在 30 天后清除持久化的原始查询文本；`persist_query_text=false` 则以反馈数据库为密钥保存 `hmac-sha256:` 摘要，而不保存原始查询（0.7.9 之前写入的行保留 `sha256:`，两种摘要不能相互比较）
+- **查询文本隐私** — `query_retention_days` 默认在 30 天后清除持久化的原始查询文本；`persist_query_text=false` 则保存使用反馈数据库的密钥计算的 `hmac-sha256:` 摘要，而不保存原始查询（0.7.9 之前写入的行保留 `sha256:`，两种摘要不能相互比较）
 - **机会日志** — 带有反馈跟踪器的引擎（守护进程，以及开启 `feedback_enabled` 的代理）会为每次进入主动呈现的调用写入一行 `surfacing_opportunities`：结束方式、参数的形态（参数个数、路径深度，以及常见文件类型的扩展名）和所提取查询的摘要。不保存任何参数键或值。每行约 320 字节，并按 `stats_retention_days` 删除；可以用 `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED=false` 关闭，或用 `opportunities_sample_rate` 只保留一部分（分入对照组的调用始终保留）
-- **调用标识符** — 钩子把宿主的 `session_id`、`cwd`、`tool_use_id` 和 `agent_id` 传给守护进程，从不写入日志。`surfacing_events` 行保存 `tool_use_id`、`host_session_id` 和 `host_agent_id`，从不保存 `cwd`。
+- **调用标识符** — 钩子把宿主的 `session_id`、`cwd`、`tool_use_id` 和 `agent_id` 传给守护进程，从不写入日志。`surfacing_events` 行保存 `tool_use_id`、`host_session_id` 和 `host_agent_id`，从不保存 `cwd`。对于已提供的记忆，只记录其来源路径和预览文本的带密钥哈希值，每次安装使用独立的密钥
 - **对照组** — `holdout_rate` 高于默认的 `0.0` 时，会在经由守护进程的 Claude Code 钩子调用中随机扣留部分符合条件的注入，以衡量其效果。被扣留的调用原样返回工具响应，只作记录；代理路径从不扣留
 
 <a id="ltm-transport"></a>

@@ -3,7 +3,7 @@ title: 继续编码，无需重新解释先前的决定
 description: "面向编码智能体用户的合成项目演练：保存一项决定，重新打开会话，再把理由和来源检索出来。"
 ---
 
-**适合：**使用编码智能体或进行 vibe coding 的用户。**形式：**提示词和一个小型示例项目，不是 Python Notebook。
+**适合**：使用编码智能体或进行 vibe coding 的用户。**形式**：提示词和一个小型示例项目，不是 Python Notebook。
 
 <a id="first-handoff"></a>
 
@@ -88,4 +88,4 @@ mm search "legacy callback" --format context
 
 本演示不涉及自动记录对话、跨机器同步，也没有测量编码错误是否减少。智能体的订阅与不使用 API 的 CLI 示例无关。某一步失败时，请查看[故障排查](/zh-cn/guides/troubleshooting/)。
 
-**下一步：**[为已有内容建立索引](/zh-cn/ltm/index-and-import/)、[学习 LangGraph 路线](/zh-cn/use-cases/langgraph/)，或[让 Hermes Agent 召回决定](/zh-cn/use-cases/hermes-agent/)。
+**下一步**：[为已有内容建立索引](/zh-cn/ltm/index-and-import/)、[学习 LangGraph 路线](/zh-cn/use-cases/langgraph/)，或[让 Hermes Agent 召回决定](/zh-cn/use-cases/hermes-agent/)。
