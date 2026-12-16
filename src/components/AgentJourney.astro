@@ -32,7 +32,7 @@ const steps = [
 		result: t('Two tests passed. Add a test for a third retry and run it before committing.', '테스트 두 개가 통과했습니다. 세 번째 재시도를 막는 테스트를 추가해 실행한 뒤 커밋하세요.', '两项测试已通过。为第三次重试添加测试，运行后再提交。', 'テスト 2 件は通過済みです。3 回目の再試行のテストを追加し、実行してからコミットします。'),
 	},
 	{
-		name: t('Harvest', '결정 축적', '沉淀决策', '決定を蓄積'), action: 'harvest',
+		name: t('Harvest', '결정 기록', '沉淀决策', '決定を蓄積'), action: 'harvest',
 		title: t('Keep the reasoning', '작업을 마쳤을 때', '任务完成时', '作業が終わったとき'),
 		body: t('The new test passed and the fix is committed. Review the session and recent commits for decisions worth keeping.', '새 테스트가 통과해 수정 사항을 커밋했습니다. 세션과 최근 커밋에서 오래 남길 결정을 추립니다.', '新测试已通过，修复也已提交。从本次会话和近期提交中整理值得保留的决策。', '新しいテストが通り、修正もコミットしました。セッションと最近のコミットを見直し、残しておくべき決定事項を選びます。'),
 		key: t('Project decision', '프로젝트 결정', '项目决策', 'プロジェクトの決定事項'),
@@ -42,7 +42,7 @@ const steps = [
 ---
 <section class="journey" id="handoff" aria-labelledby="journey-title">
 	<h2 id="journey-title">{t('One task across two sessions', '두 세션에서 한 작업 이어가기', '一项任务，跨两个会话', '1 つの作業を 2 つのセッションで')}</h2>
-	<p>{t('Try a simulated handoff. Only sample data changes on this page. No agent runs or project files are written.', '합성 예시로 인계를 체험하세요. 화면의 예시만 바뀌며 에이전트를 실행하거나 프로젝트 파일을 쓰지 않습니다.', '体验一次模拟交接。页面上只有示例数据会变化，不会运行智能体，也不会写入项目文件。', '引き継ぎの流れをシミュレーションで試せます。変わるのはこのページのサンプルデータだけです。エージェントの実行やプロジェクトファイルへの書き込みは行いません。')}</p>
+	<p>{t('Try a simulated handoff. Only sample data changes on this page. No agent runs or project files are written.', '예시로 작업 인계를 체험해 보세요. 화면의 데이터만 바뀝니다. 에이전트를 실행하거나 프로젝트 파일을 수정하지 않습니다.', '体验一次模拟交接。页面上只有示例数据会变化，不会运行智能体，也不会写入项目文件。', '引き継ぎの流れをシミュレーションで試せます。変わるのはこのページのサンプルデータだけです。エージェントの実行やプロジェクトファイルへの書き込みは行いません。')}</p>
 	<div class="agents" hidden>
 		{[t('First session', '보내는 세션', '交出方会话', '引き継ぎ元のセッション'), t('Next session', '받는 세션', '接手方会话', '引き継ぎ先のセッション')].map((label, i) => (
 			<label>{label}

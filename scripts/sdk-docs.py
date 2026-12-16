@@ -63,7 +63,7 @@ NOTES = {
                                    "クエリを渡すと、関連度の高い順に結果を返します。省略すると、インデックス化していない項目も含めて、更新の新しい順に一覧できます。"),
     "MemtomemHybridStore.search_with_diagnostics": (
         "Returns a dict with `items` (SearchItem objects) and `diagnostics`. Check `effective_mode` and `fallback_reason` to see how the query ran.",
-        "`items`(SearchItem 목록)와 `diagnostics`를 담은 딕셔너리를 반환합니다. `effective_mode`와 `fallback_reason`으로 실제 검색 방식과 전환 이유를 확인하세요.",
+        "`items`(SearchItem 목록)와 `diagnostics`가 담긴 딕셔너리를 반환합니다. 실제 검색 방식은 `effective_mode`에서, 다른 방식으로 전환한 이유는 `fallback_reason`에서 확인하세요.",
         "返回包含 `items`（SearchItem 对象）和 `diagnostics` 的字典。请查看 `effective_mode` 和 `fallback_reason`，了解查询的实际运行方式。",
         "`items`（SearchItem オブジェクト）と `diagnostics` を含む辞書を返します。クエリの実際の実行方法は、`effective_mode` と `fallback_reason` で確認してください。"),
     "MemtomemHybridStore.asearch_with_diagnostics": (
@@ -88,7 +88,7 @@ NOTES = {
                       "使用异步上下文管理器写入 Markdown 并检索索引。其方法需要用 await 调用。",
                       "非同期コンテキストマネージャーとして使い、Markdown の書き込みとインデックスの検索を行います。メソッドは await を付けて呼び出してください。"),
     "MemtomemBaseStore": ("Use JSON records with tuple namespaces and LangGraph. Requires the langgraph extra.",
-                          "튜플 네임스페이스별 JSON 기록을 LangGraph에 연결합니다. langgraph 추가 패키지가 필요합니다.",
+                          "튜플로 지정한 네임스페이스에 JSON 데이터를 저장하고 LangGraph에서 읽을 수 있습니다. `memtomem[langgraph]`를 설치하세요.",
                           "在 LangGraph 中使用以元组命名空间组织的 JSON 记录。需要 langgraph 附加组件。",
                           "タプルの名前空間で整理した JSON レコードを LangGraph で使います。langgraph extra が必要です。"),
     "MemtomemHybridStore": ("Use a separate SQLite-backed LangGraph store with hybrid retrieval. Requires the langgraph extra.",
@@ -176,7 +176,7 @@ def render(product, sdk, locale):
     module = sdk if product == "s1ops" else importlib.import_module("memtomem.integrations")
     names = list(sdk.__all__) if product == "s1ops" else list(MEMORY)
     intro = (("Public exports of s1ops. An ellipsis as the label default means the label can be omitted.",
-              "s1ops의 공개 항목입니다. label 기본값의 생략 부호는 정답을 생략할 수 있다는 뜻입니다.",
+              "s1ops의 공개 Python API를 소개합니다. label의 기본값이 생략 부호(...)인 경우에는 정답을 입력하지 않아도 됩니다.",
               "s1ops 的公开导出项。label 默认值为省略号时，表示可以省略该标签。",
               "s1ops の公開項目です。label のデフォルト値が省略記号の場合、label を省略できることを示します。")
              if product == "s1ops" else

@@ -72,7 +72,7 @@ export const topics = [
 				items: [
 					{ label: 'Local-First & Privacy', slug: 'guides/privacy', translations: { ko: '로컬 우선 · 정보 보호', 'zh-CN': '本地优先与隐私', ja: 'ローカルファーストとプライバシー' } },
 					{ label: 'Troubleshooting', slug: 'guides/troubleshooting', translations: { ko: '문제 해결', 'zh-CN': '故障排查', ja: 'トラブルシューティング' } },
-					{ label: 'Use These Docs', slug: 'guides/use-these-docs', translations: { ko: '문서를 MCP로 사용하기', 'zh-CN': '通过 MCP 使用本文档', ja: 'このドキュメントを MCP で使う' } },
+					{ label: 'Use These Docs', slug: 'guides/use-these-docs', translations: { ko: 'AI 도구로 memtomem 문서 읽기', 'zh-CN': '通过 MCP 使用本文档', ja: 'このドキュメントを MCP で使う' } },
 				],
 			},
 		],

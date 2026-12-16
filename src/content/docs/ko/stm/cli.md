@@ -1,6 +1,6 @@
 ---
 title: STM CLI 레퍼런스
-description: memtomem-stm 프록시를 관리하는 mms 명령 전체를 설정·등록, 서피싱·훅, 진단·튜닝, 프로젝트·호스트 순으로 정리하고 --json 실패 문서 형식을 설명합니다.
+description: STM 프록시를 관리하는 mms 명령을 용도별로 정리합니다. 명령이 실패할 때 --json으로 출력되는 오류 형식도 설명합니다.
 ---
 
 `mms` 명령은 `memtomem-stm` v0.8.0 패키지와 함께 설치됩니다. 이 페이지에는 최상위 명령을 빠짐없이 정리했습니다. 설치된 버전의 정확한 옵션은 `mms <command> --help`로, 버전은 `mms --version` 또는 `mms version`으로 확인하세요.

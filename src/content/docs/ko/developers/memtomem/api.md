@@ -69,7 +69,7 @@ async MemtomemStore.close() -> 'None'
 
 ## `MemtomemBaseStore`
 
-튜플 네임스페이스별 JSON 기록을 LangGraph에 연결합니다. langgraph 추가 패키지가 필요합니다.
+튜플로 지정한 네임스페이스에 JSON 데이터를 저장하고 LangGraph에서 읽을 수 있습니다. `memtomem[langgraph]`를 설치하세요.
 
 ```text
 MemtomemBaseStore(
@@ -212,7 +212,7 @@ MemtomemHybridStore.search(
 
 ### `MemtomemHybridStore.search_with_diagnostics`
 
-`items`(SearchItem 목록)와 `diagnostics`를 담은 딕셔너리를 반환합니다. `effective_mode`와 `fallback_reason`으로 실제 검색 방식과 전환 이유를 확인하세요.
+`items`(SearchItem 목록)와 `diagnostics`가 담긴 딕셔너리를 반환합니다. 실제 검색 방식은 `effective_mode`에서, 다른 방식으로 전환한 이유는 `fallback_reason`에서 확인하세요.
 
 ```text
 MemtomemHybridStore.search_with_diagnostics(

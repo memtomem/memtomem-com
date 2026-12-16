@@ -14,7 +14,7 @@ memtomem은 키워드 검색과 의미 기반 검색을 함께 사용합니다. 
 
 ## 검색 아키텍처
 
-임베딩 제공자를 활성화하면 BM25와 벡터 검색을 병렬 실행한 뒤 RRF로 순위를 결합합니다. `embedding.provider=none`(minimal 프리셋 포함)이면 키워드 검색만 수행합니다.
+임베딩을 켜면 BM25 검색과 벡터 검색을 동시에 실행하고 두 결과의 순위를 RRF로 합칩니다. `embedding.provider=none`이면 Minimal 설정처럼 키워드로만 검색합니다.
 
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 542" role="img" aria-labelledby="search-flow-title search-flow-desc">
