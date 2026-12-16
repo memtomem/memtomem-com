@@ -143,9 +143,12 @@ if (contract.guides.landingPluginInstall.prerequisiteRoute['zh-cn'] !== `/zh-cn$
 }
 // Bold that CommonMark does not close stays in the page as literal asterisks. It happens when
 // the closing ** follows punctuation and touches the next word, as in `**标签：**正文`.
-const literalBold = (node) => (node.type === 'text' && node.value.includes('**') ? [node.value] : (node.children ?? []).flatMap(literalBold));
+// The source is compared too, because an escaped \*\* is meant to stay literal.
+const literalBold = (node, source) => (node.type === 'text' && node.value.includes('**') && source.slice(node.position.start.offset, node.position.end.offset).includes('**')
+  ? [node.value]
+  : (node.children ?? []).flatMap((child) => literalBold(child, source)));
 for (const file of chineseDocs) {
-  for (const text of literalBold(fromMarkdown(sourceText.get(file)))) errors.push(`${relative(file)}: bold is not closed: ${text.slice(0, 60)}`);
+  for (const text of literalBold(fromMarkdown(sourceText.get(file)), sourceText.get(file))) errors.push(`${relative(file)}: bold is not closed: ${text.slice(0, 60)}`);
 }
 for (const file of chineseDocs) {
   const enFile = path.join(docsRoot, path.relative(path.join(docsRoot, 'zh-cn'), file));
@@ -165,10 +168,13 @@ for (const file of chineseDocs) {
   for (const [index, id] of headingIds(english).entries()) {
     if (fragments[index] && !fragments[index].includes(id)) errors.push(`${relative(file)}: heading ${index + 1} does not have the English fragment id ${id}`);
   }
-  const ids = new Set([...headingIds(text), ...anchorIds(text)]);
-  for (const id of [...headingIds(english), ...anchorIds(english)]) {
-    if (!ids.has(id)) errors.push(`${relative(file)}: missing English fragment id ${id}`);
-  }
+  // A repeated id resolves to its first place, and an anchor inside a paragraph has no
+  // heading to compare with, so ids are unique and explicit anchors keep the English order.
+  const ids = [...headingIds(text), ...anchorIds(text)];
+  for (const id of new Set(ids.filter((id, index) => ids.indexOf(id) !== index))) errors.push(`${relative(file)}: fragment id ${id} is used more than once`);
+  const expected = anchorIds(english);
+  const kept = anchorIds(text).filter((id) => expected.includes(id));
+  if (kept.join() !== expected.join()) errors.push(`${relative(file)}: explicit anchors differ from the English page: ${kept.join(',')}; expected ${expected.join(',')}`);
 }
 
 // Every document is in exactly one product tab's sidebar, read from the nav

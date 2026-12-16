@@ -22,6 +22,6 @@ mm web status
 
 在 CI 中，请把 `mm status --json` 的顶层 `error` 字段视为失败；该命令会保持 JSON 输出稳定，遇到初始化错误时仍可能以零退出。`mm status` 还会报告所配置的远程嵌入、LLM 或重排序端点，让非本地的推理目标始终可见。
 
-`mm upgrade` 管理 `uv tool` 安装。使用 pipx 时，请运行 `pipx upgrade memtomem`；作为项目依赖时，请更新锁文件并运行 `uv sync`；使用源代码检出时，请更新 Git，并在根目录运行 `uv sync --dev`（其 `dev` 组会安装 `memtomem[all]`；工作区根目录没有定义附加组件，因此 `--extra all` 在那里会失败）。
+`mm upgrade` 管理 `uv tool` 安装。使用 pipx 时，请运行 `pipx upgrade memtomem`；作为项目依赖时，请更新锁文件并运行 `uv sync`；使用源代码检出时，请先用 Git 更新本地仓库中的源代码，再在根目录运行 `uv sync --dev`（其 `dev` 组会安装 `memtomem[all]`；工作区根目录没有定义附加组件，因此 `--extra all` 在那里会失败）。
 
 Web UI 默认绑定到回环地址；当 `Origin`（没有 `Origin` 时为 `Referer`）与 UI 自身的来源（协议、主机和端口）不一致时，会以 `403` 拒绝浏览器跨源的 `/api/*` 请求（`GET` 和写入）。如果跨源的浏览器前端需要调用 `/api/*`，请传入 `--trusted-origin <hostname>`；既不发送 `Origin` 也不发送 `Referer` 的非浏览器 HTTP 客户端会通过这项检查。这类客户端的 `GET /api/search` 会得到应答，但不会记录（没有访问计数、搜索历史或 `query_run_id`），并且不使用结果缓存和查询扩展缓存，除非它在 `X-Memtomem-CSRF` 标头中发送 `GET /api/session` 返回的 `csrf` 值。从回环地址之外访问时，需要显式的远程 UI、受信任来源和受信任主机参数，并且应始终置于进行身份验证的反向代理之后。
