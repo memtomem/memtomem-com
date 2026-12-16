@@ -180,7 +180,8 @@
       "tierCommand": "mm mem init --scope project_local",
       "prerequisiteRoute": {
         "en": "/ltm/project-workflows/#before-you-start",
-        "ko": "/ko/ltm/project-workflows/#시작하기-전에"
+        "ko": "/ko/ltm/project-workflows/#시작하기-전에",
+        "zh-cn": "/zh-cn/ltm/project-workflows/#before-you-start"
       }
     },
     "landingStmTrial": {
@@ -197,7 +198,8 @@
       "installCommand": "uv tool install memtomem-stm",
       "guideRoute": {
         "en": "/stm/first-proxy/",
-        "ko": "/ko/stm/first-proxy/"
+        "ko": "/ko/stm/first-proxy/",
+        "zh-cn": "/zh-cn/stm/first-proxy/"
       }
     },
     "quickstartSequence": [
@@ -291,13 +293,18 @@
         "ko": [
           "서버 하나만 실행",
           "서버 두 개가 실행"
+        ],
+        "zh-cn": [
+          "只运行一个服务器",
+          "两个服务器都会运行"
         ]
       }
     },
     "troubleshootingCoexistence": {
       "headings": {
         "en": "MCP servers or tools appear twice",
-        "ko": "MCP 서버나 도구가 두 번 보임"
+        "ko": "MCP 서버나 도구가 두 번 보임",
+        "zh-cn": "MCP 服务器或工具出现两次"
       },
       "requiredTokens": [
         "/mcp",

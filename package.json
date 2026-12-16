@@ -15,7 +15,7 @@
     "check:links": "node scripts/check-built-links.mjs",
     "check:landing": "node scripts/check-built-landing.mjs",
     "check:cdn": "node scripts/check-built-cdn.mjs",
-    "build": "npm run check:docs && astro build && pagefind --site dist --force-language en && npm run check:links && npm run check:landing && npm run check:cdn",
+    "build": "npm run check:docs && astro build && pagefind --site dist && npm run check:links && npm run check:landing && npm run check:cdn",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "github-slugger": "^2.0.0",
     "hast-util-from-html": "^2.0.3",
     "hast-util-select": "^6.0.5",
     "hast-util-to-html": "^9.0.7",

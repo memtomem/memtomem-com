@@ -317,3 +317,17 @@ starlight-toc {
 :root[lang='ko'] .sl-markdown-content :is(.sl-heading-wrapper, h1, h2, h3, h4):not(:where(.not-content *)) {
 	text-wrap: balance;
 }
+
+/* ── Simplified Chinese ──────────────────────────────────── */
+/* Pretendard has no Simplified Chinese glyphs; name the system fonts so Latin text keeps
+   Pretendard and Chinese text does not fall back to a Japanese or Korean face. */
+/* Pretendard does draw full-width punctuation, centered as in Korean; mainland Chinese sets it
+   at the lower left, so those characters come from the system font first. */
+@font-face {
+	font-family: 'Chinese Punctuation';
+	src: local('PingFangSC-Regular'), local('Microsoft YaHei'), local('NotoSansSC-Regular'), local('NotoSansCJKsc-Regular');
+	unicode-range: U+3000-303F, U+FF00-FF65;
+}
+:root[lang='zh-CN'] {
+	--sl-font: 'Chinese Punctuation', 'Pretendard Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+}

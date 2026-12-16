@@ -20,6 +20,8 @@ for (const [name, mutate] of [
 ['default value changed', (s, c, d) => { d[config] = d[config].replace('| `"none"` |', '| `"onnx"` |'); }],
 ['Korean default drift', (s, c, d) => { d['src/content/docs/ko/ltm/configuration.md'] = ''; }],
 ['Korean STM default drift', (s, c, d) => { d['src/content/docs/ko/stm/configuration.md'] = ''; }],
+['Chinese default drift', (s, c, d) => { d['src/content/docs/zh-cn/ltm/configuration.md'] = ''; }],
+['Chinese STM option drift', (s, c, d) => { d['src/content/docs/zh-cn/stm/cli.md'] = ''; }],
 ['CLI option omitted', (s, c, d) => { d['src/content/docs/stm/cli.md'] = d['src/content/docs/stm/cli.md'].replaceAll('--inherit-runtime-env', '--fake-option'); }],
 ['public tool catalog drift', (s, c, d) => { d['src/content/docs/ko/ltm/mcp-tools.md'] = ''; }],
 ['stale release', (s, c, d) => { d[config] += '\nmemtomem 0.3.12'; }],

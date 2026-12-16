@@ -35,14 +35,14 @@ const links = [
 			<h1 id="_top">{copy.title}</h1>
 			<p class="hero-sub">{description}</p>
 			<div class="hero-actions">
-				<a class="btn" href={ltm ? '#handoff' : '#preview'}>{ltm ? t('Try a handoff', '작업 인계 체험') : copy.preview} ↓</a>
-				<a class="btn ghost" href="#start">{t('Run locally', '로컬 실행')}</a>
+				<a class="btn" href={ltm ? '#handoff' : '#preview'}>{ltm ? t('Try a handoff', '작업 인계 체험', '体验任务交接') : copy.preview} ↓</a>
+				<a class="btn ghost" href="#start">{t('Run locally', '로컬 실행', '在本地运行')}</a>
 			</div>
-			<a class="docs" href={link(product + '/overview')}>{name} {t('documentation', '기술 문서')} →</a>
+			<a class="docs" href={link(product + '/overview')}>{name} {t('documentation', '기술 문서', '文档')} →</a>
 			{ltm && <a class="docs" href={link('developers/memtomem')}>Python SDK · LangGraph →</a>}
 		</div>
 		<section id="preview" tabindex="-1" aria-labelledby="preview-title">
-			<div class="row"><h2 id="preview-title">{copy.preview}</h2><small>{t('Simulation', '모의 체험')}</small></div>
+			<div class="row"><h2 id="preview-title">{copy.preview}</h2><small>{t('Simulation', '모의 체험', '模拟演示')}</small></div>
 			<fieldset>
 				<legend>{copy.prompt}</legend>
 				<div class="choices">
@@ -56,7 +56,7 @@ const links = [
 					<div data-result={i}>
 						<p class="query">{question}</p>
 						<div class="excerpt">
-							<strong>{t('Previous session', '이전 세션')} · {t('Decision', '결정 기록')}</strong>
+							<strong>{t('Previous session', '이전 세션', '上一个会话')} · {t('Decision', '결정 기록', '决策')}</strong>
 							<p>{answer}</p>
 							<code>{source}</code>
 						</div>
@@ -64,9 +64,9 @@ const links = [
 				)) : sections.map(({body}, i) => {
 					const size = contents.length + body.length;
 					return <div data-result={i}>
-						{[[t('Full response', '전체 응답'), full.length], ['STM', size]].map(([label, count]) => (
+						{[[t('Full response', '전체 응답', '完整响应'), full.length], ['STM', size]].map(([label, count]) => (
 							<div class="meter">
-								<div class="row">{label}<b>{count} {t('characters', '자')}</b></div>
+								<div class="row">{label}<b>{count} {t('characters', '자', '个字符')}</b></div>
 								<div class="track"><div style={{width: Number(count) / full.length * 100 + '%'}}></div></div>
 							</div>
 						))}
@@ -74,7 +74,7 @@ const links = [
 					</div>;
 				})}
 			</div>
-			{!ltm && <details><summary>{t('Inspect the full response', '전체 응답 펼쳐 보기')}</summary><pre>{full}</pre></details>}
+			{!ltm && <details><summary>{t('Inspect the full response', '전체 응답 펼쳐 보기', '查看完整响应')}</summary><pre>{full}</pre></details>}
 			<p class="note">{copy.note}</p>
 		</section>
 	</div>
@@ -83,14 +83,14 @@ const links = [
 		<div><h2>{copy.setup}</h2><p>{copy.setupNote}</p></div>
 		<div class="terminal">
 			<div class="row">
-				<small>{t('Terminal', '터미널')}</small>
+				<small>{t('Terminal', '터미널', '终端')}</small>
 				<button type="button" class="copy-btn" data-copy="commands" data-label={labels.label} data-done={labels.done} data-fail={labels.fail} hidden>{labels.label}</button>
 			</div>
 			<pre><code id="commands">{command}</code></pre>
 			<p class="sr-only" id="copy-status" aria-live="polite"></p>
 		</div>
 	</section>
-	<nav class="paths" aria-label={t('Next steps', '다음 단계')}>
+	<nav class="paths" aria-label={t('Next steps', '다음 단계', '后续步骤')}>
 		{links.map(([label, slug], i) => <a href={link(slug)}><small>0{i + 1}</small>{label} →</a>)}
 	</nav>
 </div>

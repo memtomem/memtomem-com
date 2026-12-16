@@ -32,8 +32,8 @@ const body = (html) => html
 // A card runs from its marker to the next card or the shared footer, so nesting cannot hide text.
 function card(html, lang) {
 	const markup = body(html);
-	const starts = [...markup.matchAll(/<div class="card" lang="([a-z]+)">/g)];
-	assert.deepEqual(starts.map((match) => match[1]), ['en', 'ko'], `${source} needs one en and one ko card`);
+	const starts = [...markup.matchAll(/<div class="card" lang="([a-z-]+)">/g)];
+	assert.deepEqual(starts.map((match) => match[1]), ['en', 'ko', 'zh-cn'], `${source} needs one en, one ko and one zh-cn card`);
 	const index = starts.findIndex((match) => match[1] === lang);
 	const end = starts[index + 1]?.index ?? markup.indexOf('<div class="url">');
 	assert.ok(end > starts[index].index, `${source} has no footer after the cards`);
@@ -43,6 +43,7 @@ function card(html, lang) {
 const cards = [
 	{ lang: 'en', landing: 'src/content/landing/en.json', png: 'public/og-image.png' },
 	{ lang: 'ko', landing: 'src/content/landing/ko.json', png: 'public/og-image-ko.png' },
+	{ lang: 'zh-cn', landing: 'src/content/landing/zh-cn.json', png: 'public/og-image-zh-cn.png' },
 ];
 
 for (const { lang, landing, png } of cards) {
@@ -67,13 +68,13 @@ test('the cards name no counts or versions', async () => {
 });
 
 // Records which render of which source shipped; it cannot prove the render, so look at the PNGs.
-test(`${manifest} matches the source and both PNGs`, async () => {
+test(`${manifest} matches the source and every PNG`, async () => {
 	const recorded = JSON.parse(await read(manifest));
 	const actual = Object.fromEntries(await Promise.all(
 		[source, ...cards.map(({ png }) => png)].map(async (file) => [file, await sha256(file)]),
 	));
 	assert.deepEqual(recorded, actual,
-		`re-render both PNGs with the commands in ${source}, then record their hashes in ${manifest}`);
+		`re-render the PNGs with the commands in ${source}, then record their hashes in ${manifest}`);
 });
 
 const page = (card) => `<html><head><meta property="og:image" content="https://memtomem.com/${card}">`
@@ -84,8 +85,10 @@ const verification = 'google-site-verification: google0000.html';
 const valid = {
 	'og-image.png': 'png',
 	'og-image-ko.png': 'png',
+	'og-image-zh-cn.png': 'png',
 	'index.html': page('og-image.png'),
 	'ko/index.html': page('og-image-ko.png'),
+	'zh-cn/index.html': page('og-image-zh-cn.png'),
 	'public/guides/old/index.html': redirect,
 	'guides/old/index.html': redirect,
 	'public/google0000.html': verification,
@@ -115,6 +118,7 @@ test('built checker passes locale cards and files copied from public/', async ()
 
 for (const [name, files, expected] of [
 	['the English card on a Korean page', { 'ko/index.html': page('og-image.png') }, /ko[\\/]index\.html -> og:image "https:\/\/memtomem\.com\/og-image\.png" \(expected the og-image-ko\.png card\)/],
+	['the English card on a Chinese page', { 'zh-cn/index.html': page('og-image.png') }, /zh-cn[\\/]index\.html -> og:image "https:\/\/memtomem\.com\/og-image\.png" \(expected the og-image-zh-cn\.png card\)/],
 	['a missing twitter:image', { 'index.html': page('og-image.png').replace(/<meta name="twitter:image"[^>]*>/, '') }, /index\.html has 0 twitter:image tags/],
 	['an empty og:image', { 'index.html': page('og-image.png').replace('content="https://memtomem.com/og-image.png">', 'content="">') }, /index\.html -> og:image "" \(expected the og-image\.png card\)/],
 	['a commented-out og:image', { 'index.html': page('og-image.png').replace(/(<meta property="og:image"[^>]*>)/, '<!--$1-->') }, /index\.html has 0 og:image tags/],

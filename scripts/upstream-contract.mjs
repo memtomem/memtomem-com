@@ -71,6 +71,12 @@ export const CURRENT_CORE_LABELS = [
   ['ko/ltm/overview.md', 'latest release', /\*\*최신 릴리스\*\* \| `([^`]*)`/],
   ['ko/ltm/mcp-tools.md', 'registry release', new RegExp('^v' + LABEL_VERSION + '은 현재 도구', 'm')],
   ['ko/ltm/configuration.md', 'configuration surface', new RegExp('`memtomem` ' + LABEL_VERSION + '이 지원하는')],
+  ['zh-cn/ltm/cli.md', 'CLI reference target', new RegExp('^> [^\\n]*?memtomem v' + LABEL_VERSION, 'm')],
+  ['zh-cn/ltm/cli.md', 'installed binary', new RegExp('已安装的 ' + LABEL_VERSION + ' 程序')],
+  ['zh-cn/ltm/cli.md', '-y note', new RegExp('在 v' + LABEL_VERSION + ' 中，`-y`')],
+  ['zh-cn/ltm/overview.md', 'latest release', /\*\*最新版本\*\* \| `([^`]*)`/],
+  ['zh-cn/ltm/configuration.md', 'configuration surface', new RegExp('覆盖 `memtomem` ' + LABEL_VERSION + ' 的全部配置项')],
+  ['zh-cn/ltm/mcp-tools.md', 'registry release', new RegExp('^v' + LABEL_VERSION + ' 的注册表', 'm')],
 ];
 
 export function validateUpstream(snapshot, contract, sources, sdkVersions = {}) {
@@ -80,7 +86,7 @@ export function validateUpstream(snapshot, contract, sources, sdkVersions = {}) 
   };
   for (const kind of ['core', 'stm']) {
     same(snapshot[kind].commit, contract.sourceSnapshots[kind + 'Main'], kind + ' source pin mismatch');
-    for (const locale of ['', 'ko/']) {
+    for (const locale of ['', 'ko/', 'zh-cn/']) {
       const config = sources[`src/content/docs/${locale}${kind === 'core' ? 'ltm' : 'stm'}/configuration.md`] || '';
       const rows = [...config.matchAll(/^\| `(MEMTOMEM_[A-Z0-9_]+)` \| (.*) \| `(.*)` \|$/gm)];
       for (const [key, value] of Object.entries(snapshot[kind].environment)) {
@@ -105,7 +111,7 @@ export function validateUpstream(snapshot, contract, sources, sdkVersions = {}) 
   same(contract.core.toolNames, snapshot.core.tools, 'Core tool membership mismatch');
   same(contract.core.tools.fullCurrent, snapshot.core.tools.length, 'Core tool count mismatch');
   same(contract.core.tools.actions, snapshot.core.registeredFunctions.length, 'Core action count mismatch');
-  for (const locale of ['', 'ko/']) {
+  for (const locale of ['', 'ko/', 'zh-cn/']) {
     const tools = sources[`src/content/docs/${locale}ltm/mcp-tools.md`] || '';
     const catalog = tools.split('<!-- upstream-tool-names:start -->')[1]?.split('<!-- upstream-tool-names:end -->')[0] || '';
     same([...catalog.matchAll(/^- `([^\`]+)`$/gm)].map(m => m[1]), snapshot.core.tools, locale + 'public tool catalog mismatch');
@@ -116,7 +122,7 @@ export function validateUpstream(snapshot, contract, sources, sdkVersions = {}) 
       errors.push(file + ': stale release');
     }
     // Python integrations can ship ahead of the CLI/plugin documentation.
-    const sdk = /^src\/content\/docs\/(?:ko\/)?developers\/memtomem(?:\.md|\/)/.test(file);
+    const sdk = /^src\/content\/docs\/(?:(?:ko|zh-cn)\/)?developers\/memtomem(?:\.md|\/)/.test(file);
     for (const pin of stalePins(text, contract, sdk ? sdkVersions.memtomem : undefined)) errors.push(file + ': stale pin ' + pin);
   }
   return errors;

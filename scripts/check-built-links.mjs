@@ -42,7 +42,8 @@ for (const source of htmlFiles) {
   const markup = html.replace(/<!--[\s\S]*?-->/g, '');
   // Every generated page shows its locale's link-preview card.
   const needsCard = !copiedFromPublic.has(page);
-  const card = page.startsWith(`ko${path.sep}`) ? 'og-image-ko.png' : 'og-image.png';
+  const locale = ['ko', 'zh-cn'].find((id) => page.startsWith(id + path.sep));
+  const card = locale ? `og-image-${locale}.png` : 'og-image.png';
   const cardMeta = /<meta\b(?=[^>]*\s(?:property|name)\s*=\s*["']((?:og|twitter):image)["'])(?=[^>]*\scontent\s*=\s*["']([^"']*)["'])/gi;
   const found = { 'og:image': [], 'twitter:image': [] };
   for (const [, key, content] of markup.matchAll(cardMeta)) found[key.toLowerCase()].push(content);

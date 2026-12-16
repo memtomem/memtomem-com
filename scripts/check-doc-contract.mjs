@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
+import GithubSlugger from 'github-slugger';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { parse as parseToml } from 'smol-toml';
 import { validateUpstream, STALE_VERSIONS, staleVersionPattern } from './upstream-contract.mjs';
@@ -23,8 +24,10 @@ async function walk(directory) {
 
 const allFiles = await walk(docsRoot);
 const docs = allFiles.filter((file) => /\.mdx?$/.test(file));
-const englishDocs = docs.filter((file) => !file.includes(`${path.sep}ko${path.sep}`));
-const koreanDocs = docs.filter((file) => file.includes(`${path.sep}ko${path.sep}`));
+const inLocale = (file, locale) => path.relative(docsRoot, file).startsWith(locale + path.sep);
+const koreanDocs = docs.filter((file) => inLocale(file, 'ko'));
+const chineseDocs = docs.filter((file) => inLocale(file, 'zh-cn'));
+const englishDocs = docs.filter((file) => !inLocale(file, 'ko') && !inLocale(file, 'zh-cn'));
 const sidebarFile = path.join(root, 'astro.config.mjs');
 const siteNavFile = path.join(root, 'src/data/site-nav.mjs');
 // Landing pages are assembled from pages, components, a layout, helpers and the
@@ -94,12 +97,50 @@ for (const file of englishDocs) {
   const rel = path.relative(docsRoot, file);
   const koFile = path.join(docsRoot, 'ko', rel);
   if (!sourceText.has(koFile)) errors.push(`${relative(file)}: missing Korean mirror ${relative(koFile)}`);
+  const zhFile = path.join(docsRoot, 'zh-cn', rel);
+  if (!sourceText.has(zhFile)) errors.push(`${relative(file)}: missing Chinese mirror ${relative(zhFile)}`);
 }
 
 for (const file of koreanDocs) {
   const rel = path.relative(path.join(docsRoot, 'ko'), file);
   const enFile = path.join(docsRoot, rel);
   if (!sourceText.has(enFile)) errors.push(`${relative(file)}: missing English mirror ${relative(enFile)}`);
+}
+
+// A Simplified Chinese page follows its English page: the same links, headings and code
+// blocks. It keeps the English fragment ids (explicit anchors where the heading is
+// translated), so one fragment works in both locales.
+const linkTargets = (text) => markdownLinks(fromMarkdown(text)).map((url) => url.replace(/^\/zh-cn(?=\/)/, '')).sort();
+const outline = (text) => fromMarkdown(text).children
+  .filter((node) => node.type === 'heading' || node.type === 'code')
+  .map((node) => node.type === 'heading' ? `h${node.depth}` : `code:${node.lang ?? ''}`);
+// The ids Starlight gives a page's headings, plus its explicit anchors.
+const headingIds = (text) => {
+  const slugger = new GithubSlugger();
+  const body = text.replace(/^---\n[\s\S]*?\n---\n/, '');
+  return fromMarkdown(body).children.filter((node) => node.type === 'heading').map((node) => slugger.slug(mdastText(node)));
+};
+const anchorIds = (text) => [...text.matchAll(/<a id="([^"]+)"><\/a>/g)].map((match) => match[1]);
+if (contract.guides.landingPluginInstall.prerequisiteRoute['zh-cn'] !== `/zh-cn${contract.guides.landingPluginInstall.prerequisiteRoute.en}`) {
+  errors.push('docs-contract.json: guides.landingPluginInstall.prerequisiteRoute.zh-cn must be the English route under /zh-cn');
+}
+for (const file of chineseDocs) {
+  const enFile = path.join(docsRoot, path.relative(path.join(docsRoot, 'zh-cn'), file));
+  const text = sourceText.get(file);
+  const english = sourceText.get(enFile);
+  if (english === undefined) {
+    errors.push(`${relative(file)}: missing English source ${relative(enFile)}`);
+    continue;
+  }
+  for (const url of markdownLinks(fromMarkdown(text))) {
+    if (url.startsWith('/') && !url.startsWith('/zh-cn/')) errors.push(`${relative(file)}: link leaves the Chinese locale: ${url}`);
+  }
+  if (JSON.stringify(linkTargets(text)) !== JSON.stringify(linkTargets(english))) errors.push(`${relative(file)}: link targets differ from the English page`);
+  if (JSON.stringify(outline(text)) !== JSON.stringify(outline(english))) errors.push(`${relative(file)}: headings or code blocks differ from the English page`);
+  const ids = new Set([...headingIds(text), ...anchorIds(text)]);
+  for (const id of [...headingIds(english), ...anchorIds(english)]) {
+    if (!ids.has(id)) errors.push(`${relative(file)}: missing English fragment id ${id}`);
+  }
 }
 
 // Every document is in exactly one product tab's sidebar, read from the nav
@@ -178,18 +219,20 @@ for (const kind of ['core', 'stm']) {
   const product = kind === 'core' ? 'ltm' : 'stm';
   const enConfig = path.join(docsRoot, `${product}/configuration.md`);
   const koConfig = path.join(docsRoot, `ko/${product}/configuration.md`);
+  const zhConfig = path.join(docsRoot, `zh-cn/${product}/configuration.md`);
   const otherKind = kind === 'core' ? 'stm' : 'core';
-  for (const file of [enConfig, koConfig]) {
+  for (const file of [enConfig, koConfig, zhConfig]) {
     const foreign = tableEnvironment(sourceText.get(file) ?? '', otherKind);
     if (foreign.length) errors.push(`${relative(file)}: ${otherKind} environment rows on the ${product} page: ${foreign.join(',')}`);
   }
   const enValues = tableEnvironment(sourceText.get(enConfig) ?? '', kind);
-  const koValues = tableEnvironment(sourceText.get(koConfig) ?? '', kind);
   const expected = contract.configuration[`${kind}Environment`];
-  if (JSON.stringify(enValues) !== JSON.stringify(koValues)) {
-    const enOnly = enValues.filter((value) => !koValues.includes(value));
-    const koOnly = koValues.filter((value) => !enValues.includes(value));
-    errors.push(`${kind} environment EN/KO mismatch; en-only=${enOnly.join(',')}; ko-only=${koOnly.join(',')}`);
+  for (const [locale, config] of [['ko', koConfig], ['zh', zhConfig]]) {
+    const values = tableEnvironment(sourceText.get(config) ?? '', kind);
+    if (JSON.stringify(enValues) === JSON.stringify(values)) continue;
+    const enOnly = enValues.filter((value) => !values.includes(value));
+    const localeOnly = values.filter((value) => !enValues.includes(value));
+    errors.push(`${kind} environment EN/${locale.toUpperCase()} mismatch; en-only=${enOnly.join(',')}; ${locale}-only=${localeOnly.join(',')}`);
   }
   if (enValues.length !== expected.count) {
     errors.push(`${kind} environment count ${enValues.length}; expected ${expected.count}`);
@@ -202,7 +245,8 @@ for (const kind of ['core', 'stm']) {
 
 const quickstartPairs = [
   path.join(docsRoot, 'guides/quickstart.mdx'),
-  path.join(docsRoot, 'ko/guides/quickstart.mdx')
+  path.join(docsRoot, 'ko/guides/quickstart.mdx'),
+  path.join(docsRoot, 'zh-cn/guides/quickstart.mdx')
 ];
 for (const file of quickstartPairs) {
   const text = sourceText.get(file);
@@ -219,9 +263,12 @@ for (const file of quickstartPairs) {
 function pairedGuideFiles(slug) {
   return [
     path.join(docsRoot, `${slug}.md`),
-    path.join(docsRoot, 'ko', `${slug}.md`)
+    path.join(docsRoot, 'ko', `${slug}.md`),
+    path.join(docsRoot, 'zh-cn', `${slug}.md`)
   ];
 }
+
+const localeOf = (file) => ['ko', 'zh-cn'].find((locale) => inLocale(file, locale)) ?? 'en';
 
 for (const slug of contract.guides.pairedTaskSlugs) {
   for (const file of pairedGuideFiles(slug)) {
@@ -237,7 +284,7 @@ for (const file of pairedGuideFiles('guides/connect-ai-client')) {
     assertContains(file, client, `client-guide coverage ${client}`);
   }
 
-  const locale = file.includes(`${path.sep}ko${path.sep}`) ? 'ko' : 'en';
+  const locale = localeOf(file);
   const text = sourceText.get(file);
   const claudeSection = markdownSection(text, contract.guides.clientGuide.coexistence.claude.heading, 2);
   assertSectionContains(file, claudeSection, contract.claudePlugin.version, `Claude plugin version ${contract.claudePlugin.version}`);
@@ -326,12 +373,8 @@ for (const file of pairedGuideFiles('guides/connect-ai-client')) {
   }
 }
 
-const troubleshootingPairs = [
-  path.join(docsRoot, 'guides/troubleshooting.md'),
-  path.join(docsRoot, 'ko/guides/troubleshooting.md')
-];
-for (const file of troubleshootingPairs) {
-  const locale = file.includes(`${path.sep}ko${path.sep}`) ? 'ko' : 'en';
+for (const file of pairedGuideFiles('guides/troubleshooting')) {
+  const locale = localeOf(file);
   const heading = contract.guides.troubleshootingCoexistence.headings[locale];
   const section = markdownSection(sourceText.get(file), heading, 3);
   if (!section) {
@@ -361,13 +404,13 @@ for (const file of pairedGuideFiles('stm/first-proxy')) {
   }
 }
 
-const multiAgentPairs = [path.join(docsRoot, 'ltm/multi-agent.md'), path.join(docsRoot, 'ko/ltm/multi-agent.md')];
-for (const file of multiAgentPairs) {
+const modeHeadings = { en: '## Tool-Mode Differences', ko: '## 도구 모드에 따른 차이', 'zh-cn': '## 工具模式的差异' };
+for (const file of pairedGuideFiles('ltm/multi-agent')) {
   const text = sourceText.get(file);
   for (const action of contract.guides.coreMultiAgentActions) {
     assertContains(file, action, `Core multi-agent action ${action}`);
   }
-  const modeBoundary = text.indexOf(file.includes(`${path.sep}ko${path.sep}`) ? '## 도구 모드에 따른 차이' : '## Tool-Mode Differences');
+  const modeBoundary = text.indexOf(modeHeadings[localeOf(file)]);
   const defaultWorkflow = modeBoundary < 0 ? text : text.slice(0, modeBoundary);
   for (const directTool of ['mem_session_start(', 'mem_agent_search(', 'mem_agent_share(', 'mem_session_end(']) {
     if (defaultWorkflow.includes(directTool)) {
@@ -458,7 +501,7 @@ function codeLines(node, found = []) {
 }
 
 const stmTrial = contract.guides.landingStmTrial;
-for (const [locale, prefix] of [['en', ''], ['ko', 'ko/']]) {
+for (const [locale, prefix] of [['en', ''], ['ko', 'ko/'], ['zh-cn', 'zh-cn/']]) {
   const reference = path.join(docsRoot, `${prefix}stm/cli.md`);
   const samples = codeBlocksInH3Section(sourceText.get(reference) ?? '', stmTrial.command)
     .filter((node) => node.lang === 'text')
@@ -484,14 +527,13 @@ for (const [locale, prefix] of [['en', ''], ['ko', 'ko/']]) {
   for (const command of [stmTrial.installCommand, stmTrial.command]) {
     if (!lines.has(command)) errors.push(`${relative(guide)}: no code line equal to ${command}`);
   }
-  const referenceLink = `${locale === 'en' ? '' : '/ko'}/stm/cli/#mms-try`;
+  const referenceLink = `/${prefix}stm/cli/#mms-try`;
   if (!markdownLinks(tree).includes(referenceLink)) {
     errors.push(`${relative(guide)}: missing link to ${referenceLink}`);
   }
 }
 
-const stmCliPairs = [path.join(docsRoot, 'stm/cli.md'), path.join(docsRoot, 'ko/stm/cli.md')];
-for (const file of stmCliPairs) {
+for (const file of pairedGuideFiles('stm/cli')) {
   for (const command of contract.stmTopLevelCommands) {
     assertContains(file, `mms ${command}`, `mms ${command} coverage`);
   }
@@ -503,9 +545,8 @@ for (const file of stmCliPairs) {
   }
 }
 
-const coreCliPairs = [path.join(docsRoot, 'ltm/cli.md'), path.join(docsRoot, 'ko/ltm/cli.md')];
-for (const file of coreCliPairs) {
-  const match = sourceText.get(file).match(/## (?:Complete Command Index|전체 명령 인덱스)\n([\s\S]*?)(?=\n## )/);
+for (const file of pairedGuideFiles('ltm/cli')) {
+  const match = sourceText.get(file).match(/## (?:Complete Command Index|전체 명령 인덱스|完整命令索引)\n([\s\S]*?)(?=\n## )/);
   if (!match) {
     errors.push(`${relative(file)}: complete Core command index not found`);
     continue;
@@ -520,7 +561,7 @@ for (const file of coreCliPairs) {
   }
 }
 
-for (const file of [path.join(docsRoot, 'ltm/mcp-tools.md'), path.join(docsRoot, 'ko/ltm/mcp-tools.md')]) {
+for (const file of pairedGuideFiles('ltm/mcp-tools')) {
   for (const token of ['content', 'source', 'source_ref', 'idempotency_key']) {
     assertContains(file, token, `proposal argument ${token}`);
   }
@@ -578,7 +619,7 @@ for (const file of docs) {
 const snapshot = JSON.parse(await readFile(path.join(root, 'src/data/upstream-snapshot.json'), 'utf8'));
 const sdkVersions = JSON.parse(await readFile(path.join(root, 'src/data/sdk-versions.json'), 'utf8'));
 for (const [product, version] of Object.entries(sdkVersions)) {
-  for (const prefix of ['', 'ko/']) {
+  for (const prefix of ['', 'ko/', 'zh-cn/']) {
     const page = path.join(docsRoot, prefix + 'developers/' + product + '.md');
     assertContains(page, product + (product === 'memtomem' ? '[langgraph]' : '') + '==' + version);
     assertContains(path.join(docsRoot, prefix + 'developers.md'), product + ' · ' + version);
@@ -597,7 +638,7 @@ if (errors.length) {
 }
 
 console.log(
-  `Documentation contract passed: ${englishDocs.length} EN/KO pairs, `
+  `Documentation contract passed: ${englishDocs.length} pages in English, Korean and Chinese, `
   + `${contract.configuration.coreEnvironment.count} Core env vars, `
   + `${contract.configuration.stmEnvironment.count} STM env vars.`
 );
