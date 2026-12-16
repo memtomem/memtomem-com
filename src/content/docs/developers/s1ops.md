@@ -1,11 +1,11 @@
 ---
 title: s1ops Python SDK · Quickstart
-description: Measure 40 predictions and find the 10 that need review using the local Python SDK.
+description: Use the local Python SDK to check 40 predictions and identify the 10 that need review.
 ---
 
 **Community 0.22.0 · Python 3.11+** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [API Reference](/developers/s1ops/api/)
 
-A fast **System 1** model scores incoming tickets. Which predictions can your app route automatically? Run this synthetic refund classifier example before connecting a model. The SDK stores results on your machine. You need neither Docker nor a provider key for the Python steps.
+A fast **System 1** model scores incoming refund requests. Which ones can your app route automatically? Try the classifier with synthetic data before connecting a model. The SDK saves the results locally. You can run the Python example without Docker or a provider key.
 
 ## Install in a clean directory
 
@@ -17,7 +17,7 @@ python -m pip install s1ops==0.22.0
 
 ## Record a batch
 
-Save as `quickstart.py` and run `python quickstart.py`. The example uses a binary question (`noul`). The number `p` is the probability of **yes**. A prediction of 0.1 has 90% confidence in **no**.
+Save the example as `quickstart.py` and run `python quickstart.py`. Each prediction answers a yes-or-no question (`noul`). The value `p` is the probability of **yes**, so a value of 0.1 means the model is 90% confident the answer is **no**.
 
 ```python
 import s1ops as s1
@@ -44,9 +44,9 @@ print(stats["calls"], stats["correct"], stats["accepted"], stats["mistakes"])
 
 ## Read the result
 
-Expect **40 30 30 0**. Of 40 calls, 30 are correct. At 80% confidence, 30 would be routed automatically and zero of those are wrong. The other 10 need review. These figures describe the example dataset only.
+The expected output is **40 30 30 0**. The model gets 30 of the 40 predictions right. With an 80% confidence threshold, the app would route 30 requests automatically, all correctly, and send the other 10 for review. These results apply only to the sample data.
 
-Run it again. Stable IDs keep the count at 40. The file `monitor/decisions.sqlite3` is shared with the local Workbench. Avoid committing it.
+Run the script again. The count stays at 40 because each prediction keeps its ID. The local Workbench uses the same database, `monitor/decisions.sqlite3`. Keep this file out of version control.
 
 | What do you want to do? | Next step |
 | --- | --- |

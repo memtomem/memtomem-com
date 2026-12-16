@@ -1,6 +1,6 @@
 ---
 title: Pick Up a Claude Code Decision in Codex
-description: "A synthetic decision walkthrough for people who use more than one AI client: a decision one client saves is found by another client's new session in the same memtomem store."
+description: "Save a sample decision in one AI client and find it in a new session in another client connected to the same memtomem store."
 ---
 
 **For:** people who use more than one AI client, such as Claude Code and Codex. **Format:** prompts for each client, with no notebook or sample project.
@@ -43,7 +43,7 @@ This is a **synthetic demonstration**, not a customer testimonial or a measured 
 
 ## Where this was verified
 
-The flow above ran in both directions on Claude Code 2.1.331, Codex CLI 0.172.0 and memtomem 0.7.13 (`mm init --preset minimal`). Both clients ran non-interactively (`claude -p`, `codex exec`), and each was connected through a manual MCP entry, not the plugin, and only to a memtomem entry that pointed at a temporary store instead of the real one (`--strict-mcp-config`, `--ignore-user-config`). All writes were at user scope.
+The flow above ran in both directions on Claude Code 2.1.331, Codex CLI 0.172.0 and memtomem 0.7.13 (`mm init --preset minimal`). Both clients ran non-interactively (`claude -p`, `codex exec`) without plugins. Each used a single manual MCP entry pointing to a temporary store. The tests isolated those registrations with `--strict-mcp-config` and `--ignore-user-config`. All writes were at user scope.
 
 - The decision saved by Claude Code's `mem_add` was read back in the CLI as chunk `bb684dc1-…`, and a new Codex session returned the same chunk ID and source file through `mem_search`.
 - The decision saved by Codex's `mem_add` was read back as chunk `40beac60-…`, and a new Claude Code session returned the same chunk ID and source file.

@@ -12,7 +12,7 @@ const agents = [
 const steps = [
 	{
 		name: t('Save', '인계 저장', '保存', '保存'), action: 'handoff save',
-		title: t('Leave a checkpoint', '작업을 넘길 때', '交出任务时', '作業を引き継ぐとき'),
+		title: t('Save a checkpoint', '작업을 넘길 때', '交出任务时', '作業を引き継ぐとき'),
 		body: t('The retry limit is in place. Two tests passed. Save the remaining task before closing this session.', '재시도 횟수를 제한하고 테스트 두 개를 통과했습니다. 세션을 닫기 전에 남은 작업을 기록하세요.', '重试次数已限制，两项测试已通过。关闭会话前，先保存剩余任务。', '再試行の上限を設定し、テスト 2 件が通りました。セッションを閉じる前に、残りの作業を保存します。'),
 		key: t('Handoff saved', '인계 기록 저장', '交接已保存', '引き継ぎを保存しました'),
 		result: t('Next task · Test what happens on a third retry.', '다음 작업 · 세 번째 재시도가 차단되는지 확인하기', '下一步 · 测试第三次重试时的行为。', '次の作業 · 3 回目の再試行の動作をテストする'),
@@ -20,9 +20,9 @@ const steps = [
 	{
 		name: t('Brief', '현황 확인', '查看简报', '状況を確認'), action: 'brief',
 		title: t('Start a new session', '새 세션을 열 때', '开始新会话时', '新しいセッションを始めるとき'),
-		body: t('Open the same Git project in the receiving agent. A brief lists recent decisions and pending handoff IDs without changing your store.', '작업을 이어 갈 도구에서 같은 Git 프로젝트를 엽니다. brief는 저장소를 변경하지 않고 최근 결정과 대기 중인 인계 ID를 보여 줍니다.', '在接手的智能体中打开同一个 Git 项目。brief 会列出近期决策和待处理的交接 ID，不会改动存储。', '引き継ぎ先のエージェントで同じ Git プロジェクトを開きます。brief はストアを変更せずに、最近の決定事項と未処理の引き継ぎ ID を一覧表示します。'),
+		body: t('Open the same Git repository in the second agent. Run brief to list recent decisions and pending handoff IDs without changing the store.', '작업을 이어 갈 도구에서 같은 Git 프로젝트를 엽니다. brief는 저장소를 변경하지 않고 최근 결정과 대기 중인 인계 ID를 보여 줍니다.', '在接手的智能体中打开同一个 Git 项目。brief 会列出近期决策和待处理的交接 ID，不会改动存储。', '引き継ぎ先のエージェントで同じ Git プロジェクトを開きます。brief はストアを変更せずに、最近の決定事項と未処理の引き継ぎ ID を一覧表示します。'),
 		key: t('Pending handoff', '대기 중인 인계', '待处理的交接', '未処理の引き継ぎ'),
-		result: t('One matching ID. The checkpoint contents have not been loaded yet.', '대상과 일치하는 ID가 하나 있습니다. 아직 작업 내용은 불러오지 않았습니다.', '有一个匹配的 ID。检查点内容尚未加载。', '一致する ID が 1 件あります。チェックポイントの内容はまだ読み込まれていません。'),
+		result: t('One handoff matches. Run resume to load the checkpoint.', '대상과 일치하는 ID가 하나 있습니다. 아직 작업 내용은 불러오지 않았습니다.', '有一个匹配的 ID。检查点内容尚未加载。', '一致する ID が 1 件あります。チェックポイントの内容はまだ読み込まれていません。'),
 	},
 	{
 		name: t('Resume', '이어받기', '继续', '再開'), action: 'handoff resume',
@@ -33,7 +33,7 @@ const steps = [
 	},
 	{
 		name: t('Harvest', '결정 기록', '沉淀决策', '決定を蓄積'), action: 'harvest',
-		title: t('Keep the reasoning', '작업을 마쳤을 때', '任务完成时', '作業が終わったとき'),
+		title: t('Save the decision', '작업을 마쳤을 때', '任务完成时', '作業が終わったとき'),
 		body: t('The new test passed and the fix is committed. Review the session and recent commits for decisions worth keeping.', '새 테스트가 통과해 수정 사항을 커밋했습니다. 세션과 최근 커밋에서 오래 남길 결정을 추립니다.', '新测试已通过，修复也已提交。从本次会话和近期提交中整理值得保留的决策。', '新しいテストが通り、修正もコミットしました。セッションと最近のコミットを見直し、残しておくべき決定事項を選びます。'),
 		key: t('Project decision', '프로젝트 결정', '项目决策', 'プロジェクトの決定事項'),
 		result: t('Limit retries to two because a third retry exceeds the five-second timeout.', '세 번째 재시도는 제한 시간 5초를 넘기므로 재시도는 두 번까지 허용합니다.', '重试最多两次，因为第三次重试会超过 5 秒超时。', '3 回目の再試行は 5 秒のタイムアウトを超えるため、再試行は 2 回までとする。'),
@@ -42,7 +42,7 @@ const steps = [
 ---
 <section class="journey" id="handoff" aria-labelledby="journey-title">
 	<h2 id="journey-title">{t('One task across two sessions', '두 세션에서 한 작업 이어가기', '一项任务，跨两个会话', '1 つの作業を 2 つのセッションで')}</h2>
-	<p>{t('Try a simulated handoff. Only sample data changes on this page. No agent runs or project files are written.', '예시로 작업 인계를 체험해 보세요. 화면의 데이터만 바뀝니다. 에이전트를 실행하거나 프로젝트 파일을 수정하지 않습니다.', '体验一次模拟交接。页面上只有示例数据会变化，不会运行智能体，也不会写入项目文件。', '引き継ぎの流れをシミュレーションで試せます。変わるのはこのページのサンプルデータだけです。エージェントの実行やプロジェクトファイルへの書き込みは行いません。')}</p>
+	<p>{t('This demo uses sample data. It runs in your browser without starting an agent or changing your project files.', '예시로 작업 인계를 체험해 보세요. 화면의 데이터만 바뀝니다. 에이전트를 실행하거나 프로젝트 파일을 수정하지 않습니다.', '体验一次模拟交接。页面上只有示例数据会变化，不会运行智能体，也不会写入项目文件。', '引き継ぎの流れをシミュレーションで試せます。変わるのはこのページのサンプルデータだけです。エージェントの実行やプロジェクトファイルへの書き込みは行いません。')}</p>
 	<div class="agents" hidden>
 		{[t('First session', '보내는 세션', '交出方会话', '引き継ぎ元のセッション'), t('Next session', '받는 세션', '接手方会话', '引き継ぎ先のセッション')].map((label, i) => (
 			<label>{label}

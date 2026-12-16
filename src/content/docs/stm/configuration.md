@@ -1,6 +1,6 @@
 ---
 title: STM Environment Variables
-description: Every memtomem-stm (STM) environment variable with its default, plus the MEMTOMEM_STM_ prefix, double-underscore nesting, and resolution order.
+description: Look up STM environment variables and defaults. Learn how the MEMTOMEM_STM_ prefix, double underscores for nested settings, and configuration precedence work.
 ---
 
 memtomem-stm (STM) uses [pydantic-settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) with `env_prefix` + `env_nested_delimiter="__"`. **Nested settings use double underscore** — `MEMTOMEM_STM_PROXY__CACHE__ENABLED`, not `MEMTOMEM_STM_PROXY_CACHE_ENABLED`.
@@ -17,7 +17,7 @@ STM settings are organized into root fields plus `PROXY__*`, `SURFACING__*`, `FO
 
 Since 0.8.0 these deadlines must be finite numbers; `inf` and `nan` fail validation like any other invalid value: `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`, the LLM compressor's `llm_timeout_seconds`, and the per-upstream `connect_timeout_seconds`, `call_timeout_seconds` and `overall_deadline_seconds`. An empty `MEMTOMEM_STM_PROXY__CONFIG_PATH` reads as unset, so the server uses the default path, as the CLI does.
 
-A client registration that `mms register` or `mms init` writes since 0.8.0 also carries `MEMTOMEM_STM_SERVER_FLAGS`, which the server applies over `MEMTOMEM_STM_SURFACING__USE_DAEMON`, `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS` and `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`, so editing one of those variables alone in the registration changes nothing, and a malformed or invalid value stops startup. See [`mms register`](/stm/cli/#mms-register).
+Since 0.8.0, `mms register` and `mms init` include `MEMTOMEM_STM_SERVER_FLAGS` in client registrations. These flags take precedence over `MEMTOMEM_STM_SURFACING__USE_DAEMON`, `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, and `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`. Editing any one of those variables alone has no effect. A malformed or invalid value prevents startup. See [`mms register`](/stm/cli/#mms-register).
 
 ### General
 
@@ -27,7 +27,7 @@ A client registration that `mms register` or `mms init` writes since 0.8.0 also 
 | `MEMTOMEM_STM_LOG_LEVEL` | Log level | `"WARNING"` |
 | `MEMTOMEM_STM_LOG_FILE` | Optional rotating log file; files use `0600`, 2 MiB rotation, and three backups | `null` |
 | `MEMTOMEM_STM_LOG_DEPENDENCIES` | Let records below WARNING from loggers outside `memtomem_stm` (the MCP SDK, `httpx`, `httpcore`, `urllib3` and others) through to the server and daemon logs. Off by default because those lines carry upstream URLs with their query strings, the MCP session id, response headers, and whole MCP messages including tool arguments and results. Read at startup. | `false` |
-| `MEMTOMEM_STM_LOG_EXCEPTION_TEXT` | Render logged tracebacks with their exception messages in the server and daemon logs. By default STM logs the frames and each exception's class and code and replaces the message with `[message withheld]`, because an upstream, the LTM server or an LLM provider writes that text and can quote a URL query, a tool argument or part of a header in it. Read at startup. | `false` |
+| `MEMTOMEM_STM_LOG_EXCEPTION_TEXT` | Include exception messages in server and daemon tracebacks. By default, STM logs stack frames, exception classes, and codes but replaces each message with `[message withheld]`. Messages from upstreams, LTM, or LLM providers can contain URL queries, tool arguments, or header values. STM reads this setting at startup. | `false` |
 | `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS` | When `true`, advertises the `stm_admin` dispatcher and its eight observability/admin actions (`proxy_stats`, `proxy_cache_clear`, `proxy_health`, `surfacing_stats`, `selection_stats`, `compression_stats`, `progressive_stats`, `tuning_recommendations`). The five model-facing tools remain visible when false. | `false` |
 | `MEMTOMEM_STM_ALWAYS_LOAD_FEEDBACK_TOOL` | When `true`, advertises `stm_surfacing_feedback` with `_meta: {"anthropic/alwaysLoad": true}`, a per-tool hint that Claude Code documents as loading that tool's schema upfront instead of deferring it behind tool search. No other tool gets it, and with tool search active, `"alwaysLoad": false` on STM's server entry still keeps it deferred. Read once at server start, so a change needs a restart | `false` |
 | `MEMTOMEM_STM_FORMATION__ENABLED` | Advertise the opt-in `stm_memory_propose` tool. This flag alone controls advertisement; upstream LTM support for review-first proposals is checked at call time (an incompatible core returns `formation_unsupported`). | `false` |
@@ -61,7 +61,7 @@ A client registration that `mms register` or `mms init` writes since 0.8.0 also 
 |---|---|---|
 | `MEMTOMEM_STM_PROXY__CACHE__ENABLED` | Enable response caching | `true` |
 | `MEMTOMEM_STM_PROXY__CACHE__DEFAULT_TTL_SECONDS` | Cache TTL | `3600` |
-| `MEMTOMEM_STM_PROXY__CACHE__DB_PATH` | Cache DB location. Its row key file is the database path plus `.key` (`proxy_cache.db.key` by default): deleting or replacing it empties the cache, an unreadable one disables the cache for the run, and a missing one that cannot be created (no hard links on that filesystem) leaves the cache disabled | `"~/.memtomem/proxy_cache.db"` |
+| `MEMTOMEM_STM_PROXY__CACHE__DB_PATH` | Cache database path. Append `.key` to find the row key file (`proxy_cache.db.key` by default). Deleting or replacing the key file empties the cache. If STM cannot read it, caching stops for this run. If the file is missing and the filesystem lacks hard links, STM cannot create it and caching stays disabled. | `"~/.memtomem/proxy_cache.db"` |
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | Cache eviction ceiling | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | How MCP tool annotations affect caching: `conservative`, `strict`, or `ignore` | `"conservative"` |
 
@@ -84,7 +84,7 @@ The bundled `mms` server reads from LTM but, by design, does not write back to i
 | Variable | Description | Default |
 |---|---|---|
 | `MEMTOMEM_STM_PROXY__EXTRACTION__ENABLED` | Stage 4b EXTRACT (fact extraction) | `false` |
-| `MEMTOMEM_STM_PROXY__EXTRACTION__STRATEGY` | Extraction strategy: `none`, `llm`, `heuristic`, or `hybrid`. An LLM reply is parsed only as a whole JSON fact array (a markdown fence is stripped); a reply wrapped in prose, an empty one, or an array whose entries are all malformed falls back to heuristic extraction | `"llm"` |
+| `MEMTOMEM_STM_PROXY__EXTRACTION__STRATEGY` | Extraction strategy: `none`, `llm`, `heuristic`, or `hybrid`. STM strips any Markdown code fence and expects the entire reply to be a JSON array of facts. It uses heuristic extraction if the reply is empty, includes surrounding prose, or contains only malformed entries. | `"llm"` |
 | `MEMTOMEM_STM_PROXY__EXTRACTION__LLM__PROVIDER` | Extraction LLM provider: `openai`, `anthropic`, or `ollama` | `openai` |
 | `MEMTOMEM_STM_PROXY__EXTRACTION__LLM__MODEL` | Extraction LLM model | `gpt-4.1-mini` |
 | `MEMTOMEM_STM_PROXY__EXTRACTION__LLM__API_KEY` | Extraction LLM API key | `""` |
@@ -113,7 +113,7 @@ The bundled `mms` server reads from LTM but, by design, does not write back to i
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_MODEL` | Relevance embedding model | `"nomic-embed-text"` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_BASE_URL` | Relevance embedding endpoint | `"http://localhost:11434"` |
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT` | Relevance embedding request timeout | `10` |
-| `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__PRIVACY_SCAN_ENABLED` | With `scorer="embedding"`, screen the context query, section titles and first 500 body characters, and the response for API keys, passwords, provider tokens, JWTs and private keys; on a match the pass is scored with BM25 and nothing is sent. Set `false` only for an endpoint you trust with that text; a non-loopback endpoint then logs a WARNING | `true` |
+| `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__PRIVACY_SCAN_ENABLED` | With `scorer="embedding"`, screen the context query, section titles and first 500 body characters, and the response for API keys, passwords, provider tokens, JWTs and private keys. If any pattern matches, STM uses BM25 and sends nothing. Set `false` only for an endpoint you trust with that text. STM then logs a WARNING for a non-loopback endpoint. | `true` |
 | `MEMTOMEM_STM_PROXY__COMPRESSION_FEEDBACK__ENABLED` | Persist `stm_compression_feedback` | `true` |
 | `MEMTOMEM_STM_PROXY__COMPRESSION_FEEDBACK__DB_PATH` | Compression feedback SQLite path | `"~/.memtomem/stm_feedback.db"` |
 | `MEMTOMEM_STM_PROXY__COMPRESSION_FEEDBACK__RETENTION_DAYS` | Compression feedback retention | `90` |
@@ -124,7 +124,9 @@ The bundled `mms` server reads from LTM but, by design, does not write back to i
 
 ### Proxy → Tool exposure
 
-An STM-native filter that decides, at tool-advertisement time, which of an upstream's tools the agent gets to see. Tools that fail consistently, carry credentials in metadata (including credentials directly adjacent to Hangul, kana, Han, or accented Latin letters — flagged as `sensitive_metadata`; an email address in tool metadata does not withhold a tool), or duplicate another tool's name are kept out of the advertised list. Health signals are evaluated once at proxy startup, so the advertised set stays stable for the session.
+STM filters the list of tools advertised to the agent. It excludes tools that consistently fail, have duplicate names, or include credentials in their metadata.
+
+STM flags credentials as `sensitive_metadata` even next to Hangul, kana, Han characters, or accented Latin letters. An email address alone does not exclude a tool. STM checks health once at proxy startup, so the tool list stays stable throughout the session.
 
 | Variable | Description | Default |
 |---|---|---|
@@ -310,7 +312,7 @@ Each `tool_overrides.<tool>` accepts `compression`, `max_result_chars`, `max_res
 | `MEMTOMEM_STM_SURFACING__PREVIEW_MAX_CHARS` | Content cap per compact preview | `300` |
 | `MEMTOMEM_STM_SURFACING__QUERY_RETENTION_DAYS` | Days to retain raw query text in the feedback DB before clearing the column; `0` disables cleanup | `30` |
 | `MEMTOMEM_STM_SURFACING__STATS_RETENTION_DAYS` | Aggregated surfacing-stat retention | `90` |
-| `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT` | Store raw query text when `true`; store `hmac-sha256:<16-hex>` digests, keyed by the feedback database, when `false` (rows written before 0.7.9 keep `sha256:`). The `surface` webhook's `query` carries the same stored value | `true` |
+| `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT` | Store raw query text when `true`; store `hmac-sha256:<16-hex>` digests, keyed by the feedback database, when `false` (rows written before 0.7.9 keep `sha256:`). The `query` field in the `surface` webhook contains the same stored value. | `true` |
 | `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED` | Record one `surfacing_opportunities` row per call that entered surfacing, labelled with how it ended (surfaced, skipped and why, errored, cancelled). Rows carry the shape of the arguments (their number, a path's depth and, for a common file type, its extension), never their keys or values; `false` turns the log off completely. Only engines with a feedback tracker write them (the daemon, and the proxy with `feedback_enabled`) | `true` |
 | `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_SAMPLE_RATE` | Share of opportunity rows kept (`0.0`–`1.0`); dropped rows are counted in `stm_admin(action="surfacing_stats")` but not stored. A call that drew a holdout arm is never sampled out, so `0.0` can still store rows while `HOLDOUT_RATE` is above `0` | `1.0` |
 | `MEMTOMEM_STM_SURFACING__HOLDOUT_RATE` | Share of eligible injections withheld at random to measure whether surfacing changes what the agent does next. Values outside `[0, 0.5]` are clamped, not rejected. Only Claude Code hook calls carrying both `tool_use_id` and `session_id` are eligible; the proxy path never withholds | `0.0` |
@@ -326,7 +328,7 @@ Each `tool_overrides.<tool>` accepts `compression`, `max_result_chars`, `max_res
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_URL` | LTM endpoint URL for `sse` / `streamable_http` | `""` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_HEADERS` | Optional static headers for network LTM transport (JSON object) | `null` |
 
-Surfacing applies only to calls routed through STM or supported host hooks. It is not a provider-memory layer and does not silently inject into unrelated direct MCP calls.
+STM can add memories only to calls routed through the proxy or supported host hooks. It leaves provider memory and unrelated direct MCP calls unchanged.
 
 ### Hook / Daemon
 

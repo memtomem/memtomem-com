@@ -1,9 +1,9 @@
 ---
 title: Hybrid Search
-description: How BM25 keyword + dense vector + RRF fusion search works and how to tune it.
+description: Learn how reciprocal rank fusion (RRF) combines BM25 keyword and dense vector results and how to tune hybrid search.
 ---
 
-> New to memtomem? Start with the [Memory Persistence Across Sessions](/ltm/memory-persistence/) tutorial to see the basic search flow in action first.
+> For a first example of saving and finding a memory, see [Memory Persistence Across Sessions](/ltm/memory-persistence/).
 
 memtomem's hybrid search combines keyword search and semantic search, so one query uses both exact term matching and meaning-based similarity.
 
@@ -62,7 +62,9 @@ With an embedding provider enabled, BM25 and vector retrieval run in parallel, f
 
 BM25 path fallback indexes only the filename stem without its extension (`octopus` finds `octopus.md`), so subfolder names below the memory directory do not match files inside them. Existing databases rewrite that field once when first opened by 0.7.9; if 0.7.8 or older later writes or moves a file in the same database, full-path matching returns on those rows until `mm index <memory dir> --force` or an FTS rebuild runs.
 
-If vector retrieval raises an error (for example, the embedding server is unreachable), the remaining results are still returned, and when there are any they carry the notice `semantic search failed for this query — results may be incomplete`. It appears at the end of `mem_search`'s compact output, in the structured `hints` array, on `mm search`'s stderr and in `mem_ask`'s grounded prompt. It does not mean the results are keyword-only: the session-summary rescue search can still contribute vector hits. When vector retrieval is skipped because of an embedding mismatch, a separate notice that names the fix appears instead, and an empty result set is reported as before.
+If vector retrieval fails, for example because the embedding server is unreachable, memtomem returns any remaining matches with the notice `semantic search failed for this query — results may be incomplete`. It appears at the end of `mem_search`'s compact output, in the structured `hints` array, on `mm search`'s stderr and in `mem_ask`'s grounded prompt.
+
+A search of session summaries may still return vector matches, so the results can include more than keyword matches. When vector retrieval is skipped because of an embedding mismatch, a separate notice that names the fix appears instead, and an empty result set is reported as before.
 
 ## Reranker Pool Tuning
 
@@ -108,7 +110,7 @@ Structured search responses identify the active `score_scale` (`rrf`, `bm25`, `d
 
 `mem_search`'s structured response always carries a top-level `recorded` key, empty responses included: `true` in the default recording mode and `false` under `record=false`. It reports which mode applied, not that a write happened. Compact and verbose output are unchanged, and servers before 0.6.8 omit the key. Callers with a strict turn budget can also pass `deadline_ms` (a positive integer in milliseconds) to bound server-side processing time.
 
-Maintenance and post-fusion behaviors that affect search quality — near-duplicate detection, time-based decay, access/importance/entity boosts, MMR diversity reranking (which runs after time decay and score boosts), TTL expiration, and auto-tagging — are documented alongside their environment variables in the [configuration reference](/ltm/configuration/).
+The [configuration reference](/ltm/configuration/) lists the environment variables for near-duplicate detection, time decay, score boosts for access, importance and entities, MMR diversity reranking, TTL expiration, and automatic tagging. MMR runs after time decay and score boosts.
 
 ## Retrieval benchmark v2
 

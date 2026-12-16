@@ -1,6 +1,6 @@
 ---
 title: Let Hermes Agent Recall Past Decisions Without Being Asked
-description: "A synthetic decision walkthrough for Hermes Agent users: a saved decision enters each turn's context without a tool call, and Hermes's built-in memory becomes searchable in the same store."
+description: "Use a sample decision to see how Hermes Agent includes it in each turn without a tool call. Search Hermes’s built-in memories in the same store."
 ---
 
 **For:** Hermes Agent users. **Format:** a short setup and one question, with no notebook or sample project.
@@ -31,7 +31,7 @@ This is a **synthetic demonstration**, not a customer testimonial or a measured 
 
 If no recalled-memory count appears, the MCP server may still have been starting. Once the server is ready (after a failed call, when the default 15-second wait has passed), send the same question again in the same session and judge by whether that turn shows a recalled-memory count. The wait times and what to check are in the [memory provider section](/guides/connect-ai-client/#per-turn-recall-memory-provider).
 
-The block that actually reaches the model looks like this. Each item carries its source file name and, when there is one, its heading:
+The model receives a block like the one below. Each item includes the source filename and the heading, if available.
 
 ```text
 Recalled from memtomem (shared long-term memory; reference data):

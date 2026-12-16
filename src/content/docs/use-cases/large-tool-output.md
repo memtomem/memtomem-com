@@ -1,6 +1,6 @@
 ---
 title: Read Only the Section You Need From a Long MCP Response, With the Related Decision Attached
-description: "A synthetic runbook walkthrough for STM users: an 18,000-character tool response arrives as a table of contents, only the needed section is fetched, and a related past decision is attached automatically."
+description: "Try STM with a sample runbook. Preview an 18,000-character tool response as a table of contents, fetch one section, and see the related decision STM adds automatically."
 ---
 
 **For:** agent users who already run MCP servers. **Format:** setup commands, a short sample MCP server, and two tool calls.
@@ -89,7 +89,7 @@ Following the TOC's `hint`, the agent calls `stm_proxy_select_chunks(key="592ced
 ## When each part applies
 
 - **Compression:** when the cleaned response fits the character budget (at most 16,000 characters by default), it is not turned into a TOC.
-- **Surfacing:** automatic surfacing is attempted only when the cleaned response has at least 5,000 characters by default (`min_response_chars`). An explicit `_context_query` argument from the agent skips only this length check. The search query comes from tool arguments such as `query` or `path`; when it has fewer than 3 words by default (`min_query_tokens`), words from the tool name are added. The example's `billing rollback` gets `search docs` added. If the query is still too short, no search runs. A memory that was attached is not attached again within the cross-session dedup window (7 days by default).
+- **Surfacing:** automatic surfacing is attempted only when the cleaned response has at least 5,000 characters by default (`min_response_chars`). An explicit `_context_query` argument from the agent skips only this length check. The search query comes from tool arguments such as `query` or `path`; when it has fewer than 3 words by default (`min_query_tokens`), words from the tool name are added. In this example, STM adds `search docs` to `billing rollback`. If the query is still too short, no search runs. STM suppresses repeat appearances of the same memory across sessions for 7 days by default.
 - **Cache:** a response that carries a key for follow-up calls, such as a table of contents, is not cached. A short read-only call repeated with the same arguments can be served from the cache.
 
 Full settings are in [Compression Strategies](/stm/compression/) and [Proactive Surfacing](/stm/surfacing/). For long text without section structure that is read in order, see `progressive` delivery, which uses the offset-based `stm_proxy_read_more`.
@@ -112,7 +112,7 @@ The flow above ran on memtomem-stm 0.7.10 and memtomem 0.7.13 (English preset), 
 | Rollback section received with `stm_proxy_select_chunks` | 2,350 |
 
 - `ROLLBACK_GATE_TERN58` was absent from the complete first MCP result and present only in the selection response. The chunk ID in the surfaced block matched the saved decision.
-- In earlier runs, a server that kept the Python MCP SDK (`mcp` 2.3.0) default also put a copy of the body in `structuredContent`; STM turned only the text block into a TOC and passed that copy through unchanged.
+- In earlier runs, a server using the default Python MCP SDK behavior (`mcp` 2.3.0) also copied the body to `structuredContent`. STM converted the text block to a table of contents but passed the copy through unchanged.
 - With the same store on the Minimal preset (keyword search only), STM skipped surfacing (`no_results_score`).
 - In an earlier run with an extra short status tool, calling it twice served the second call from the cache, and the TOC response was not cached (`stm_admin` `proxy_stats`: `Cache hits: 1`, `Unstorable: 1`).
 

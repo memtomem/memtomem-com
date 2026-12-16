@@ -19,7 +19,13 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 | Existing pipx-managed CLI environment | `pipx install 'memtomem[all]'` | keeps the same tool-management workflow |
 | Project dependency or controlled virtual environment | `pip install 'memtomem[all]'` | keeps the package version inside that environment |
 
-Verify `uv --version` before installing, and `python --version` for pipx or pip (on Windows, `py --version` if `python` is unavailable). The `uv tool install` and `uvx` commands on this site that pass `--python 3.12` run on Python 3.12: uv uses one it finds or, by default, downloads one. Where uv may not download Python (`python-downloads = "never"` or `"manual"` in its configuration) or is offline, they stop with `No interpreter found for Python 3.12` on a machine with only a newer Python. Install a Python 3.12 first (`uv python install 3.12` downloads one under `"manual"`, not under `"never"`), or change `3.12` in the command to the Python you have, for example `--python 3.13`. For the shortest no-model-download path, complete [Quick Start](/guides/quickstart/) with the Minimal preset first.
+Before installing, run `uv --version`. For pipx or pip, check `python --version` (on Windows, try `py --version` if `python` is unavailable).
+
+When a `uv tool install` or `uvx` command specifies `--python 3.12`, uv looks for Python 3.12 and downloads it by default if needed.
+
+If you have only a newer version, uv reports `No interpreter found for Python 3.12` when offline or when `python-downloads = "never"` or `"manual"`. Install Python 3.12 first or change `3.12` in the command to your installed version, for example `--python 3.13`. The command `uv python install 3.12` can download Python with `"manual"` but not with `"never"`.
+
+To try keyword search without downloading a model, follow [Quick Start](/guides/quickstart/) and choose Minimal.
 
 ## LTM Server (memtomem)
 
@@ -41,7 +47,7 @@ Verify `uv --version` before installing, and `python --version` for pipx or pip 
   </TabItem>
 </Tabs>
 
-`[all]` is the recommended first install because it matches the main docs: ONNX dense embeddings, Korean tokenizer, Ollama / OpenAI providers, code chunking, the Web UI, Langfuse tracing, LangGraph Store adapters, and live search collections. For a leaner footprint, drop the extras for a BM25-only install:
+The examples in this guide use `[all]`. It includes ONNX dense embeddings, the Korean tokenizer, Ollama and OpenAI providers, code chunking, the Web UI, Langfuse tracing, LangGraph Store adapters, and live search collections. For BM25 keyword search alone, install the base package without extras.
 
 ```bash
 uv tool install --python 3.12 memtomem      # no extras — dense search, Web UI, Korean tokenizer unavailable until added
@@ -58,7 +64,7 @@ uv tool install 'memtomem[all]' --refresh
 
 ### Optional extras
 
-The extras below are what `[all]` bundles — install them individually when you want a narrower footprint.
+For a smaller installation, select only the extras you need from the `[all]` bundle.
 
 | Extra | Description | Command |
 |---|---|---|

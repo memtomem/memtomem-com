@@ -1,6 +1,6 @@
 ---
 title: Index and Import Existing Content
-description: Make a notes folder or built-in Claude, Codex, and Gemini/Antigravity memory searchable with a verified, reversible workflow.
+description: Index a notes folder or built-in memories from Claude, Codex, or Gemini/Antigravity. Check the results and undo the import if needed.
 ---
 
 **Estimated time:** 10 minutes
@@ -18,7 +18,7 @@ Complete [Quick Start](/guides/quickstart/) first.
 | Codex memories directory | `mm ingest codex-memory` | creates a read-only snapshot under `codex-memory:<slug>` |
 | Gemini or Antigravity `GEMINI.md` | `mm ingest gemini-memory` | creates a read-only snapshot under `gemini-memory:<slug>` |
 
-Neither operation deletes or rewrites the source files. They do not start background watching. Run the operation again when you intentionally want to pick up changes.
+Both operations leave the source files unchanged. Neither starts a background watcher. Run the operation again to include later changes.
 
 ## Path A: Index a Notes or Code Folder
 
@@ -51,7 +51,7 @@ Use the same `mm index` flow for Markdown, Python, JavaScript, TypeScript, JSON,
 
 ## Path B: Import Built-In AI Memory
 
-Always preview first. Replace each example path with a source that actually exists on your machine.
+Preview the changes first. Replace the example paths with paths to files or folders on your machine.
 
 ### Claude Code
 
@@ -97,14 +97,14 @@ mm status
 mm search "EXACT_PHRASE_FROM_THE_FILE"
 ```
 
-The Minimal preset uses keyword search, so the first verification query should reuse words that actually appear in the source. Add semantic search later by rerunning `mm init` with the English or Korean-optimized preset.
+The Minimal preset uses keyword search, so the first verification query should use words from the source. Add semantic search later by rerunning `mm init` with the English or Korean-optimized preset.
 
 ## Safety Boundaries
 
 - Do not index API keys, tokens, passwords, private keys, personal data, or raw conversation archives.
 - Built-in credential exclusions remain active even if a user exclude pattern tries to negate them.
 - `mm ingest` is an explicit read-only snapshot. Installing a plugin, connecting MCP, or enabling STM does not run it automatically.
-- Files indexed in place via an explicit path outside all of `indexing.memory_dirs`, registered project tiers, and Web UI uploads (`~/.memtomem/uploads`) remain searchable, but by-id chunk edits and deletes over MCP (`mem_edit`, `mem_delete`, or `mem_do` `edit`/`delete`) and the Web UI chunk routes refuse to rewrite or remove those external files (`source_unmanaged`).
+- You can search files indexed by explicit path even if they are outside `indexing.memory_dirs`, registered project tiers, and Web UI uploads (`~/.memtomem/uploads`). Attempts to edit or delete these files by chunk ID return `source_unmanaged`. This applies to the Web UI chunk routes and to MCP calls (`mem_edit`, `mem_delete`, or `mem_do` with `edit` or `delete`).
 - Review paths and counts in `--dry-run` output before applying an import.
 - Use [Local-First & Privacy](/guides/privacy/) to check which optional providers can send content to another service.
 

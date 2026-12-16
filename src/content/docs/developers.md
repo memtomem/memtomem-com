@@ -1,9 +1,9 @@
 ---
 title: Developers
-description: Quickstarts, Python APIs and runnable examples for memtomem and s1ops.
+description: Install the memtomem or s1ops Python SDK, run an example, and explore the API.
 ---
 
-Choose **memtomem** to give an application memory or **s1ops** to measure fast model decisions and route uncertain cases for review. No model API key is required.
+Use **memtomem** to save and retrieve information across sessions. Use **s1ops** to evaluate model predictions and route uncertain cases for review. You can run both examples without a model API key.
 
 ## memtomem · 0.7.18
 

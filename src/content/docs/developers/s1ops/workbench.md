@@ -1,11 +1,11 @@
 ---
 title: Analyze in Workbench
-description: Use the same local store in Docker, compare periods and drill into individual calls.
+description: Open your local store in Docker, compare results across time periods, and inspect individual calls.
 ---
 
 ## Start the authenticated monitor
 
-Run [Quickstart](/developers/s1ops/) first. In the same folder on macOS or Linux, start Docker and run this command in a terminal with OpenSSL. The monitor needs write access to the mounted directory. Back up existing stores and stop older writers before upgrading.
+Complete the [Quickstart](/developers/s1ops/) first. On macOS or Linux, start Docker and open a terminal in the same folder. Make sure OpenSSL is available and the monitor can write to the mounted directory. Before upgrading, back up existing stores and stop any older processes that write to them.
 
 ```bash
 (

@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-description: Diagnose setup problems in journey order, from Python and init through search, MCP clients, Web UI, and STM.
+description: Troubleshoot Python installation, initialization, search, MCP clients, the Web UI, and STM in setup order.
 ---
 
 Start at the failed step. Each fix ends with the command or guide section to retry.
@@ -14,7 +14,13 @@ python --version
 uv python find 3.12
 ```
 
-memtomem requires Python 3.12 or later; for pipx or pip, `python --version` is the check (on Windows, try `py --version`). The `uv tool install` and `uvx` commands on this site that pass `--python 3.12` run on Python 3.12: uv uses one it finds or, by default, downloads one. Where uv may not download Python (`python-downloads = "never"` or `"manual"` in its configuration) or is offline, they stop with `No interpreter found for Python 3.12` on a machine with only a newer Python. Install a Python 3.12 first (`uv python install 3.12` downloads one under `"manual"`, not under `"never"`), or change `3.12` in the command to the Python you have, for example `--python 3.13`. Then retry [Quick Start → Install and Initialize](/guides/quickstart/#2-run-setup).
+memtomem requires Python 3.12 or later. For pipx or pip, check `python --version` (on Windows, try `py --version`).
+
+When a `uv tool install` or `uvx` command specifies `--python 3.12`, uv looks for Python 3.12 and downloads it by default if needed.
+
+If you have only a newer version, uv reports `No interpreter found for Python 3.12` when offline or when `python-downloads = "never"` or `"manual"`. Install Python 3.12 first or change `3.12` in the command to your installed version, for example `--python 3.13`. The command `uv python install 3.12` can download Python with `"manual"` but not with `"never"`.
+
+Then retry [Quick Start → Install and Initialize](/guides/quickstart/#2-run-setup).
 
 ### `uv: command not found`
 
@@ -89,7 +95,11 @@ Return to [Quick Start → Verify a Memory Round Trip](/guides/quickstart/#3-ver
 mm search "EXACT_WORDS_FROM_THE_SOURCE"
 ```
 
-See [Index and Import Existing Content](/ltm/index-and-import/) for source and repeat-run checks. If MCP by-id chunk edits or deletes (`mem_edit`, `mem_delete`, or `mem_do` `edit`/`delete`) or the Web UI chunk routes return `source_unmanaged`, the chunk came from an explicit-path indexed file outside all of `indexing.memory_dirs` (`MEMTOMEM_INDEXING__MEMORY_DIRS`), registered project tiers, and `~/.memtomem/uploads`; edit or remove that external file directly and re-index instead.
+See [Index and Import Existing Content](/ltm/index-and-import/) to check sources and repeat indexing.
+
+If you see `source_unmanaged` when editing or deleting a chunk by ID, edit or remove the external file directly and reindex. This applies to the Web UI chunk routes and to MCP calls (`mem_edit`, `mem_delete`, or the `mem_do` actions `edit` and `delete`).
+
+The error means you indexed a file by explicit path outside all managed locations — `indexing.memory_dirs` (`MEMTOMEM_INDEXING__MEMORY_DIRS`), registered project tiers, and `~/.memtomem/uploads`.
 
 ## 4. Plugin and MCP Connection
 
@@ -167,11 +177,15 @@ mms health
 mms doctor
 ```
 
-`mms add` or `mms init` must have enabled the proxy and added an upstream. `mms doctor` exits 0 when there are no FAIL checks; WARNs are allowed. After upgrading `memtomem-stm` to 0.7.8 or later, refresh existing registrations so `<python> -m memtomem_stm` entries include `-P` (`mms register --client json --replace-registration`, `mms register --client claude --replace-registration`, `mms register --client codex --replace-registration`, `--config <path>` for custom config files, `"-P"` before `"-m"` in hand-written entries and `upstream_servers.demo.args`), and stop older daemons (`mms daemon stop --all` on macOS/Linux; Task Manager on Windows). Startup and `mms daemon` also fail fast if `otlp.endpoint` matches a sensitive credential pattern, even when `otlp.enabled=false`.
+`mms add` or `mms init` must have enabled the proxy and added an upstream. `mms doctor` exits 0 when there are no FAIL checks; WARNs are allowed. After upgrading `memtomem-stm` to 0.7.8 or later, refresh existing registrations so `<python> -m memtomem_stm` entries include `-P` (`mms register --client json --replace-registration`, `mms register --client claude --replace-registration`, `mms register --client codex --replace-registration`, `--config <path>` for custom config files, `"-P"` before `"-m"` in hand-written entries and `upstream_servers.demo.args`), and stop older daemons (`mms daemon stop --all` on macOS/Linux; Task Manager on Windows).
+
+Startup and `mms daemon` also fail fast if `otlp.endpoint` matches a sensitive credential pattern, even when `otlp.enabled=false`.
 
 ### Proxied tools go missing (64-character limit)
 
-The final client name may be `mcp__<server>__<prefix>__<tool>`. If it exceeds 64 characters, the tool can be withheld. Use a shorter STM server name and upstream `--prefix`, then run `mms health --names` and confirm it no longer reports the composed name. Separately, an upstream tool whose name falls outside the MCP tool-name grammar (`[A-Za-z0-9._-]`, 1–128 characters) is not proxied at any length, and `mms health` reports how many; that name has to change on the upstream server. Under `exposure.profile=strict`, tools whose metadata matches credential patterns (including tokens directly adjacent to Hangul, kana, Han, or accented Latin letters; email addresses do not withhold tools) are also withheld as `sensitive_metadata` and listed in `stm_admin(action="proxy_health")`.
+The final client name may be `mcp__<server>__<prefix>__<tool>`. If it exceeds 64 characters, the tool can be withheld. Use a shorter STM server name and upstream `--prefix`, then run `mms health --names` and confirm it no longer reports the composed name.
+
+Separately, an upstream tool whose name falls outside the MCP tool-name grammar (`[A-Za-z0-9._-]`, 1–128 characters) is not proxied at any length, and `mms health` reports how many; that name has to change on the upstream server. Under `exposure.profile=strict`, tools whose metadata matches credential patterns (including tokens directly adjacent to Hangul, kana, Han, or accented Latin letters; email addresses do not withhold tools) are also withheld as `sensitive_metadata` and listed in `stm_admin(action="proxy_health")`.
 
 ### `mms stats --source mcp` stays empty
 

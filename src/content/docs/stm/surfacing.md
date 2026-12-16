@@ -1,9 +1,11 @@
 ---
 title: Proactive Surfacing
-description: Real-time surfacing per tool call, relevance gating, feedback-based auto-tuning.
+description: Learn when STM adds memories to tool responses, how it checks relevance, and how feedback affects future results.
 ---
 
-Traditional RAG only provides relevant information when the agent explicitly requests a search. memtomem-stm's proactive surfacing observes proxied MCP calls, infers the current working context, and **automatically** injects matching memories from LTM into the response — no explicit query needed. `mms hook` extends this surfacing path to supported Claude Code native-tool `PostToolUse` events as `additionalContext`.
+When a tool call goes through memtomem-stm, the proxy can use the call to search LTM and add matching memories to the response. The agent doesn’t need to request a separate search. This feature is called **proactive surfacing**.
+
+For supported native tools in Claude Code, `mms hook` returns the memories as `additionalContext` on `PostToolUse` events.
 
 :::note[Surfacing on a keyword-only store]
 With the default settings, ordinary search hits from a store made with the Minimal [preset](/guides/installation/#preset-choice) (keyword search only) are not surfaced: they score below the default `min_score`. Use the English or Korean-optimized preset, which also searches with embeddings. See [score filtering](#relevance-gating).
@@ -41,7 +43,9 @@ STM needs a search query before it can ask LTM for memories. A per-tool query te
 | 3 | Call arguments, combined | Useful argument values combine into one query. Paths and search patterns can be split into words (`/src/auth/jwt_handler.py` → `src auth jwt handler py`), longer text contributes its first sentence, and keys such as `query` and `name` also accept short values. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the exact rules |
 | 4 | Tool name | Added to the argument tokens when they fall short of `min_query_tokens` (proxied calls only) |
 
-Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip step 4. They build the query from the call's arguments (paths and shell commands) and skip surfacing when fewer than `min_query_tokens` remain — except queries made only of path-argument tokens (such as a bare `Read`), which require `max(1, min_query_tokens - 1)` tokens (`2` at the default `3`): a built-in `Read` of `tests/test_server_tools.py` (`server tools`) or `/etc/hosts` (`etc hosts`) surfaces, while `CHANGELOG.md` (`CHANGELOG`) does not. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the rules.
+Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip step 4. They build the query from the call's arguments (paths and shell commands) and skip surfacing when fewer than `min_query_tokens` remain — except queries made only of path-argument tokens (such as a bare `Read`), which require `max(1, min_query_tokens - 1)` tokens (`2` at the default `3`): a built-in `Read` of `tests/test_server_tools.py` (`server tools`) or `/etc/hosts` (`etc hosts`) surfaces, while `CHANGELOG.md` (`CHANGELOG`) does not.
+
+The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the rules.
 
 `_context_query` is accepted by the proxy, but it is added to advertised upstream schemas only when `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true`. The default is `false`, so ordinary agents are not asked to synthesize this private hint.
 
@@ -52,9 +56,11 @@ Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip
 Once the [relevance gate](#how-it-works) passes, STM searches LTM and filters what comes back:
 
 1. **LTM search** — Hybrid search for candidate memories. To keep latency low, surfacing asks Core to skip its rerank stage by default (`MEMTOMEM_STM_SURFACING__RERANK=false`). `true` asks for the core's configured reranker, and `none` sends no request and leaves the decision to the core's own configuration. The value is sent only to cores that advertise per-call rerank support; older cores follow their own configuration.
-2. **Score filtering** — Remove results below `min_score`, a threshold on the RRF scale. With `scale_gated_min_score=true` (default), the global or auto-tuned `min_score` is not applied to a batch whose core-reported `score_scale` is a recognized non-RRF scale, such as reranker scores, because an RRF threshold has no meaning on that scale; the number of retrieved memories is still capped by `max_results`. A per-tool `context_tools.<tool>.min_score` always applies. A missing or unrecognized `score_scale` keeps the filter. Scores themselves are never rescaled.
+2. **Score filtering** — Filter out results below `min_score` on the RRF scale. With `scale_gated_min_score=true` (the default), STM skips the global or auto-tuned `min_score` when Core reports a recognized non-RRF `score_scale`, such as reranker scores. An RRF threshold cannot be interpreted on that scale. The `max_results` cap still applies. A per-tool `context_tools.<tool>.min_score` always applies. If `score_scale` is missing or unknown, STM keeps the filter. It never rescales scores.
 
-   With Core's default RRF settings, one result list adds at most `1/61` (about 0.0164) to a hit's score, below the default `0.017`, so an ordinary hit passes only when both keyword and vector search find it. A Minimal-preset store has no embeddings, so its ordinary hits come from one keyword list alone and are removed. To use surfacing, switch to the English or Korean-optimized preset. An existing store also needs its vectors rebuilt (see [`mm init`](/ltm/cli/#mm-init)); afterwards, restart your AI client and any running daemons (see [`mms daemon`](/stm/cli/#mms-daemon)) so they pick up the new settings. A lower [`min_score`](/stm/configuration/#surfacing-stage-3) instead lets through the keyword hits that score at or above it.
+   With Core's default RRF settings, one result list adds at most `1/61` (about 0.0164) to a hit's score, below the default `0.017`, so an ordinary hit passes only when both keyword and vector search find it. The Minimal preset has no embeddings. Its ordinary keyword matches therefore fall below the threshold.
+
+   To use surfacing with the default threshold, switch to the English or Korean-optimized preset. An existing store also needs its vectors rebuilt (see [`mm init`](/ltm/cli/#mm-init)); afterwards, restart your AI client and any running daemons (see [`mms daemon`](/stm/cli/#mms-daemon)) so they pick up the new settings. Alternatively, lower [`min_score`](/stm/configuration/#surfacing-stage-3) to include keyword matches that meet the new threshold.
 3. **Namespace exclusion** — Remove retrieved results whose namespace matches an `exclude_namespaces` pattern. Pinned Context is not affected.
 4. **Deduplication** — In-session + cross-session (7-day) duplicate prevention
 
@@ -82,7 +88,13 @@ STM automatically scales these defaults to the agent's context window size:
 
 ## Feedback Loop
 
-Each memory in the surfaced block shows a relevance bucket — `[weak]` / `[related]` / `[strong]` — instead of a raw provider-dependent score. Buckets split a `[min_score, top]` band into thirds. For results stamped `rrf`, the top is `sum(rrf_weights) / (rrf_k + 1)`, computed from the `runtime_profile` of the Core session that served the search. It falls back to the `2/61` baseline (about 0.033) when the profile is missing, invalid or not a two-leg (BM25 + dense) fusion, or when an older daemon omits the stamp. Results without a `score_scale` stamp (compact format, older cores), or with a label STM does not recognize, keep the `[min_score, 1.0]` band. A result stamped with a known non-RRF scale, such as reranker logits, gets no bucket label, because no band is meaningful for it. Each memory also exposes its own `memory_id` (a backticked token), so the agent can rate a whole event or rate individual memories one at a time:
+Each memory in the surfaced block shows a relevance bucket — `[weak]` / `[related]` / `[strong]` — instead of a raw provider-dependent score. Buckets split a `[min_score, top]` band into thirds.
+
+For results stamped `rrf`, the top is `sum(rrf_weights) / (rrf_k + 1)`, computed from the `runtime_profile` of the Core session that served the search. It falls back to the `2/61` baseline (about 0.033) when the profile is missing, invalid or not a two-leg (BM25 + dense) fusion, or when an older daemon omits the stamp.
+
+Results without a `score_scale` stamp (compact format, older cores), or with a label STM does not recognize, keep the `[min_score, 1.0]` band. A result stamped with a known non-RRF scale, such as reranker logits, gets no bucket label, because no band is meaningful for it.
+
+Each memory also exposes its own `memory_id` (a backticked token), so the agent can rate a whole event or rate individual memories one at a time:
 
 - Whole event: `stm_surfacing_feedback(surfacing_id=..., rating="helpful")`
 - Specific memories: `stm_surfacing_feedback(surfacing_id=..., ratings=[{"memory_id": ..., "rating": "not_relevant"}])`
@@ -144,13 +156,17 @@ Surfacing runs under the following safeguards for resilience and privacy:
 - **Surfacing timeout** — `3s` hard ceiling per call. A call that arrives while the LTM connection is still starting waits for it within this timeout, then uses the context composition the connected Core supports
 - **Rate limit** — `15 calls / minute` ceiling across all tools
 - **Write-tool skip** — Skips tools whose name, bare or as `server__tool`, matches `write_tool_patterns`, which is meant for tools with side effects (file writes, deletes)
-- **Sensitive-query skip** — Calls whose query matches a credential or email pattern (including credentials adjacent to Hangul, kana, Han, or accented Latin letters, and email addresses with an attached particle) skip surfacing before LTM (`sensitive_query` in `surfacing_stats`, with no digest search). When the query comes from `query_template` or arguments, raw arguments (and server, tool, and template strings) are checked first; an agent-supplied query (`context_query` / `_context_query`) on a tool without a template is used as given and still surfaces when clean. Skipped calls deliver nothing (Pinned Context included), write no `surfacing_events` row, fire no webhook, and have no switch
+- **Sensitive-query skip** — STM skips surfacing before contacting LTM if a query matches a credential or email pattern. This includes credentials next to Hangul, kana, Han characters, or accented Latin letters and email addresses followed by a particle. The result appears as `sensitive_query` in `surfacing_stats`. No digest search runs.
+
+  For a query derived from `query_template` or tool arguments, STM checks the raw arguments and the server, tool, and template strings first. If the tool has no template, STM uses an agent-supplied query (`context_query` or `_context_query`) as given and proceeds if it passes the check.
+
+  Skipped calls deliver no memories, including Pinned Context. They create no `surfacing_events` row and send no webhook. You cannot disable this check.
 - **Query cooldown** — Skips surfacing when the extracted query has Jaccard similarity `> 0.95` with one seen in the last 5 seconds
 - **Cross-session dedup** — Default TTL `604800s` (7 days) via `MEMTOMEM_STM_SURFACING__DEDUP_TTL_SECONDS`
 - **Injection size cap** — Default `3000 chars` per injection
 - **Local feedback demotion** — Memories repeatedly rated `not_relevant` or `already_known` are filtered before injection once they cross `feedback_demotion_negative_threshold` (default `3` distinct events)
-- **Query-text privacy** — `query_retention_days` clears persisted raw query text after 30 days by default, and `persist_query_text=false` stores an `hmac-sha256:` digest, keyed by the feedback database, instead of the raw query (rows written before 0.7.9 keep `sha256:`, and the two do not compare)
-- **Opportunity log** — Engines with a feedback tracker (the daemon, and the proxy with `feedback_enabled`) write one `surfacing_opportunities` row per call that entered surfacing: how it ended, the shape of the arguments (their number, a path's depth and, for a common file type, its extension) and a digest of the extracted query. No argument key or value is stored. Rows are about 320 bytes and are deleted with `stats_retention_days`; opt out with `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED=false`, or keep a share with `opportunities_sample_rate` (calls that drew a holdout arm are always kept)
+- **Query-text privacy** — By default, `query_retention_days` removes stored raw queries after 30 days. With `persist_query_text=false`, STM stores an `hmac-sha256:` digest keyed by the feedback database. Rows written before 0.7.9 retain `sha256:` digests, which cannot be compared with the newer format.
+- **Opportunity log** — The daemon and the proxy with `feedback_enabled` record one `surfacing_opportunities` row for each call that enters surfacing. Each row records the outcome, argument count, path depth, extension for common file types, and a digest of the extracted query. No argument key or value is stored. Rows are about 320 bytes and are deleted with `stats_retention_days`; opt out with `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED=false`, or sample calls with `opportunities_sample_rate`. Holdout calls are always recorded.
 - **Call identifiers** — The hook passes the host's `session_id`, `cwd`, `tool_use_id` and `agent_id` to the daemon and never logs them. `surfacing_events` rows store `tool_use_id`, `host_session_id` and `host_agent_id`; `cwd` is never stored. Delivered memories are recorded only as keyed hashes of their source path and preview text, with a per-install key
 - **Holdout** — With `holdout_rate` above its default `0.0`, eligible injections on Claude Code hook calls through the daemon are withheld at random to measure their effect. A withheld call returns the tool response unchanged and is only recorded; the proxy path never withholds
 

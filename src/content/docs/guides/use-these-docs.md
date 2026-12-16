@@ -1,6 +1,6 @@
 ---
 title: Use These Docs
-description: How to make memtomem's docs readable by AI agents — via llms.txt and a local MCP server (mcpdoc).
+description: Give AI agents access to the memtomem documentation through llms.txt or a local MCP server (mcpdoc).
 ---
 
 There are three practical ways to let an AI agent use these docs. Pick one based on whether you want a one-time read, reusable MCP tools, or local memtomem search.
