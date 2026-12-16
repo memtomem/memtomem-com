@@ -15,7 +15,7 @@ python -m pip install "memtomem[langgraph]==0.7.18" "langgraph==1.3.3"
 
 ## 메모를 저장하고 다시 찾기
 
-기존 사용자 설정이 없는 실습용 환경에서 `notes.py`로 저장한 뒤 `python notes.py`를 실행하세요. 임시 폴더에 Markdown과 검색 인덱스를 생성하고 임베딩 없이 키워드로 검색합니다.
+기존 사용자 설정이 없는 실습 환경을 준비하세요. 아래 코드를 `notes.py`로 저장하고 `python notes.py`를 실행하세요. 예제는 임시 폴더에 Markdown 파일과 검색 인덱스를 만들고 임베딩 없이 키워드로 검색합니다.
 
 ```python
 import asyncio

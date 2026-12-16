@@ -10,7 +10,7 @@ description: Markdown 메모, JSON 설정, SQLite 검색에 적합한 어댑터�
 | Markdown 메모 저장과 검색 | [`MemtomemStore`](/ko/developers/memtomem/) | Core의 Markdown 파일과 인덱스를 사용합니다. 비동기 노드에서 `await store.search(...)`를 호출하세요. |
 | 사용자별 언어 설정 등 키로 조회하는 값 | [`MemtomemBaseStore`](/ko/developers/memtomem/examples/) | 네임스페이스와 키별로 JSON 파일을 저장합니다. 임베딩이 없으면 겹치는 토큰으로 순위를 매깁니다. |
 | 검색 필터, 만료 시간(TTL), 검색 방식 확인 | `MemtomemHybridStore` | 지정한 SQLite 파일에 JSON과 인덱스를 함께 저장합니다. BM25, 벡터 검색, 두 방식의 결합을 지원합니다. |
-| LangGraph 항목에 Core의 검색 순위와 선택적 리랭킹 적용 | [`MemtomemPipelineStore`](/ko/use-cases/langgraph/#core-검색-파이프라인으로-순위를-매기는-store) | 별도 패키지 `langchain-memtomem`을 설치합니다. 앱 전용 폴더에 자체 인덱스를 만듭니다. |
+| LangGraph 검색 결과를 Core 방식으로 정렬하고 필요할 때 리랭킹하기 | [`MemtomemPipelineStore`](/ko/use-cases/langgraph/#core-검색-파이프라인으로-순위를-매기는-store) | 별도 패키지 `langchain-memtomem`을 설치합니다. 앱 전용 폴더에 자체 인덱스를 만듭니다. |
 
 **저장소를 바꿀 때** 기존 데이터는 자동으로 옮겨지지 않습니다. HybridStore에는 새 SQLite 파일을 지정하세요. Core의 검색 DB나 BaseStore의 JSON 파일을 그대로 열 수 없습니다.
 

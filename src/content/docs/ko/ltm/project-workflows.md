@@ -1,6 +1,6 @@
 ---
 title: 프로젝트 워크플로
-description: handoff, brief, harvest로 한 Git 프로젝트의 작업을 다른 세션이나 AI 도구로 넘기고, 작업 전에 맥락을 확인하고, 작업 후에 결정을 저장합니다.
+description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나 AI 도구에 넘기고, brief로 이전 기록을 확인하고, harvest로 새 결정을 저장하는 방법을 소개합니다.
 ---
 
 어제 Claude Code에서 하던 작업을 오늘 Codex에서 이어 갈 수 있습니다. Claude Code에서 `handoff save`로 진행 상황을 저장하고, Codex에서 `brief`로 인계할 기록을 확인한 뒤 `handoff resume`으로 불러오세요. 작업을 마치면 `harvest`로 새로 내린 결정을 골라 저장할 수 있습니다. 기록은 프로젝트의 `project_local`에 남으므로 같은 로컬 memtomem 저장소를 쓰는 다른 AI 도구에서도 읽을 수 있습니다.
@@ -216,7 +216,7 @@ Claude Code 플러그인은 원격 비교와 GitHub 조회에 쓰는 명령을 �
 | `incremental`(기본값) | 최근 10개 중 이전 실행이 기록하지 않은 커밋 | 기록함 |
 | `full` | 최근 10개 전체 | 기록함 |
 | `topic` | 최근 10개 중 주제에 해당하는 커밋 | 기록하지 않음 |
-| `backfill`(0.7.15) | 최근 100개 안에서 검토하지 않은 커밋이 있는 가장 최근의 10개 단위 구간에서, 메시지를 읽을 수 있는 미검토 커밋 | 기록함 |
+| `backfill`(0.7.15) | 최근 커밋 100개를 최신순으로 10개씩 나눕니다. 미검토 커밋이 있는 첫 구간에서 메시지를 읽을 수 있는 미검토 커밋을 고릅니다. | 기록함 |
 
 - `full`이나 `topic`은 요청에 이름을 적어 선택하며, `f`와 `t`는 인자의 첫 단어 전체일 때만 약어로 인정됩니다. `backfill`(또는 `b`)은 첫 단어 전체일 때만 선택되므로, `topic backfill plan`은 주제가 `backfill plan`인 `topic` 실행이고 `full backfill`은 `full` 실행입니다. 모드를 지정하지 않으면 묻지 않고 `incremental`로 실행합니다. 그 외의 추가 단어는 무시된 항목으로 보고하므로, 특정 주제만 검토하려면 `topic <주제>`를 지정해야 합니다. 주제 없이 `topic`을 요청하면 주제를 묻고, 입력을 받을 수 없는 환경에서는 `insufficient_input: topic focus`를 보고하고 중단합니다.
 - 세션 결과는 모든 모드에서 검토합니다. 세션 결과나 커밋 같은 근거가 있어야 실행됩니다. 호출한 쪽에서 넘겨받았거나 요청에 포함된 맥락도 근거로 인정됩니다. 근거가 없으면 기억을 만들어 내지 않고 `insufficient_input: work context`를 보고합니다.

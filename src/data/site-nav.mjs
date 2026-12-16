@@ -72,7 +72,7 @@ export const topics = [
 				items: [
 					{ label: 'Local-First & Privacy', slug: 'guides/privacy', translations: { ko: '로컬 우선 · 정보 보호' } },
 					{ label: 'Troubleshooting', slug: 'guides/troubleshooting', translations: { ko: '문제 해결' } },
-					{ label: 'Use These Docs', slug: 'guides/use-these-docs', translations: { ko: '문서를 MCP로 사용하기' } },
+					{ label: 'Use These Docs', slug: 'guides/use-these-docs', translations: { ko: 'AI 도구로 memtomem 문서 읽기' } },
 				],
 			},
 		],

@@ -5,7 +5,7 @@ description: 로컬 Python SDK로 예측 40건을 기록하고 검토가 필요�
 
 **Community 0.22.0 · Python 3.11 이상** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [API 레퍼런스](/ko/developers/s1ops/api/)
 
-빠르게 응답하는 **System 1** 모델이 고객 문의를 분류합니다. 어떤 문의까지 자동으로 처리해도 될까요? 합성 환불 문의 40건으로 먼저 확인해 보세요. Python 예제는 Docker나 모델 API 키 없이 실행되며 결과는 내 컴퓨터에 저장됩니다.
+**System 1** 모델이 분류한 환불 문의 예시 40건 중 어떤 문의를 자동으로 처리하고 어떤 문의를 직접 검토할지 정해 봅니다. Python 예제는 Docker나 모델 API 키 없이 실행되며 결과는 내 컴퓨터에 저장됩니다.
 
 ## 새 폴더에서 설치하기
 
