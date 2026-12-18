@@ -10,7 +10,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 - **Python 3.12+**（下文的 `uv` 命令固定使用 3.12，见表格下方的说明）
 - **pip**、**uv** 或 **pipx**
-- 用于语义搜索的嵌入提供商：在 `mm init` 过程中选择（见下文[嵌入提供商](#embedding-providers)）。一开始可以跳过；选择之前，memtomem 只使用关键词搜索。
+- 用于语义搜索的嵌入提供商：运行 `mm init` 时选择（见下文[嵌入提供商](#embedding-providers)）。也可以稍后再配置。在此之前，memtomem 仅支持关键词搜索。
 
 <a id="which-installer-should-i-use"></a>
 ### 该用哪个安装工具？
@@ -21,7 +21,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 | 已用 pipx 管理 CLI | `pipx install 'memtomem[all]'` | 沿用现有的工具管理方式 |
 | 项目依赖或受控的虚拟环境 | `pip install 'memtomem[all]'` | 软件包版本保留在该环境内 |
 
-安装前请检查 `uv --version`；使用 pipx 或 pip 时检查 `python --version`（在 Windows 上如果没有 `python`，请用 `py --version`）。本站带有 `--python 3.12` 的 `uv tool install` 和 `uvx` 命令在 Python 3.12 上运行：uv 会使用已有的 3.12，默认在没有时下载。如果不允许 uv 下载 Python（配置中为 `python-downloads = "never"` 或 `"manual"`）或处于离线状态，而机器上只有更新的 Python，命令会以 `No interpreter found for Python 3.12` 停止。请先安装 Python 3.12（`uv python install 3.12` 在 `"manual"` 下可以下载，在 `"never"` 下不行），或把命令中的 `3.12` 改成你已有的 Python，例如 `--python 3.13`。想以最短路径开始且不下载模型，请先用 Minimal 预设完成[快速上手](/zh-cn/guides/quickstart/)。
+安装前请检查 `uv --version`；使用 pipx 或 pip 时检查 `python --version`（在 Windows 上如果没有 `python`，请用 `py --version`）。本站带有 `--python 3.12` 的 `uv tool install` 和 `uvx` 命令在 Python 3.12 上运行：uv 会使用已有的 3.12，默认在没有时下载。如果不允许 uv 下载 Python（配置中为 `python-downloads = "never"` 或 `"manual"`）或处于离线状态，而机器上只有更新的 Python，命令会以 `No interpreter found for Python 3.12` 停止。请先安装 Python 3.12（`uv python install 3.12` 在 `"manual"` 下可以下载，在 `"never"` 下不行），或把命令中的 `3.12` 改成你已有的 Python，例如 `--python 3.13`。如果希望直接试用并跳过模型下载，请用 Minimal 预设完成[快速上手](/zh-cn/guides/quickstart/)。
 
 <a id="ltm-server-memtomem"></a>
 ## LTM 服务器（memtomem）
@@ -108,7 +108,7 @@ CLI 参数仍为 `--preset minimal`、`--preset english` 和 `--preset korean`�
 <a id="stm-proxy-memtomem-stm"></a>
 ## STM 代理（memtomem-stm）
 
-STM 是可选的。如果需要主动呈现相关记忆（surfacing）或压缩工具响应，请在走通 LTM 快速上手流程后再安装。要使用主动呈现，请选择上面的 English 或 Korean-optimized 预设：在默认设置下，来自 Minimal 存储的普通关键词命中会被[过滤掉](/zh-cn/stm/surfacing/#relevance-gating)。
+STM 是可选的。如果需要自动附上相关记忆（surfacing）或压缩工具响应，请先完成 LTM 快速上手，再安装 STM。要使用记忆提示，请选择上面的 English 或 Korean-optimized 预设：在默认设置下，来自 Minimal 存储的普通关键词命中会被[过滤掉](/zh-cn/stm/surfacing/#relevance-gating)。
 
 <Tabs syncKey="pkg-manager">
   <TabItem label="uv (recommended)">
@@ -156,7 +156,7 @@ STM 是可选的。如果需要主动呈现相关记忆（surfacing）或压缩�
 | `mms eject <name>` | 把导入的服务器恢复到原客户端，并从 STM 中取消注册 |
 | `mms list` | 列出已注册的服务器（含 SURFACING 列） |
 | `mms status` | 配置摘要：启用标志和服务器数量 |
-| `mms health` | 探测上游连接以及 LTM 主动呈现是否就绪 |
+| `mms health` | 探测上游连接以及 LTM 记忆提示是否就绪 |
 | `mms project route` | 预览让选定的项目 MCP 经由 STM 的路由（`--apply` 会写入） |
 | `mms --version` | 打印已安装的版本 |
 

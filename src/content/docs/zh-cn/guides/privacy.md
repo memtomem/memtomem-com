@@ -1,14 +1,14 @@
 ---
 title: 本地优先与隐私
-description: memtomem 如何默认在本地运行、保护密钥，并明确标示可选的网络边界。
+description: 哪些数据默认保存在本地，memtomem 如何保护敏感信息，启用哪些功能会访问网络。
 ---
 
-memtomem 以本地优先：默认的存储和搜索索引都位于你的机器上。只有经由你配置的边界，记忆内容才会发送出去，例如远程嵌入/LLM/重排序提供商、远程 MCP/LTM 传输、webhook、Toolgraph 服务器或 Langfuse 追踪。另外，本地 ONNX 模型会通过网络下载模型文件（见[模型下载](#model-downloads)）。
+memtomem 默认将记忆和搜索索引保存在本机。只有配置了外部服务或远程连接，记忆内容才可能发往本机以外的地址。这些服务和连接包括远程嵌入、LLM、重排序、远程 MCP/LTM、webhook、Toolgraph 服务器和 Langfuse 追踪。另外，本地 ONNX 模型会通过网络下载模型文件（见[模型下载](#model-downloads)）。
 
 <a id="30-second-boundary-check"></a>
-## 30 秒边界检查
+## 30 秒检查哪些数据会发往外部
 
-| 路径 | 默认状态 | 内容会离开这台机器吗？ |
+| 功能 | 默认设置 | 数据会发往本机以外的地址吗？ |
 |---|---|---|
 | SQLite 存储、BM25 搜索、本地 ONNX 嵌入/重排序 | 本地 | 不会，除非你另行同步或公开这些文件 |
 | MCP `stdio`、STM 缓存/指标、回环地址上的 Web UI | 本地 | 不会，但与你选择的上游 MCP 服务器之间的流量，以及指定了已连接集合的 `collection_search` 调用除外（见实时搜索集合一行） |
@@ -34,18 +34,18 @@ memtomem 以本地优先：默认的存储和搜索索引都位于你的机器�
 - 联网时，`mm warmup` 会提前下载并加载所配置的本地模型。
 - 仅关键词模式（`embedding.provider=none`，即 Minimal 预设）不下载嵌入模型。
 
-如需完全在本地运行，请使用 Minimal 路径或本地 ONNX 路径（后者会下载模型文件，见[模型下载](#model-downloads)），让 Web UI 和守护进程保持在回环地址上，并且不要配置可选的远程提供商。
+如需完全在本地运行，请选用 Minimal 预设或本地 ONNX 模型（后者会下载模型文件，见[模型下载](#model-downloads)），让 Web UI 和守护进程保持在回环地址上，并且不要配置可选的远程提供商。
 
 <a id="local-first-defaults"></a>
-## 本地优先的默认设置
+## 默认存储位置和网络连接
 
-- **存储** — 默认存储是本地 SQLite（`~/.memtomem/`）。MCP stdio 路径不开放网络端口；`mm web` 默认绑定到回环地址。
-- **嵌入** — 仅关键词模式不需要嵌入服务。内置的 ONNX（fastembed）提供商在本地进行推理，并按[模型下载](#model-downloads)所述下载模型文件；Ollama 和兼容 OpenAI 的提供商是需要自行配置的可选边界。
+- **存储** — 默认存储是本地 SQLite（`~/.memtomem/`）。MCP 使用 stdio 连接时不会开放网络端口。`mm web` 默认绑定到回环地址。
+- **嵌入** — 只用关键词搜索时不需要嵌入服务。内置的 ONNX（fastembed）在本地进行推理，并按[模型下载](#model-downloads)所述下载模型文件。只有手动配置后，系统才会使用 Ollama 或兼容 OpenAI 的服务。
 - **重排序** — 启用重排序时，默认提供商是本地 ONNX（fastembed），不需要外部 API。
-- **ONNX Runtime 遥测** — 自 1.29 起，官方 ONNX Runtime 构建在 Linux 和 macOS 上默认向 Microsoft 上传遥测数据。自 memtomem 0.6.8 起，导入该包时会设置 `ORT_DISABLE_TELEMETRY=1`，因此服务器、`mm` CLI 和 Web UI 都在关闭遥测的状态下运行。环境中已有的值保持不变；如要允许上传，请自行设置 `ORT_DISABLE_TELEMETRY=0`。固定到 memtomem 0.7.17 的 Claude Code、Codex、OpenCode、[Antigravity CLI](/zh-cn/guides/connect-ai-client/#antigravity-cli-plugin) 和 [Cursor](/zh-cn/guides/connect-ai-client/#cursor-plugin) 插件，以及按 0.7.17 提交安装的 [Hermes 插件](/zh-cn/guides/connect-ai-client/#hermes-agent)，也会在服务器的启动环境中设置 `ORT_DISABLE_TELEMETRY=1`，Hermes 目录目前固定的提交同样如此。早于 0.6.8 的服务器在导入时不会设置该变量，因此用手动条目启动这类版本时，除非条目自行设置该变量，否则遥测处于开启状态。如果某个程序在导入 memtomem 之前就初始化了 `onnxruntime`，则不在此范围内。在 Windows 上，ONNX Runtime 不读取该变量，而是发出 ETW 事件，Windows 只在有跟踪会话收集时才会记录这些事件。
-- **STM 代理** — 默认的客户端传输方式是 stdio。持久化的响应缓存、指标和反馈是 `~/.memtomem/` 下的本地 SQLite 文件；所配置的上游 MCP 服务器和远程 LTM 传输各有自己的网络边界。
+- **ONNX Runtime 遥测** — 自 1.29 起，官方 ONNX Runtime 构建在 Linux 和 macOS 上默认向 Microsoft 上传遥测数据。自 memtomem 0.6.8 起，导入该包时会设置 `ORT_DISABLE_TELEMETRY=1`，默认关闭服务器、`mm` CLI 和 Web UI 的遥测。若环境中已有该变量，则保留原值。要允许上传，请在导入前设置 `ORT_DISABLE_TELEMETRY=0`。固定到 memtomem 0.7.17 的 Claude Code、Codex、OpenCode、[Antigravity CLI](/zh-cn/guides/connect-ai-client/#antigravity-cli-plugin) 和 [Cursor](/zh-cn/guides/connect-ai-client/#cursor-plugin) 插件，以及按 0.7.17 提交安装的 [Hermes 插件](/zh-cn/guides/connect-ai-client/#hermes-agent)，也会在服务器的启动环境中设置 `ORT_DISABLE_TELEMETRY=1`，Hermes 目录目前固定的提交同样如此。早于 0.6.8 的服务器在导入时不会设置该变量，因此用手动条目启动这类版本时，除非条目自行设置该变量，否则遥测处于开启状态。如果某个程序在导入 memtomem 之前就初始化了 `onnxruntime`，则不在此范围内。在 Windows 上，ONNX Runtime 不读取该变量，而是发出 ETW 事件，Windows 只在有跟踪会话收集时才会记录这些事件。
+- **STM 代理** — 默认的客户端传输方式是 stdio。持久化的响应缓存、指标和反馈是 `~/.memtomem/` 下的本地 SQLite 文件；与上游 MCP 服务器和远程 LTM 的通信取决于各自的连接配置。
 - **无需账户** — 不需要登录或注册即可使用。
-- **自行启用的外部路径** — 兼容 OpenAI 的嵌入、Cohere 重排序、非回环地址的 Ollama、外部压缩/提取 LLM、远程 MCP/LTM、webhook、Toolgraph 和 Langfuse 可能会把数据传输到所配置的端点；`mm init` 和 `mm status` 会显示所配置的远程嵌入、LLM 和重排序端点，让非本地边界始终可见。在 STM 的外部 LLM 路径上，`privacy_scan_enabled`（默认开启）会在调用之前检查凭据，命中时改为在本地处理；关闭它会在不扫描的情况下发送上游响应，并在目标为外部时触发启动警告。嵌入相关性评分器有自己的 `relevance_scorer.privacy_scan_enabled`（默认开启）：命中时，该次处理改用 BM25 排序，不发送任何内容。
+- **可能向外发送数据的可选功能** — 兼容 OpenAI 的嵌入、Cohere 重排序、非回环地址的 Ollama、外部压缩/提取 LLM、远程 MCP/LTM、webhook、Toolgraph 和 Langfuse 可能会把数据传输到所配置的端点；`mm init` 和 `mm status` 会显示所配置的远程嵌入、LLM 和重排序端点，方便核对数据去向。STM 调用外部 LLM 时，`privacy_scan_enabled`（默认开启）会在调用之前检查凭据，命中时改为在本地处理；关闭它会在不扫描的情况下发送上游响应，并在目标为外部时触发启动警告。嵌入相关性评分器有自己的 `relevance_scorer.privacy_scan_enabled`（默认开启）：命中时，该次处理改用 BM25 排序，不发送任何内容。
 
 <a id="filesystem-protection"></a>
 ## 文件系统保护
@@ -68,16 +68,16 @@ memtomem 在多个环节阻止形似凭据、令牌和密钥的内容进入你�
 - **Context Gateway** — 写入或移动到 `project_shared` 层（由 git 跟踪）时，一旦检测到密钥就会强制拒绝，也不能用 `--force` 绕过（git 历史是永久的）。`user` 和 `project_local` 层允许在审核后覆盖，但设置同步除外：含有凭据的规范文件 `.memtomem/settings.json` 在任何层都会被拒绝，因为该规范文件由 git 跟踪。
 
 <a id="query-privacy-stm-surfacing"></a>
-## 查询隐私（STM 主动呈现）
+## 查询隐私（STM 记忆提示）
 
-STM 的主动呈现功能从每次工具调用中提取查询来搜索 LTM。你可以控制查询文本的保留方式。
+STM 的记忆提示功能从每次工具调用中提取查询来搜索 LTM。你可以控制查询文本的保留方式。
 
 - `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT=false` — 不保存原始文本，而是保存使用反馈数据库的密钥计算的 `hmac-sha256:<16-hex>` 摘要（0.7.9 之前写入的行保留其 `sha256:` 摘要）。`surface` webhook 的 `query` 也发送同样的摘要。
 - `MEMTOMEM_STM_SURFACING__QUERY_RETENTION_DAYS`（默认 `30`）— 超过指定天数后，清除反馈数据库中保留的原始查询文本。
-- **跳过敏感查询（`sensitive_query`）** — 如果查询，或在查询由其派生时的原始参数/模板，匹配凭据或电子邮件模式（包括紧邻韩文、假名、汉字或带重音拉丁字母的凭据，以及后接助词的电子邮件地址），该次调用会在访问 LTM 之前跳过主动呈现：不运行摘要搜索，不提供任何内容（包括 Pinned Context），不产生 `surfacing_events` 行或 `surface` webhook，只记录一条机会记录（`outcome="sensitive_query"`，需 `opportunities_enabled=true`）。这项检查没有关闭开关；对于没有配置模板的工具，只要智能体提供的 `context_query` / `_context_query` 本身没有问题，即使另一个参数带有密钥，仍会进行主动呈现。
-- **机会日志** — 每次进入主动呈现流程的调用，都会记录其结束方式和参数的形态（参数个数、路径深度、常见文件扩展名），绝不记录键或值。可以用 `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED=false` 关闭。
-- **调用标识符** — 主动呈现事件会保存宿主的 `tool_use_id`、会话 ID 和智能体 ID，但绝不保存工作目录（`cwd`）。所提供的记忆只以其路径和预览文本的带密钥哈希记录。
-- **跳过写入工具** — 对会改变状态的上游工具，自动停用主动呈现。
+- **跳过敏感查询（`sensitive_query`）** — 如果查询本身或用于生成查询的原始参数、模板匹配凭据或电子邮件地址的模式（包括紧邻韩文、假名、汉字或带重音拉丁字母的凭据，以及后接助词的电子邮件地址），该次调用会在访问 LTM 之前跳过记忆提示：不运行摘要搜索，不提供任何内容（包括 Pinned Context），不产生 `surfacing_events` 行或 `surface` webhook，只记录一条机会记录（`outcome="sensitive_query"`，需 `opportunities_enabled=true`）。这项检查无法关闭。对于没有配置模板的工具，只要智能体提供的 `context_query` / `_context_query` 本身没有问题，即使另一个参数带有密钥，仍可附上相关记忆。
+- **机会日志** — 每次进入记忆提示流程的调用，都会记录其结束方式和参数的形态（参数个数、路径深度、常见文件扩展名），绝不记录键或值。可以用 `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED=false` 关闭。
+- **调用标识符** — 记忆提示事件会保存宿主的 `tool_use_id`、会话 ID 和智能体 ID，但绝不保存工作目录（`cwd`）。所提供的记忆只以其路径和预览文本的带密钥哈希记录。
+- **跳过写入工具** — 对会改变状态的上游工具，自动停用记忆提示。
 
 <a id="no-lock-in"></a>
 ## 不被锁定
@@ -88,7 +88,7 @@ STM 会导入你现有的 MCP 服务器并进行代理，这一过程可以撤�
 ## 信任边界与最佳实践
 
 - STM 信任你的本地 AI 客户端和你所配置的上游 MCP 服务器。**请只代理你信任的上游服务器**。
-- 可选的主动呈现守护进程绑定到回环地址（`127.0.0.1`），并以每次启动时生成的随机令牌进行身份验证。不要把 `MEMTOMEM_STM_DAEMON__HOST` 指向非回环地址。
+- 可选的记忆提示守护进程绑定到回环地址（`127.0.0.1`），并以每次启动时生成的随机令牌进行身份验证。不要把 `MEMTOMEM_STM_DAEMON__HOST` 指向非回环地址。
 - LTM Web UI（`mm web`）默认绑定到 `127.0.0.1`，并以 `403` 拒绝浏览器跨源的 `/api/*` 请求（`GET` 和写入），除非用 `--trusted-origin <hostname>` 显式允许该来源。
 - 请通过 [GitHub 安全公告](https://github.com/memtomem/memtomem/security/advisories/new)或 contact@dapada.co.kr 报告漏洞，不要发布到公开 issue。
 
@@ -96,6 +96,6 @@ STM 会导入你现有的 MCP 服务器并进行代理，这一过程可以撤�
 ## 相关页面
 
 - [LTM 环境变量](/zh-cn/ltm/configuration/)和 [STM 环境变量](/zh-cn/stm/configuration/) — 与隐私相关的全部设置
-- [主动呈现相关记忆](/zh-cn/stm/surfacing/) — 查询隐私与门控
+- [自动附上相关记忆](/zh-cn/stm/surfacing/) — 查询隐私与门控
 - [Context Gateway](/zh-cn/ltm/context-gateway/) — 按层阻止密钥
 - [多智能体协作](/zh-cn/ltm/multi-agent/) — 共享时的脱敏

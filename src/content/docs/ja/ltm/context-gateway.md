@@ -3,12 +3,12 @@ title: Context Gateway
 description: エージェント、スキル、コマンドを一度定義し、複数の AI ランタイムに同期します。
 ---
 
-Claude Code で作ったスキルを Codex と Cursor でも使いたい場合や、同じコマンドのセットを複数のプロジェクトで使いたい場合があります。Context Gateway は、原本を **Store**（`.memtomem/` またはユーザーの Store）に保管し、選んだランタイムに Store のアーティファクトを **Push** し、ランタイム側のコピーを、プレビューで確認してから Store に **Pull** します。
+Context Gateway を使うと、Claude Code で作成したスキルを Codex や Cursor で使ったり、複数のプロジェクトで同じコマンドを共有したりできます。原本は **Store**（`.memtomem/` またはユーザーの Store）で管理します。選んだランタイムに反映するには **Push** を使います。ランタイム側の変更はプレビューで確認してから **Pull** で取り込めます。
 
-LTM 0.3.0 で、Context Gateway は単一プロジェクト向けの一方向のモデルから発展しました。現在は、プロジェクトや階層をまたぐアーティファクトの移動とコピー、多数のプロジェクトの一括同期、正本となる Wiki の作成をまとめて行う場所です。
+LTM 0.3.0 以降は、プロジェクトや保存先の階層をまたいでアーティファクトを移動、コピーできます。複数のプロジェクトを一括で同期したり、原本となる Wiki を作成したりすることもできます。
 
 <a id="what-it-solves"></a>
-## 解決する問題
+## どんなときに使うか
 
 AI ランタイムは、コンテキストをそれぞれ異なる場所と形式で保存します。
 
@@ -93,7 +93,7 @@ mm context diff --include agents --scope project_local
 `project_local` の正本ファイルは Git の対象外で、ランタイムのパスには同期されません。下書きができたら、`mm context move` で `project_shared` に移動し、`mm context sync --scope project_shared` を実行します。
 
 <a id="pull-existing-runtime-files-into-the-store"></a>
-### 既存のランタイムのファイルを Store に Pull する
+### ランタイムにあるファイルを Store に取り込む（Pull）
 
 エージェントやスキルをランタイムに直接作成した場合は、Store に Pull します。アーティファクトを 1 つだけ Pull する場合は、デフォルトでプレビューが表示され、取得元のランタイムを選べます。
 

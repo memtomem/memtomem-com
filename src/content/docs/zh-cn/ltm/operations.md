@@ -8,7 +8,7 @@ description: 就绪检查、API 校验、索引结果、升级和生产环境安
 
 运行 `mm web` 并打开 `/api/docs`，即可使用本地 OpenAPI 界面。自动化程序应探测 `GET /api/readiness`：就绪时返回 `200`；必需的启动组件不可用时，返回 `503` 和 `startup_unavailable`。
 
-搜索支持 `source_exact`、`chunk_type`、`created_from` 和 `created_before`。时间戳必须带时区，无效或前后颠倒的范围会返回 `422`。导出支持按命名空间过滤。初始索引会分别报告 `success`、`partial` 或 `failed`，而不是把所有结果都归为一个成功响应。
+搜索支持 `source_exact`、`chunk_type`、`created_from` 和 `created_before`。时间戳必须带时区，无效或前后颠倒的范围会返回 `422`。导出支持按命名空间过滤。首次建立索引时，系统会根据结果返回 `success`、`partial` 或 `failed`。
 
 <a id="operational-checks"></a>
 ## 运维检查
@@ -20,7 +20,7 @@ mm warmup
 mm web status
 ```
 
-在 CI 中，请把 `mm status --json` 的顶层 `error` 字段视为失败；该命令会保持 JSON 输出稳定，遇到初始化错误时仍可能以零退出。`mm status` 还会报告所配置的远程嵌入、LLM 或重排序端点，让非本地的推理目标始终可见。
+在 CI 中，如果 `mm status --json` 返回的顶层对象包含 `error` 字段，请将此次检查判为失败。为保持 JSON 输出格式一致，即使初始化失败，命令也可能以零退出。运行 `mm status` 还可以查看远程嵌入、LLM 和重排序服务的地址，确认推理请求会发往哪里。
 
 `mm upgrade` 管理 `uv tool` 安装。使用 pipx 时，请运行 `pipx upgrade memtomem`；作为项目依赖时，请更新锁文件并运行 `uv sync`；使用源代码检出时，请先用 Git 更新本地仓库中的源代码，再在根目录运行 `uv sync --dev`（其 `dev` 组会安装 `memtomem[all]`；工作区根目录没有定义附加组件，因此 `--extra all` 在那里会失败）。
 

@@ -1,6 +1,6 @@
 ---
 title: 项目工作流
-description: 用 handoff、brief 和 harvest 把同一个 Git 项目中的工作交给另一个会话或 AI 工具，在任务开始前查看上下文，并在结束后保存决定。
+description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief 查看进度，用 harvest 保存决策。
 ---
 
 在同一个仓库中工作，每天都会遇到同样的问题：昨天的 Claude Code 会话停在哪里？哪些决定与这项任务有关？下一个会话能知道今天确定了什么吗？memtomem 插件随附的三个项目工作流用项目记忆来回答这些问题。记录保存在仓库的 `project_local` 层，因此使用同一个本地 memtomem 存储的任何 AI 工具都可以读取。

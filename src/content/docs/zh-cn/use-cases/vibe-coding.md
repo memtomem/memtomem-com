@@ -1,6 +1,6 @@
 ---
-title: 继续编码，无需重新解释先前的决定
-description: "面向编码智能体用户的合成项目演练：保存一项决定，重新打开会话，再把理由和来源检索出来。"
+title: 在新会话中查找决策依据并继续编写代码
+description: 在示例项目中保存一项技术决策，打开新会话，让编程智能体查找当时的理由和出处。
 ---
 
 **适合**：使用编码智能体或进行 vibe coding 的用户。**形式**：提示词和一个小型示例项目，不是 Python Notebook。
@@ -10,25 +10,25 @@ description: "面向编码智能体用户的合成项目演练：保存一项决
 <a id="hand-off-from-claude-code-to-codex"></a>
 ## 从 Claude Code 交接到 Codex
 
-假设你把结账重试次数限制为两次。两项测试已通过，但还需要验证第三次重试会被阻止。你可以[试用浏览器中的模拟演示](/zh-cn/ltm/#handoff)，也可以用自己的工作按以下步骤操作。
+假设你把结账重试次数限制为两次。两项测试已通过，但还需要验证第三次重试会被阻止。你可以[试用浏览器中的模拟演示](/zh-cn/ltm/#handoff)，也可以在自己的项目中按以下步骤操作。
 
 请先[连接两个插件](/zh-cn/guides/connect-ai-client/)并[完成项目设置](/zh-cn/ltm/project-workflows/#before-you-start)。使用同一个 Git 工作树，并确认两个客户端的 `mem_status` 报告的是同一个数据库。
 
 1. **保存** · 在 Claude Code 中完成修改并运行测试后，执行 `/memtomem:handoff save to codex-cli`。请保留结果中完整的 `handoff_id`。
-2. **简报** · 打开新的 Codex CLI 会话，执行 `$memtomem-brief`。查看最近的决定，并找到对应的交接 ID。
+2. **查看进度** · 打开新的 Codex CLI 会话，执行 `$memtomem-brief`。查看最近的决定，并找到对应的交接 ID。
 3. **恢复** · 把 `$memtomem-handoff resume <handoff-id>` 中的 `<handoff-id>` 换成已保存的 UUID。将提交、已改动的文件、测试结果和下一项任务与当前检出的代码对照。如有不一致，请在编辑之前先解决。
-4. **沉淀** · 补上缺少的测试，验证结果并提交。执行 `$memtomem-harvest`，检查保存了哪些决定和理由。
+4. **记录决策** · 补上缺少的测试，验证结果并提交。执行 `$memtomem-harvest`，检查保存了哪些决定和理由。
 
-在另一个会话中执行 `$memtomem-brief retry`，就能找到当时的理由，例如第三次重试为什么会超出五秒的超时限制。[按智能体复制命令](/zh-cn/ltm/project-workflows/#agent-commands)
+在另一个会话中执行 `$memtomem-brief retry`，可以查找限制重试次数的原因，例如第三次重试会使总耗时超过五秒。[按智能体复制命令](/zh-cn/ltm/project-workflows/#agent-commands)
 
-下面的独立示例可以在不安装插件的情况下练习保存和检索。
+以下示例可以单独运行。无需安装插件，就能练习保存和检索记忆。
 
 <a id="the-problem"></a>
 ## 问题
 
-昨天你确定了重试策略。今天打开新的对话，又需要知道当时的理由。长期有效的规则仍应写在 `AGENTS.md` 或 `CLAUDE.md` 中；memtomem 提供的是一种显式保存并检索过往决定及其依据的方式。
+昨天确定的重试策略，今天换个会话还能查到当时的理由吗？把长期有效的规则写在 `AGENTS.md` 或 `CLAUDE.md` 中。具体的决策和依据可以保存在 memtomem 中，方便日后检索。
 
-这是**合成演示**，不是客户评价，也不是经过测量的效率结论。
+本示例使用**模拟数据**，不包含客户评价或实际效率测量结果。
 
 <a id="the-working-example"></a>
 ## 示例项目

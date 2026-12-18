@@ -1,13 +1,13 @@
 ---
 title: 压缩策略
-description: 10 种压缩策略、自动选择逻辑，以及根据查询分配预算。
+description: 介绍 10 种压缩策略、自动选择策略的规则，以及如何根据查询分配可用的字符数或 token 数。
 ---
 
 > 第一次接触？请先阅读 [STM 概览](/zh-cn/stm/overview/)，了解完整流程。
 
 经由 STM 的每个 MCP 工具响应，在到达智能体之前都会经过压缩检查。直接调用上游会绕过 STM。经由 STM 的响应超出所配置的预算时，STM 会按内容类型选择方法进行压缩。
 
-**例外：带注解的多文本块响应**。成功（非 `isError`）的响应包含多个文本块，且其中任何一个带有元数据（`annotations` 或 `_meta`）时，STM 会保留各块的边界，而不是把整个响应当作一个字符串压缩。每个文本块单独清理，原始文本以 `max_upstream_chars` 为上限，清理后的文本截短到该工具的字符预算（`max_result_chars`；设置了 token 预算时为 `max_result_tokens`），且不应用保留下限。块元数据、非文本内容、`structuredContent` 和 `_meta` 都会保留，响应不经压缩、主动呈现或缓存直接返回（指标中的策略为 `none→metadata_bypass`）。要接收更多内容，请提高该工具的预算；如果 `max_upstream_chars` 的限制更低，也要一并提高。在[结构化传递](#structured-chunk-delivery)下，带有上游 `structuredContent` 或非文本内容的成功响应也走同一条路径。
+**例外：带注解的多文本块响应**。成功（非 `isError`）的响应包含多个文本块，且其中任何一个带有元数据（`annotations` 或 `_meta`）时，STM 会保留各块的边界，而不是把整个响应当作一个字符串压缩。每个文本块单独清理，原始文本以 `max_upstream_chars` 为上限，清理后的文本截短到该工具的字符预算（`max_result_chars`；设置了 token 预算时为 `max_result_tokens`），且不应用保留下限。块元数据、非文本内容、`structuredContent` 和 `_meta` 都会保留，响应不经压缩、记忆提示或缓存直接返回（指标中的策略为 `none→metadata_bypass`）。要接收更多内容，请提高该工具的预算；如果 `max_upstream_chars` 的限制更低，也要一并提高。在[结构化传递](#structured-chunk-delivery)下，带有上游 `structuredContent` 或非文本内容的成功响应也走同一条路径。
 
 memtomem-stm 会按内容类型自动压缩 MCP 工具响应，以节省 token。它共提供 10 种策略：8 种针对内容类型的压缩器，加上 `auto` 选择器和 `none` 直通，在保留智能体所需信息的同时缩减响应。如果不确定选哪种，请保持 `auto`，它会从即时响应类策略中为每个响应选择合适的压缩器。STM 各页面描述的是默认的 `legacy` 传递方式；实验性的结构化格式见[结构化分块传递](#structured-chunk-delivery)。
 
@@ -86,10 +86,10 @@ progressive 传递中每个响应的后续读取率和覆盖率，以及主存�
 可以在全局（`MEMTOMEM_STM_PROXY__DELIVERY_FORMAT`）、某个上游或某个 `tool_overrides` 条目中设置 `delivery_format: "structured"`，以最接近的设置为准。progressive、selective 或 hybrid 的键会保持其发布时的格式；后续读取工具可以在每次调用时用 `response_format`（`legacy` 或 `structured`）覆盖。
 
 - **载荷**：对于符合条件的纯文本响应，STM 会在文本块中放入带版本的 JSON 外层结构；后续读取则同时在文本和 `structuredContent` 中返回它。请从 `stm.payload` 读取内容和控制字段。对于 progressive 读取，请按原样连接各个 `content` 字段，并把每次的 `next_offset` 不加修改地传回；上述页脚规则只适用于 legacy 传递，正文文本中可能包含页脚标记。偏移量和限制以 Unicode 码点计。
-- **原生载荷**：带有上游 `structuredContent` 或非文本内容的成功（非 `isError`）响应会原样保留这些内容。每个文本块单独清理，文本总量以该工具的字符预算为上限；该响应跳过压缩、主动呈现、索引和缓存，也没有后续读取键。
-- **预算**：字符预算涵盖序列化后的 MCP 结果，包括 JSON 转义；后续读取时还包括两种表示形式。可选的主动呈现和索引补充内容在这项检查之后加入，因此最终结果可能更大。`selective` 和 `hybrid` 对直通响应也应用这一序列化结果预算（返回 TOC、progressive 传递或 `budget_exceeded`，而不会返回超出预算的成功结果）。无法容纳全部键的 TOC 会回退到 progressive 传递；预算小到连一个字符的内容都无法传递时，返回 `budget_exceeded`。如果待选存储失败，`selective` 和 `hybrid` 会降级为更短、符合预算的截断结果或 `budget_exceeded`；`progressive` 会降级为考虑边界的截断结果，且没有后续读取键（都无法容纳时为 `budget_exceeded`），而不是全文直通；`legacy` 传递保持不变。结构化的 selective 和 TOC 模式的 hybrid 传递不会为了满足 `retention_floor` 而放宽预算，因为它们的键能让来源保持可取回。
+- **原生载荷**：带有上游 `structuredContent` 或非文本内容的成功（非 `isError`）响应会原样保留这些内容。每个文本块单独清理，文本总量以该工具的字符预算为上限；该响应跳过压缩、记忆提示、索引和缓存，也没有后续读取键。
+- **预算**：字符预算涵盖序列化后的 MCP 结果，包括 JSON 转义；后续读取时还包括两种表示形式。可选的记忆提示和索引补充内容在这项检查之后加入，因此最终结果可能更大。`selective` 和 `hybrid` 对直通响应也应用这一序列化结果预算（返回 TOC、progressive 传递或 `budget_exceeded`，而不会返回超出预算的成功结果）。无法容纳全部键的 TOC 会回退到 progressive 传递；预算小到连一个字符的内容都无法传递时，返回 `budget_exceeded`。如果待选存储失败，`selective` 和 `hybrid` 会降级为更短、符合预算的截断结果或 `budget_exceeded`；`progressive` 会降级为考虑边界的截断结果，且没有后续读取键（都无法容纳时为 `budget_exceeded`），而不是全文直通；`legacy` 传递保持不变。结构化的 selective 和 TOC 模式的 hybrid 传递不会为了满足 `retention_floor` 而放宽预算，因为它们的键能让来源保持可取回。
 - **选择**：选中的章节不会被截断；如果所选的键超出已保存的预算，请减少键的数量，或使用 `response_format: "legacy"`。
-- **主动呈现**：记忆位于 `stm.supplements.surfacing` 而不是响应文本中，因此包括 `prepend` 在内的所有 `injection_mode` 都可以使用。
+- **记忆提示**：记忆位于 `stm.supplements.surfacing` 而不是响应文本中，因此包括 `prepend` 在内的所有 `injection_mode` 都可以使用。
 - **缓存与统计**：响应缓存的键包含传递格式。`mms stats` 在单独的 `Structured delivery:` 行报告结构化调用（`--json`：`compression.structured_delivery`），不计入 legacy 的节省比例；调优器的保留率也不包含它们。
 
 外层结构的字段和错误代码见上游的[结构化分块传递参考](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/compression.md#structured-chunk-delivery)。
@@ -127,4 +127,4 @@ progressive → hybrid → truncate
 
 progressive 传递保留的是应用上游限制并清理后的来源，而不是原始响应不限大小的逐字节副本。待选内容默认保存在内存中，SQLite 持久化需要自行启用。使用 `pending_store: "sqlite"` 时，如果本应保存的 `selective`、`hybrid` 或 `progressive` 响应匹配 STM 的凭据模式，则不会写入 `pending_selections.db`：它会在不缓存的情况下，以考虑边界的截断结果（SELECTIVE/HYBRID，`truncate_on_sensitive`）或清理后的完整响应（PROGRESSIVE，`passthrough_on_sensitive`）返回。电子邮件地址不会触发此行为。条目按各自的 TTL 过期；`progressive.ttl_seconds: 0` 会立即过期，只传递第一个分块并附上过期说明。过期的 ID 会返回错误，不会自动重新从上游获取。重复原来的只读调用是另一项显式操作；不要仅仅为了取回内容而重放写入操作。
 
-缓存键结构版本 8 使用带长度前缀的键分帧和 Unicode 序列化，并把缓存的回复与上游的连接设置（URL、标头、传输方式、命令）绑定，因此编辑这些设置后不会再重放旧连接的回复；每一行的键都是用数据库旁的密钥文件计算的 HMAC（密钥文件路径为数据库路径加 `.key`，默认为 `proxy_cache.db.key`）。初始化时会丢弃旧的缓存行（保留指标和反馈），因此升级到 0.7.9 后，响应缓存和工具图查询缓存会有一次从空开始；请重启正在运行的代理，避免旧版本的进程继续写入没有密钥的行。这与删除 LTM 记忆无关。
+缓存键结构版本 8 使用带长度前缀的键分帧和 Unicode 序列化，并把缓存的回复与上游的连接设置（URL、标头、传输方式、命令）绑定，因此编辑这些设置后不会再重放旧连接的回复；每一行的键都是用数据库旁的密钥文件计算的 HMAC（密钥文件路径为数据库路径加 `.key`，默认为 `proxy_cache.db.key`）。初始化时会丢弃旧的缓存行（保留指标和反馈），因此升级到 0.7.9 后，响应缓存和工具图查询缓存会清空一次；请重启正在运行的代理，避免旧版本的进程继续写入没有密钥的行。这不会删除 LTM 中的记忆。

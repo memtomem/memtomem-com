@@ -1,6 +1,6 @@
 ---
 title: Workbench で分析する
-description: 同じローカルストアを Docker で開き、期間を比較して個々の呼び出しまで調べます。
+description: 同じローカルストアを Docker で開き、期間ごとの違いを比較して、個々の呼び出しを調べます。
 ---
 
 <a id="start-the-authenticated-monitor"></a>

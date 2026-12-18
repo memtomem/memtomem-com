@@ -1,6 +1,6 @@
 ---
 title: 故障排查
-description: 按照使用顺序诊断设置问题：从 Python 和初始化，到搜索、MCP 客户端、Web UI 和 STM。
+description: 按操作步骤排查 Python 环境、初始化、搜索、MCP 客户端、Web UI 和 STM 的常见问题。
 ---
 
 请从失败的那一步开始。每种解决方法的结尾都给出要重试的命令或指南章节。
@@ -57,7 +57,7 @@ mm init --preset minimal --non-interactive --mcp skip
 mm status
 ```
 
-Minimal 只使用 BM25，不下载嵌入模型。请在这条路径走通之后，再添加 English (Recommended) 或 Korean-optimized 的语义搜索。
+Minimal 只使用 BM25，不下载嵌入模型。确认关键词搜索可用后，再切换到 English (Recommended) 或 Korean-optimized 预设来启用语义搜索。
 
 <a id="configuration-or-database-is-not-created"></a>
 ### 没有创建配置或数据库
@@ -200,7 +200,7 @@ mms doctor
 客户端使用的可能是内置工具，而不是 STM 的 MCP 别名。请让它明确调用可见的 `<prefix>__<tool>` 名称，然后再次查看统计。
 
 <a id="surfacing-is-not-firing"></a>
-### 没有主动呈现相关记忆
+### 没有自动附上相关记忆
 
 `mms health` 必须报告可选的 LTM 链接已连接，且 LTM 服务器必须提供 `mem_search`。如果只有 LTM 不可用，代理、压缩和缓存仍可正常工作。
 
@@ -211,7 +211,7 @@ mms doctor
 - **仓库范围**：默认情况下，没有固定命名空间的 Claude Code 内置工具调用（`mms hook`）只搜索其 `cwd` 所在仓库的命名空间和 `default`。只有当 Claude Code 为该仓库建有项目目录时才适用；否则会搜索所有命名空间。
 - **排除的命名空间**：默认情况下，无论是钩子调用还是经代理的调用，都不会注入从 `claude-plans` 和 `codex` 检索到的结果。Pinned Context 不受此限制。
 - **过短的查询**：如果内置工具调用的查询少于 `min_query_tokens` 个词元（在 0.7.8+ 中，对于只含路径的原生钩子查询，例如单独的 `Read`，为 `max(1, min_query_tokens - 1)`），会直接跳过而不搜索。
-- **敏感查询（`sensitive_query`）**：在 0.7.8+ 中，如果查询（或在查询由其派生时的原始参数/模板）匹配凭据或电子邮件模式，主动呈现会在访问 LTM 之前停止，不提供任何内容，包括 Pinned Context。
+- **敏感查询（`sensitive_query`）**：在 0.7.8+ 中，如果查询（或在查询由其派生时的原始参数/模板）匹配凭据或电子邮件模式，记忆提示会在访问 LTM 之前停止，不提供任何内容，包括 Pinned Context。
 
 前两项的关闭方法见[按仓库和命名空间限定范围](/zh-cn/stm/surfacing/#scoping-by-repository-and-namespace)。
 

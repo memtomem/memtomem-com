@@ -12,7 +12,7 @@ description: AI クライアントを接続する前に、10 分で memtomem を
 <a id="1-install"></a><a id="1-check-the-prerequisites"></a>
 ## 1. 前提条件を確認する
 
-memtomem には Python 3.12 以降が必要です。このガイドでは、`uv` を使って CLI を常用できる形でインストールする方法を推奨します。
+memtomem には Python 3.12 以降が必要です。ここでは `uv` を使って CLI をインストールします。
 
 ```bash
 uv --version
@@ -61,7 +61,7 @@ mm search "smoke test"
 保存した文と、その出典である Markdown ファイルのパスが結果に表示されれば成功です。ローカルストア、書き込み、インデックス、キーワード検索がすべて動作していることを確認できました。
 
 :::tip[最初の動作確認が完了]
-ここで終えてもかまいません。MCP と STM は、後から必要に応じて追加するものです。メモリの永続的な保存と検索には必要ありません。
+ここまででメモリの保存と検索ができます。MCP と STM は必要になったときに追加してください。
 :::
 
 <a id="add-semantic-search-later"></a>

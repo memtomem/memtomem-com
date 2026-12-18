@@ -3,7 +3,7 @@ title: LTM の CLI リファレンス
 description: memtomem LTM サーバーを管理する mm CLI のコマンドです。
 ---
 
-`mm` コマンドは `memtomem` パッケージと一緒にインストールされます。セットアップ、検索、インデックス化、セッションの記録、プロジェクトをまたぐコンテキストの同期を行えます。すべてのコマンドは `mm --help` で、インストール済みのバージョンは `mm --version` で確認できます（サブコマンドの `mm version` も使えます）。
+`mm` コマンドは `memtomem` パッケージに含まれています。初期設定、検索、インデックス作成、セッションの記録、プロジェクト間のコンテキスト同期に使います。コマンド一覧は `mm --help`、インストール済みのバージョンは `mm --version` または `mm version` で確認できます。
 
 > このページは memtomem v0.7.17 を対象としています。コマンドを機能別に分けていますが、全体で 1 つのリファレンスです。上から順に参照してください。
 
@@ -398,7 +398,7 @@ mm activity log --type decision --content "picked strategy X" --meta '{"k":"v"}'
 
 ### `mm agent register / list / share`
 
-MCP の `mem_agent_*` ツールに対応する CLI です。エージェントの登録、レジストリの確認、スコープ間でのチャンクのコピーを行います。
+MCP の `mem_agent_*` ツールに対応する CLI です。エージェントの登録やレジストリの確認に使えます。スコープ間でチャンクをコピーすることもできます。
 
 ```bash
 mm agent register planner --description "Planning subagent" --color "#6c5ce7"
@@ -467,7 +467,7 @@ mm memory doctor --fix --apply       # actually remove broken links
 
 ### `mm quality`
 
-常に同じ条件で検索を評価するためのケースを管理し、再実行、報告の比較、品質ゲートの適用を行います。検索の実行とラベルは、開発モードの Web UI の Search Runs と Quality Lab のページでも使えます。
+同じ条件で検索を評価するためのテストケースを管理します。テストの再実行、レポートの比較、品質ゲートの適用ができます。検索の実行とラベルは、開発モードの Web UI の Search Runs と Quality Lab のページでも使えます。
 
 ```bash
 mm quality cases
@@ -523,7 +523,7 @@ mm gc orphan-sources --apply
 mm gc orphan-sources --apply --under ~/notes
 ```
 
-`mm gc orphan-projects` は、別の場合を扱います。記録された `project_root` がもう存在しないチャンクです。デフォルトではプレビューを表示します。ルートごとに確認する場合は `--apply` を、対話なしで削除することを明示する場合は `--apply --yes` を使います。確認する前に、取り外し可能なディスクや、一時的にマウントされていないルートでないかを確かめてください。
+`mm gc orphan-projects` は、記録された `project_root` がすでに存在しないチャンクを対象にします。デフォルトではプレビューを表示します。ルートごとに確認する場合は `--apply` を、対話なしで削除することを明示する場合は `--apply --yes` を使います。削除を確定する前に、リムーバブルディスクを取り外していないか、対象のルートが一時的にマウントされていないだけではないかを確認してください。
 
 ### `mm embedding-reset`
 

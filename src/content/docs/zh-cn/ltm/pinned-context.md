@@ -1,6 +1,6 @@
 ---
 title: Pinned Context 与先审核后保存的记忆
-description: 在检索之前组合长度受限的指令，并在持久写入之前审核提议的记忆。
+description: 在检索前加入有长度限制的固定指令，在保存候选记忆前审核内容。
 ---
 
 Pinned Context 保存必须先于普通检索出现的简短 Markdown 事实或指令。用户、项目本地和项目共享的内容块，都使用与 memtomem 其他写入相同的隐私和确认规则。

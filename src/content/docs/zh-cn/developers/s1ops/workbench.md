@@ -1,6 +1,6 @@
 ---
 title: 在 Workbench 中分析
-description: 在 Docker 中使用同一个本地存储，比较不同时段，并逐条查看调用。
+description: 在 Docker 中打开同一个本地存储，对比不同时段的结果，查看每次调用的详情。
 ---
 
 <a id="start-the-authenticated-monitor"></a>

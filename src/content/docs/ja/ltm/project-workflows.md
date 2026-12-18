@@ -1,6 +1,6 @@
 ---
 title: プロジェクトワークフロー
-description: handoff、brief、harvest を使い、1 つの Git プロジェクトの作業を別のセッションや AI ツールに引き継ぎ、作業前にコンテキストを確認し、作業後に決定事項を保存します。
+description: Git プロジェクトの作業を handoff で引き継ぎ、brief で状況を確認し、harvest で決定事項を保存します。
 ---
 
 1 つのリポジトリで作業していると、毎日同じ疑問が生じます。昨日の Claude Code セッションはどこで終わったのか、この作業にはどの決定事項が関係するのか、今日決めたことは次のセッションに伝わるのか。memtomem プラグインに含まれる 3 つのプロジェクトワークフローは、プロジェクトのメモリを使ってこれらに答えます。記録はリポジトリの `project_local` 階層に保存されるため、同じローカルの memtomem ストアを使う AI ツールなら、どれからでも読み取れます。
@@ -253,7 +253,7 @@ Antigravity CLI（`agy`）は、プラグインの memtomem サーバーをプ�
 
 インストールと、サーバーの重複の確認については、[Antigravity CLI プラグイン](/ja/guides/connect-ai-client/#antigravity-cli-plugin)を参照してください。
 
-[Cursor プラグイン](/ja/guides/connect-ai-client/#cursor-plugin)にも同じスキルが含まれています。Cursor は、開いているワークスペースではなくホームディレクトリでプラグインのサーバーを起動するため、スキルは同じ方法で関連付けを行います。
+[Cursor プラグイン](/ja/guides/connect-ai-client/#cursor-plugin)にも同じスキルが含まれています。Cursor は、開いているワークスペースではなくホームディレクトリでプラグインのサーバーを起動するため、スキルは同じ手順でプロジェクトに接続します。
 
 <a id="next-steps"></a>
 ## 次のステップ

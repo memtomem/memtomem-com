@@ -3,7 +3,7 @@ title: 多智能体协作
 description: 用命名空间、会话和显式共享，在智能体之间传递经过审核的记忆。
 ---
 
-memtomem 可以把每个智能体的写入路由到具名的命名空间，并把选定的记忆复制到 `shared`。当多个 AI 客户端或智能体角色使用同一个本地存储，但不应把所有中间结果都发布到公共空间时，这会很有用。
+多个 AI 客户端或智能体可以共用一个本地存储。将各自的中间结果写入不同的命名空间，再把需要共享的记忆复制到 `shared` 即可。
 
 :::caution[实验性]
 多智能体记忆（`mem_agent_register`、`mem_agent_search`、`mem_agent_share`，以及带 `agent_id` 的 `mem_session_start` 所创建的按智能体划分的会话范围）自 0.7.0 起处于实验阶段：其行为或格式可能在没有弃用过渡期的情况下变更。
@@ -17,7 +17,7 @@ agent-runtime:{agent-id}     # per-agent routing scope
 shared                       # cross-agent shared scope
 ```
 
-命名空间用于组织检索和写入路由，**不是身份验证或访问控制边界**。能够打开同一数据库的进程，都应视为受信任的本地参与者。
+命名空间用来划分检索范围和写入位置，**不能用于身份验证或访问控制**。请确保只有可信的本地进程能打开这个数据库。
 
 <a id="default-core-mode-workflow"></a>
 ## 默认 Core 模式的工作流

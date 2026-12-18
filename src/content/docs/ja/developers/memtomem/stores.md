@@ -3,12 +3,12 @@ title: Python アプリ用のストアを選ぶ
 description: Markdown、JSON、SQLite の各アダプターを比較し、フィルター付き検索の結果を確認します。
 ---
 
-既存の Markdown ノートを検索するには、`MemtomemStore` から始めます。LangGraph の `builder.compile(store=...)` に渡せるストアが必要な場合は、残り 3 つのアダプターから選びます。
+既存の Markdown ノートを検索するには、`MemtomemStore` を使います。LangGraph の `builder.compile(store=...)` に渡せるストアが必要な場合は、残り 3 つのアダプターから選びます。
 
-| 必要なこと | アダプター | データの保存と取得の方法 |
+| 目的 | アダプター | 保存と検索の仕組み |
 | --- | --- | --- |
 | Markdown ノートを書き込んで検索する | [`MemtomemStore`](/ja/developers/memtomem/) | Core の Markdown ファイルとそのインデックスを使います。非同期ノードの中で `await store.search(...)` を呼び出します。 |
-| ユーザーの言語などの設定をキーで参照する | [`MemtomemBaseStore`](/ja/developers/memtomem/examples/) | 名前空間とキーごとに JSON ファイルを書き込みます。埋め込みがない場合は、トークンの重なりで検索結果を順位付けします。 |
+| ユーザーの言語などの設定をキーで参照する | [`MemtomemBaseStore`](/ja/developers/memtomem/examples/) | 名前空間とキーごとに JSON ファイルを書き込みます。埋め込みがない場合は、クエリと一致したトークンの数で検索結果を並べます。 |
 | 結果を絞り込む、TTL でレコードを失効させる、検索の動作を調べる | `MemtomemHybridStore` | JSON とインデックスを 1 つの SQLite ファイルに保存します。BM25、ベクトル検索、その組み合わせに対応します。 |
 | LangGraph のアイテムを Core の検索と任意のリランクで順位付けする | [`MemtomemPipelineStore`](/ja/use-cases/langgraph/#a-store-ranked-by-cores-search-pipeline) | 別パッケージの `langchain-memtomem` をインストールします。アプリケーション用のディレクトリに独自のインデックスを作成します。 |
 
@@ -45,7 +45,7 @@ with TemporaryDirectory() as folder:
 bm25 embeddings_not_configured
 ```
 
-どちらのアイテムにも Python という語が含まれていますが、フィルターを通過するのは `kind` が `preference` のアイテムだけです。フィルターを外してもう一度実行すると、両方のキーが表示されます。
+どちらのアイテムにも Python という語が含まれていますが、検索結果に残るのは `kind` が `preference` のアイテムだけです。フィルターを外してもう一度実行すると、両方のキーが表示されます。
 
 埋め込みが設定されていない場合、デフォルトのハイブリッドモードは BM25 に切り替わります。ベクトル検索も使うには、`index` に `embed`、`dims`、`fields` を指定して新しいデータベースを作成します。モデルと前処理を識別する `index_id` を渡し、データベースを開き直すときも同じ設定を使ってください。
 

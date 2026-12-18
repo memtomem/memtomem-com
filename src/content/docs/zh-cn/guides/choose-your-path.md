@@ -1,14 +1,14 @@
 ---
-title: 选择你的路径
-description: 从你想用 memtomem 完成的任务出发：从保存第一条记忆，到 STM 代理和团队共享。
+title: 按任务选择指南
+description: 根据要完成的任务选择指南，学习如何保存第一条记忆、配置 STM 代理或与团队共享记忆。
 ---
 
-你不必一次用上 memtomem 的全部功能。先选定当前需要的结果，走通一条路径，等确实有用时再添加下一层。
+在下表中找到要做的事，按对应的指南操作并检查结果。其他功能可以等需要时再启用。
 
 <a id="start-here"></a>
-## 从这里开始
+## 选择任务
 
-| 我想…… | 从这里开始 | 完成的标志 |
+| 任务 | 指南 | 如何确认结果 |
 |---|---|---|
 | 选定 System 1 阈值 | [比较 s1ops 策略](/zh-cn/use-cases/s1ops/) | 对照了分流错误与复核工作量 |
 | 试用编码智能体场景 | [编码决定与来源召回](/zh-cn/use-cases/vibe-coding/) | 检索到已保存的理由和 ADR 来源 |
@@ -17,7 +17,7 @@ description: 从你想用 memtomem 完成的任务出发：从保存第一条记
 | 在新的 AI 会话中召回决定 | [跨会话记忆](/zh-cn/ltm/memory-persistence/) | 新会话返回已保存的理由和来源 |
 | 连接 Claude Code、Codex 或其他 MCP 客户端 | [连接 AI 客户端](/zh-cn/guides/connect-ai-client/) | 客户端能够调用 `mem_status` |
 | 搜索已有的笔记、文档、代码或 AI 内置记忆 | [为已有内容建立索引和导入](/zh-cn/ltm/index-and-import/) | 搜索已知短语时返回其来源路径 |
-| 添加响应压缩或主动呈现相关记忆 | [把 STM 接入 MCP 服务器](/zh-cn/stm/first-proxy/) | `mms stats --source mcp` 中出现一次经代理的调用 |
+| 添加响应压缩或自动附上相关记忆 | [把 STM 接入 MCP 服务器](/zh-cn/stm/first-proxy/) | `mms stats --source mcp` 中出现一次经代理的调用 |
 | 区分个人、智能体和共享记忆 | [多智能体协作](/zh-cn/ltm/multi-agent/) | 一个智能体共享经过审核的记忆，另一个智能体将其检索出来 |
 | 跨运行时维护技能和命令 | [Context Gateway](/zh-cn/ltm/context-gateway/) | 预览过的 Store 版本已推送到选定的运行时 |
 | 了解本地存储与外部服务的边界 | [本地优先与隐私](/zh-cn/guides/privacy/) | 清楚哪些已启用的集成可能把数据发送到设备之外 |
@@ -26,7 +26,7 @@ description: 从你想用 memtomem 完成的任务出发：从保存第一条记
 <a id="ltm-or-stm"></a>
 ## LTM 还是 STM？
 
-请从 **LTM**（`memtomem`）开始。它持久保存记忆，并按需搜索。只有当 MCP 工作流需要响应压缩、缓存或主动呈现相关记忆时，再添加 **STM**（`memtomem-stm`）。
+请从 **LTM**（`memtomem`）开始。它持久保存记忆，并按需搜索。只有当 MCP 工作流需要响应压缩、缓存或自动附上相关记忆时，再添加 **STM**（`memtomem-stm`）。
 
 | 需求 | LTM | STM |
 |---|---:|---:|
@@ -37,7 +37,7 @@ description: 从你想用 memtomem 完成的任务出发：从保存第一条记
 | 为经代理的调用附上相关的 LTM 记忆 | 提供记忆 | 负责呈现 |
 | 首次成功设置是否必需 | 是 | 否 |
 
-STM 不能取代 LTM，随附的 STM 服务器也不会把经代理的响应写入持久的 LTM 记忆。两个软件包各自独立运行，启用主动呈现时通过 MCP 通信。
+STM 不能取代 LTM，随附的 STM 服务器也不会把经代理的响应写入持久的 LTM 记忆。两个软件包各自独立运行，启用记忆提示时通过 MCP 通信。
 
 <a id="what-does-not-happen-automatically"></a>
 ## 哪些事情不会自动发生

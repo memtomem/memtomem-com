@@ -7,14 +7,14 @@ memtomem-stm（STM）は、[pydantic-settings](https://docs.pydantic.dev/latest/
 
 優先順位（高い順）: CLI のフラグ → 環境変数 → 設定ファイル → 組み込みのデフォルト値。
 
-この公開リファレンスは、`memtomem-stm` 0.8.0 のすべての設定項目に対応しています。推奨項目だけに絞らず、すべてのオプションを掲載しています。LTM の設定（接頭辞 `MEMTOMEM_`）は [LTM の環境変数](/ja/ltm/configuration/)にあります。
+このページには `memtomem-stm` 0.8.0 の設定項目をすべて掲載しています。LTM の設定（接頭辞 `MEMTOMEM_`）は [LTM の環境変数](/ja/ltm/configuration/)にあります。
 
 <a id="stm-memtomem-stm--prefix-memtomem_stm_"></a>
 ## STM (memtomem-stm) — 接頭辞 `MEMTOMEM_STM_`
 
 STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`、`FORMATION__*`、`HOOK__*`、`DAEMON__*`、`LANGFUSE__*` に分かれています。圧縮、キャッシュ、メトリクス、自動インデックス化、抽出は、すべて **`PROXY__` の下**にあります。
 
-`~/.memtomem/stm_proxy.json` から読み込まれるのは `ProxyConfig` だけです。ルート、関連メモリの提示、メモリ候補の作成、フック、デーモン、Langfuse の設定は、環境変数またはデフォルト値だけで決まります。これらのブロックを JSON ファイルに書いても効果はありません。例外として、`proxy.consumer_model` は関連メモリの上限の計算にも使われます。
+`~/.memtomem/stm_proxy.json` から読み込まれるのは `ProxyConfig` だけです。ルート、関連メモリの提示、メモリ候補の作成、フック、デーモン、Langfuse の設定は、環境変数またはデフォルト値だけで決まります。これらの設定を JSON ファイルに書いても反映されません。例外として、`proxy.consumer_model` は関連メモリの上限の計算にも使われます。
 
 0.8.0 以降、次の期限の値は有限の数でなければなりません。`inf` と `nan` は、ほかの無効な値と同じく検証に失敗します。対象は `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`、LLM による圧縮の `llm_timeout_seconds`、上流サーバーごとの `connect_timeout_seconds`、`call_timeout_seconds`、`overall_deadline_seconds` です。空の `MEMTOMEM_STM_PROXY__CONFIG_PATH` は未設定として扱われ、サーバーは CLI と同じくデフォルトのパスを使います。
 
@@ -25,7 +25,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 
 | 変数 | 説明 | デフォルト |
 |---|---|---|
-| `MEMTOMEM_STM_DATA_DIR` | デーモンのハンドシェイク、所有権のロック、切り離したログのディレクトリ。デーモンのフィンガープリントに使う鍵 `stm-discovery.key` も置かれる。デーモンの動作中に削除または置き換えると、それらが別のものとして扱われるため、残しておく。鍵がない場合はハードリンクを使って作成するため、ハードリンクに対応していないファイルシステム（FAT、exFAT、一部のネットワークマウント）では、鍵ができるまでデーモンを使えない | `"~/.memtomem"` |
+| `MEMTOMEM_STM_DATA_DIR` | デーモンの接続確認用ファイル、所有権ロック、バックグラウンド実行時のログを保存するディレクトリ。デーモンの識別に使う鍵 `stm-discovery.key` もここに保存する。稼働中に鍵を削除したり置き換えたりすると、既存のデーモンを識別できなくなる。鍵がない場合はハードリンクを使って作成するため、ハードリンクに対応していないファイルシステム（FAT、exFAT、一部のネットワークマウント）では、鍵ができるまでデーモンを使えない | `"~/.memtomem"` |
 | `MEMTOMEM_STM_LOG_LEVEL` | ログレベル | `"WARNING"` |
 | `MEMTOMEM_STM_LOG_FILE` | 任意のローテーションするログファイル。権限は `0600`、2 MiB でローテーションし、バックアップを 3 つ残す | `null` |
 | `MEMTOMEM_STM_LOG_DEPENDENCIES` | `memtomem_stm` 以外のロガー（MCP SDK、`httpx`、`httpcore`、`urllib3` など）の WARNING 未満の記録を、サーバーとデーモンのログに残す。クエリ文字列を含む上流の URL、MCP のセッション ID、応答ヘッダー、ツールの引数と結果を含む MCP メッセージ全体が記録されるため、デフォルトでは無効。起動時に読み込む | `false` |
@@ -184,7 +184,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_PROXY__TOOLGRAPH__CONSULT_CACHE_PATH` | 問い合わせキャッシュの SQLite のパス。鍵ファイルは、データベースのパスに `.key` を付けたもの（デフォルトは `toolgraph_consult.db.key`）で、応答キャッシュの鍵ファイルと同じように動作する | `"~/.memtomem/toolgraph_consult.db"` |
 | `MEMTOMEM_STM_PROXY__TOOLGRAPH__CONSULT_CACHE_MAX_SCOPES` | キャッシュするツールの組み合わせの範囲の最大数 | `64` |
 
-型付きの `backend_unavailable` の結果には `on_unreachable` の設定が、不明または形式の正しくない結果のエンベロープには `on_protocol_error` の設定が適用されます。
+結果が `backend_unavailable` の場合は `on_unreachable` の設定を使います。応答の形式が不明または不正な場合は `on_protocol_error` の設定を使います。
 
 <a id="per-upstream-upstreamserverconfig"></a>
 ### 上流サーバーごとの設定（`UpstreamServerConfig`）
@@ -291,7 +291,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_SURFACING__USE_DAEMON` | 独立した関連メモリの提示を共有デーモンに送り、プロセス内の処理には切り替えない | `false` |
 | `MEMTOMEM_STM_SURFACING__WARMUP_ENABLED` | LTM クライアントをバックグラウンドで準備しておく | `true` |
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DB_PATH` | 関連メモリのフィードバックと重複排除の SQLite のパス | `"~/.memtomem/stm_feedback.db"` |
-| `MEMTOMEM_STM_SURFACING__MIN_SCORE` | RRF の尺度での、結果のスコアの全体の下限。ツールごとの固定値、または尺度による適用条件が優先される場合を除いて適用する | `0.017` |
+| `MEMTOMEM_STM_SURFACING__MIN_SCORE` | すべてのツールに共通する RRF スコアの下限。ツールごとの固定値やスコアの尺度に応じた適用条件を優先する | `0.017` |
 | `MEMTOMEM_STM_SURFACING__MAX_RESULTS` | 1 回の呼び出しで挿入する、取得したメモリの最大数。Core の `context_compose` が返す固定コンテキストは別に追加され、この上限には数えない | `3` |
 | `MEMTOMEM_STM_SURFACING__MIN_RESPONSE_CHARS` | 短い応答では関連メモリの提示をスキップする | `5000` |
 | `MEMTOMEM_STM_SURFACING__MIN_QUERY_TOKENS` | 抽出したクエリの最小トークン数（`Read` だけの呼び出しなど、パスのみのネイティブフックのクエリでは `max(1, min_query_tokens - 1)` を使う） | `3` |
@@ -333,7 +333,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_SURFACING__CONSUMER_MODEL` | 関連メモリの提示専用の、受け取るモデル。空の場合は `proxy.consumer_model` を引き継ぐ | `""` |
 | `MEMTOMEM_STM_SURFACING__RESULT_FORMAT` | LTM の応答モード: `compact` または `structured` | `"structured"` |
 | `MEMTOMEM_STM_SURFACING__RERANK` | 関連メモリの検索で、Core に送る呼び出しごとのリランクの依頼: `false` はリランクを省略し、`true` は設定済みのリランカーの使用を依頼し、`none` は依頼を送らず Core の設定に任せる。呼び出しごとのリランクに対応する Core にだけ送る | `false` |
-| `MEMTOMEM_STM_SURFACING__SCALE_GATED_MIN_SCORE` | `score_scale` が RRF 以外の既知の尺度である結果では、全体の、または自動調整した `min_score` を適用せず、自動調整も停止する。ツールごとの `min_score` は引き続き適用する。スコアの尺度は変換しない | `true` |
+| `MEMTOMEM_STM_SURFACING__SCALE_GATED_MIN_SCORE` | `score_scale` が RRF 以外の既知の尺度の場合、共通の `min_score`（自動調整した値を含む）は適用せず、自動調整も一時停止する。ツールごとの `min_score` は引き続き適用する。スコアの尺度は変換しない | `true` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_TRANSPORT` | LTM の MCP の接続方式: `stdio`、`sse`、`streamable_http` | `"stdio"` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_COMMAND` | stdio 接続で LTM サーバーを起動する MCP コマンド | `"memtomem-server"` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_ARGS` | LTM コマンドの引数（JSON リスト） | `[]` |

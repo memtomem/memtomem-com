@@ -1,6 +1,6 @@
 ---
-title: 为 LangGraph 工作流提供可重新打开的记忆
-description: 两个韩文 Notebook 区分线程状态、标准的持久 Store 和带来源的 Core 检索，且不需要 LLM。
+title: 在 LangGraph 中保存记忆，供下次运行时读取
+description: 用两个韩文笔记本比较线程状态、标准持久化 Store 和带来源的 Core 检索。无需调用 LLM。
 ---
 
 **适合**：学习 LangGraph 记忆的 Python 开发者。**Notebook 语言**：韩文，代码标识符保持英文。
@@ -8,9 +8,9 @@ description: 两个韩文 Notebook 区分线程状态、标准的持久 Store �
 <a id="the-problem"></a>
 ## 问题
 
-对话状态与可复用的知识是两回事。checkpointer 跟踪某个线程的图状态；Store 让应用可以显式选择跨线程的记忆。两者不能相互替代。
+checkpointer 按线程记录图状态。应用可以把需要跨线程复用的信息保存到 Store 中。两者用途不同，不能互相替代。
 
-这些是合成的学习示例。默认响应是确定性的模板，并不模拟或声称真实的 LLM 行为。
+这些练习使用模拟数据。默认情况下，程序按固定模板生成响应，无法反映真实 LLM 的行为。
 
 <a id="two-short-independent-notebooks"></a>
 ## 两个简短且相互独立的 Notebook

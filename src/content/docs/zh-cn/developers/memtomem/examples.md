@@ -3,7 +3,7 @@ title: 示例 · 每位用户的语言偏好
 description: 重新打开文件存储，并比较两个命名空间。
 ---
 
-请先按[快速上手](/zh-cn/developers/memtomem/)完成包含 LangGraph 的安装，并使用全新的演示目录。`MemtomemBaseStore` 通过元组形式的命名空间和键来定位 JSON 值。
+先按[快速上手](/zh-cn/developers/memtomem/)安装 memtomem 和 LangGraph，再新建一个目录运行示例。`MemtomemBaseStore` 通过元组形式的命名空间和键来定位 JSON 值。
 
 ```python
 from memtomem.integrations import MemtomemBaseStore

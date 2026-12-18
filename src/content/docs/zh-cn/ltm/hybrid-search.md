@@ -1,6 +1,6 @@
 ---
 title: 混合检索
-description: BM25 关键词 + 稠密向量 + RRF 融合搜索的工作原理和调整方法。
+description: 了解 RRF 如何合并 BM25 关键词检索和稠密向量检索的结果，以及如何调整搜索参数。
 ---
 
 > 第一次使用 memtomem？请先阅读[跨会话记忆](/zh-cn/ltm/memory-persistence/)教程，了解基本的搜索流程。

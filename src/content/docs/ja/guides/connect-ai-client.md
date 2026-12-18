@@ -18,9 +18,9 @@ mm status
 
 表示されたデータベースのパスを控えておきます。後でクライアントの結果と比較します。
 
-MCP だけを手動で登録するエントリには、`memtomem-server` コマンドを使います。`memtomem` と `mm` はターミナル用の CLI なので、MCP サーバーのコマンドには使わないでください。公式プラグインは、バージョンを固定した独自の起動コマンドを使うことがあります。
+プラグインを使わずに MCP サーバーを手動で登録する場合は、`memtomem-server` コマンドを使います。`memtomem` と `mm` はターミナル用の CLI なので、MCP サーバーのコマンドには使わないでください。公式プラグインは、バージョンを固定した独自の起動コマンドを使うことがあります。
 
-memtomem の [`harvest` ワークフロー](/ja/ltm/project-workflows/#harvest)を使うクライアント（Claude Code、Codex CLI、OpenCode、Kimi Code、Antigravity CLI）では、下の手動のエントリに `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` も設定しています。これは設定項目ではなく、`topic` モード以外のワークフローに必要な 1 つのツールを公開するための変数です。サーバーが起動時に、設定より先に読み取るため、`~/.memtomem/config.json` では指定できません。その他の設定は、引き続きこのファイルから読み込まれます。ほかのクライアントのエントリでは省略しています。[Cursor プラグイン](#cursor-plugin)もこのワークフローを使いますが、付属のサーバーにはすでにこの変数が設定されています。
+memtomem の [`harvest` ワークフロー](/ja/ltm/project-workflows/#harvest)を使うクライアント（Claude Code、Codex CLI、OpenCode、Kimi Code、Antigravity CLI）では、以下の手動登録用の設定例に `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` も設定しています。これは設定項目ではなく、`topic` モード以外のワークフローに必要な 1 つのツールを公開するための変数です。サーバーが起動時に、設定より先に読み取るため、`~/.memtomem/config.json` では指定できません。その他の設定は、引き続きこのファイルから読み込まれます。ほかのクライアントのエントリでは省略しています。[Cursor プラグイン](#cursor-plugin)もこのワークフローを使いますが、付属のサーバーにはすでにこの変数が設定されています。
 
 下からクライアントを **1 つ**選びます。そのクライアントにプラグインと手動の MCP エントリの両方がある場合は、どちらかが必ず自動的に除外されると考えず、次の照合ルールを確認してください。
 
@@ -71,9 +71,9 @@ uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server
   claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.7.17" memtomem-server
   ```
 
-  手動のエントリが優先され、自身の環境で動作します。そのため、`topic` モード以外でプラグインの `harvest` ワークフローを使うには、この変数が必要です。
+  手動で登録した設定が優先され、そこに指定した環境でサーバーが起動します。そのため、`topic` モード以外でプラグインの `harvest` ワークフローを使うには、この変数が必要です。
 
-  既存の手動のエントリを残し、代わりにプラグイン付属のサーバーを抑止することもできます。`mm doctor --mcp-client claude --reconcile keep-manual` でプレビューし、すべての Claude セッションを閉じてから、`--apply` を付けてもう一度実行します。プラグインを更新または再インストールすると付属のサーバーが復元されることがあるため、その後で `mm doctor --mcp-client claude` をもう一度実行してください。バックアップと終了コードについては、[`mm doctor`](/ja/ltm/cli/#additional-diagnostics-and-review) を参照してください。
+  手動で登録した設定を残し、プラグイン付属のサーバーの起動を止めることもできます。`mm doctor --mcp-client claude --reconcile keep-manual` でプレビューし、すべての Claude セッションを閉じてから、`--apply` を付けてもう一度実行します。プラグインを更新または再インストールすると付属のサーバーが復元されることがあるため、その後で `mm doctor --mcp-client claude` をもう一度実行してください。バックアップと終了コードについては、[`mm doctor`](/ja/ltm/cli/#additional-diagnostics-and-review) を参照してください。
 
 プラグインのコマンドやスキルを使わず、MCP だけを設定する場合は、Claude Code の登録スコープを 1 つ選びます。
 
@@ -197,7 +197,7 @@ Kimi Code は `harvest` ワークフローを使うため、エントリの `"ar
 mm init --mcp kimi
 ```
 
-このコマンドの再実行は、アップグレードではなく再設定です。自分で追加した環境変数を含めて、`mcpServers.memtomem` エントリ全体が置き換えられます。既存のエントリをアップグレードするには、その場で編集してください。`command` が `uvx` のエントリは、固定したリリースをそのまま起動します。固定したバージョンを変更し、`args` に Python の指定なしで extra（`memtomem[all]`、`memtomem[onnx]`）がある場合は、`args` の先頭に `"--python", "3.12"` を追加してください。`mm init` が常設のインストールから書き込む、`-m memtomem.server` でインストール済みのインタープリターを実行するエントリは、その環境にある memtomem を使います。その環境の memtomem をアップグレードし（`uv tool` でインストールした場合は `mm upgrade`）、Kimi Code を再起動してください。
+このコマンドは設定をやり直すためのものです。自分で追加した環境変数を含めて、`mcpServers.memtomem` エントリ全体が置き換えられます。バージョンを更新するには、既存のエントリを直接編集してください。`command` が `uvx` のエントリは、固定したリリースをそのまま起動します。固定したバージョンを変更し、`args` に Python の指定なしで extra（`memtomem[all]`、`memtomem[onnx]`）がある場合は、`args` の先頭に `"--python", "3.12"` を追加してください。`mm init` が常設のインストールから書き込む、`-m memtomem.server` でインストール済みのインタープリターを実行するエントリは、その環境にある memtomem を使います。その環境の memtomem をアップグレードし（`uv tool` でインストールした場合は `mm upgrade`）、Kimi Code を再起動してください。
 
 memtomem が Kimi のエントリを書き込むのは、現在の Kimi Code のホームだけです。以前の `~/.kimi/mcp.json`（または `$KIMI_SHARE_DIR` の下）に残っている memtomem のエントリは更新されず、`mm uninstall` も報告するだけなので、自分で削除してください。
 

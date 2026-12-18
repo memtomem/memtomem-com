@@ -1,6 +1,6 @@
 ---
 title: STM 概览
-description: 了解 memtomem-stm：为 AI 智能体提供主动呈现和响应压缩的 MCP 代理。
+description: memtomem-stm 是一个 MCP 代理，可以压缩工具响应，并自动附上相关记忆。
 ---
 
 [STM 交互演示](/zh-cn/stm/)
@@ -8,13 +8,13 @@ description: 了解 memtomem-stm：为 AI 智能体提供主动呈现和响应�
 <a id="what-is-memtomem-stm"></a>
 ## 什么是 memtomem-stm？
 
-memtomem-stm 是位于 AI 智能体与现有 MCP 服务器之间的**短期记忆（STM）代理**。无需修改智能体一侧的代码，它就能为经由代理的调用添加**响应压缩**、**主动注入记忆**和**工具列表筛选**。节省多少 token 取决于响应的形态、所选的预算和工作负载。
+memtomem-stm 是连接 AI 智能体与 MCP 服务器的**短期记忆（STM）代理**。它可以**压缩响应**、**自动附上相关记忆**，还可以**筛选工具列表**。这些功能只对经过代理的调用生效，无需修改智能体的代码。能节省多少 token 取决于响应格式、配置的上限和具体任务。
 
 <a id="use-it-when"></a>
 ## 适用场景
 
-- **MCP 工具响应经常超出上下文窗口** — 对经由 STM 的文件系统、GitHub 等 MCP 响应，STM 会根据内容应用字符或 token 预算。
-- **希望智能体无需提问就能获得相关记忆** — 只用 LTM 时，由智能体调用搜索工具。前面加上 STM 后，符合条件的响应可以附带相关记忆，智能体不必另行查询。
+- **工具响应经常超出上下文窗口** — 对于文件系统、GitHub 等 MCP 服务器返回的内容，STM 会根据内容类型限制转发的字符数或 token 数。
+- **希望智能体直接看到相关记忆** — 单独使用 LTM 时，智能体需要调用搜索工具。通过 STM 调用时，代理会在符合条件的响应中附上相关记忆，智能体无需另行搜索。
 - **希望筛选智能体看到的工具列表** — STM 会在公开工具时，从列表中去除无响应的服务器、泄露凭据的描述和重名的工具。
 - **想先试用代理，不想被绑定** — STM 会导入你现有的 MCP 服务器并进行代理，这一过程可以撤销。`mms eject` 会把导入的服务器恢复到原宿主配置，回到使用 STM 之前的状态。
 
@@ -32,7 +32,7 @@ mms doctor                                               # 3. diagnose the compl
 <a id="core-capabilities"></a>
 ## 核心功能
 
-- **主动呈现相关记忆** — STM 从符合条件的调用中提取查询。搜索 LTM 之前，它会检查工具名称模式、速率限制和查询冷却时间，并在注入之前过滤检索到的记忆。可以按上游服务器开关主动呈现（`mms surfacing <server> on|off`），单独排除某个服务器的响应。见[主动呈现相关记忆](/zh-cn/stm/surfacing/)。
+- **自动附上相关记忆** — STM 从符合条件的调用中提取查询。搜索 LTM 之前，它会检查工具名称模式、速率限制和查询冷却时间，并在注入之前过滤检索到的记忆。可以按上游服务器开关记忆提示（`mms surfacing <server> on|off`），单独排除某个服务器的响应。见[自动附上相关记忆](/zh-cn/stm/surfacing/)。
 - **响应压缩** — 提供 10 种策略，根据内容类型（JSON、Markdown、API 文档、自由文本等）自动选择，并按查询相关性排序，提供更安全的 JSON 输出层级。见[压缩策略](/zh-cn/stm/compression/)。
 - **工具列表筛选** — STM 不会原样转发上游的所有工具，而是在公开时筛选工具列表。来自无响应服务器的工具、泄露凭据的描述，以及重复或过长的名称都不会提供给智能体。名称不符合 MCP 工具名语法（`[A-Za-z0-9._-]`，1–128 个字符）的工具完全不会被代理。可以用 `exposure.profile`（默认 `strict` / `review` / `explore`）调整策略；`stm_admin(action="proxy_health")` 会报告 "N discovered / M advertised"。
 - **可撤销的导入** — 导入的上游服务器会记录其来源，因此 `mms list` 可以在 ORIGIN 列中区分直接注册的服务器和导入的服务器（`*` 表示宿主中的原条目已清理）。`mms eject` 会先验证恢复结果，再删除 STM 条目。
@@ -87,7 +87,7 @@ mms doctor                                               # 3. diagnose the compl
 
 成功的响应如果包含多个文本块，且其中任何一个带有 `annotations` 或 `_meta`，则会逐块清理并截短到预算之内，不经过 COMPRESS 或 SURFACE。在实验性的结构化传递方式下，带有上游 `structuredContent` 或非文本内容的成功响应也是如此，见[压缩策略](/zh-cn/stm/compression/)。
 
-随附的 `mms` 运行时不会把记忆写回 LTM。它实际运行的响应流程是 **CLEAN → COMPRESS → SURFACE**，主动呈现通过 MCP 从 LTM 读取。
+随附的 `mms` 运行时不会把记忆写回 LTM。它实际运行的响应流程是 **CLEAN → COMPRESS → SURFACE**，记忆提示通过 MCP 从 LTM 读取。
 
 <a id="relationship-to-ltm"></a>
 ## 与 LTM 的关系
@@ -122,7 +122,7 @@ STM 和 LTM 是**相互独立的软件包**，彼此没有 Python 依赖。两�
 ## 下一步
 
 - [把 STM 接入 MCP 服务器](/zh-cn/stm/first-proxy/) — 演示、真实的代理调用、指标和恢复
-- [主动呈现相关记忆](/zh-cn/stm/surfacing/) — 上下文提取、相关性门控、结果过滤和基于反馈的自动调优
+- [自动附上相关记忆](/zh-cn/stm/surfacing/) — 上下文提取、相关性门控、结果过滤和基于反馈的自动调优
 - [压缩策略](/zh-cn/stm/compression/) — 10 种策略和自动选择逻辑
 - [MCP 工具](/zh-cn/stm/mcp-tools/) — STM 的管理和可观测性工具
 - [CLI 参考](/zh-cn/stm/cli/) — `mms` 命令参考

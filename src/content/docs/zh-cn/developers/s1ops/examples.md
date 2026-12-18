@@ -3,7 +3,7 @@ title: 接入你的应用
 description: 记录预测，稍后补上经过确认的标签，并查看失败的调用。
 ---
 
-完成[快速上手](/zh-cn/developers/s1ops/)后，把下面的代码保存为 `app.py` 并运行 `python app.py`。它使用名为 `app` 的独立数据集，用合成事件代替客服应用中的两个回调。
+完成[快速上手](/zh-cn/developers/s1ops/)后，把下面的代码保存为 `app.py` 并运行 `python app.py`。它使用名为 `app` 的独立数据集，用模拟事件代替客服应用中的两个回调。
 
 <a id="record-at-prediction-and-review-time"></a>
 ## 在预测和复核时记录

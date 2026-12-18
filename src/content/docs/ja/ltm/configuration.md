@@ -7,7 +7,7 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 
 優先順位（高い順）: CLI のフラグ → 環境変数 → 設定ファイル → 組み込みのデフォルト値。
 
-この公開リファレンスは、`memtomem` 0.7.17 のすべての設定項目に対応しています。推奨項目だけに絞らず、すべてのオプションを掲載しています。STM の設定（接頭辞 `MEMTOMEM_STM_`）は [STM の環境変数](/ja/stm/configuration/)にあります。
+このページには `memtomem` 0.7.17 のすべての設定項目を掲載しています。STM の設定（接頭辞 `MEMTOMEM_STM_`）は [STM の環境変数](/ja/stm/configuration/)を参照してください。
 
 <a id="ltm-memtomem--prefix-memtomem_"></a>
 ## LTM (memtomem) — 接頭辞 `MEMTOMEM_`

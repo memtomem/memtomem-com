@@ -3,7 +3,7 @@ title: LTM CLI 参考
 description: 用于管理 memtomem LTM 服务器的 mm CLI 命令。
 ---
 
-`mm` 命令随 `memtomem` 软件包一同安装，提供设置、搜索、索引、会话跟踪和跨项目上下文同步。运行 `mm --help` 可查看完整命令列表，运行 `mm --version` 可打印已安装的版本（`mm version` 子命令也可以）。
+`mm` 命令随 `memtomem` 软件包一同安装，可用来配置服务、搜索记忆、建立索引、跟踪会话和跨项目同步上下文。运行 `mm --help` 可查看完整命令列表，运行 `mm --version` 可查看已安装的版本（`mm version` 子命令也可以）。
 
 > 本页针对 memtomem v0.7.17。命令按功能分组，但这是一份完整的参考，可以从上到下浏览。
 

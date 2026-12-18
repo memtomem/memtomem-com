@@ -1,9 +1,9 @@
 ---
 title: STM の CLI リファレンス
-description: memtomem-stm プロキシのすべての mms コマンドを、セットアップと登録、関連メモリの提示とフック、診断、プロジェクトとホスト、--json の失敗時の出力まで説明します。
+description: memtomem-stm の mms コマンド一覧。初期設定と登録、関連メモリの提示、フック、診断、プロジェクトとホストの管理、失敗時の --json 出力を確認できます。
 ---
 
-`mms` コマンドは、`memtomem-stm` v0.8.0 パッケージと一緒にインストールされます。このページでは、トップレベルのすべてのコマンドを掲載しています。インストール済みのバージョンの正確なオプションは `mms <command> --help` で、実行中のバージョンは `mms --version`（または `mms version`）で確認してください。
+`mms` コマンドは、`memtomem-stm` v0.8.0 パッケージと一緒にインストールされます。以下はトップレベルのコマンド一覧です。インストール済みのバージョンの正確なオプションは `mms <command> --help` で、実行中のバージョンは `mms --version`（または `mms version`）で確認してください。
 
 STM への取り込みは元に戻せます。上流サーバーを STM プロキシの背後に移しても、元の登録は保存されます。期待した結果にならなければ、`mms eject` でホストの元の MCP クライアント設定に戻せます。
 
@@ -51,7 +51,7 @@ mms doctor
 mms try
 ```
 
-STM に付属する issue のスレッド（5 つの段階のコメントと最終的な決定からなる合成サンプルデータ）を使い、ローカルの MCP セッションを 2 つ実行します。
+STM に付属する issue のスレッド（5 つの段階のコメントと最終的な決定からなる架空のデータ）を使い、ローカルの MCP セッションを 2 つ実行します。
 
 1. 付属のデモサーバーの `demo_issue_thread` ツールを直接呼び出します。
 2. 同じツールを STM 経由で呼び出します。selective 圧縮、2,000 文字の上限を使い、応答キャッシュと関連メモリの提示は無効にします。最初の応答に最終的な決定とその根拠が含まれていない場合は、エージェントと同じように、`stm_proxy_select_chunks` で `Final decision` セクションを取得します。
@@ -125,9 +125,9 @@ mms add --import                     # alias
 mms add --from-clients --prune       # also remove the direct registration from each source client
 ```
 
-取り込みに成功すると、同じサーバーが、元のクライアントからの直接の経路と STM のプロキシの名前空間の 2 つの経路で公開されます。直接の経路では、圧縮、キャッシュ、LTM の関連メモリの提示が行われません。取り込んだ各エントリには、元のクライアントの種類と元の登録のコピーも記録されるため、いつでも [`mms eject`](#mms-eject-name) で復元できます。
+取り込み後は同じサーバーに 2 通りの方法で接続できます。元のクライアントから直接接続する方法と、STM プロキシの名前空間を使う方法です。直接接続では、圧縮、キャッシュ、LTM の関連メモリの提示は使えません。取り込んだ各エントリには、元のクライアントの種類と元の登録のコピーも記録されるため、いつでも [`mms eject`](#mms-eject-name) で復元できます。
 
-`--prune`（または TTY で表示される対話形式の確認。デフォルトは **No**）は、Claude Code のスコープごとに `claude mcp remove` を呼び出し、Claude Desktop の JSON をアトミックに書き換えて、二重の登録を解消します。削除する各エントリは、先に `~/.memtomem/pruned_upstreams.json` にバックアップされるため、整理も元に戻せます。TTY でない環境で `--prune` を指定しない場合は、従来どおり案内だけを行います。取り込みは成功し、警告に手動で削除するための正確なコマンドが表示されます。
+`--prune`（または TTY で表示される対話形式の確認。デフォルトは **No**）は、Claude Code のスコープごとに `claude mcp remove` を呼び出し、Claude Desktop の JSON をアトミックに書き換えて、二重の登録を解消します。削除する各エントリは、先に `~/.memtomem/pruned_upstreams.json` にバックアップされるため、整理も元に戻せます。TTY でない環境で `--prune` を指定しない場合は、削除手順だけが表示されます。取り込みは成功し、警告に手動で削除するための正確なコマンドが表示されます。
 
 対話形式でサーバーを 1 つだけ取り込む場合は、先にプレビュー（`Preview: add <name> as <prefix>__… in <config>.`）を表示し、ターミナルでは `Save this upstream to STM?` と尋ねます（デフォルトは yes）。スクリプトからの実行を含め、`--json` なしで 1 つのサーバーを保存すると、次の手順が表示されます。`mms register --client claude|codex --config <config>` とクライアントの再起動、読み取り専用の `<prefix>__` ツールを 1 回呼び出すようクライアントに依頼するプロンプト、サーバーの MCP 呼び出し回数が増えたことを確認する `mms stats --week --source mcp --config <config>` です。元に戻すコマンドは、`--prune` または確認への承認によって、直接の登録を実際に削除したかどうかで変わります。削除していなければ `mms remove --config <config> -- <name>`、1 つでも削除していれば `mms eject --dry-run …`、続けて `mms eject … -- <name>` です。`remove` は、削除した登録を復元しません。取り込めるサーバーが見つからない場合は、Codex 専用の手順を案内します。`mms import --from codex` で Codex の stdio の定義をプレビューし、`--apply` でレジストリに追加し、プロジェクトに目印がまだなければ `mms project init` を実行し、`mms project enable` で選択して `mms project route` をプレビューします。
 

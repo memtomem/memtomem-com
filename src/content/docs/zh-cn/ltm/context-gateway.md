@@ -1,11 +1,11 @@
 ---
 title: Context Gateway
-description: 只需定义一次智能体、技能和命令，即可在多个 AI 运行时之间同步。
+description: 统一管理智能体、技能和命令，并将它们同步到多个 AI 运行环境。
 ---
 
-你在 Claude Code 中写了一个技能，想在 Codex 和 Cursor 中使用同样的技能，或者想在多个项目中使用同一组命令。Context Gateway 把主副本保存在 **Store**（`.memtomem/` 或用户 Store）中，把 Store 构件 **Push** 到选定的运行时，并通过先预览的流程把运行时副本 **Pull** 回 Store。
+通过 Context Gateway，你可以在 Codex 和 Cursor 中使用为 Claude Code 编写的技能，也可以让多个项目共用一组命令。原件保存在 **Store**（`.memtomem/` 或用户 Store）中。用 **Push** 将它们同步到指定的运行环境。要将运行环境中的修改导回 Store，请先预览，再用 **Pull** 导入。
 
-从 LTM 0.3.0 起，Context Gateway 不再局限于单个项目的单向模型，而是成为集中的管理界面：可以跨项目和层移动、复制构件，批量同步多个项目，并编写规范的 wiki。
+从 LTM 0.3.0 起，你可以跨项目和存储层移动或复制构件，批量同步多个项目，并在 Context Gateway 中编写作为同步来源的 Wiki。
 
 <a id="what-it-solves"></a>
 ## 解决的问题
@@ -141,7 +141,7 @@ mm context import deploy-check.json --to user            # preview (the default)
 mm context import deploy-check.json --to user --apply    # write
 ```
 
-包本质上来自外部，因此无论放入哪一层，导入时都会扫描每个条目，并且必须指定 `--to`：不能由外部文件决定自己的存放位置。导出时，无论来源是哪一层，发现密钥都会拒绝，也没有强制参数，因为交出去的文件与已推送的提交一样无法收回。导入时，`--force-unsafe-import` 可以在审核后把形似密钥的值放入 `user` 或 `project_local`；目标为 `project_shared` 时，无论是否带有该参数，都会拒绝形似密钥的值。
+导入时，系统会将包视为外部输入，逐项扫描所有内容。你必须用 `--to` 指定目标存储层，包本身不能决定写入位置。文件一旦交给他人就无法收回，因此从任何存储层导出时，只要检测到密钥就会停止导出，也无法用参数跳过检查。导入时，`--force-unsafe-import` 可以在审核后把形似密钥的值放入 `user` 或 `project_local`；目标为 `project_shared` 时，无论是否带有该参数，都会拒绝形似密钥的值。
 
 <a id="manage-multiple-projects"></a>
 ## 管理多个项目

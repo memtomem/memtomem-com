@@ -1,13 +1,13 @@
 ---
 title: 開発者
-description: memtomem と s1ops のクイックスタート、Python API、実行できるサンプルを紹介します。
+description: memtomem と s1ops の導入手順、Python API、実行例を紹介します。
 ---
 
-アプリケーションにメモリを持たせるには **memtomem** を、モデルの即時判断を測定し、不確かなケースをレビューに回すには **s1ops** を選びます。モデルの API キーは必要ありません。
+アプリで記録を保存、検索するには **memtomem** を使います。モデルの予測を評価し、判断が難しいケースをレビューに回すには **s1ops** を使います。どちらのサンプルもモデルの API キーなしで実行できます。
 
 ## memtomem · 0.7.18
 
-Markdown のメモリを開き直し、LangGraph のワークフローでユーザーごとの設定を読み込みます。
+Markdown に保存した記録を読み直し、LangGraph のワークフローでユーザーごとの設定を取得します。
 
 [クイックスタート](/ja/developers/memtomem/) · [ストアを選ぶ](/ja/developers/memtomem/stores/) · [Python API](/ja/developers/memtomem/api/) · [LangGraph](/ja/developers/memtomem/langgraph/) · [サンプル](/ja/developers/memtomem/examples/)
 

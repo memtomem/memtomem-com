@@ -18,11 +18,11 @@ mm status
 
 记下显示的数据库路径，稍后要与客户端的结果对照。
 
-只注册 MCP 的手动条目使用 `memtomem-server` 命令。`memtomem` 和 `mm` 是终端 CLI，不能用作 MCP 服务器命令。官方插件可能自带固定版本的启动命令。
+不使用插件、手动注册 MCP 服务器时，请使用 `memtomem-server` 命令。`memtomem` 和 `mm` 是终端 CLI，不能用作 MCP 服务器命令。官方插件可能自带固定版本的启动命令。
 
-对于运行 memtomem [`harvest` 工作流](/zh-cn/ltm/project-workflows/#harvest)的客户端（Claude Code、Codex CLI、OpenCode、Kimi Code、Antigravity CLI），下文的手动条目还会设置 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`。它不是配置项，而是用来公开该工作流在 `topic` 模式之外所需的一个工具。服务器在启动时、读取任何配置之前就会读取它，因此无法在 `~/.memtomem/config.json` 中设置。其他设置仍来自该文件。其余客户端的条目不包含这个变量。[Cursor 插件](#cursor-plugin)也运行该工作流，其随附的服务器已经设置了这个变量。
+对于运行 memtomem [`harvest` 工作流](/zh-cn/ltm/project-workflows/#harvest)的客户端（Claude Code、Codex CLI、OpenCode、Kimi Code、Antigravity CLI），下方的手动配置示例还设置了 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`。这个环境变量会让客户端看到该工作流在 `topic` 模式之外需要的工具。服务器在启动时、读取任何配置之前就会读取它，因此无法在 `~/.memtomem/config.json` 中设置。其他设置仍来自该文件。其余客户端的条目不包含这个变量。[Cursor 插件](#cursor-plugin)也运行该工作流，其随附的服务器已经设置了这个变量。
 
-请从下面选择**一个**客户端。如果该客户端已经同时有插件和手动 MCP 条目，请按照它的匹配规则处理，不要假定其中一个总会被自动去除：
+选择**一个**客户端。如果已安装插件，又手动注册了 MCP 服务器，请对照下表检查客户端会如何处理这两项配置。有些客户端会同时启动两个服务器。
 
 | 客户端 | 条目的匹配方式 | 结果 |
 |---|---|---|

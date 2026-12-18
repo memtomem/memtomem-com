@@ -1,6 +1,6 @@
 ---
-title: 让 Hermes Agent 主动召回过往决定
-description: "面向 Hermes Agent 用户的合成演练：无需工具调用，已保存的决定就会进入每一轮的上下文；Hermes 的内置记忆也可以在同一个存储中搜索。"
+title: 让 Hermes Agent 自动查找过去的决策
+description: 用模拟数据查看 Hermes Agent 如何在每轮对话中自动加入已保存的决策，无需调用工具。你还可以在同一个存储中检索 Hermes 的内置记忆。
 ---
 
 **适合**：Hermes Agent 用户。**形式**：简短的设置和一个问题，没有 Notebook 或示例项目。
@@ -10,9 +10,9 @@ description: "面向 Hermes Agent 用户的合成演练：无需工具调用，�
 
 你记录了 webhook 重试策略及其理由。几天后打开新的 Hermes 会话，询问当初如何确定重试设置。只有当模型决定调用记忆工具时，才会找到那条记录；否则它会回答无法得知。
 
-memtomem 的 Hermes 记忆提供程序 `memtomem-memory` 不把这个选择交给模型。除问候、简短应答和斜杠命令之外，它在每个用户轮次都会尝试一次 memtomem 搜索；如果结果在时间预算内返回，就把相关记录加入该轮的上下文。当 Hermes 的 memtomem 条目与 CLI 指向同一个存储时，CLI 和其他 MCP 客户端保存的记录可以直接使用。请用[连接指南](/zh-cn/guides/connect-ai-client/#hermes-agent)中的数据库路径检查来确认存储。
+memtomem 的 Hermes 记忆提供程序 `memtomem-memory` 可以自动搜索。除问候、简短应答和斜杠命令之外，用户每发送一条消息，它就尝试搜索一次 memtomem。如果能在规定时间内得到结果，就把相关记录加入该轮的上下文。当 Hermes 的 memtomem 条目与 CLI 指向同一个存储时，CLI 和其他 MCP 客户端保存的记录可以直接使用。请用[连接指南](/zh-cn/guides/connect-ai-client/#hermes-agent)中的数据库路径检查来确认存储。
 
-这是**合成演示**，不是客户评价，也不是经过测量的效率结论。
+本示例使用**模拟数据**，不包含客户评价或实际效率测量结果。
 
 <a id="the-working-example"></a>
 ## 操作示例

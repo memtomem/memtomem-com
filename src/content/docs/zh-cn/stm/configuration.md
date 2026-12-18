@@ -7,14 +7,14 @@ memtomem-stm（STM）使用 [pydantic-settings](https://docs.pydantic.dev/latest
 
 解析顺序（优先级从高到低）：CLI 参数 → 环境变量 → 配置文件 → 内置默认值。
 
-这份公开参考覆盖 `memtomem-stm` 0.8.0 的全部配置项。这里有意完整列出各选项，而不是只收录精选的一部分。LTM 设置（前缀 `MEMTOMEM_`）见 [LTM 环境变量](/zh-cn/ltm/configuration/)。
+本页列出 `memtomem-stm` 0.8.0 的全部配置项。LTM 设置（前缀 `MEMTOMEM_`）见 [LTM 环境变量](/zh-cn/ltm/configuration/)。
 
 <a id="stm-memtomem-stm--prefix-memtomem_stm_"></a>
 ## STM（memtomem-stm） — 前缀 `MEMTOMEM_STM_`
 
 STM 设置由根字段以及 `PROXY__*`、`SURFACING__*`、`FORMATION__*`、`HOOK__*`、`DAEMON__*` 和 `LANGFUSE__*` 组成。压缩、缓存、指标、自动索引和提取都**位于 `PROXY__` 之下**。
 
-`~/.memtomem/stm_proxy.json` 只载入 `ProxyConfig`。根字段、主动呈现、formation、钩子、守护进程和 Langfuse 设置只能来自环境变量或默认值；把这些块放入 JSON 文件不起作用。`proxy.consumer_model` 会传入主动呈现的预算解析，这是文档说明的例外。
+`~/.memtomem/stm_proxy.json` 只用于加载 `ProxyConfig`。根字段、记忆提示、formation、钩子、守护进程和 Langfuse 设置只能来自环境变量或默认值；将这些设置写入 JSON 文件不会生效。`proxy.consumer_model` 是一个例外，系统会用它来计算记忆提示可用的预算。
 
 自 0.8.0 起，以下时限必须是有限的数值；`inf` 和 `nan` 与其他无效值一样无法通过校验：`MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`、LLM 压缩器的 `llm_timeout_seconds`，以及各上游的 `connect_timeout_seconds`、`call_timeout_seconds` 和 `overall_deadline_seconds`。`MEMTOMEM_STM_PROXY__CONFIG_PATH` 为空时视为未设置，因此服务器与 CLI 一样使用默认路径。
 
@@ -219,7 +219,7 @@ STM 自带的过滤器，在公开工具时决定智能体可以看到上游的�
 | `cache` | 覆盖响应缓存 | `null` |
 | `cache_ttl_seconds` | 覆盖响应缓存的 TTL | `null` |
 | `expose_in_profiles` | 允许公开该上游的公开配置 | `null` |
-| `surfacing_enabled` | 该上游的响应是否参与主动呈现。`false` 会关闭该服务器上所有工具的主动呈现。 | `true` |
+| `surfacing_enabled` | 该上游的响应是否参与记忆提示。`false` 会关闭该服务器上所有工具的记忆提示。 | `true` |
 | `max_retries` | 首次尝试之后的重连/调用重试次数 | `3` |
 | `reconnect_delay_seconds` | 初始重连延迟 | `1.0` |
 | `max_reconnect_delay_seconds` | 重连退避上限 | `30.0` |
@@ -283,32 +283,32 @@ STM 自带的过滤器，在公开工具时决定智能体可以看到上游的�
 | `expose_in_profiles` | 允许公开该工具的公开配置 | `null` |
 
 <a id="surfacing-stage-3"></a>
-### 主动呈现（第 3 阶段）
+### 记忆提示（第 3 阶段）
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `MEMTOMEM_STM_SURFACING__ENABLED` | 启用来自 LTM 的主动呈现 | `true` |
-| `MEMTOMEM_STM_SURFACING__USE_DAEMON` | 让独立的主动呈现经由共享守护进程，没有私有的回退方式 | `false` |
+| `MEMTOMEM_STM_SURFACING__ENABLED` | 启用来自 LTM 的记忆提示 | `true` |
+| `MEMTOMEM_STM_SURFACING__USE_DAEMON` | 让独立的记忆提示经由共享守护进程，没有私有的回退方式 | `false` |
 | `MEMTOMEM_STM_SURFACING__WARMUP_ENABLED` | 在后台预热 LTM 客户端 | `true` |
-| `MEMTOMEM_STM_SURFACING__FEEDBACK_DB_PATH` | 主动呈现反馈和去重的 SQLite 路径 | `"~/.memtomem/stm_feedback.db"` |
+| `MEMTOMEM_STM_SURFACING__FEEDBACK_DB_PATH` | 记忆提示反馈和去重的 SQLite 路径 | `"~/.memtomem/stm_feedback.db"` |
 | `MEMTOMEM_STM_SURFACING__MIN_SCORE` | RRF 尺度上的全局结果分数下限；除非被按工具的固定值或尺度门控覆盖，否则都会应用 | `0.017` |
 | `MEMTOMEM_STM_SURFACING__MAX_RESULTS` | 每次调用最多注入的检索记忆数。Core 的 `context_compose` 返回的固定上下文另行加入，不计入该上限 | `3` |
-| `MEMTOMEM_STM_SURFACING__MIN_RESPONSE_CHARS` | 响应很小时跳过主动呈现 | `5000` |
+| `MEMTOMEM_STM_SURFACING__MIN_RESPONSE_CHARS` | 响应很小时跳过记忆提示 | `5000` |
 | `MEMTOMEM_STM_SURFACING__MIN_QUERY_TOKENS` | 所提取查询的最少 token 数（只有路径的原生钩子查询，例如单独的 `Read`，使用 `max(1, min_query_tokens - 1)`） | `3` |
-| `MEMTOMEM_STM_SURFACING__COOLDOWN_SECONDS` | 重复进行主动呈现工作的最小间隔 | `5` |
-| `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS` | LTM 主动呈现请求的超时 | `3` |
+| `MEMTOMEM_STM_SURFACING__COOLDOWN_SECONDS` | 两次记忆提示之间的最短间隔 | `5` |
+| `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS` | LTM 记忆提示请求的超时 | `3` |
 | `MEMTOMEM_STM_SURFACING__INJECTION_MODE` | 放置位置：`prepend`、`append` 或 `section` | `"append"` |
 | `MEMTOMEM_STM_SURFACING__SECTION_HEADER` | `section` 注入模式使用的标题 | `"## Relevant Memories"` |
 | `MEMTOMEM_STM_SURFACING__DEFAULT_NAMESPACE` | 工具规则没有覆盖时使用的可选命名空间 | `null` |
 | `MEMTOMEM_STM_SURFACING__EXCLUDE_NAMESPACES` | 结果绝不注入的命名空间模式（fnmatch，JSON 列表）。适用于钩子调用和经代理的调用；不排除 Pinned Context。`[]` 表示关闭 | `["claude-plans","codex"]` |
 | `MEMTOMEM_STM_SURFACING__PROJECT_SCOPE_FROM_CWD` | 钩子调用带有 `cwd` 且没有固定命名空间时，限定为当前仓库的命名空间 | `true` |
 | `MEMTOMEM_STM_SURFACING__EXCLUDE_TOOLS` | 工具名称拒绝列表（JSON 列表） | `[]` |
-| `MEMTOMEM_STM_SURFACING__WRITE_TOOL_PATTERNS` | 归类为写入工具、因而默认不进行主动呈现的模式（JSON 列表） | `["*write*","*create*","*delete*","*push*","*send*","*remove*"]` |
+| `MEMTOMEM_STM_SURFACING__WRITE_TOOL_PATTERNS` | 识别写入工具的匹配模式（JSON 列表）。默认跳过这些工具的记忆提示 | `["*write*","*create*","*delete*","*push*","*send*","*remove*"]` |
 | `MEMTOMEM_STM_SURFACING__CONTEXT_TOOLS` | 按工具覆盖 `enabled`、`query_template`、`namespace`、`min_score` 和 `max_results`（JSON 对象） | `{}` |
 | `MEMTOMEM_STM_SURFACING__DEDUP_TTL_SECONDS` | 跨会话去重窗口 | `604800` |
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_ENABLED` | 接受 `stm_surfacing_feedback` | `true` |
-| `MEMTOMEM_STM_SURFACING__MAX_SURFACINGS_PER_MINUTE` | 进程内的主动呈现速率限制 | `15` |
-| `MEMTOMEM_STM_SURFACING__CACHE_TTL_SECONDS` | 进程内主动呈现结果缓存的 TTL | `60` |
+| `MEMTOMEM_STM_SURFACING__MAX_SURFACINGS_PER_MINUTE` | 进程内的记忆提示速率限制 | `15` |
+| `MEMTOMEM_STM_SURFACING__CACHE_TTL_SECONDS` | 进程内记忆提示结果缓存的 TTL | `60` |
 | `MEMTOMEM_STM_SURFACING__CIRCUIT_MAX_FAILURES` | 打开熔断器之前的 LTM 连续失败次数 | `3` |
 | `MEMTOMEM_STM_SURFACING__CIRCUIT_RESET_SECONDS` | 熔断器打开后的重置间隔 | `60` |
 | `MEMTOMEM_STM_SURFACING__AUTO_TUNE_ENABLED` | 按工具自动调整阈值；批次为空或只有固定上下文时，`min_score` 保持不变 | `true` |
@@ -317,22 +317,22 @@ STM 自带的过滤器，在公开工具时决定智能体可以看到上游的�
 | `MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_FLOOR` | 自动调整的默认下界；校验时会放宽，以包含显式设置的 `min_score` | `0.005` |
 | `MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_CEILING` | 自动调整的默认上界；校验时会放宽，以包含显式设置的 `min_score`。运行时，上调后的阈值还受该批次可达到的基准值限制（见[反馈循环](/zh-cn/stm/surfacing/#feedback-loop)） | `0.05` |
 | `MEMTOMEM_STM_SURFACING__INCLUDE_SESSION_CONTEXT` | 在生成的查询中包含可用的会话上下文 | `true` |
-| `MEMTOMEM_STM_SURFACING__FIRE_WEBHOOK` | 请求 LTM 针对呈现的结果触发其配置的 webhook | `true` |
+| `MEMTOMEM_STM_SURFACING__FIRE_WEBHOOK` | 让 LTM 为已附加的结果触发配置好的 webhook | `true` |
 | `MEMTOMEM_STM_SURFACING__MAX_INJECTION_CHARS` | 注入记忆的总字符上限 | `3000` |
 | `MEMTOMEM_STM_SURFACING__CONTEXT_WINDOW_SIZE` | 围绕每条命中请求的相邻 LTM 分块数 | `0` |
 | `MEMTOMEM_STM_SURFACING__RESULT_CONTENT_MAX_CHARS` | 每条结构化结果的内容上限 | `500` |
 | `MEMTOMEM_STM_SURFACING__PREVIEW_MAX_CHARS` | 每条 compact 预览的内容上限 | `300` |
 | `MEMTOMEM_STM_SURFACING__QUERY_RETENTION_DAYS` | 在清空该列之前，反馈数据库保留原始查询文本的天数；`0` 表示关闭清理 | `30` |
-| `MEMTOMEM_STM_SURFACING__STATS_RETENTION_DAYS` | 汇总的主动呈现统计的保留期 | `90` |
+| `MEMTOMEM_STM_SURFACING__STATS_RETENTION_DAYS` | 汇总的记忆提示统计的保留期 | `90` |
 | `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT` | 为 `true` 时保存原始查询文本；为 `false` 时保存以反馈数据库的密钥计算的 `hmac-sha256:<16-hex>` 摘要（0.7.9 之前写入的行保留 `sha256:`）。`surface` webhook 的 `query` 带有同样的已存值 | `true` |
-| `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED` | 每次进入主动呈现的调用记录一行 `surfacing_opportunities`，并标明其结果（已呈现、跳过及原因、出错、取消）。各行包含参数的形态（参数个数、路径深度，以及常见文件类型的扩展名），绝不包含参数的键或值；`false` 会完全关闭该日志。只有带反馈跟踪器的引擎会写入（守护进程，以及启用 `feedback_enabled` 的代理） | `true` |
+| `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED` | 每次进入记忆提示流程的调用记录一行 `surfacing_opportunities`，并标明其结果（已附加、跳过及原因、出错、取消）。各行包含参数的形态（参数个数、路径深度，以及常见文件类型的扩展名），绝不包含参数的键或值；`false` 会完全关闭该日志。只有带反馈跟踪器的引擎会写入（守护进程，以及启用 `feedback_enabled` 的代理） | `true` |
 | `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_SAMPLE_RATE` | 保留的机会行比例（`0.0`–`1.0`）；被舍弃的行会计入 `stm_admin(action="surfacing_stats")`，但不保存。抽中保留对照组的调用绝不会因采样而舍弃，因此 `HOLDOUT_RATE` 大于 `0` 时，即使设为 `0.0` 也可能保存行 | `1.0` |
-| `MEMTOMEM_STM_SURFACING__HOLDOUT_RATE` | 随机扣留的合格注入比例，用于衡量主动呈现是否改变智能体的下一步行为。`[0, 0.5]` 之外的值会截到边界，而不是拒绝。只有同时带有 `tool_use_id` 和 `session_id` 的 Claude Code 钩子调用才合格；代理路径绝不扣留 | `0.0` |
+| `MEMTOMEM_STM_SURFACING__HOLDOUT_RATE` | 随机扣留的合格注入比例，用于衡量记忆提示是否改变智能体的下一步行为。`[0, 0.5]` 之外的值会截到边界，而不是拒绝。只有同时带有 `tool_use_id` 和 `session_id` 的 Claude Code 钩子调用才合格；代理路径绝不扣留 | `0.0` |
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_ENABLED` | 注入之前，在本地过滤反复收到负面反馈的记忆 | `true` |
-| `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_NEGATIVE_THRESHOLD` | 应用本地降级之前所需的不同负面呈现事件数 | `3` |
-| `MEMTOMEM_STM_SURFACING__CONSUMER_MODEL` | 主动呈现专用的接收方模型；为空时继承 `proxy.consumer_model` | `""` |
+| `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_NEGATIVE_THRESHOLD` | 触发本地降权所需的负面反馈次数（按不同的记忆提示事件计数） | `3` |
+| `MEMTOMEM_STM_SURFACING__CONSUMER_MODEL` | 记忆提示专用的接收方模型；为空时继承 `proxy.consumer_model` | `""` |
 | `MEMTOMEM_STM_SURFACING__RESULT_FORMAT` | LTM 响应模式：`compact` 或 `structured` | `"structured"` |
-| `MEMTOMEM_STM_SURFACING__RERANK` | 主动呈现搜索时，发送给 Core 的按调用重排序请求：`false` 跳过重排序阶段，`true` 请求使用所配置的重排序器，`none` 不发送请求，由 Core 配置决定。只发送给公布支持按调用重排序的 Core | `false` |
+| `MEMTOMEM_STM_SURFACING__RERANK` | 查找相关记忆时，向 Core 指定本次调用的重排序方式：`false` 跳过重排序阶段，`true` 请求使用所配置的重排序器，`none` 不发送请求，由 Core 配置决定。仅当 Core 声明支持逐次调用设置重排序时才发送此参数 | `false` |
 | `MEMTOMEM_STM_SURFACING__SCALE_GATED_MIN_SCORE` | 如果批次的 `score_scale` 是可识别的非 RRF 尺度，则跳过全局或自动调整的 `min_score`，并暂停对其自动调整。按工具的 `min_score` 仍然应用；不会换算分数 | `true` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_TRANSPORT` | LTM MCP 传输方式：`stdio`、`sse` 或 `streamable_http` | `"stdio"` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_COMMAND` | stdio 传输时启动 LTM 服务器的 MCP 命令 | `"memtomem-server"` |
@@ -340,18 +340,18 @@ STM 自带的过滤器，在公开工具时决定智能体可以看到上游的�
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_URL` | `sse` / `streamable_http` 的 LTM 端点 URL | `""` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_HEADERS` | 网络 LTM 传输的可选静态标头（JSON 对象） | `null` |
 
-主动呈现只适用于经由 STM 或受支持宿主钩子的调用。它不是提供商的记忆层，也不会在没有提示的情况下向无关的直接 MCP 调用注入内容。
+记忆提示只适用于经过 STM 或受支持的宿主钩子的调用。它独立于服务商的记忆功能，不会向绕过代理的其他 MCP 调用添加内容。
 
 <a id="hook--daemon"></a>
 ### 钩子 / 守护进程
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `MEMTOMEM_STM_HOOK__USE_DAEMON` | 让 `mms hook` 的主动呈现经由常驻的本地守护进程，而不是每次调用都新建进程内路径。`mms hook install` 写入的钩子命令上，显式的 `--use-daemon` 或 `--no-daemon` 优先 | `true` |
+| `MEMTOMEM_STM_HOOK__USE_DAEMON` | 让 `mms hook` 的记忆提示经由常驻的本地守护进程，而不是每次调用都新建进程内路径。`mms hook install` 写入的钩子命令上，显式的 `--use-daemon` 或 `--no-daemon` 优先 | `true` |
 | `MEMTOMEM_STM_HOOK__DAEMON_TIMEOUT_SECONDS` | 钩子到守护进程的往返超时 | `2.5` |
-| `MEMTOMEM_STM_HOOK__FALLBACK` | 守护进程不可用时的行为：`skip`（跳过主动呈现）或 `cold`（通过进程内路径处理）。守护进程回复 `busy` 或 `expired` 时，两种设置都会跳过主动呈现 | `"skip"` |
+| `MEMTOMEM_STM_HOOK__FALLBACK` | 守护进程不可用时的行为：`skip`（跳过记忆提示）或 `cold`（通过进程内路径处理）。守护进程回复 `busy` 或 `expired` 时，两种设置都会跳过记忆提示 | `"skip"` |
 | `MEMTOMEM_STM_HOOK__AUTO_SPAWN` | 在首次合格的钩子调用时异步启动守护进程（不等待它） | `true` |
-| `MEMTOMEM_STM_HOOK__RECORD_FEEDBACK_EVENTS` | 持久保存钩子的主动呈现反馈/查询事件；默认只保留去重信息，不保存原始查询文本 | `false` |
+| `MEMTOMEM_STM_HOOK__RECORD_FEEDBACK_EVENTS` | 持久保存钩子的记忆提示反馈/查询事件；默认只保留去重信息，不保存原始查询文本 | `false` |
 | `MEMTOMEM_STM_HOOK__METRICS_ENABLED` | 记录只含大小/耗时的钩子指标 | `true` |
 | `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED` | 启用内置的 Bash `updatedToolOutput` 压缩；只适用于以 `--host claude` 注册的钩子 | `false` |
 | `MEMTOMEM_STM_HOOK__COMPRESSION__MAX_CHARS` | 替换 Bash 输出时的目标字符预算 | `16000` |
@@ -360,7 +360,7 @@ STM 自带的过滤器，在公开工具时决定智能体可以看到上游的�
 | `MEMTOMEM_STM_DAEMON__HOST` | 本地守护进程的绑定地址；请只使用回环地址 | `"127.0.0.1"` |
 | `MEMTOMEM_STM_DAEMON__ALLOW_NON_LOOPBACK` | 显式允许守护进程绑定到非回环地址 | `false` |
 | `MEMTOMEM_STM_DAEMON__IDLE_TIMEOUT_SECONDS` | 守护进程空闲超过该秒数后停止；`0` 表示关闭空闲停止 | `900` |
-| `MEMTOMEM_STM_DAEMON__MAX_PENDING_REQUESTS` | 限制已接纳的钩子和独立主动呈现请求数 | `32` |
+| `MEMTOMEM_STM_DAEMON__MAX_PENDING_REQUESTS` | 限制已接纳的钩子和独立记忆提示请求数 | `32` |
 
 <a id="langfuse-observability"></a>
 ### Langfuse（可观测性）
@@ -420,4 +420,4 @@ STM 自带的过滤器，在公开工具时决定智能体可以看到上游的�
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_CACHE_SIZE` | 相关性嵌入缓存的条目上限 | `256` |
 | `MEMTOMEM_STM_TEARDOWN_WATCHDOG_SECONDS` | 关闭过程监视程序的时限（秒） | `60` |
 
-缓存键结构版本 8 使用带长度前缀的键分帧和 Unicode 序列化，把缓存的回复与上游的连接设置绑定，并用数据库的 `.key` 文件为每一行生成键。初始化时会丢弃旧的缓存行，因此升级到 0.7.9 后，缓存会有一次从空开始；这与删除 LTM 记忆无关。
+缓存键结构版本 8 使用带长度前缀的键分帧和 Unicode 序列化，把缓存的回复与上游的连接设置绑定，并用数据库的 `.key` 文件为每一行生成键。初始化时会丢弃旧的缓存行，因此升级到 0.7.9 后，缓存会清空一次；这不会删除 LTM 中的记忆。

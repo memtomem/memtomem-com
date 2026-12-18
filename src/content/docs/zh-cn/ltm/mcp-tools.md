@@ -3,7 +3,7 @@ title: LTM MCP 工具
 description: memtomem 如何向 MCP 客户端提供记忆功能。
 ---
 
-memtomem 以 MCP 工具的形式提供 LTM 功能。新用户请保持默认的 `core` 模式：它直接向智能体提供常用工具，其余操作都经由 `mem_do`，让智能体看到的工具列表保持简短。
+memtomem 通过 MCP 工具提供 LTM 功能。初次使用时，建议保留默认的 `core` 模式。智能体可以直接调用列表中的常用工具，其他操作则通过 `mem_do` 执行。
 
 <a id="tool-modes"></a>
 ## 工具模式

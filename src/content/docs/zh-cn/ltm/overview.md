@@ -1,6 +1,6 @@
 ---
 title: LTM 概览
-description: 了解 memtomem：面向 AI 智能体的 MCP 原生长期记忆服务器。
+description: memtomem 是在本地运行的长期记忆服务器。AI 智能体通过 MCP 保存和查找过去的记录。
 ---
 
 [LTM 交互演示](/zh-cn/ltm/)
@@ -8,13 +8,13 @@ description: 了解 memtomem：面向 AI 智能体的 MCP 原生长期记忆服�
 <a id="what-is-memtomem"></a>
 ## 什么是 memtomem？
 
-memtomem 为 AI 智能体提供**跨会话、跨智能体持续保留的记忆**。它作为本地 MCP 服务器运行。MCP 是 AI 工具连接外部工具和数据的标准协议，智能体通过已有的工具调用方式就能访问 memtomem，检索过去的信息。
+memtomem 是一个在本地运行的 MCP 服务器。智能体可以**在新会话中检索过去的记录，也能查找其他智能体保存的内容**。MCP 是连接外部工具和数据的标准协议，智能体可通过常规工具调用访问 memtomem。
 
 <a id="use-it-when"></a>
 ## 适用场景
 
-- **每次新会话都要重新解释昨天的决策** — memtomem 解决“每个新会话都从零开始”的问题。完整流程请参阅[跨会话记忆](/zh-cn/ltm/memory-persistence/)。
-- **希望智能体能够检索笔记或文档** — 用 `mm index ~/notes` 索引存放 Markdown 或结构化文件的文件夹，所有通过 MCP 连接的智能体就都能查询其中的内容。
+- **每次新建会话都要重新解释之前的决策** — 保存决策和理由后，就能在新会话中直接查找。操作步骤见[跨会话记忆](/zh-cn/ltm/memory-persistence/)。
+- **希望智能体能够检索笔记或文档** — 用 `mm index ~/notes` 索引存放 Markdown 或结构化文件的文件夹，通过 MCP 连接的智能体都可以搜索其中的内容。
 - **多个智能体需要共享同一份知识** — Claude Code、Cursor、Codex CLI 以及其他 MCP 客户端可以共用一个记忆存储。
 
 <a id="get-started"></a>
@@ -26,7 +26,7 @@ memtomem 为 AI 智能体提供**跨会话、跨智能体持续保留的记忆**
 ## 核心概念
 
 - **混合检索** — 通过 RRF 融合 BM25 关键词检索与稠密向量检索，既能找到精确的标识符，也能找到含义相近的内容。请参阅[混合检索](/zh-cn/ltm/hybrid-search/)。
-- **命名空间** — 包括各智能体的路由范围（`agent-runtime:{id}`）和用于跨智能体共享知识的 `shared` 范围。命名空间用于组织检索，不是访问控制边界。请参阅[多智能体协作](/zh-cn/ltm/multi-agent/)。
+- **命名空间** — 包括各智能体的路由范围（`agent-runtime:{id}`）和用于跨智能体共享知识的 `shared` 范围。命名空间可以限定检索范围，但不能限制访问权限。请参阅[多智能体协作](/zh-cn/ltm/multi-agent/)。
 - **生命周期策略** — `auto_archive` / `auto_expire` / `auto_promote` / `auto_tag` 由后台调度器运行，自动对记忆进行归档、过期处理、提升和打标签。
 
 <a id="architecture"></a>

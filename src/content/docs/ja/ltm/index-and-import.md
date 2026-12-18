@@ -1,6 +1,6 @@
 ---
 title: 既存コンテンツのインデックス化と取り込み
-description: ノートのフォルダや、Claude、Codex、Gemini/Antigravity の組み込みメモリを、確認しながら元に戻せる手順で検索できるようにします。
+description: ノートや Claude、Codex、Gemini/Antigravity の組み込みメモリを検索対象に加えます。取り込み結果の確認方法と元に戻す手順も紹介します。
 ---
 
 **所要時間**: 10 分

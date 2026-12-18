@@ -24,7 +24,7 @@ memtomem-stm は、MCP ツールの応答を内容の種類に応じて自動的
 | **schema_pruning** | JSON の配列 | スキーマを保ちながら再帰的に抜き出す |
 | **skeleton** | API ドキュメント | 見出しと本文の最初の行を残す |
 | **llm_summary** | 複雑なテキスト | LLM による要約（OpenAI/Anthropic/Ollama）。タイムアウトあり（デフォルト 60 秒） |
-| **auto** | すべての種類 | 内容を分析し、最適な方式を自動的に選ぶ |
+| **auto** | すべての種類 | 内容に応じて圧縮方式を自動で選ぶ |
 | **none** | — | 圧縮せずに原文をそのまま渡す |
 
 `selective` の目次では、各 Markdown セクションに見出し行が残ります。見出しは Markdown の規則に従います。コードフェンス内の `#` の行は見出しとみなさず、見出しは 3 文字までの空白で字下げでき、末尾の `#` はキーに含まれません（`## Title ##` のキーは `Title`）。JSON の目次では、`number`、`boolean`、`null` など、各値の実際の型を示します。
@@ -32,7 +32,7 @@ memtomem-stm は、MCP ツールの応答を内容の種類に応じて自動的
 <a id="auto-selection-logic"></a>
 ## 自動選択の仕組み
 
-デフォルトの `auto` は、内容を分析して最適な方式を選びます。
+既定の `auto` では、応答の内容に応じて圧縮方式が決まります。
 
 | 内容の種類 | 選ばれる方式 |
 |---|---|
@@ -80,7 +80,7 @@ progressive 配信の応答ごとの続きの取得率と到達範囲、およ�
 ## チャンクの structured 配信
 
 :::caution[実験的機能]
-チャンクの structured 配信（`delivery_format: "structured"`）は、0.7.0 以降、実験的機能であり、デフォルトでは無効です。動作し、テストも行っていますが、挙動を確定できるほどの実際の利用例がまだありません。デフォルトの `legacy` 配信よりも大きな変更があり得ます。
+チャンクの structured 配信（`delivery_format: "structured"`）は 0.7.0 で追加された実験的な機能で、既定では無効です。テストは実施していますが、実運用での利用例がまだ少ないため、既定の `legacy` 配信に比べて仕様が大きく変わる可能性があります。
 :::
 
 `delivery_format: "structured"` は、全体（`MEMTOMEM_STM_PROXY__DELIVERY_FORMAT`）、上流サーバー、`tool_overrides` のエントリのいずれかに設定します。最も範囲の狭い設定が優先されます。progressive、selective、hybrid のキーは、発行時の形式を保ちます。続きを取得するツールでは、呼び出しごとに `response_format`（`legacy` または `structured`）で形式を変更できます。
