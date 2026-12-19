@@ -11,7 +11,7 @@ Reopen a Markdown memory and load per-user preferences in a LangGraph workflow.
 
 [Quickstart](/developers/memtomem/) · [Choose a store](/developers/memtomem/stores/) · [Python API](/developers/memtomem/api/) · [LangGraph](/developers/memtomem/langgraph/) · [Examples](/developers/memtomem/examples/)
 
-## s1ops · 0.22.0
+## s1ops · 0.23.0
 
 Record 40 refund predictions, investigate errors in Workbench and choose an automation threshold.
 

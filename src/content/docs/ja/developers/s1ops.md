@@ -3,7 +3,7 @@ title: s1ops Python SDK · クイックスタート
 description: Python SDK を使って手元で 40 件の予測を評価し、レビューが必要な 10 件を特定します。
 ---
 
-**Community 0.22.0 · Python 3.11+** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [API リファレンス](/ja/developers/s1ops/api/)
+**Community 0.23.0 · Python 3.11+** · [PyPI](https://pypi.org/project/s1ops/0.23.0/) · [API リファレンス](/ja/developers/s1ops/api/)
 
 **System 1** モデルが新着チケットに付けたスコアをもとに、自動で振り分けるチケットを決めます。まずはモデルを接続せず、架空の返金依頼を分類する例を試します。SDK は結果をローカルに保存します。Python のサンプルに Docker やプロバイダーの API キーは不要です。
 
@@ -13,7 +13,7 @@ description: Python SDK を使って手元で 40 件の予測を評価し、レ�
 空のフォルダを作成し、仮想環境を有効にします。4 つの手順はすべて同じフォルダで実行してください。
 
 ```bash
-python -m pip install s1ops==0.22.0
+python -m pip install s1ops==0.23.0
 ```
 
 <a id="record-a-batch"></a>

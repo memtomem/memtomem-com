@@ -3,7 +3,7 @@ title: s1ops Python SDK · Quickstart
 description: Use the local Python SDK to check 40 predictions and identify the 10 that need review.
 ---
 
-**Community 0.22.0 · Python 3.11+** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [API Reference](/developers/s1ops/api/)
+**Community 0.23.0 · Python 3.11+** · [PyPI](https://pypi.org/project/s1ops/0.23.0/) · [API Reference](/developers/s1ops/api/)
 
 A fast **System 1** model scores incoming refund requests. Which ones can your app route automatically? Try the classifier with synthetic data before connecting a model. The SDK saves the results locally. You can run the Python example without Docker or a provider key.
 
@@ -12,7 +12,7 @@ A fast **System 1** model scores incoming refund requests. Which ones can your a
 Use a new empty folder and an active virtual environment. Keep this working directory for all four lessons.
 
 ```bash
-python -m pip install s1ops==0.22.0
+python -m pip install s1ops==0.23.0
 ```
 
 ## Record a batch

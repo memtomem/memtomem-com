@@ -296,7 +296,17 @@ def main():
                         raise ValueError((path, output, expected))
                 print(locale, args.product, lesson or "quickstart", "OK")
                 if args.docker and lesson == "workbench" and locale == "en":
-                    verify_monitor(shell[0], folder)
+                    build, monitor = shell
+                    image = f"s1ops-community:{sdk.__version__}"
+                    if f"git?tag=v{sdk.__version__}&checksum=" not in build or image not in monitor:
+                        raise ValueError("Workbench and SDK versions must match")
+                    subprocess.run(["bash", "-ec", build], cwd=folder, check=True, timeout=360)
+                    actual = subprocess.check_output(
+                        ["docker", "run", "--rm", "--network", "none", image, "s1", "--version"],
+                        text=True, timeout=30).strip()
+                    if actual != f"s1 {sdk.__version__}":
+                        raise ValueError(actual)
+                    verify_monitor(monitor, folder)
 
 
 if __name__ == "__main__":

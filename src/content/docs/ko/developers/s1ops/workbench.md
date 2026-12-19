@@ -9,6 +9,14 @@ description: Docker로 같은 저장소를 열고 기간별 예측 품질과 개
 
 [빠른 시작](/ko/developers/s1ops/)을 먼저 실행하세요. macOS나 Linux에서 Docker를 시작하세요. 빠른 시작에 사용한 폴더에서 터미널을 열고 아래 명령을 실행하세요. OpenSSL이 필요하며 모니터가 연결한 폴더에 파일을 쓸 수 있어야 합니다. 기존 저장소를 업그레이드할 때는 기록을 중지하고 먼저 백업하세요.
 
+최신 Docker에서 BuildKit을 사용해 공개 0.23.0 태그로 Workbench 이미지를 한 번 빌드하세요. 아래 명령은 체크섬으로 소스 커밋을 확인합니다.
+
+```bash
+docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?tag=v0.23.0&checksum=a715f653a8789ceba17c311963646a9dfd093506"
+```
+
+빠른 시작에 사용한 폴더에서 모니터를 실행하세요.
+
 ```bash
 (
   set -eu
@@ -19,7 +27,7 @@ description: Docker로 같은 저장소를 열고 기간별 예측 품질과 개
   docker run --rm --user "$(id -u):$(id -g)" \
     -p 127.0.0.1:8776:8765 \
     -v "$PWD/monitor:/data" -v "$keys/key:/run/key:ro" \
-    ghcr.io/memtomem/s1ops-community:0.22.0 \
+    s1ops-community:0.23.0 \
     s1 web --monitor --workspace /data --host 0.0.0.0 \
     --bridge-key-file /run/key
 )
@@ -52,4 +60,8 @@ page = store.logs(dataset, bucket=6, through=report["through"],
 print(page["total"])
 ```
 
-**40 0 0**(현재, 직전, 시각 미상)과 **10**이 출력됩니다. 기준은 최초 수집 시각이며 재전송해도 유지됩니다. 1시간이 지났다면 `seconds=0`으로 전체 기간을 조회하세요. 시각이 없는 이전 기록은 전체 기간에만 포함됩니다. 비어 있다면 연결 경로와 데이터셋을 확인하세요. [백업 및 복원](https://github.com/memtomem/s1ops/blob/v0.22.0/docs/MONITOR.md#back-up-and-restore).
+**40 0 0**(현재, 직전, 시각 미상)과 **10**이 출력됩니다. 기준은 최초 수집 시각이며 재전송해도 유지됩니다. 1시간이 지났다면 `seconds=0`으로 전체 기간을 조회하세요. 시각이 없는 이전 기록은 전체 기간에만 포함됩니다. 비어 있다면 연결 경로와 데이터셋을 확인하세요. [백업 및 복원](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/MONITOR.md#back-up-and-restore).
+
+## 0.23.0에서 신뢰도 보정 살펴보기
+
+위 모니터는 SQLite를 사용합니다. 정답이 포함된 `records.jsonl` 파일을 읽기 전용 작업 공간으로 열면 개요에서 **신뢰도 보정**과 **자동 분류 시뮬레이터**를 먼저 안내합니다. 신뢰도 보정에서는 모델의 확신과 실제 정답률을 비교합니다. 시뮬레이터에서 복사한 Docker 명령은 호스트 컴퓨터에서 `/data`에 연결한 폴더로 이동해 실행하세요. 별도의 [300건 실습](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/GETTING_STARTED_KO.md)과 [내 데이터로 시작하기](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/YOUR_DATA_KO.md)도 참고하세요.

@@ -11,7 +11,7 @@ Markdown に保存した記録を読み直し、LangGraph のワークフロー�
 
 [クイックスタート](/ja/developers/memtomem/) · [ストアを選ぶ](/ja/developers/memtomem/stores/) · [Python API](/ja/developers/memtomem/api/) · [LangGraph](/ja/developers/memtomem/langgraph/) · [サンプル](/ja/developers/memtomem/examples/)
 
-## s1ops · 0.22.0
+## s1ops · 0.23.0
 
 返金に関する予測を 40 件記録し、Workbench で誤りを調べて、自動化のしきい値を選びます。
 

@@ -8,6 +8,14 @@ description: 同じローカルストアを Docker で開き、期間ごとの�
 
 先に[クイックスタート](/ja/developers/s1ops/)を実行します。macOS または Linux の同じフォルダで Docker を起動し、OpenSSL が使えるターミナルで次のコマンドを実行してください。モニターには、マウントしたディレクトリへの書き込み権限が必要です。アップグレードの前には、既存のストアをバックアップし、書き込みを行う古いプロセスを停止します。
 
+最新の Docker と BuildKit で公開タグ 0.23.0 から Workbench イメージを一度ビルドします。チェックサムで対象のコミットを確認します。
+
+```bash
+docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?tag=v0.23.0&checksum=a715f653a8789ceba17c311963646a9dfd093506"
+```
+
+クイックスタートのフォルダでモニターを起動します。
+
 ```bash
 (
   set -eu
@@ -18,7 +26,7 @@ description: 同じローカルストアを Docker で開き、期間ごとの�
   docker run --rm --user "$(id -u):$(id -g)" \
     -p 127.0.0.1:8776:8765 \
     -v "$PWD/monitor:/data" -v "$keys/key:/run/key:ro" \
-    ghcr.io/memtomem/s1ops-community:0.22.0 \
+    s1ops-community:0.23.0 \
     s1 web --monitor --workspace /data --host 0.0.0.0 \
     --bridge-key-file /run/key
 )
@@ -53,4 +61,9 @@ page = store.logs(dataset, bucket=6, through=report["through"],
 print(page["total"])
 ```
 
-**40 0 0**（現在、直前、時刻不明）、続いて **10** が表示されます。クエリは最初に取り込んだ時刻を使い、再送してもその時刻は変わりません。1 時間を過ぎている場合は、`seconds=0` を指定して全期間に切り替えてください。時刻のない古い行は、全期間の結果にだけ含まれます。一覧が空の場合は、マウント先のパスと選択したデータセットが正しいか確認してください。[バックアップと復元](https://github.com/memtomem/s1ops/blob/v0.22.0/docs/MONITOR.md#back-up-and-restore)
+**40 0 0**（現在、直前、時刻不明）、続いて **10** が表示されます。クエリは最初に取り込んだ時刻を使い、再送してもその時刻は変わりません。1 時間を過ぎている場合は、`seconds=0` を指定して全期間に切り替えてください。時刻のない古い行は、全期間の結果にだけ含まれます。一覧が空の場合は、マウント先のパスと選択したデータセットが正しいか確認してください。[バックアップと復元](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/MONITOR.md#back-up-and-restore)
+
+<a id="explore-calibration"></a>
+## 信頼度と正解率を比べる
+
+上のモニターは SQLite を使います。正解ラベル付きの `records.jsonl` を読み取り専用で開いた場合は、概要画面の **Calibration** でモデルの信頼度と実際の正解率を比較できます。**Simulator** の **Reproduce with the CLI** でコピーした Docker コマンドは、ホスト側で `/data` にマウントしたフォルダーから実行してください。別のデータを使った [300 件の実習](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/WORKBENCH.md#test-the-refund-example)もあります。

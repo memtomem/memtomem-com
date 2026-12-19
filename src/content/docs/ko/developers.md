@@ -11,7 +11,7 @@ Markdown으로 기록한 메모를 다시 검색하고, LangGraph에서 사용�
 
 [빠른 시작](/ko/developers/memtomem/) · [저장소 선택](/ko/developers/memtomem/stores/) · [Python API](/ko/developers/memtomem/api/) · [LangGraph](/ko/developers/memtomem/langgraph/) · [예제](/ko/developers/memtomem/examples/)
 
-## s1ops · 0.22.0
+## s1ops · 0.23.0
 
 환불 문의 40건을 기록하고 Workbench에서 오답을 찾아 자동 분류 기준을 정하세요.
 

@@ -7,6 +7,14 @@ description: Open your local store in Docker, compare results across time period
 
 Complete the [Quickstart](/developers/s1ops/) first. On macOS or Linux, start Docker and open a terminal in the same folder. Make sure OpenSSL is available and the monitor can write to the mounted directory. Before upgrading, back up existing stores and stop any older processes that write to them.
 
+Build the matching Workbench image once from the public 0.23.0 tag. The checksum pins the exact commit. Use a current Docker installation with BuildKit.
+
+```bash
+docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?tag=v0.23.0&checksum=a715f653a8789ceba17c311963646a9dfd093506"
+```
+
+Start the monitor in the Quickstart directory.
+
 ```bash
 (
   set -eu
@@ -17,7 +25,7 @@ Complete the [Quickstart](/developers/s1ops/) first. On macOS or Linux, start Do
   docker run --rm --user "$(id -u):$(id -g)" \
     -p 127.0.0.1:8776:8765 \
     -v "$PWD/monitor:/data" -v "$keys/key:/run/key:ro" \
-    ghcr.io/memtomem/s1ops-community:0.22.0 \
+    s1ops-community:0.23.0 \
     s1 web --monitor --workspace /data --host 0.0.0.0 \
     --bridge-key-file /run/key
 )
@@ -50,4 +58,8 @@ page = store.logs(dataset, bucket=6, through=report["through"],
 print(page["total"])
 ```
 
-Expect **40 0 0** (current, previous, unknown time), then **10**. The query uses first ingestion time. Replays preserve it. If the hour has passed, switch to all time with `seconds=0`. Older rows without times appear only in all-time results. An empty list often means the mount path or selected dataset differs. [Backup and restore](https://github.com/memtomem/s1ops/blob/v0.22.0/docs/MONITOR.md#back-up-and-restore).
+Expect **40 0 0** (current, previous, unknown time), then **10**. The query uses first ingestion time. Replays preserve it. If the hour has passed, switch to all time with `seconds=0`. Older rows without times appear only in all-time results. An empty list often means the mount path or selected dataset differs. [Backup and restore](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/MONITOR.md#back-up-and-restore).
+
+## Explore calibration
+
+The monitor above uses SQLite. For a read-only workspace with labeled `records.jsonl`, start with **Calibration** and **Simulator** on the overview. Calibration explains how confidence compares with observed accuracy. In Simulator, **Reproduce with the CLI** gives a Docker command to run on the host from the folder mounted at `/data`. See the [300-record walkthrough](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/WORKBENCH.md#test-the-refund-example) for a separate sample.
