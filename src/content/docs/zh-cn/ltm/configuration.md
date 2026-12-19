@@ -51,20 +51,20 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `MEMTOMEM_INDEXING__MEMORY_DIRS` | 由长期运行的 `memtomem-server` 文件监视器在变化时重新索引的目录（JSON 列表）。监视器启动时已存在的文件默认不会索引，请先用 `mm index <dir>` 索引一次，或开启 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`；之后出现或重新创建的根目录会被发现并扫描（0.7.16）。选择纳入 AI 智能体记忆时，由 `mm init` 填写。 | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | 位于 `.memtomem/memories` 或 `.memtomem/memories.local` 下的项目层记忆根目录 | `[]` |
 | `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem 会索引和搜索、但绝不改写的根目录。不能与可写的根目录重叠。 | `[]` |
-| `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 其他工具会自行删除其中文件的目录（Claude Code 计划、Codex 记忆），已索引的分块可能是仅存的副本。缺失的来源如果位于这类目录，同时也位于某个索引根目录之下，则仍可搜索而不会被隔离，也不会提供清除选项。它本身不是索引根目录；因其他原因（`redaction_blocked`、`scan_unavailable`）被隔离的来源仍保持隔离。（JSON 列表，APPEND 合并） | `[]` |
+| `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 指定其他工具可能自动清理的目录，例如保存 Claude Code 计划或 Codex 记忆的目录。文件被清理后，已索引的分块可能是唯一的副本。缺失的来源如果位于这类目录，同时也位于某个索引根目录之下，则仍可搜索而不会被隔离，也不会提供清除选项。此设置不会将这些目录添加为索引根目录；因其他原因（`redaction_blocked`、`scan_unavailable`）被隔离的来源仍保持隔离。（JSON 列表，APPEND 合并） | `[]` |
 | `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 要索引的文件扩展名（JSON 列表） | `[".js",".json",".jsx",".md",".py",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | 每个分块的最大 token 数 | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | 合并短分块的阈值 | `128` |
 | `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 已弃用的一次性迁移触发器。已有配置会把检测到的提供商目录转换为显式的 `memory_dirs` 并保存，再把该字段改为 `false`；新安装会跳过迁移。新配置请使用 `mm init --include-provider ...`。 | `true` |
 | `MEMTOMEM_INDEXING__EXCLUDE_PATTERNS` | 采用 `.gitignore` 语法的模式（JSON 列表），叠加在内置的凭据拒绝列表之上（`oauth_creds.json`、`credentials*`、`id_rsa*`、`*.pem`、`*.key`、`.ssh/**`, ...）。用户的 `!negation` 无法覆盖内置的密钥模式。 | `[]` |
 | `MEMTOMEM_INDEXING__INDEX_MASKING_MANIFEST_PATH` | 由所有者审核的遮蔽清单，指明确切的来源路径、内容 SHA-256 值和完整内容块的行范围。来源有变化或清单无效时，回退到正常的隐私防护；被遮蔽的分块为只读。它不会启用自动遮蔽。 | `""` |
-| `MEMTOMEM_INDEXING__TARGET_CHUNK_TOKENS` | 对较短的同级章节进行依次语义合并时的目标值。设为 `0` 可以关闭合并。 | `384` |
+| `MEMTOMEM_INDEXING__TARGET_CHUNK_TOKENS` | 按语义依次合并同级短章节时，每个分块的目标 token 数。设为 `0` 可以关闭合并。 | `384` |
 | `MEMTOMEM_INDEXING__CHUNK_OVERLAP_TOKENS` | 相邻分块之间重叠的 token 数 | `0` |
-| `MEMTOMEM_INDEXING__CHUNK_MODEL_TOKENS` | 组合后的检索输入上限，包括特殊 token | `8192` |
-| `MEMTOMEM_INDEXING__CHUNK_CONTEXT_TOKENS` | 标题和描述前缀的单独预算 | `512` |
-| `MEMTOMEM_INDEXING__HARD_MAX_CHUNK_TOKENS` | 正文的确切上限；`0` 关闭硬性预算模式。需要匹配的本地分词器。 | `0` |
-| `MEMTOMEM_INDEXING__CHUNK_TOKENIZER_PATH` | 嵌入模型的本地 `tokenizer.json`，让硬性预算模式无需下载模型 | `""` |
-| `MEMTOMEM_INDEXING__CHUNK_INPUT_PREFIX` | 计入最终输入 token 预算的确切模型角色前缀（E5 使用 `passage: `）。需要重启。 | `""` |
+| `MEMTOMEM_INDEXING__CHUNK_MODEL_TOKENS` | 检索输入组合后的 token 总数上限，含特殊 token | `8192` |
+| `MEMTOMEM_INDEXING__CHUNK_CONTEXT_TOKENS` | 为正文前的标题和描述单独预留的 token 数 | `512` |
+| `MEMTOMEM_INDEXING__HARD_MAX_CHUNK_TOKENS` | 正文的 token 数上限。设为 `0` 可关闭硬性预算模式。需要匹配的本地分词器。 | `0` |
+| `MEMTOMEM_INDEXING__CHUNK_TOKENIZER_PATH` | 嵌入模型的 `tokenizer.json` 在本地的路径。指定后，硬性预算模式下无需下载模型 | `""` |
+| `MEMTOMEM_INDEXING__CHUNK_INPUT_PREFIX` | 模型使用的角色前缀（E5 使用 `passage: `）。前缀也计入输入 token 总数。修改后需重启。 | `""` |
 | `MEMTOMEM_INDEXING__ENRICH_CHUNK_CONTEXT` | 把缓存的 LLM 描述加入分块上下文。需要硬性预算模式。 | `false` |
 | `MEMTOMEM_INDEXING__STRUCTURED_CHUNK_MODE` | JSON/YAML/TOML 的分块模式：`original` 或 `recursive` | `"original"` |
 | `MEMTOMEM_INDEXING__PARAGRAPH_SPLIT_THRESHOLD` | 超过该 token 数时，把较长的叙述文本拆分成段落 | `800` |
@@ -262,7 +262,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 <a id="health-watchdog"></a>
 ### 健康监视
 
-定期进行健康检查和自动维护的后台循环。缺失的来源会从搜索中隔离，而不是删除（同时位于索引根目录和 `indexing.retain_missing_dirs` 之下的来源仍可搜索，除非因其他原因被隔离）；要清除其分块，需要显式运行 `mm gc orphan-sources --apply`。
+后台任务定期执行健康检查和自动维护。来源缺失时，系统会将其隔离并从搜索结果中隐藏，保留已索引的分块（同时位于索引根目录和 `indexing.retain_missing_dirs` 之下的来源仍可搜索，除非因其他原因被隔离）；要清除其分块，需要显式运行 `mm gc orphan-sources --apply`。
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
@@ -271,7 +271,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `MEMTOMEM_HEALTH_WATCHDOG__DIAGNOSTIC_INTERVAL_SECONDS` | 诊断检查间隔 | `300` |
 | `MEMTOMEM_HEALTH_WATCHDOG__DEEP_INTERVAL_SECONDS` | 深度扫描间隔 | `3600` |
 | `MEMTOMEM_HEALTH_WATCHDOG__MAX_SNAPSHOTS` | 快照保留上限 | `1000` |
-| `MEMTOMEM_HEALTH_WATCHDOG__ORPHAN_CLEANUP_THRESHOLD` | 自动维护开始隔离缺失来源时的来源数量（不删除分块） | `10` |
+| `MEMTOMEM_HEALTH_WATCHDOG__ORPHAN_CLEANUP_THRESHOLD` | 缺失来源数量达到此阈值时，自动维护任务会将其隔离（不删除分块） | `10` |
 | `MEMTOMEM_HEALTH_WATCHDOG__AUTO_MAINTENANCE` | 执行自动维护 | `true` |
 
 <a id="scheduler"></a>
@@ -336,7 +336,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `MEMTOMEM_CONTEXT_GATEWAY__EXPERIMENTAL_CLAUDE_PROJECTS_SCAN` | 把 `~/.claude/projects/<encoded>` 目录名解码为项目根目录并扫描（包括未经验证的候选） | `false` |
 | `MEMTOMEM_CONTEXT_GATEWAY__AUTO_DISPLAY_CONFIGURED_PROJECTS` | 只有当扫描到的项目根目录带有可识别的运行时标记（`.claude`/`.gemini`/`.codex`/`.agents`/`.kimi`/`.memtomem`）时，才自动显示该项目 | `true` |
 
-写入用户层时，由显式的主机写入确认加以保护；没有 `USER_TIER_ENABLED` 配置字段。
+写入用户层前，必须明确允许向主机写入。配置中没有 `USER_TIER_ENABLED` 配置字段。
 
 <a id="maintenance"></a>
 ### 维护

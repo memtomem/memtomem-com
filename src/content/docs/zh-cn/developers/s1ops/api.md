@@ -157,7 +157,7 @@ Selection.as_dict() -> dict
 
 ## `DecisionStore`
 
-打开用于 SQLite 写入的本地目录。数字 ID 用 datasets() 查找。
+打开存放 SQLite 数据库的本地目录，用 datasets() 查询数据集的数字 ID。
 
 ```text
 DecisionStore(directory: 'str | Path')
@@ -249,7 +249,7 @@ DecisionStore.datasets(offset: 'int' = 0) -> 'dict'
 
 ### `DecisionStore.analysis`
 
-`seconds=0` 包括全部时间。时长为正数时，返回当前窗口和上一个窗口的结果。`unknown` 统计没有写入时间的行。
+`seconds=0` 时查询所有时段。指定正数时，分别返回当前时段和上一时段的结果。`unknown` 表示缺少写入时间的行数。
 
 ```text
 DecisionStore.analysis(

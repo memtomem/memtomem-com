@@ -9,7 +9,7 @@ description: Markdown、JSON、SQLite の各アダプターを比較し、フィ
 | --- | --- | --- |
 | Markdown ノートを書き込んで検索する | [`MemtomemStore`](/ja/developers/memtomem/) | Core の Markdown ファイルとそのインデックスを使います。非同期ノードの中で `await store.search(...)` を呼び出します。 |
 | ユーザーの言語などの設定をキーで参照する | [`MemtomemBaseStore`](/ja/developers/memtomem/examples/) | 名前空間とキーごとに JSON ファイルを書き込みます。埋め込みがない場合は、クエリと一致したトークンの数で検索結果を並べます。 |
-| 結果を絞り込む、TTL でレコードを失効させる、検索の動作を調べる | `MemtomemHybridStore` | JSON とインデックスを 1 つの SQLite ファイルに保存します。BM25、ベクトル検索、その組み合わせに対応します。 |
+| 結果を絞り込む、TTL でレコードを失効させる、検索の動作を調べる | `MemtomemHybridStore` | JSON とインデックスを 1 つの SQLite ファイルに保存します。BM25 とベクトル検索は、単独でも組み合わせても使えます。 |
 | LangGraph のアイテムを Core の検索と任意のリランクで順位付けする | [`MemtomemPipelineStore`](/ja/use-cases/langgraph/#a-store-ranked-by-cores-search-pipeline) | 別パッケージの `langchain-memtomem` をインストールします。アプリケーション用のディレクトリに独自のインデックスを作成します。 |
 
 **ストアを切り替えても**、既存のレコードは移行されません。HybridStore には新しい SQLite ファイルを指定してください。Core の検索データベースを開いたり、BaseStore の JSON ファイルを直接読み取ったりすることはできません。

@@ -88,7 +88,7 @@ graph = builder.compile(store=store)  # builder: StateGraph
 
 Notebook 06 包含一个需要自行启用的 OpenAI Responses API 单元格。它需要 `RUN_LLM=True`、`OPENAI_API_KEY` 和显式指定的 `OPENAI_MODEL`。它只发送合成的检索文本，可能产生 API 费用，并把响应留作未保存的草稿。缺少配置时会跳过 LLM 调用。如果已发出的请求失败，Notebook 会将其视为错误。
 
-模型访问权限、计费、远程追踪、生产环境的检查点恢复以及广泛的 MCP 适配器兼容性，都不在默认验证的范围内。
+模型访问权限、计费、远程追踪、生产环境中从检查点恢复的能力以及与各类 MCP 适配器的兼容性，均不在默认验证范围内。
 
 **下一步**：[Core 记忆概念](/zh-cn/ltm/overview/)、[搜索行为](/zh-cn/ltm/hybrid-search/)，或[编码智能体场景](/zh-cn/use-cases/vibe-coding/)。
 

@@ -17,7 +17,7 @@ memtomem 默认将记忆和搜索索引保存在本机。只有配置了外部�
 | 实时搜索集合（`mm collection`、`collection_search`；0.7.16） | 自行启用，按次搜索 | 会：每次搜索指定已连接的集合时，查询会发送到 Notion 或 Slack |
 | `mm search --translate en`（0.7.16） | 自行启用，按次搜索 | 所配置的 LLM 端点在远程时会：查询会发送到该端点进行翻译 |
 
-只有当搜索指定了已连接的集合时，实时搜索集合才会发送你的查询：Notion（`mcp.notion.com`）搜索你的工作区，Slack（`slack.com/api`）搜索公共频道的消息。建立连接时也会访问提供商：Notion 会进行登录和一次固定的检查搜索（`memtomem connection check`），Slack 会检查令牌。如果 Notion 的工作区过滤失效，查询可能会到达与你的工作区相连的来源；memtomem 从 Notion 的应答中发现这种情况时，会尽力阻止该连接（见 [`mm collection`](/zh-cn/ltm/cli/#mm-collection)）。集合调用不会进入 memtomem 自身的搜索历史、缓存和 webhook；MCP 客户端、shell 以及任何代理仍各自保留历史。`mm uninstall` 不会删除连接凭据。
+只有在搜索时指定已连接的实时搜索集合，系统才会向相应的服务发送查询：Notion（`mcp.notion.com`）搜索你的工作区，Slack（`slack.com/api`）搜索公共频道的消息。建立连接时也会访问提供商：连接 Notion 时需要登录，并用固定的关键词执行一次测试搜索（`memtomem connection check`），Slack 会检查令牌。如果 Notion 的工作区过滤失效，查询可能会到达与你的工作区相连的来源；memtomem 如果从 Notion 的响应中检测到这种情况，会尝试阻止该连接（见 [`mm collection`](/zh-cn/ltm/cli/#mm-collection)）。集合调用不会进入 memtomem 自身的搜索历史、缓存和 webhook；MCP 客户端、shell 以及任何代理仍各自保留历史。`mm uninstall` 不会删除连接凭据。
 
 <a id="model-downloads"></a>
 ### 模型下载
@@ -26,7 +26,7 @@ memtomem 默认将记忆和搜索索引保存在本机。只有配置了外部�
 
 - **固定版本的模型**。`fp32` 嵌入模型 `intfloat/multilingual-e5-small` 和 `sentence-transformers/all-MiniLM-L6-v2`，以及多语言重排序器 `onnx-community/gte-multilingual-reranker-base`（0.7.17），都从固定的 Hugging Face 修订版获取：只下载 fastembed 会打开的文件，并用 SHA-256 摘要校验每个运行时文件（GTE 重排序器的下载还包括模型卡和许可证文件，这些不校验）。它们没有 fastembed 的备用 URL。如果该修订版已有经过验证的缓存，加载时不需要连接 Hub；设置 `HF_HUB_OFFLINE=1` 时不会下载任何内容。GTE 重排序器无法加载或未通过校验时，会记录到日志，搜索在不重排序的情况下继续。
 - **其他目录内模型**，包括默认的 `rerank.model` `Xenova/ms-marco-MiniLM-L-6-v2`：需要某个模型而缓存中没有其 Hugging Face 快照时，会从 Hugging Face Hub 下载文件。下载失败时，fastembed 可能会改用自己的下载 URL。只通过这种备用方式缓存的模型没有 Hugging Face 快照，因此联网时每次加载都会重新从 Hub 下载，只有失败时才使用备用副本。
-- **本地构件**。`embedding.onnx_variant` 不是 `fp32` 的嵌入模型，会加载 `embedding.onnx_artifact_path` 中本地导出的构件，而不进行下载。
+- **本地模型文件**。如果 `embedding.onnx_variant` 不是 `fp32`，系统会从 `embedding.onnx_artifact_path` 加载本地导出的嵌入模型文件，无需下载。
 
 获取的只是模型文件（权重、分词器和配置；GTE 重排序器还包括模型卡和许可证文件），不会发送任何记忆内容。memtomem 在这些下载中关闭了 huggingface_hub 的遥测。
 
@@ -55,7 +55,7 @@ memtomem 默认将记忆和搜索索引保存在本机。只有配置了外部�
 <a id="secret-protection"></a>
 ## 密钥保护
 
-memtomem 在多个环节阻止形似凭据、令牌和密钥的内容进入你的存储或更大的范围。
+memtomem 会在多个环节检查内容，防止疑似凭据、令牌或密钥的信息被存入记忆库或共享到更大的范围。
 
 - **LTM 密钥写入防护** — LTM 的写入路径在保存之前会检查 26 种密钥模式，包括 URL 中的密码、`Authorization: Bearer` 标头，以及 `*_TOKEN=` / `*_SECRET=` 赋值。防护还会读取条目写入时附带的标题和标签，以及解析了 JSON 风格转义（`\"`、`\n`、`\t`、`\uXXXX`）之后的文本副本。令牌模式使用 ASCII 单词边界（`[A-Za-z0-9_]`），因此紧邻韩文（包括韩语助词）、日文假名、汉字，或位于带重音拉丁字母之后的令牌也会被发现并拒绝。以前保存的笔记不会自动重新扫描；请按层用 `mm mem rescan --scope <tier>`（已保存的记忆分块）和 `mm context rescan --scope <tier>`（Context Gateway 构件）检查，两者各自只覆盖自己的存储。
 - **STM 敏感内容检测** — 包含凭据模式的响应（例如 `sk-…`、`ghp_…`、AWS `AKIA…`、JWT、私钥，包括紧邻韩文、假名、汉字或带重音拉丁字母的凭据）不会进入响应缓存和选择遥测。在 `exposure.profile=strict` 下，元数据匹配凭据模式的上游工具会以 `sensitive_metadata` 的理由排除（电子邮件地址不会导致工具被排除），并且即使 `otlp.enabled=false`，也会对照凭据模式检查 `otlp.endpoint`。外部 LLM 压缩的隐私扫描命中时，改为在本地截断。`stm_compression_feedback` 报告的 `missing` 文本如果被标记，会以占位符代替原文保存。随附的 STM 运行时不会把响应写入 LTM。

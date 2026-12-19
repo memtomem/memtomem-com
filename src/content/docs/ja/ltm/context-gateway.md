@@ -203,7 +203,7 @@ mm wiki remote <url>
 mm wiki push
 ```
 
-ブラウザでも編集できます。保存したがコミットしていない編集があると、ナビゲーションにバッジが表示されます。
+ブラウザでも編集できます。保存済みの変更をまだコミットしていない場合は、ナビゲーションにバッジが表示されます。
 
 <a id="conversion-loss-handling"></a>
 ## 変換で失われる情報の扱い
@@ -234,4 +234,4 @@ Web UI では、**Gateway** の下に Context Gateway があり、Overview、Pro
 
 - [CLI リファレンス](/ja/ltm/cli/) — `mm context` と `mm wiki` の全コマンド
 - [MCP ツール](/ja/ltm/mcp-tools/) — `mem_do` から使う読み取り専用のコンテキスト操作
-- [マルチエージェント連携](/ja/ltm/multi-agent/) — 複数のエージェントのためのメモリの名前空間
+- [マルチエージェント連携](/ja/ltm/multi-agent/) — 複数のエージェントで使うメモリの名前空間

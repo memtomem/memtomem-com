@@ -8,7 +8,7 @@ description: ノートを保存し、ストアを開き直してから検索し�
 <a id="install"></a>
 ## インストール
 
-空のディレクトリと新しい仮想環境を使います。ここでは、後のレッスンで使う LangGraph もインストールします。最初のサンプルだけなら `memtomem==0.7.18` で十分です。
+空のディレクトリと新しい仮想環境を使います。ここでは、後の手順で使う LangGraph もインストールします。最初のサンプルだけなら `memtomem==0.7.18` で十分です。
 
 ```bash
 python -m pip install "memtomem[langgraph]==0.7.18" "langgraph==1.3.3"

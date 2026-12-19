@@ -68,7 +68,7 @@ memtomem-stm（STM）是位于 MCP 服务器和智能体之间的代理。对于
 
 使用自己的服务器时，请选取实际响应中的章节标题，保存一条与查询匹配的决策记录。STM 根据工具参数生成检索记忆所用的查询，不读取响应正文来生成查询。
 
-第一个响应不是正文，而是目录。每个章节都有标题（`key`）、大小和开头部分的预览：
+首次调用返回目录。目录列出每一节的标题（`key`）、大小和开头部分的预览：
 
 ```text
 {"type": "toc", "selection_key": "592ced31231646cf", "total_chars": 17875, "ttl_seconds_remaining": 300,
@@ -86,7 +86,7 @@ memtomem-stm（STM）是位于 MCP 服务器和智能体之间的代理。对于
 </surfaced-memories>
 ```
 
-智能体按照 TOC 的 `hint` 调用 `stm_proxy_select_chunks(key="592ced31231646cf", sections=["Rollback procedure"])`，只会收到回滚这一节。请使用你自己的 TOC 返回的 `selection_key`。默认情况下，选择键只保存在内存中，在同一个 STM 进程内默认有效 300 秒，每次成功选择都会续期。
+智能体根据目录中的 `hint` 调用 `stm_proxy_select_chunks(key="592ced31231646cf", sections=["Rollback procedure"])`，只会收到回滚这一节。请使用实际返回的目录中的 `selection_key`。默认情况下，选择键只保存在内存中，在同一个 STM 进程内有效 300 秒，每次成功选择都会续期。
 
 <a id="when-each-part-applies"></a>
 ## 各部分何时生效

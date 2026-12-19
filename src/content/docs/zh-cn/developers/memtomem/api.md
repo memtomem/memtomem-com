@@ -182,7 +182,7 @@ MemtomemHybridStore.put(
 
 ### `MemtomemHybridStore.get`
 
-按确切的命名空间和键读取。条目不存在或已过期时，返回 None。
+按命名空间和键精确查找条目。条目不存在或已过期时，返回 None。
 
 ```text
 MemtomemHybridStore.get(

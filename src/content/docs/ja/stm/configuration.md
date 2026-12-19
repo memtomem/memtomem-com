@@ -33,7 +33,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS` | `true` にすると、`stm_admin` ディスパッチャーと、8 つの可観測性 / 管理アクション（`proxy_stats`、`proxy_cache_clear`、`proxy_health`、`surfacing_stats`、`selection_stats`、`compression_stats`、`progressive_stats`、`tuning_recommendations`）を公開する。false の場合も、モデル向けの 5 つのツールは表示される | `false` |
 | `MEMTOMEM_STM_ALWAYS_LOAD_FEEDBACK_TOOL` | `true` にすると、`stm_surfacing_feedback` を `_meta: {"anthropic/alwaysLoad": true}` 付きで公開する。Claude Code のドキュメントによれば、これは、ツール検索まで読み込みを遅らせず、そのツールのスキーマを先に読み込むためのヒント。ほかのツールには付かない。ツール検索が有効な場合、STM のサーバーエントリの `"alwaysLoad": false` で、読み込みを遅らせたままにできる。サーバーの起動時に一度だけ読み込むため、変更するには再起動が必要 | `false` |
 | `MEMTOMEM_STM_FORMATION__ENABLED` | 明示的に有効化する `stm_memory_propose` ツールを公開する。公開するかどうかはこのフラグだけで決まり、上流の LTM がレビューを先に行う提案に対応しているかは呼び出し時に確認する（互換性のない Core は `formation_unsupported` を返す） | `false` |
-| `MEMTOMEM_STM_FORMATION__MAX_CONTENT_CHARS` | レビューを先に行う候補の内容の最大サイズ。これを超える提案は拒否される | `2000` |
+| `MEMTOMEM_STM_FORMATION__MAX_CONTENT_CHARS` | 保存前にレビューする候補の本文の文字数上限。上限を超える提案は拒否される | `2000` |
 
 <a id="proxy"></a>
 ### プロキシ
@@ -51,10 +51,10 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_PROXY__STRIP_SCHEMA_DESCRIPTIONS` | 公開するツールから、入れ子の JSON スキーマの説明を取り除く | `false` |
 | `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY` | 関連度の評価に使う任意の `_context_query` 引数を公開する | `false` |
 | `MEMTOMEM_STM_PROXY__HOST_DESCRIPTION_CAP` | ホストの説明の上限を明示する。プロキシの接頭辞とヒントを含む。未設定は不明という意味で、ホストの上限を推測しない。次に公開するときに適用されるため、確実に適用するには再起動する | `null` |
-| `MEMTOMEM_STM_PROXY__RECOVER_UPSTREAM_DESCRIPTION` | `description_override` によって置き換えられたテキストも返す。復元すると、上書きの対象だった読み手に上流の元のテキストが戻ってしまうため、デフォルトでは無効 | `false` |
+| `MEMTOMEM_STM_PROXY__RECOVER_UPSTREAM_DESCRIPTION` | `description_override` で置き換える前の説明文も返す。置き換え後の説明だけを見せたい利用者にも元の説明が見えるため、デフォルトでは無効 | `false` |
 | `MEMTOMEM_STM_PROXY__CONSUMER_MODEL` | コンテキストウィンドウの上限を決めるための、クライアントのモデル識別子 | `""` |
 | `MEMTOMEM_STM_PROXY__CONTEXT_BUDGET_RATIO` | 受け取るモデルのコンテキストウィンドウのうち、プロキシした結果に使える割合 | `0.05` |
-| `MEMTOMEM_STM_PROXY__CHARS_PER_TOKEN` | トークン数の上限に使う、文字数からトークン数への固定の見積もり | `3.5` |
+| `MEMTOMEM_STM_PROXY__CHARS_PER_TOKEN` | トークン数の計算に使う トークンあたりの文字数（固定値） | `3.5` |
 | `MEMTOMEM_STM_PROXY__TOKEN_ESTIMATION_MODE` | トークンの見積もりモード: `static`、または Unicode を考慮する `unicode` | `"static"` |
 | `MEMTOMEM_STM_PROXY__DELIVERY_FORMAT` | 分割した応答の配信形式: `legacy` のテキスト、または実験的な `structured` の JSON（[チャンクの structured 配信](/ja/stm/compression/#structured-chunk-delivery)を参照） | `"legacy"` |
 
@@ -66,7 +66,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_PROXY__CACHE__ENABLED` | 応答のキャッシュを有効にする | `true` |
 | `MEMTOMEM_STM_PROXY__CACHE__DEFAULT_TTL_SECONDS` | キャッシュの TTL | `3600` |
 | `MEMTOMEM_STM_PROXY__CACHE__DB_PATH` | キャッシュ DB の場所。行の鍵ファイルは、データベースのパスに `.key` を付けたもの（デフォルトは `proxy_cache.db.key`）。削除または置き換えるとキャッシュが空になり、読み取れない場合はその実行の間キャッシュが無効になる。鍵がなく作成もできない場合（ハードリンクに対応していないファイルシステム）も、キャッシュは無効のまま | `"~/.memtomem/proxy_cache.db"` |
-| `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | キャッシュから削除を始める上限 | `10000` |
+| `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | キャッシュから項目を削除し始める件数の上限 | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | MCP のツールの注釈をキャッシュにどう反映するか: `conservative`、`strict`、`ignore` | `"conservative"` |
 
 キャッシュのキースキーマ 8 は、`structuredContent` と `_meta` を含む標準の MCP のコンテンツエンベロープを保存し、データベースの `.key` ファイルを各行の鍵に使います。互換性のない古いスキーマでは、異なるエンベロープを混在させずに、前述のとおり、キャッシュを一度だけリセットします。
@@ -77,7 +77,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | 変数 | 説明 | デフォルト |
 |---|---|---|
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__ENABLED` | ツールの応答を LTM にインデックス化する | `false` |
-| `MEMTOMEM_STM_PROXY__AUTO_INDEX__BACKGROUND` | インデックス化を、リクエストの処理経路とは別にバックグラウンドで行う | `false` |
+| `MEMTOMEM_STM_PROXY__AUTO_INDEX__BACKGROUND` | リクエスト処理とは別にバックグラウンドでインデックスを作成する | `false` |
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__MIN_CHARS` | インデックス化する応答の最小サイズ | `2000` |
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__MEMORY_DIR` | 出力ディレクトリ | `"~/.memtomem/proxy_index"` |
 | `MEMTOMEM_STM_PROXY__AUTO_INDEX__NAMESPACE` | 自動インデックス化したメモリの名前空間 | `"proxy-{server}"` |
@@ -203,11 +203,11 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `headers` | ネットワーク接続の固定ヘッダー | `null` |
 | `compression` | この上流サーバーのデフォルトの圧縮方式 | `auto` |
 | `max_result_chars` | 結果の文字数の上限。省略すると全体の `default_max_result_chars` を引き継ぐ。`8000` を含め、明示した値はそのまま適用される。トークン数の上限がある場合は、そちらを優先する | `8000` |
-| `max_result_tokens` | 任意の、トークン数に換算した結果の上限 | `null` |
-| `chars_per_token` | 任意の、上流サーバーごとの文字数 / トークン数の見積もり | `null`（プロキシから引き継ぐ） |
-| `token_estimation_mode` | 任意の `static` / `unicode` の見積もり方式の上書き | `null`（プロキシから引き継ぐ） |
-| `delivery_format` | 任意の、この上流サーバーの `legacy` / `structured`（実験的）の配信形式の上書き | `null`（プロキシから引き継ぐ） |
-| `retention_floor` | 任意の、圧縮時の最小の保持率。全体の `min_result_retention` が `0` の場合にも適用される。明示的な `0` は、この階層で無効にする | `null`（プロキシから引き継ぐ） |
+| `max_result_tokens` | 結果のトークン数の上限（任意） | `null` |
+| `chars_per_token` | 上流サーバーごとに設定する トークンあたりの推定文字数（任意） | `null`（プロキシから引き継ぐ） |
+| `token_estimation_mode` | トークン数の推定方式を `static` または `unicode` に変更する（任意） | `null`（プロキシから引き継ぐ） |
+| `delivery_format` | この上流サーバーの配信形式を `legacy` または `structured`（実験的）に変更する（任意） | `null`（プロキシから引き継ぐ） |
+| `retention_floor` | 圧縮後の保持率の下限（任意）。全体の `min_result_retention` が `0` の場合にも適用される。この階層で `0` を明示すると下限を無効にする | `null`（プロキシから引き継ぐ） |
 | `llm` | 上流サーバーごとの LLM による圧縮の設定 | `null` |
 | `selective` | selective による圧縮の設定 | `null` |
 | `hybrid` | hybrid による圧縮の設定 | `null` |
@@ -218,14 +218,14 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `extraction` | 受け付ける全体の互換性設定を上書きする | `null` |
 | `cache` | 応答のキャッシュを上書きする | `null` |
 | `cache_ttl_seconds` | 応答キャッシュの TTL を上書きする | `null` |
-| `expose_in_profiles` | この上流サーバーで許可する公開プロファイル | `null` |
+| `expose_in_profiles` | この上流サーバーを公開できるプロファイル | `null` |
 | `surfacing_enabled` | この上流サーバーの応答を、関連メモリの自動提示の対象に含めるかどうか。`false` にすると、このサーバーのすべてのツールで提示しない | `true` |
 | `max_retries` | 最初の試行の後に、再接続 / 呼び出しを再試行する回数 | `3` |
 | `reconnect_delay_seconds` | 最初の再接続までの待機時間 | `1.0` |
 | `max_reconnect_delay_seconds` | 再接続の待機時間の上限 | `30.0` |
 | `connect_timeout_seconds` | 上流サーバーへの接続のタイムアウト | `30.0` |
 | `call_timeout_seconds` | `session.call_tool()` の試行ごとのタイムアウト。タイムアウトするとセッションを強制的にリセットする。再試行には、再送しても安全だとするツールのポリシーと、再試行回数 / 期限の残りが必要 | `90.0` |
-| `overall_deadline_seconds` | すべての再試行を合わせた実時間の上限。最悪の場合に `call_timeout × (max_retries+1)` まで長引くのを防ぐ | `180.0` |
+| `overall_deadline_seconds` | 再試行を含む総経過時間の上限。待ち時間が `call_timeout × (max_retries+1)` まで長引くのを防ぐ | `180.0` |
 | `circuit_max_failures` | この上流サーバーのサーキットを開くまでの失敗回数 | `3` |
 | `circuit_reset_seconds` | 開いたサーキットをリセットするまでの間隔 | `60.0` |
 | `max_description_chars` | 上流サーバーごとのツールの説明の上限。実際の上限は `min(server, global)` | `4000` |
@@ -247,16 +247,16 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `llm.max_tokens` | 要約の出力トークンの上限 | `500` |
 | `llm.llm_timeout_seconds` | 要約のタイムアウト。タイムアウトすると `truncate` に切り替わる | `60.0` |
 | `llm.privacy_scan_enabled` | リモートの LLM を呼び出す前にスキャンする | `true` |
-| `selective.max_pending` | 処理中の選択の記録数の上限 | `100` |
+| `selective.max_pending` | 同時に処理できる選択レコード数の上限 | `100` |
 | `selective.pending_ttl_seconds` | 保留中の選択の TTL | `300.0` |
 | `selective.json_depth` | JSON の概要の深さ | `1` |
 | `selective.min_section_chars` | 残すセクションの最小サイズ | `50` |
 | `selective.pending_store` | `memory` または `sqlite`。`sqlite` の場合、保存対象の応答が認証情報のパターンに一致すると書き込まず、キャッシュもせずに、切り詰めた内容（`truncate_on_sensitive`）または全文（`passthrough_on_sensitive`）を返す | `memory` |
 | `selective.pending_store_path` | 保留中の選択の SQLite のパス | `~/.memtomem/pending_selections.db` |
-| `hybrid.head_chars` | 優先する先頭の内容の上限 | `5000` |
+| `hybrid.head_chars` | 先頭部分に優先して割り当てる文字数 | `5000` |
 | `hybrid.tail_mode` | `toc` または `truncate` | `toc` |
-| `hybrid.min_toc_budget` | 目次に割り当てる最小の上限 | `200` |
-| `hybrid.min_head_chars` | 先頭の内容に割り当てる最小の上限 | `100` |
+| `hybrid.min_toc_budget` | 目次用に最低限確保する文字数 | `200` |
+| `hybrid.min_head_chars` | 先頭部分に最低限確保する文字数 | `100` |
 | `hybrid.head_ratio` | 先頭の内容に割り当てる割合 | `0.6` |
 | `progressive.chunk_size` | progressive のチャンクごとの文字数 | `4000` |
 | `progressive.max_stored` | 保留中の progressive のペイロード数の上限 | `200` |
@@ -280,7 +280,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `cache_ttl_seconds` | キャッシュの TTL を上書きする | `null` |
 | `hidden` | このツールを公開しない | `false` |
 | `description_override` | 公開する説明を置き換える | `null` |
-| `expose_in_profiles` | このツールで許可する公開プロファイル | `null` |
+| `expose_in_profiles` | このツールを公開できるプロファイル | `null` |
 
 <a id="surfacing-stage-3"></a>
 ### 関連メモリの提示（ステージ 3）
@@ -325,8 +325,8 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_SURFACING__QUERY_RETENTION_DAYS` | フィードバック DB に生のクエリテキストを残す日数。経過すると列を消去する。`0` で消去を無効にする | `30` |
 | `MEMTOMEM_STM_SURFACING__STATS_RETENTION_DAYS` | 関連メモリの集計統計の保存期間 | `90` |
 | `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT` | `true` の場合は生のクエリテキストを、`false` の場合はフィードバックデータベースの鍵を使った `hmac-sha256:<16-hex>` のダイジェストを保存する（0.7.9 より前に書き込まれた行は `sha256:` のまま）。`surface` webhook の `query` にも、保存される値と同じものが入る | `true` |
-| `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED` | 自動提示の処理に入った呼び出しごとに、`surfacing_opportunities` に 1 行を記録し、結果（提示、スキップとその理由、エラー、取り消し）を示す。行には引数の形（引数の数、パスの深さ、一般的な種類のファイルならその拡張子）だけを含み、キーや値は含まない。`false` にするとログが完全に無効になる。書き込むのは、フィードバックの記録機能を持つエンジン（デーモンと、`feedback_enabled` が有効なプロキシ）だけ | `true` |
-| `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_SAMPLE_RATE` | 残す機会の行の割合（`0.0`～`1.0`）。除外した行は `stm_admin(action="surfacing_stats")` で数えるが、保存しない。ホールドアウトの対象になった呼び出しは除外されないため、`HOLDOUT_RATE` が `0` より大きい場合は、`0.0` でも行が保存されることがある | `1.0` |
+| `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED` | 自動提示の処理に入った呼び出しごとに、`surfacing_opportunities` に 1 行を記録し、結果（提示、スキップとその理由、エラー、取り消し）を示す。行には引数の特徴（引数の数、パスの深さ、一般的な種類のファイルならその拡張子）だけを含み、キーや値は含まない。`false` にするとログが完全に無効になる。書き込むのは、フィードバックの記録機能を持つエンジン（デーモンと、`feedback_enabled` が有効なプロキシ）だけ | `true` |
+| `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_SAMPLE_RATE` | 自動提示の判定ログに残す行の割合（`0.0`～`1.0`）。除外した行は `stm_admin(action="surfacing_stats")` で数えるが、保存しない。ホールドアウトの対象になった呼び出しは除外されないため、`HOLDOUT_RATE` が `0` より大きい場合は、`0.0` でも行が保存されることがある | `1.0` |
 | `MEMTOMEM_STM_SURFACING__HOLDOUT_RATE` | 関連メモリの提示によってエージェントの次の行動が変わるかを測定するために、条件を満たす挿入を無作為に保留する割合。`[0, 0.5]` の範囲外の値は、拒否せずに範囲内に調整する。`tool_use_id` と `session_id` の両方を持つ Claude Code のフックの呼び出しだけが対象で、プロキシ経由では保留しない | `0.0` |
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_ENABLED` | 否定的な評価が繰り返されたメモリを、挿入前にローカルで除外する | `true` |
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_NEGATIVE_THRESHOLD` | ローカルでの除外を適用するまでの、異なる否定的な提示イベントの数 | `3` |

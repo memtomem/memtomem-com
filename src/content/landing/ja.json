@@ -66,7 +66,7 @@
 			},
 			"privacy": {
 				"title": "ローカルファーストとプライバシー",
-				"bodyHtml": "SQLite ストレージとローカルの ONNX 推論には、GPU もクラウドアカウントも不要です。Ollama、OpenAI 互換、Cohere、Langfuse との連携は任意で、有効にすると設定したサービスに接続することがあります。"
+				"bodyHtml": "SQLite への保存と ONNX を使ったローカル推論には、GPU もクラウドアカウントも不要です。Ollama、OpenAI 互換 API、Cohere、Langfuse との連携は任意です。有効にすると設定したサービスに接続することがあります。"
 			}
 		}
 	},
@@ -77,7 +77,7 @@
 		"note": "付属の架空の Issue を使った実行例です。比較はローカルで完結し、ネットワーク接続も LTM もクライアント登録も不要です。設定は変更されません。",
 		"guideLink": "自分の MCP サーバーを接続 →",
 		"compare": {
-			"label": "エージェントに届いた文字数",
+			"label": "エージェントが受け取った文字数",
 			"direct": "MCP に直接接続",
 			"stm": "STM 経由",
 			"fewer": "このサンプルでは {percent}% 減"

@@ -85,7 +85,7 @@ Session B:  agent → mem_search("migration status") → hybrid search
 - **智能体没有调用 `mem_search`**。 不要依赖自动选择工具，请使用上文针对 Claude、Codex 或 MCP 的显式指令。
 - **结果为空**。 运行 `mm status`，确认服务器连接和命名空间列表。会话 A 和会话 B 可能使用了不同的命名空间；默认值由 `mm init` 设定。
 - **不同客户端的结果不一致**。 比较各客户端 `mem_status` 中的数据库路径。对于项目本地记忆，还要确认两个会话打开的是同一个项目根目录。
-- **`mem_add` 报告 "Similar memories found"**。 笔记已经保存。该警告列出了与之几乎相同的已有记忆，请检查并合并真正的重复项。它何时出现以及如何合并，见[重复警告](/zh-cn/ltm/mcp-tools/#duplicate-warning)。
+- **`mem_add` 报告 "Similar memories found"**。笔记已保存。该警告列出了与之几乎相同的已有记忆，请先核对，确认重复后再合并。有关警告的触发条件和合并步骤，见[重复警告](/zh-cn/ltm/mcp-tools/#duplicate-warning)。
 
 <a id="next-steps"></a>
 ## 下一步

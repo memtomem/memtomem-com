@@ -82,7 +82,7 @@ const copy = {
 		['监控漂移', '工单构成变化后，原有策略的效果可能随之改变。在演示中选择 After drift，比较置信度分布和错误数。'],
 	],
 	install: '从自己的数据开始', sdk: '在应用中记录', sdkNote: '用适用于 Python 3.11+ 的 SDK 记录预测和置信度，稍后再补上标签。示例模型在 40 条模拟数据中预测正确 32 条。你可以据此对比置信度与准确率。',
-	sdkLink: '查看 SDK 示例', workbench: '在 Workbench 中分析', docker: '在 Docker 中运行 Workbench 和 CLI。通过需要身份验证的监控界面导入 CSV 或 JSONL、追踪失败的调用并导出汇总报告。',
+	sdkLink: '查看 SDK 示例', workbench: '在 Workbench 中分析', docker: '在 Docker 中运行 Workbench 和 CLI。登录监控界面后，你可以导入 CSV 或 JSONL 文件，追查调用失败的原因并导出汇总报告。',
 	download: '下载 Docker 镜像', guide: '设置监控界面', privacy: 'Community 将记录保存在本地，默认不对外共享汇总报告。',
 	},
 	ja: {
@@ -98,7 +98,7 @@ const copy = {
 	prediction: '請求 · 信頼度 87%',
 	second: 'System 2 モデルは、複数の根拠をもとに段階的に推論します。判断が難しいケースでは、注文履歴とキャンセル規定を照らし合わせることもできます。',
 	reasoning: '二重請求か、カードの利用枠が一時的に確保されているだけかを確認し、対応を提案します。',
-	route: '請求担当に自動で振り分け', escalate: 'System 2 モデルまたは人によるレビューに回す',
+	route: '請求担当に自動で振り分け', escalate: 'System 2 モデルか担当者に判断を委ねる',
 	capacity: 'レビューの上限が 500 件の場合：',
 	spare: '件分の余裕があります。', over: '件が上限を超えます。',
 	boundary: 'このルールが決めるのはチケットの振り分け先だけです。支払いの取り消しには別の確認が必要です。s1ops の DecisionGate が ESCALATE を返したら、アプリケーション側で推論モデルを呼び出すか、担当者のキューに追加します。',
@@ -109,8 +109,8 @@ const copy = {
 		['振り分けポリシーを試す', '同じデータでしきい値ごとの自動化率と誤りの件数を比較し、許容できる誤りの件数とレビュー費用をもとにポリシーを選びます。'],
 		['ドリフトを監視する', 'チケットの内訳が変わると、ポリシーの効果も変わることがあります。デモで After drift を選び、信頼度の分布と誤りの件数を比較します。'],
 	],
-	install: '自分のデータで始める', sdk: 'アプリから記録する', sdkNote: 'Python 3.11 以降に対応した SDK で予測と信頼度を記録し、後からラベルを追加します。合成データの予測 40 件中 32 件に正解するモデルを例に、信頼度と正解率を比較できます。',
-	sdkLink: 'SDK のサンプルを見る', workbench: 'Workbench で分析する', docker: 'Docker で Workbench と CLI を実行します。認証付きのモニターで、CSV や JSONL の取り込み、失敗した呼び出しの追跡、集計レポートの書き出しができます。',
+	install: '自分のデータで始める', sdk: 'アプリから記録する', sdkNote: 'Python 3.11 以降に対応した SDK で予測と信頼度を記録し、後からラベルを追加します。合成データを使った 40 件の予測のうち、正解は 32 件です。この例で信頼度と正解率を比較できます。',
+	sdkLink: 'SDK のサンプルを見る', workbench: 'Workbench で分析する', docker: 'Docker で Workbench と CLI を実行します。モニターにログインすると、CSV や JSONL を取り込んだり、失敗した呼び出しを調べたり、集計レポートを書き出したりできます。',
 	download: 'Docker イメージを入手', guide: 'モニターを設定する', privacy: 'Community は記録をローカルに保存します。集計レポートの外部共有は、デフォルトで無効です。',
 	},
 } satisfies Record<Locale, object>;

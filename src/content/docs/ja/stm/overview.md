@@ -124,6 +124,6 @@ STM と LTM は**独立したパッケージ**で、Python の依存関係はあ
 - [MCP サーバーに STM を追加](/ja/stm/first-proxy/) — デモ、実際のプロキシ呼び出し、メトリクス、ロールバック
 - [関連メモリの自動提示](/ja/stm/surfacing/) — コンテキストの抽出、関連性の確認、結果の絞り込み、フィードバックによる自動調整
 - [圧縮方式](/ja/stm/compression/) — 10 種類の方式と自動選択の仕組み
-- [MCP ツール](/ja/stm/mcp-tools/) — STM の管理と可観測性のためのツール
+- [MCP ツール](/ja/stm/mcp-tools/) — STM の設定を管理し、動作状況を確認するツール
 - [CLI リファレンス](/ja/stm/cli/) — `mms` コマンドのリファレンス
 - [活用例 · 長いツール応答から必要なセクションだけを読む](/ja/use-cases/large-tool-output/)

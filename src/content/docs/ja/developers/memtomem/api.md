@@ -85,7 +85,7 @@ MemtomemBaseStore(
 
 ### `MemtomemBaseStore.put`
 
-タプルの名前空間とキーを指定して、JSON オブジェクトを保存します。同じ組み合わせをもう一度使うと、値が置き換わります。
+名前空間（タプル）とキーを指定して JSON オブジェクトを保存します。同じ組み合わせを指定すると、以前の値を上書きします。
 
 ```text
 MemtomemBaseStore.put(
@@ -195,7 +195,7 @@ MemtomemHybridStore.get(
 
 ### `MemtomemHybridStore.search`
 
-クエリを渡すと、関連度の高い順に結果を返します。省略すると、インデックス化していない項目も含めて、更新の新しい順に一覧できます。
+クエリを渡すと、関連度の高い順に結果を返します。省略すると、インデックス化していない項目も含めて、更新日時の新しい順に表示します。
 
 ```text
 MemtomemHybridStore.search(

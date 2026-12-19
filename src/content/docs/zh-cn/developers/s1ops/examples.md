@@ -41,7 +41,7 @@ print(summary["calls"], summary["labeled"], summary["correct"])
 print(store.logs(dataset, failed=True)["rows"][0]["error_code"])
 ```
 
-预期输出为 **2 1 0** 和 **TIMEOUT**。共尝试了两次调用，复核人员为其中一条预测加了标签，而该预测是错误的。超时计入失败，不计入带标签数据的准确率。
+预期输出为 **2 1 0** 和 **TIMEOUT**。共尝试调用两次。复核人员只给一条预测加了标签，这条预测有误。超时计入失败，不计入带标签数据的准确率。
 
 <a id="replace-the-sample-events"></a>
 ## 替换示例事件
@@ -49,4 +49,4 @@ print(store.logs(dataset, failed=True)["rows"][0]["error_code"])
 - 推理完成后，把不含业务含义的事件 ID、“是”的原始概率、实际提供服务的模型和耗时（毫秒）传给 `record_prediction`。请把所请求的模型名称和问题换成你自己的，不要把工单正文和客户标识写入记录。
 - 在应用中把返回的记录行与事件一起保存。复核人员确认标签后，用 `on_review` 重新发送该行。重发的内容若有冲突，整批都可能被拒绝。新的尝试请使用新的条目 ID，并用相同的追踪 ID 把多次重试归为一组。
 - 即使复核人员或推理模型改变了分流结果，也请保留模型的原始输出。仅有复核请求并不等于已确认的标签。
-- 数据量较大时，请把记录生成器分成小批传给 `sync`。某一批失败时，先修正有问题的记录再重发。[在 Workbench 中查看结果](/zh-cn/developers/s1ops/workbench/)。
+- 数据量较大时，请分成小批，每批向 `sync` 传入一个记录生成器。某一批失败时，先修正有问题的记录再重发。[在 Workbench 中查看结果](/zh-cn/developers/s1ops/workbench/)。

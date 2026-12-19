@@ -5,7 +5,7 @@ description: 先用内置示例验证 STM 代理，再让客户端通过 STM 调
 
 **预计用时**：10–15 分钟
 
-**目标**：通过 STM 调用一个工具，在持久化的指标中确认该调用，并了解如何撤销更改。
+**目标**：通过 STM 调用一个工具，在已保存的统计数据中查到这次调用，并了解如何撤销更改。
 
 <a id="is-stm-the-right-layer"></a>
 ## STM 适合当前需求吗？
@@ -14,7 +14,7 @@ description: 先用内置示例验证 STM 代理，再让客户端通过 STM 调
 
 记忆提示还取决于 LTM 存储的搜索方式。在默认设置下，来自 Minimal [预设](/zh-cn/guides/installation/#preset-choice)存储的普通关键词命中不会附在响应中，因此请使用 English 或 Korean-optimized 预设。见[分数过滤](/zh-cn/stm/surfacing/#relevance-gating)。
 
-通过 `Read`、`Bash` 或 `apply_patch` 等客户端内置工具进行的调用不经过 MCP 代理。本指南验证的是真正经代理的 MCP 别名。
+调用 `Read`、`Bash` 或 `apply_patch` 等客户端内置工具时，请求不会经过 MCP 代理。本指南使用 MCP 工具别名来验证代理能否正常转发请求。
 
 <a id="1-install-and-run-the-local-demo"></a>
 ## 1. 安装并运行本地演示
@@ -74,7 +74,7 @@ Do not use a built-in file or shell tool.
 
 客户端可能显示完整的组合名称 `mcp__memtomem-stm__demo__demo_search`。重要的是，该工具出现在 `memtomem-stm` 之下，并带有 `demo__` 前缀。
 
-检查持久化的依据：
+检查统计数据中是否记录了这次调用：
 
 ```bash
 mms doctor

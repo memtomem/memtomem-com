@@ -157,7 +157,7 @@ Selection.as_dict() -> dict
 
 ## `DecisionStore`
 
-SQLite に書き込むローカルディレクトリを開きます。数値の ID は datasets() で確認してください。
+データの取り込み先となる SQLite データベースのローカルディレクトリを開きます。データセットの ID（数値）は datasets() で確認できます。
 
 ```text
 DecisionStore(directory: 'str | Path')

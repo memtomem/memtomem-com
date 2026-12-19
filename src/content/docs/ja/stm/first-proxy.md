@@ -72,9 +72,9 @@ Use the memtomem-stm MCP tool demo__demo_search with topic="privacy".
 Do not use a built-in file or shell tool.
 ```
 
-クライアントによっては、完全な名前が `mcp__memtomem-stm__demo__demo_search` と表示されます。重要なのは、ツールが `memtomem-stm` の下に表示され、`demo__` の接頭辞が付いていることです。
+クライアントによっては、完全な名前が `mcp__memtomem-stm__demo__demo_search` と表示されます。`memtomem-stm` のツール一覧に、`demo__` で始まる名前があることを確認してください。
 
-永続的な記録を確認します。
+呼び出しの記録が保存されたか確認します。
 
 ```bash
 mms doctor

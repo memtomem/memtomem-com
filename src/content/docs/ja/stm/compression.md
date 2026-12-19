@@ -50,7 +50,7 @@ memtomem-stm は、MCP ツールの応答を内容の種類に応じて自動的
 <a id="query-aware-budget-allocation"></a>
 ## クエリを踏まえた上限の配分
 
-圧縮では、エージェントの現在のクエリを考慮し、関連するセクションに多くのトークンを割り当てます。`selective` / `hybrid` / `schema_pruning` / `skeleton` は、目次の項目も、現在のクエリに対する BM25 の関連度で順位付けします。ここで使う決定的な BM25 スコアは、オフライン分析のために選択テレメトリに記録されます（[環境変数](/ja/stm/configuration/)を参照）。
+圧縮では、エージェントの現在のクエリを考慮し、関連するセクションに多くのトークンを割り当てます。`selective` / `hybrid` / `schema_pruning` / `skeleton` は、目次の項目も、現在のクエリに対する BM25 の関連度で順位付けします。同じ条件なら BM25 スコアは一定です。このスコアはオフラインで分析できるよう、選択テレメトリに記録されます（[環境変数](/ja/stm/configuration/)を参照）。
 
 上限は `max_result_chars` または `max_result_tokens` で指定できます。トークン数の上限には `chars_per_token` と `token_estimation_mode`（`static` または Unicode を考慮する `unicode`）を使います。`consumer_model` と `context_budget_ratio` を設定すると、受け取るモデルのコンテキストウィンドウに合わせて結果を制限できます。上流サーバーごと、ツールごとの値は、プロキシのデフォルトより優先されます。
 
@@ -72,7 +72,7 @@ JSON 用の段階では、圧縮後に厳密な JSON として再びシリアラ
 
 legacy 配信では、progressive のすべてのチャンクが標準のフッター `\n---\n[progressive: chars=<n>]` で終わります。エージェントは、`memtomem_stm.proxy.progressive` からエクスポートされる `PROGRESSIVE_FOOTER_TOKEN` の文字列全体で分割する必要があります。`\n---\n` だけで分割すると、内容に Markdown の水平線や YAML の区切りが含まれる場合、気付かないうちにデータが失われます。
 
-progressive 配信の応答ごとの続きの取得率と到達範囲、および主ストアの障害によってそのまま渡した件数は、`stm_admin(action="progressive_stats")` が報告します（[MCP ツール](/ja/stm/mcp-tools/)を参照）。[`mms stats`](/ja/stm/cli/#mms-stats) は同じテレメトリをディスクから読み取り、生成した文字数と配信した文字数を比べる **Progressive delivery** ブロックを表示します（`--json` では `progressive`）。
+`stm_admin(action="progressive_stats")` では、progressive 配信で応答ごとに続きを取得した割合と取得範囲を確認できます。主ストアの障害で応答をそのまま渡した件数も表示されます（[MCP ツール](/ja/stm/mcp-tools/)を参照）。[`mms stats`](/ja/stm/cli/#mms-stats) は同じテレメトリをディスクから読み取り、生成した文字数と配信した文字数を比べる **Progressive delivery** ブロックを表示します（`--json` では `progressive`）。
 
 応答キャッシュはキースキーマ 8 を使い、`content`、`structuredContent`、`_meta` を含む標準の MCP エンベロープを保持します。互換性のない古いキャッシュは、異なるバージョンのエンベロープを混在させずに、一度だけリセットされます。STM の progressive のフッター（`\n---\n[progressive: chars=`）を引用した上流の結果は、`stm_proxy_read_more(key="…")` の呼び出しも含む場合を除いてキャッシュされます。
 

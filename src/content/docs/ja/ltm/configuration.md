@@ -34,7 +34,7 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 | `MEMTOMEM_EMBEDDING__BASE_URL` | Ollama / OpenAI 互換のエンドポイント | `""` |
 | `MEMTOMEM_EMBEDDING__API_KEY` | 有料プロバイダーの API キー | `""` |
 | `MEMTOMEM_EMBEDDING__BATCH_SIZE` | 埋め込みバッチごとのテキスト数 | `64` |
-| `MEMTOMEM_EMBEDDING__ONNX_BATCH_SIZE` | ローカルの FastEmbed/ONNX の推論バッチごとのテキスト数。実行中に変更可能 | `8` |
+| `MEMTOMEM_EMBEDDING__ONNX_BATCH_SIZE` | FastEmbed/ONNX でローカル推論する際に、バッチごとに処理するテキスト数。実行中に変更可能 | `8` |
 | `MEMTOMEM_EMBEDDING__MAX_SEQUENCE_TOKENS` | ローカル ONNX の入力ごとの実トークン数の上限。`0` でモデルの上限に戻る（下で説明する E5 プロファイルを除く）。変更したら再起動し、既存の内容を強制的に再インデックス化して、すべてのベクトルに同じ方針を適用する | `1024` |
 | `MEMTOMEM_EMBEDDING__ONNX_CPU_MEM_ARENA` | ONNX の CPU メモリの割り当てを再利用する。再起動が必要。メモリ割り当てだけの設定なので、再インデックス化は不要 | `false` |
 | `MEMTOMEM_EMBEDDING__MAX_CONCURRENT_BATCHES` | 並列の埋め込みバッチの最大数 | `4` |
@@ -50,7 +50,7 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 |---|---|---|
 | `MEMTOMEM_INDEXING__MEMORY_DIRS` | 常時動作する `memtomem-server` のファイル監視が、変更に応じて再インデックス化するディレクトリ（JSON リスト）。監視の開始時にすでにあるファイルは、デフォルトではインデックス化されない。`mm index <dir>` で一度取り込むか、`MEMTOMEM_INDEXING__STARTUP_BACKFILL` を有効にする。後から現れた、または再作成されたルートは検出され、スキャンされる（0.7.16）。AI エージェントのメモリの登録を選ぶと、`mm init` が設定する | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | `.memtomem/memories` または `.memtomem/memories.local` にあるプロジェクト階層のメモリのルート | `[]` |
-| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem がインデックス化と検索は行うが、書き換えないルート。書き込み可能なルートと重複できない | `[]` |
+| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem がインデックス化と検索にのみ使う読み取り専用のルート。書き込み可能なルートと重複できない | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | ほかのツールが自動的にファイルを削除し、インデックス化したチャンクだけが残るディレクトリ（Claude Code の計画、Codex のメモリ）。インデックスのルートにも含まれ、ファイルがなくなったソースは、保留にならず検索可能なままになり、削除の候補にもならない。これ自体はインデックスのルートではなく、別の理由（`redaction_blocked`、`scan_unavailable`）で保留中のソースは保留のまま（JSON リスト、APPEND 統合） | `[]` |
 | `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | インデックス化するファイルの拡張子（JSON リスト） | `[".js",".json",".jsx",".md",".py",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | チャンクごとの最大トークン数 | `512` |
@@ -60,11 +60,11 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 | `MEMTOMEM_INDEXING__INDEX_MASKING_MANIFEST_PATH` | 所有者が確認したマスキングのマニフェスト。正確なソースのパス、内容の SHA-256 値、ブロック全体の行範囲を指定する。ソースが変更された場合やマニフェストが無効な場合は、通常のプライバシーガードに戻る。マスクしたチャンクは読み取り専用。自動マスキングを有効にするものではない | `""` |
 | `MEMTOMEM_INDEXING__TARGET_CHUNK_TOKENS` | 短い兄弟セクションを意味のまとまりで順に結合するときの目標サイズ。`0` で結合を無効にする | `384` |
 | `MEMTOMEM_INDEXING__CHUNK_OVERLAP_TOKENS` | 隣り合うチャンクのトークンの重複 | `0` |
-| `MEMTOMEM_INDEXING__CHUNK_MODEL_TOKENS` | 特殊トークンを含む、組み立てた検索用入力の上限 | `8192` |
-| `MEMTOMEM_INDEXING__CHUNK_CONTEXT_TOKENS` | 見出しと説明の接頭部分に使う、別枠の上限 | `512` |
-| `MEMTOMEM_INDEXING__HARD_MAX_CHUNK_TOKENS` | 本文の正確な上限。`0` で厳密な上限モードを無効にする。一致するローカルのトークナイザーが必要 | `0` |
-| `MEMTOMEM_INDEXING__CHUNK_TOKENIZER_PATH` | 埋め込みモデルのローカルの `tokenizer.json`。厳密な上限モードでモデルをダウンロードせずに済む | `""` |
-| `MEMTOMEM_INDEXING__CHUNK_INPUT_PREFIX` | 最終的な入力トークンの上限に含める、モデルの役割を示す正確な接頭辞（E5 では `passage: `）。再起動が必要 | `""` |
+| `MEMTOMEM_INDEXING__CHUNK_MODEL_TOKENS` | 検索用に組み立てた入力のトークン数の上限（特殊トークンを含む） | `8192` |
+| `MEMTOMEM_INDEXING__CHUNK_CONTEXT_TOKENS` | 本文の先頭に付ける見出しと説明に別途割り当てるトークン数の上限 | `512` |
+| `MEMTOMEM_INDEXING__HARD_MAX_CHUNK_TOKENS` | 本文のトークン数に適用する厳密な上限。`0` で厳密な上限モードを無効にする。モデルに対応したトークナイザーがローカルに必要 | `0` |
+| `MEMTOMEM_INDEXING__CHUNK_TOKENIZER_PATH` | ローカルに保存した埋め込みモデルの `tokenizer.json` のパス。厳密な上限モードでモデルをダウンロードせずに済む | `""` |
+| `MEMTOMEM_INDEXING__CHUNK_INPUT_PREFIX` | モデルに役割を伝える接頭辞（E5 では `passage: `）。接頭辞も入力トークン数に含める。変更後は再起動が必要 | `""` |
 | `MEMTOMEM_INDEXING__ENRICH_CHUNK_CONTEXT` | キャッシュした LLM の説明をチャンクのコンテキストに追加する。厳密な上限モードが必要 | `false` |
 | `MEMTOMEM_INDEXING__STRUCTURED_CHUNK_MODE` | JSON/YAML/TOML のチャンク分割モード: `original` または `recursive` | `"original"` |
 | `MEMTOMEM_INDEXING__PARAGRAPH_SPLIT_THRESHOLD` | このトークン数を超える長い文章を段落に分割する | `800` |
@@ -231,7 +231,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 |---|---|---|
 | `MEMTOMEM_POLICY__ENABLED` | PolicyScheduler（auto_archive / auto_promote / auto_expire / auto_tag）を実行する | `false` |
 | `MEMTOMEM_POLICY__SCHEDULER_INTERVAL_MINUTES` | スケジューラーの実行間隔 | `60` |
-| `MEMTOMEM_POLICY__MAX_ACTIONS_PER_RUN` | スケジュールされたポリシーの 1 回の実行での、アクションの合計数の上限 | `100` |
+| `MEMTOMEM_POLICY__MAX_ACTIONS_PER_RUN` | 定期実行するポリシーが 1 回に実行できるアクションの総数 | `100` |
 | `MEMTOMEM_WEBHOOK__ENABLED` | メモリのイベントを外部に送る webhook を有効にする | `false` |
 | `MEMTOMEM_WEBHOOK__URL` | webhook の送信先 URL | `""` |
 | `MEMTOMEM_WEBHOOK__EVENTS` | 送信するイベントの種類（JSON リスト、APPEND 統合） | `["add","delete","search"]` |
@@ -271,7 +271,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 | `MEMTOMEM_HEALTH_WATCHDOG__DIAGNOSTIC_INTERVAL_SECONDS` | 診断の確認間隔 | `300` |
 | `MEMTOMEM_HEALTH_WATCHDOG__DEEP_INTERVAL_SECONDS` | 詳細スキャンの間隔 | `3600` |
 | `MEMTOMEM_HEALTH_WATCHDOG__MAX_SNAPSHOTS` | スナップショットの保存数の上限 | `1000` |
-| `MEMTOMEM_HEALTH_WATCHDOG__ORPHAN_CLEANUP_THRESHOLD` | 自動保守で保留にする、ファイルがなくなったソースの件数（チャンクは削除しない） | `10` |
+| `MEMTOMEM_HEALTH_WATCHDOG__ORPHAN_CLEANUP_THRESHOLD` | ファイルが見つからないソースを自動保守で保留にする件数のしきい値（チャンクは削除しない） | `10` |
 | `MEMTOMEM_HEALTH_WATCHDOG__AUTO_MAINTENANCE` | 自動保守を行う | `true` |
 
 <a id="scheduler"></a>
@@ -305,7 +305,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 
 | 変数 | 説明 | デフォルト |
 |---|---|---|
-| `MEMTOMEM_SESSION_TRACE__ENABLED` | セッションの実行のトレースを有効にする | `false` |
+| `MEMTOMEM_SESSION_TRACE__ENABLED` | セッションの実行をトレースする | `false` |
 | `MEMTOMEM_SESSION_TRACE__JSONL_ENABLED` | JSONL に書き込む | `true` |
 | `MEMTOMEM_SESSION_TRACE__JSONL_PATH` | JSONL の出力ファイルのパス | `"~/.memtomem/traces/session-traces.jsonl"` |
 | `MEMTOMEM_SESSION_TRACE__LANGFUSE_ENABLED` | トレースを Langfuse に送る | `false` |
@@ -336,7 +336,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 | `MEMTOMEM_CONTEXT_GATEWAY__EXPERIMENTAL_CLAUDE_PROJECTS_SCAN` | `~/.claude/projects/<encoded>` のディレクトリ名をプロジェクトのルートに復元してスキャンする（未確認の候補を含む） | `false` |
 | `MEMTOMEM_CONTEXT_GATEWAY__AUTO_DISPLAY_CONFIGURED_PROJECTS` | スキャンしたプロジェクトのルートに、認識できるランタイムの目印（`.claude`/`.gemini`/`.codex`/`.agents`/`.kimi`/`.memtomem`）がある場合にだけ自動的に表示する | `true` |
 
-ユーザー階層への書き込みは、ホストへの書き込みの明示的な確認によって保護されます。`USER_TIER_ENABLED` という設定フィールドはありません。
+ユーザー階層に書き込むには、ホストへの書き込みを明示的に許可する必要があります。`USER_TIER_ENABLED` という設定フィールドはありません。
 
 <a id="maintenance"></a>
 ### 保守

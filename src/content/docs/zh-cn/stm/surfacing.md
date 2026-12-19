@@ -161,7 +161,7 @@ STM 采用以下措施保护隐私并保证记忆提示功能稳定运行。
 - **查询文本隐私** — `query_retention_days` 默认在 30 天后清除持久化的原始查询文本；`persist_query_text=false` 则保存使用反馈数据库的密钥计算的 `hmac-sha256:` 摘要，而不保存原始查询（0.7.9 之前写入的行保留 `sha256:`，两种摘要不能相互比较）
 - **机会日志** — 带有反馈跟踪器的引擎（守护进程，以及开启 `feedback_enabled` 的代理）会为每次进入记忆提示流程的调用写入一行 `surfacing_opportunities`：结束方式、参数的形态（参数个数、路径深度，以及常见文件类型的扩展名）和所提取查询的摘要。不保存任何参数键或值。每行约 320 字节，并按 `stats_retention_days` 删除；可以用 `MEMTOMEM_STM_SURFACING__OPPORTUNITIES_ENABLED=false` 关闭，或用 `opportunities_sample_rate` 只保留一部分（分入对照组的调用始终保留）
 - **调用标识符** — 钩子把宿主的 `session_id`、`cwd`、`tool_use_id` 和 `agent_id` 传给守护进程，从不写入日志。`surfacing_events` 行保存 `tool_use_id`、`host_session_id` 和 `host_agent_id`，从不保存 `cwd`。对于已提供的记忆，只记录其来源路径和预览文本的带密钥哈希值，每次安装使用独立的密钥
-- **对照组** — `holdout_rate` 高于默认的 `0.0` 时，会在经由守护进程的 Claude Code 钩子调用中随机扣留部分符合条件的注入，以衡量其效果。被扣留的调用原样返回工具响应，只作记录；代理路径从不扣留
+- **对照组** — `holdout_rate` 高于默认的 `0.0` 时，系统会从经过守护进程且符合记忆提示条件的 Claude Code 钩子调用中随机选取一部分作为对照组，用于评估提示效果。对照组只记录调用，原样返回工具响应，不附加记忆。通过代理转发的调用不参与分组
 
 <a id="ltm-transport"></a>
 ## LTM 传输
@@ -183,4 +183,4 @@ LTM 响应由记忆提示引擎直接使用，不经过代理的压缩和缓存�
 
 自动长度检查使用压缩之前、清理之后的来源：默认少于 5,000 个字符时跳过记忆提示。显式的 `_context_query` 只绕过这项长度检查，不会绕过已关闭的记忆提示、相关性阈值或后端可用性。要在工具结构中出现该查询参数，需要自行启用。
 
-可观测性工具默认隐藏。请在 MCP 子进程的环境中设置 `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS=true`，然后重新连接。持久化的汇总统计并不证明已导出每次调用的追踪；Langfuse 和 OTLP 是需要分别启用的输出目标。
+可观测性工具默认隐藏。请在 MCP 子进程的环境中设置 `MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS=true`，然后重新连接。即使汇总统计已保存，也不能据此判断每次调用的追踪记录是否已导出。要向 Langfuse 或 OTLP 导出数据，需要分别启用相应的选项。

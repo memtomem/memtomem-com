@@ -70,7 +70,7 @@ memtomem-stm 会按内容类型自动压缩 MCP 工具响应，以节省 token�
 2. 智能体调用 `stm_proxy_read_more(key, offset)` → 按游标传递后续分块
 3. 可以依次查看完整内容
 
-在 legacy 传递下，每个 progressive 分块都以规范的页脚 `\n---\n[progressive: chars=<n>]` 结尾，智能体必须以完整的 `PROGRESSIVE_FOOTER_TOKEN` 字符串（由 `memtomem_stm.proxy.progressive` 导出）作为分隔。如果只用 `\n---\n` 分隔，当内容包含 Markdown 分隔线或 YAML 围栏时，会在没有提示的情况下丢失字节。
+使用 legacy 格式时，每个 progressive 分块都以标准页脚 `\n---\n[progressive: chars=<n>]` 结尾，智能体必须以完整的 `PROGRESSIVE_FOOTER_TOKEN` 字符串（由 `memtomem_stm.proxy.progressive` 导出）作为分隔符。如果只用 `\n---\n` 分隔，当内容包含 Markdown 分隔线或 YAML 围栏时，可能丢失部分字节，且不会收到警告。
 
 progressive 传递中每个响应的后续读取率和覆盖率，以及主存储失败时降级为直通的情况，由 `stm_admin(action="progressive_stats")` 报告（见 [MCP 工具](/zh-cn/stm/mcp-tools/)）。[`mms stats`](/zh-cn/stm/cli/#mms-stats) 从磁盘读取同样的遥测，并增加 **Progressive delivery** 部分，比较产生的字符数与实际传递的字符数（`--json`：`progressive`）。
 
@@ -90,7 +90,7 @@ progressive 传递中每个响应的后续读取率和覆盖率，以及主存�
 - **预算**：字符预算涵盖序列化后的 MCP 结果，包括 JSON 转义；后续读取时还包括两种表示形式。可选的记忆提示和索引补充内容在这项检查之后加入，因此最终结果可能更大。`selective` 和 `hybrid` 对直通响应也应用这一序列化结果预算（返回 TOC、progressive 传递或 `budget_exceeded`，而不会返回超出预算的成功结果）。无法容纳全部键的 TOC 会回退到 progressive 传递；预算小到连一个字符的内容都无法传递时，返回 `budget_exceeded`。如果待选存储失败，`selective` 和 `hybrid` 会降级为更短、符合预算的截断结果或 `budget_exceeded`；`progressive` 会降级为考虑边界的截断结果，且没有后续读取键（都无法容纳时为 `budget_exceeded`），而不是全文直通；`legacy` 传递保持不变。结构化的 selective 和 TOC 模式的 hybrid 传递不会为了满足 `retention_floor` 而放宽预算，因为它们的键能让来源保持可取回。
 - **选择**：选中的章节不会被截断；如果所选的键超出已保存的预算，请减少键的数量，或使用 `response_format: "legacy"`。
 - **记忆提示**：记忆位于 `stm.supplements.surfacing` 而不是响应文本中，因此包括 `prepend` 在内的所有 `injection_mode` 都可以使用。
-- **缓存与统计**：响应缓存的键包含传递格式。`mms stats` 在单独的 `Structured delivery:` 行报告结构化调用（`--json`：`compression.structured_delivery`），不计入 legacy 的节省比例；调优器的保留率也不包含它们。
+- **缓存与统计**：响应缓存的键包含传递格式。`mms stats` 在单独的 `Structured delivery:` 行报告结构化调用（`--json`：`compression.structured_delivery`），计算 legacy 模式的节省比例和调优器的保留率时，都会排除这些调用。
 
 外层结构的字段和错误代码见上游的[结构化分块传递参考](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/compression.md#structured-chunk-delivery)。
 
@@ -106,11 +106,11 @@ progressive → hybrid → truncate
 每一级都会检查下限，满足时就使用该策略的输出。如果按工具设置的 `max_result_chars` 会让丢弃的内容超出下限允许的范围，则在截断之前把字符预算提高到 `len(response) * min_result_retention`。
 
 - **最小值的舍入**：最小值向上取整到整个字符，并传给纯文本截断。截断只在达到或超过该值的位置选择句子或单词边界，否则在预算处截断。这适用于 `truncate` 策略、未配置 LLM 的 `llm_summary`、schema-pruning 和 skeleton 的纯文本回退、存储错误时的降级，以及最后的截断层级。
-  - 以前纯文本截断结果若比下限少几个字符，就会切换到 progressive 传递；现在会作为一个不低于下限的截断结果返回。
+  - 以前，截断后的纯文本哪怕只比下限少几个字符，也会改用 progressive 传递。现在会调整截断位置，一次返回满足最低保留要求的文本。
   - 仍然达不到下限的结果（例如结构性截断）与以前一样进入回退。
 - **显式的 `retention_floor`**：工具的 `retention_floor` 覆盖服务器的设置，服务器的设置覆盖全局层级；`null` 表示继承，显式设为 `0` 表示该级别不使用下限。即使 `min_result_retention: 0`，显式的 `retention_floor` 也会生效（但不适用于上文带注解的多文本块例外）。例如，设为 `1.0` 的工具会完整保留内容，而不会截短到字符预算。
 
-`llm_summary` 策略有自己的**超时保护**：按服务器或按工具的 `llm` 块中的 `llm_timeout_seconds` 字段（默认 `60`s）。缓慢或卡住的 LLM 端点不会再阻塞代理；超时后 STM 回退到 `truncate`，智能体仍会收到长度受限的响应。如果摘要为空或只有空白，压缩器会回退到截断后的原文；该结果达到保留下限时记录为 `llm_summary→llm_empty_fallback`，否则与其他结果一样由保留保护替换（例如 `llm_summary→progressive_fallback`）。由于端点已经应答，空摘要不计为熔断器失败。Anthropic 响应会读取所有文本块，而不只是第一个。
+`llm_summary` 策略有自己的**超时保护**：在服务器或工具的 `llm` 配置块中，通过 `llm_timeout_seconds` 设置超时时间（默认 `60` 秒）。即使 LLM 端点响应缓慢或无响应，代理也不会一直等待；超时后 STM 回退到 `truncate`，智能体仍会收到长度受限的响应。如果摘要为空或只有空白，压缩器会回退到截断后的原文；该结果达到保留下限时记录为 `llm_summary→llm_empty_fallback`，否则与其他结果一样由保留保护替换（例如 `llm_summary→progressive_fallback`）。由于端点已经应答，空摘要不计为熔断器失败。Anthropic 响应会读取所有文本块，而不只是第一个。
 
 <a id="compression-budget-tuning"></a>
 ## 调整压缩预算

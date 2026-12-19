@@ -67,7 +67,7 @@ mem_do(action="version")
 
 MCP クライアントから `mem_do(action="help")` を使うと、インストール済みのバージョンのアクション一覧を確認できます。help に指定できるのは、`category`（使い方の注意を含む分類全体）または `action`（1 つのアクションのパラメーター）だけで、それ以外のキーは拒否されます。
 
-v0.7.17 のレジストリには、現在 95 個のツールと 92 個の `mem_do` アクションがあります。0.7.16 で `collection_list` と `collection_search` のアクション、0.7.15 で `mem_decision_record`、0.7.11 で `mem_dedup_remove` が追加されました。0.7.9 では、Context Gateway の 9 つの書き込みツールが MCP から削除されました（代わりに `mm context` で実行します。読み取り専用の `context_detect`、`context_diff`、`context_compose` は残っています）。0.7.8 で `hermes_mirror_apply` アクション、0.7.2 で `mem_update_coverage`（[カバレッジの更新](#update-coverage)）、0.7.1 で `mem_project_bind`（[プロジェクトへの関連付け](#project-binding)）が追加されました。Pinned Context には `mem_pinned_list/get/set/delete` と `mem_context_compose`、レビューを先に行うメモリ候補の作成には `mem_formation_scan` と `mem_candidate_propose/list/review/recover/evidence` があります。full モードには、Quality Lab の決定的な再実行を行う `mem_quality_replay` も含まれます。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` のいずれにも含まれない明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します（0.7.9）。
+v0.7.17 のレジストリには、現在 95 個のツールと 92 個の `mem_do` アクションがあります。0.7.16 で `collection_list` と `collection_search` のアクション、0.7.15 で `mem_decision_record`、0.7.11 で `mem_dedup_remove` が追加されました。0.7.9 では、Context Gateway の 9 つの書き込みツールが MCP から削除されました（代わりに `mm context` で実行します。読み取り専用の `context_detect`、`context_diff`、`context_compose` は残っています）。0.7.8 で `hermes_mirror_apply` アクション、0.7.2 で `mem_update_coverage`（[カバレッジの更新](#update-coverage)）、0.7.1 で `mem_project_bind`（[プロジェクトへの関連付け](#project-binding)）が追加されました。Pinned Context には `mem_pinned_list/get/set/delete` と `mem_context_compose`、レビューを先に行うメモリ候補の作成には `mem_formation_scan` と `mem_candidate_propose/list/review/recover/evidence` があります。full モードには、Quality Lab で同じ条件の処理を再現する `mem_quality_replay` も含まれます。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` のいずれにも含まれない明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します（0.7.9）。
 
 `mem_do(action="version")` は、サーバーのバージョン、対応機能の一覧、秘密情報を含まない `runtime_profile` を返します。プロファイルには、実際に使われている埋め込み / リランクの実行環境と、足りない任意の依存関係が示されます。
 
@@ -81,7 +81,7 @@ v0.7.17 のレジストリには、現在 95 個のツールと 92 個の `mem_d
 公開プラグインまたは手動のローカルサーバーで memtomem を OpenCode に登録する方法と、両方を設定した場合にどちらのサーバーが動作するかは、[AI クライアントを接続](/ja/guides/connect-ai-client/#opencode)で説明しています。ツールの公開に関係するのは、次の 2 点です。
 
 - 公開プラグインはサーバーを `core` モードで起動し、デフォルトで `memtomem_mem_do` を拒否します。そのため、`mem_do` を通すアクションを使うには、先に権限の変更が必要です。[プラグインの権限](/ja/guides/connect-ai-client/#opencode)を参照してください。
-- 手動のサーバーでは、`opencode.json` の `mcp` の下にあるエントリの `environment` キーに `MEMTOMEM_TOOL_MODE` を設定します。OpenCode が使うのは `env` ではなく `environment` です。
+- 手動で登録したサーバーでは、`opencode.json` を開き、`mcp` 内の該当するサーバーの `environment` キーに `MEMTOMEM_TOOL_MODE` を設定します。OpenCode が使うのは `env` ではなく `environment` です。
 
 <a id="common-actions"></a>
 ## よく使うアクション

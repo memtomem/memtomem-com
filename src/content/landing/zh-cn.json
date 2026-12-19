@@ -66,7 +66,7 @@
 			},
 			"privacy": {
 				"title": "本地优先与隐私",
-				"bodyHtml": "SQLite 存储和本地 ONNX 推理不需要 GPU 或云账号。Ollama、OpenAI 兼容 API、Cohere 和 Langfuse 集成均为可选项，启用后可能会连接你配置的服务。"
+				"bodyHtml": "用 SQLite 保存数据、在本地用 ONNX 推理都不需要 GPU 或云账号。你可以按需启用 Ollama、OpenAI 兼容 API、Cohere 或 Langfuse。启用后，系统可能会连接你配置的服务。"
 			}
 		}
 	},
@@ -103,7 +103,7 @@
 		"cards": {
 			"quickstart": {
 				"title": "快速上手",
-				"bodyHtml": "安装 LTM，保存一条记忆，再把它找回来。",
+				"bodyHtml": "安装 LTM，保存一条记忆，再搜索这条记忆。",
 				"tag": "入门"
 			},
 			"connectClient": {

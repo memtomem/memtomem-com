@@ -6,7 +6,7 @@ description: 用命名空间、会话和显式共享，在智能体之间传递�
 多个 AI 客户端或智能体可以共用一个本地存储。将各自的中间结果写入不同的命名空间，再把需要共享的记忆复制到 `shared` 即可。
 
 :::caution[实验性]
-多智能体记忆（`mem_agent_register`、`mem_agent_search`、`mem_agent_share`，以及带 `agent_id` 的 `mem_session_start` 所创建的按智能体划分的会话范围）自 0.7.0 起处于实验阶段：其行为或格式可能在没有弃用过渡期的情况下变更。
+多智能体记忆（`mem_agent_register`、`mem_agent_search`、`mem_agent_share`，以及指定 `agent_id` 后由 `mem_session_start` 为各智能体划分的会话范围）自 0.7.0 起处于实验阶段：其行为或格式可能随时变更，不保证提供弃用过渡期。
 :::
 
 <a id="namespace-structure"></a>
@@ -40,7 +40,7 @@ mem_do(action="help", params={"category": "multi_agent"})
 mem_do(action="session_start", params={"agent_id": "analyzer"})
 ```
 
-会话的命名空间派生为 `agent-runtime:analyzer`。会话绑定期间，通过 `mem_add` 或 `mem_batch_add` 进行的写入会继承该范围。未绑定的会话不会自动改变写入位置。
+系统为该会话生成的命名空间是 `agent-runtime:analyzer`。会话绑定期间，用 `mem_add` 或 `mem_batch_add` 写入的数据默认保存在这个命名空间中。未绑定的会话不会自动改变写入位置。
 
 <a id="step-3-save-and-search-agent-memory"></a>
 ### 第 3 步：保存并搜索智能体记忆
@@ -53,7 +53,7 @@ mem_do(
 )
 ```
 
-`include_shared=true` 会搜索该智能体的命名空间和 `shared`。普通的 `mem_search` 保持原来的行为，不会在没有提示的情况下改变搜索范围。
+`include_shared=true` 会搜索该智能体的命名空间和 `shared`。常规的 `mem_search` 仍按原有范围搜索，不会自动切换到该智能体的命名空间。
 
 <a id="step-4-share-a-reviewed-memory"></a>
 ### 第 4 步：共享经过审核的记忆
@@ -147,7 +147,7 @@ mm agent share CHUNK_ID --target shared
 <a id="human--agent"></a>
 ### 人 → 智能体
 
-让连接了 MCP 的客户端搜索已确认的决定，或显式保存需要长期保留的结果。自动呈现需要经由 STM 代理，或使用受支持的宿主钩子。
+让连接了 MCP 的客户端搜索已确认的决定，或显式保存需要长期保留的结果。要自动附上相关记忆，请通过 STM 代理转发调用，或使用受支持的宿主钩子。
 
 <a id="agent--agent"></a>
 ### 智能体 → 智能体

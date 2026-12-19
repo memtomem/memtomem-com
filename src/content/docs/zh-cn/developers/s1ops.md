@@ -19,7 +19,7 @@ python -m pip install s1ops==0.22.0
 <a id="record-a-batch"></a>
 ## 记录一批预测
 
-保存为 `quickstart.py` 并运行 `python quickstart.py`。示例使用一个二元问题（`noul`），数值 `p` 是答案为**是**的概率。预测值为 0.1，意味着对**否**有 90% 的置信度。
+保存为 `quickstart.py` 并运行 `python quickstart.py`。示例使用一个二元问题（`noul`），数值 `p` 是答案为**是**的概率。预测值为 0.1 时，模型对**否**有 90% 的置信度。
 
 ```python
 import s1ops as s1

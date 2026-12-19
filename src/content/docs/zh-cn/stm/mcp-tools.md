@@ -76,7 +76,7 @@ description: STM 向模型提供 5 个工具。你还可以通过 stm_admin 执�
 
 ### `stm_compression_feedback`
 
-报告因压缩而缺失的信息。这是供学习用的信号，而不是修复：它不会恢复当前轮次的内容。报告会累积起来，供 `stm_admin(action="compression_stats")` 查看。
+报告因压缩而缺失的信息。这些反馈用于改进后续压缩，无法恢复本轮缺失的内容。可用 `stm_admin(action="compression_stats")` 查看累计报告。
 
 | 参数 | 类型 | 必需 | 说明 |
 |---|---|---|---|

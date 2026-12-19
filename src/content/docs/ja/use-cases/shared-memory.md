@@ -48,7 +48,7 @@ description: サンプルデータを使って、一方の AI クライアント
 <a id="where-this-was-verified"></a>
 ## 検証した環境
 
-上の流れは、Claude Code 2.1.331、Codex CLI 0.172.0、memtomem 0.7.13（`mm init --preset minimal`）を使い、両方向で動作を確認しました。どちらのクライアントも非対話（`claude -p`、`codex exec`）で実行し、プラグインではなく手動の MCP エントリで接続しました。接続先は、実際のストアではなく一時ストアを指す memtomem エントリだけです（`--strict-mcp-config`、`--ignore-user-config`）。書き込みはすべてユーザースコープで行いました。
+上の手順では、Claude Code 2.1.331、Codex CLI 0.172.0、memtomem 0.7.13（`mm init --preset minimal`）を使い、両方向で動作を確認しました。どちらのクライアントも非対話モード（`claude -p`、`codex exec`）で実行し、プラグインではなく手動で登録した MCP サーバーに接続しました。接続先は、実際のストアではなく一時ストアを指す memtomem エントリだけです（`--strict-mcp-config`、`--ignore-user-config`）。書き込みはすべてユーザースコープで行いました。
 
 - Claude Code の `mem_add` が保存した決定事項を、CLI ではチャンク `bb684dc1-…` として読み取りました。新しい Codex セッションの `mem_search` も、同じチャンク ID とソースファイルを返しました。
 - Codex の `mem_add` が保存した決定事項をチャンク `40beac60-…` として読み取りました。新しい Claude Code セッションも、同じチャンク ID とソースファイルを返しました。

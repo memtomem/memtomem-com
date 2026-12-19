@@ -26,12 +26,12 @@ mm status
 
 | 客户端 | 条目的匹配方式 | 结果 |
 |---|---|---|
-| Claude Code | 命令和参数完全一致 | 签名相同则只运行一个服务器，签名不同则两个都运行 |
-| Codex CLI | 服务器名称 | 手动的 `memtomem` 优先；名称不同则两个都运行 |
-| OpenCode | `mcp` 键 | 手动的 `mcp.memtomem` 优先；键不同则两个都运行 |
-| Hermes Agent | 服务器名称 | 手动的 `mcp_servers.memtomem` 优先；名称不同则两个都运行 |
-| Antigravity CLI | 服务器名称 | 插件的服务器名为 `memtomem_memtomem`，手动的 `memtomem` 条目不会与之匹配，因此两个都运行 |
-| Cursor | 不匹配 | 插件会在手动的 `memtomem` 条目之外添加自己的服务器，两个都运行 |
+| Claude Code | 命令和参数完全一致 | 完全一致时只启动一个服务器，否则两个都会启动 |
+| Codex CLI | 服务器名称 | 手动注册的 `memtomem` 优先；名称不同则两个都运行 |
+| OpenCode | `mcp` 键 | 手动注册的 `mcp.memtomem` 优先；键不同则两个都运行 |
+| Hermes Agent | 服务器名称 | 手动注册的 `mcp_servers.memtomem` 优先；名称不同则两个都运行 |
+| Antigravity CLI | 服务器名称 | 插件的服务器名为 `memtomem_memtomem`，手动注册的 `memtomem` 条目不会与之匹配，因此两个都运行 |
+| Cursor | 不检查重复项 | 即使已手动注册 `memtomem`，插件仍会添加服务器，两个服务器都会启动 |
 
 ## Claude Code
 
@@ -53,27 +53,27 @@ mm status
 
 状态中的数据库路径应与 `mm status` 相同，搜索应返回已保存的句子及其来源路径。
 
-如果以前手动注册过服务器，请先运行 `/mcp` 再继续。Claude Code 2.1.218 比较的是完整的命令和参数，不比较环境变量。插件的签名如下：
+如果以前手动注册过服务器，请先运行 `/mcp` 再继续。Claude Code 2.1.218 比较的是完整的命令和参数，不比较环境变量。插件使用以下命令和参数：
 
 ```text
 uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server
 ```
 
-签名相同时，手动注册优先，只运行一个服务器，工具位于 `mcp__memtomem__mem_*` 下。下文仅使用 `memtomem-server` 的条目签名不同，因此两个服务器都会运行，工具会同时出现在 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 下。
+命令和参数完全一致时，只运行一个服务器，手动注册的配置优先。工具显示在 `mcp__memtomem__mem_*` 下。下面的示例只指定了 `memtomem-server`，与插件的启动命令不同，两个服务器都会运行。工具会同时出现在 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 下。
 
 `/memtomem:setup` 会报告这种重复的命名空间，并列出可行的处理方法，但不会自动删除任何注册。请选择你想要的设置：
 
-- **保留插件（推荐）**：用 `claude mcp remove memtomem` 删除手动条目。删除用户范围的条目时加上 `-s user`；项目条目请从 `.mcp.json` 中删除。
+- **保留插件（推荐）**：用 `claude mcp remove memtomem` 删除手动添加的条目。删除用户范围的条目时加上 `-s user`；项目条目请从 `.mcp.json` 中删除。
 - **只保留手动服务器**：运行 `/plugin uninstall memtomem@memtomem`。
-- **同时使用插件命令和手动服务器**：保留已安装的插件，并以与插件完全相同的签名注册手动条目。例如：
+- **在手动注册的服务器上使用插件命令**：保留已安装的插件，按下面的示例手动注册服务器，确保命令和参数与插件完全一致：
 
   ```bash
   claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.7.17" memtomem-server
   ```
 
-  手动条目优先，并以自己的环境运行，因此在 `topic` 模式之外使用插件的 `harvest` 工作流时，该条目需要这个变量。
+  服务器优先使用手动配置的环境变量。在 `topic` 模式之外使用插件的 `harvest` 工作流时，请在手动配置中加入这个变量。
 
-  你也可以保留现有的手动条目，改为停用插件随附的服务器：先用 `mm doctor --mcp-client claude --reconcile keep-manual` 预览，关闭所有 Claude 会话，再加上 `--apply` 重新运行。更新或重新安装插件可能会恢复其随附的服务器，因此之后请再运行一次 `mm doctor --mcp-client claude`。备份和退出码见 [`mm doctor`](/zh-cn/ltm/cli/#additional-diagnostics-and-review)。
+  你也可以保留现有的手动添加的条目，改为停用插件随附的服务器：先用 `mm doctor --mcp-client claude --reconcile keep-manual` 预览，关闭所有 Claude 会话，再加上 `--apply` 重新运行。更新或重新安装插件可能会恢复其随附的服务器，因此之后请再运行一次 `mm doctor --mcp-client claude`。备份和退出码见 [`mm doctor`](/zh-cn/ltm/cli/#additional-diagnostics-and-review)。
 
 如果不需要插件的命令和技能，只设置 MCP，请选择一种 Claude Code 注册范围：
 
@@ -164,7 +164,7 @@ approval_mode = "approve"
 
 修改文件后，请重启 Codex。
 
-Codex 按名称解析 MCP 服务器。如果同时安装了插件，手动的 `[mcp_servers.memtomem]` 部分优先，只运行一个服务器；因此在 `topic` 模式之外使用插件的 `memtomem-harvest` 技能时，该部分需要上面的 `env` 行。删除该部分，就会改用插件固定版本的服务器。不要把手动部分改名为 `[mcp_servers.memtomem-local]`：名称不同就不会去重，两个服务器都会运行。请用 `codex mcp list` 确认最终解析的条目。
+Codex 按名称匹配 MCP 服务器。如果同时安装了插件，手动添加的 `[mcp_servers.memtomem]` 部分优先，只运行一个服务器；因此在 `topic` 模式之外使用插件的 `memtomem-harvest` 技能时，该部分需要上面的 `env` 行。删除该部分，就会改用插件固定版本的服务器。请勿将手动添加的配置节改名为 `[mcp_servers.memtomem-local]`：名称不同就不会去重，两个服务器都会运行。请用 `codex mcp list` 查看实际生效的配置。
 
 <a id="json-based-mcp-clients"></a>
 ## 基于 JSON 的 MCP 客户端
@@ -208,7 +208,7 @@ memtomem 只把 Kimi 条目写入当前的 Kimi Code 主目录。留在旧的 `~
 <a id="cursor-plugin"></a>
 ### Cursor 插件
 
-Cursor 插件内含固定到确切版本的 memtomem MCP 服务器，以及 [Antigravity CLI 插件](#antigravity-cli-plugin)所提供的九个记忆技能，其中包括三个[项目工作流](/zh-cn/ltm/project-workflows/)（handoff、brief、harvest）。自 Core 0.7.4 起，它处于**实验阶段**：布局和技能可能在没有弃用过渡期的情况下变更。它需要：
+Cursor 插件内含版本固定的 memtomem MCP 服务器，以及 [Antigravity CLI 插件](#antigravity-cli-plugin)所提供的九个记忆技能，其中包括三个[项目工作流](/zh-cn/ltm/project-workflows/)（handoff、brief、harvest）。自 Core 0.7.4 起，它处于**实验阶段**：布局和技能可能随时变更，不保证提供弃用过渡期。它需要：
 
 - Cursor 3.27.22 或更高版本，即验证该插件时使用的版本；
 - Cursor 启动 MCP 服务器时所用的 `PATH` 中有 `uv`。插件用 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server` 启动服务器；
@@ -228,11 +228,11 @@ git clone --branch v0.7.17 --depth 1 https://github.com/memtomem/memtomem.git me
 
 Cursor 在你的主目录而不是打开的工作区中启动插件的服务器，因此服务器最初处于**用户范围**。技能会像 Antigravity CLI 的技能那样，把服务器绑定到你的仓库。绑定需要仓库中有已注册的层（`mm mem init --scope project_local`），并持续到服务器重启为止。绑定后，search 和 recall 还会读取该仓库的项目记忆，remember 会把项目事实保存到该仓库的 `project_local` 层。没有已注册的层，或不在 Git 仓库中时，search 和 recall 只读取用户范围的记忆，remember 只保存跨项目偏好和个人笔记并拒绝项目事实，三个项目工作流会停止。绑定步骤在 Cursor 的终端中运行 `git rev-parse --show-toplevel`，因此如果有阻止 shell 命令的 Cursor 钩子（包括 Cursor 导入的 Claude Code 钩子），技能会在绑定之前停止。remember、index、setup 和三个项目工作流只在你用 `/skill-name` 调用时运行。`~/.memtomem/config.json` 中的存储路径必须是绝对路径或以 `~` 开头；相对路径会以主目录为基准解析，从而打开另一个存储。
 
-插件不会取代 `~/.cursor/mcp.json` 或项目 `.cursor/mcp.json` 中手动注册的 `memtomem` 条目，两个服务器都会运行。请先比较 `mem_status` 报告的数据库路径，再删除手动条目，使其只运行一个服务器。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-cursor-plugin/README.md)。
+插件不会取代 `~/.cursor/mcp.json` 或项目 `.cursor/mcp.json` 中手动注册的 `memtomem` 条目，两个服务器都会运行。要让 Cursor 只运行一个服务器，请先比较 `mem_status` 报告的数据库路径，再删除手动添加的配置，只保留插件的服务器。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-cursor-plugin/README.md)。
 
 ## OpenCode
 
-已发布的 `opencode-memtomem@0.3.47` 插件内含 Core 0.7.17，提供固定到确切版本的 MCP 服务器以及命令和技能。OpenCode 使用单数形式的 `plugin` 键，没有 `opencode plugin add` 命令，因此请把它加入 `opencode.json`：
+已发布的 `opencode-memtomem@0.3.47` 插件内含 Core 0.7.17，提供版本固定的 MCP 服务器以及命令和技能。OpenCode 使用单数形式的 `plugin` 键，没有 `opencode plugin add` 命令，因此请把它加入 `opencode.json`：
 
 ```json
 {
@@ -305,18 +305,18 @@ mcp_servers:
     args: []
 ```
 
-无论采用哪种方式，Hermes 只会把一小份允许列表中的环境变量，以及你在 Hermes 中配置的外部密钥源中的变量传给 MCP 服务器。在 shell 中导出的 `MEMTOMEM_*` 设置不会传到服务器。除非设置了 `PYTHON_DOTENV_DISABLED=1`，memtomem 会在启动时自行读取 `.env` 文件，并从其安装位置（而不是插件目录或启动目录）向上查找（通过 `uvx` 启动时通常是 `~/.env`）。插件的服务器条目设置了该变量，因此 `.env` 文件不会影响插件的服务器。没有该变量的手动条目仍会读取该文件，但只应用其中的 `MEMTOMEM_*` 设置。插件条目还设置了 `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`，并要求 `huggingface-hub` 为 1.20 或更高版本，因此从 Hugging Face 下载模型时，既不使用 `hf auth login` 保存的令牌，也不使用 `HF_TOKEN`。对于受限或私有模型，请使用不带该变量的手动条目，并在 `env:` 下设置 `HF_TOKEN`。如果数据库路径与 `mm status` 不同，请先检查这些差异。手动条目可以在 `env:` 下设置所需的值。
+无论采用哪种方式，Hermes 只会把一小份允许列表中的环境变量，以及你在 Hermes 中配置的外部密钥源中的变量传给 MCP 服务器。在 shell 中导出的 `MEMTOMEM_*` 设置不会传到服务器。除非设置了 `PYTHON_DOTENV_DISABLED=1`，memtomem 会在启动时自行读取 `.env` 文件，并从其安装位置（而不是插件目录或启动目录）向上查找（通过 `uvx` 启动时通常是 `~/.env`）。插件的服务器条目设置了该变量，因此 `.env` 文件不会影响插件的服务器。没有该变量的手动添加的条目仍会读取该文件，但只应用其中的 `MEMTOMEM_*` 设置。插件条目还设置了 `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`，并要求 `huggingface-hub` 为 1.20 或更高版本，因此从 Hugging Face 下载模型时，既不使用 `hf auth login` 保存的令牌，也不使用 `HF_TOKEN`。对于受限或私有模型，请使用不带该变量的手动添加的条目，并在 `env:` 下设置 `HF_TOKEN`。如果数据库路径与 `mm status` 不同，请先检查这些差异。手动添加的条目可以在 `env:` 下设置所需的值。
 
 Hermes 按名称解析 MCP 服务器。如果同时启用了插件，`config.yaml` 中的 `mcp_servers.memtomem` 条目优先，只运行一个服务器。删除该条目就会改用插件的服务器。`mcp_servers.memtomem-local` 等不同的名称不会去重，两个服务器都会运行。`hermes mcp list` 只显示 `config.yaml` 中的条目，不显示插件的服务器。
 
 <a id="per-turn-recall-memory-provider"></a>
 ### 逐轮召回（记忆提供程序）
 
-`memtomem-memory` 是 Hermes 的记忆提供程序，即在每个对话轮次查找相关记忆并加入该轮上下文的 Hermes 插件。除问候、简短应答和斜杠命令之外，它在每个用户轮次都会通过 Hermes 自身的 MCP 连接，向名为 `memtomem` 的 MCP 条目发起一次 `mem_search(record=False, rerank=False)` 调用，无需模型调用工具。默认最多加入五条结果，结果条目合计不超过 4,000 个字符（不含标题）。在 memtomem 0.7.8 或更高版本上，它还会传入 `namespace="!system"`（即使打开了会话命名空间，也会搜索所有非系统命名空间）和 `deadline_ms`（`rpc_timeout_seconds` 减 1 秒），以限制服务器端的处理时间。未能在 300 毫秒内完成的搜索不会用于该轮。召回本身不写入任何内容（`record=False` 不记录访问次数或查询历史），提供程序也不会启动自己的服务器。如果在 `memory.memtomem-memory` 下设置 `mirror_writes: true`（默认关闭，需要 memtomem 0.7.8 或更高版本），它会通过 `mem_do(action="hermes_mirror_apply")` 把 Hermes 内置的 `MEMORY.md` / `USER.md` 中的保存、替换和删除镜像到 memtomem，并在第一个 `memory_dirs` 目录下生成 `hermes-mirror/<profile hash>/<target>.md`。
+`memtomem-memory` 是为 Hermes 提供记忆的插件，负责查找相关记忆并加入当前对话的上下文。每当用户发送消息（问候、简短回复和斜杠命令除外），插件就会通过 Hermes 的 MCP 连接，向名为 `memtomem` 的 MCP 条目发起一次 `mem_search(record=False, rerank=False)` 调用，无需模型调用工具。默认最多加入五条结果，结果条目合计不超过 4,000 个字符（不含标题）。在 memtomem 0.7.8 或更高版本上，它还会传入 `namespace="!system"`（即使打开了会话命名空间，也会搜索所有非系统命名空间）和 `deadline_ms`（`rpc_timeout_seconds` 减 1 秒），以限制服务器端的处理时间。未能在 300 毫秒内完成的搜索不会用于该轮。召回本身不写入任何内容（`record=False` 不记录访问次数或查询历史），提供程序也不会启动自己的服务器。如果在 `memory.memtomem-memory` 下设置 `mirror_writes: true`（默认关闭，需要 memtomem 0.7.8 或更高版本），它会通过 `mem_do(action="hermes_mirror_apply")` 把对 Hermes 内置文件 `MEMORY.md` 和 `USER.md` 的保存、替换和删除操作同步到 memtomem，并在第一个 `memory_dirs` 目录下生成 `hermes-mirror/<profile hash>/<target>.md`。
 
 它需要：
 
-- 一个 `memtomem` 条目（上文的插件或 `mcp_servers.memtomem`），运行 memtomem **0.6.8 或更高版本**（使用 `mirror_writes` 时为 **0.7.8 或更高版本**）。如果服务器的结构化输出没有返回 `"recorded": false`（0.6.8 新增的键），提供程序会拒绝使用该服务器。Hermes 目录目前固定的版本满足这两项最低要求。如果目录插件固定的版本低于其中某项要求，召回（或镜像）会保持关闭；此时请按上文的 0.7.17 提交安装插件，或使用运行足够新版本的手动条目；
+- 一个 `memtomem` 条目（上文的插件或 `mcp_servers.memtomem`），运行 memtomem **0.6.8 或更高版本**（使用 `mirror_writes` 时为 **0.7.8 或更高版本**）。如果服务器的结构化输出没有返回 `"recorded": false`（0.6.8 新增的键），提供程序会拒绝使用该服务器。Hermes 目录目前固定的版本满足这两项最低要求。如果目录插件固定的版本低于其中某项要求，召回（或镜像）会保持关闭；此时请按上文的 0.7.17 提交安装插件，或使用运行足够新版本的手动添加的条目；
 - 该条目设置为 `trust: full`。没有 `trust` 值的条目按 `full` 处理。
 
 提供程序也列在 Hermes 插件目录中。与插件条目一样，目录固定的是经过审核的提交，因此可能落后于最新版本：
@@ -386,7 +386,7 @@ agy mcp add -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage memtomem memtomem-server
 <a id="antigravity-cli-plugin"></a>
 ### Antigravity CLI 插件
 
-Antigravity CLI 插件内含固定到确切版本的 memtomem MCP 服务器和九个记忆技能：六个基础技能（index、recall、remember、search、setup、status），以及自 0.7.2 起提供的三个[项目工作流](/zh-cn/ltm/project-workflows/)（handoff、brief、harvest）。自 0.7.0 起，它处于**实验阶段**：布局和技能可能在没有弃用过渡期的情况下变更。它需要：
+Antigravity CLI 插件内含版本固定的 memtomem MCP 服务器和九个记忆技能：六个基础技能（index、recall、remember、search、setup、status），以及自 0.7.2 起提供的三个[项目工作流](/zh-cn/ltm/project-workflows/)（handoff、brief、harvest）。自 0.7.0 起，它处于**实验阶段**：布局和技能可能随时变更，不保证提供弃用过渡期。它需要：
 
 - Antigravity CLI（`agy`）1.4.7 或更高版本；
 - `PATH` 中有 `uv`。插件用 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server` 启动服务器；
@@ -402,7 +402,7 @@ agy plugin install https://github.com/memtomem/memtomem/tree/v0.7.17/packages/me
 
 插件的服务器在**用户范围**启动。`agy` 在插件目录中启动它，因此没有项目上下文，传给索引操作的路径必须是绝对路径。自 0.7.4 起，六个技能（search、recall、remember 和三个项目工作流）会先把服务器绑定到你正在使用的仓库：它们通过 `mem_do` 调用 [`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，传入 `git rev-parse --show-toplevel` 打印的根目录，只有当工具返回同一个根目录时才继续。只有上级目录的层已注册时，服务器会返回上级目录，项目工作流会因此停止；返回其他任何结果时也会停止。仓库需要有已注册的层（`mm mem init --scope project_local`）。绑定持续到服务器进程重启为止，因此要在另一个仓库中工作，需要先重启。绑定后，search 和 recall 会同时读取用户范围的记忆和该仓库的项目记忆，remember 会把项目事实保存到该仓库的 `project_local` 层，把跨项目偏好保存到用户范围。没有已注册的层，或不在 Git 仓库中时，search 和 recall 只读取用户范围的记忆；remember 仍会把跨项目偏好和个人笔记保存到用户范围，但会拒绝项目事实，而不是保存到那里。index、status 和 setup 不进行绑定。`~/.memtomem/config.json` 中的存储路径必须是绝对路径或以 `~` 开头；相对路径会以插件目录为基准解析，从而打开另一个存储。
 
-`agy` 把插件的服务器命名为 `memtomem_memtomem`，因此它不会取代手动注册的 `memtomem` 条目，两个服务器都会运行。请只保留一个：可以用 `agy mcp remove memtomem` 删除手动条目，使其只运行一个服务器；也可以保留手动条目和插件的技能，先运行 `mm doctor --mcp-client agy --reconcile keep-manual`，再加上 `--apply`（`keep-plugin` 则改为删除手动条目）。更新插件可能会恢复随附的服务器，因此重新安装后请再次检查。`agy mcp list` 只显示手动注册的条目，不显示插件的服务器；`agy plugin list` 会显示插件。删除任何一方之前，请先比较 `mem_status` 报告的数据库路径。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-antigravity-plugin/README.md)。
+`agy` 把插件的服务器命名为 `memtomem_memtomem`，因此它不会取代手动注册的 `memtomem` 条目，两个服务器都会运行。要想只运行一个服务器，可以用 `agy mcp remove memtomem` 删除手动添加的配置；也可以保留手动添加的条目和插件的技能，先运行 `mm doctor --mcp-client agy --reconcile keep-manual`，再加上 `--apply`（`keep-plugin` 则改为删除手动添加的条目）。更新插件可能会恢复随附的服务器，因此重新安装后请再次检查。`agy mcp list` 只显示手动注册的条目，不显示插件的服务器；`agy plugin list` 会显示插件。删除任一配置前，请先比较 `mem_status` 报告的数据库路径。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-antigravity-plugin/README.md)。
 
 <a id="verify-the-connection"></a>
 ## 验证连接
@@ -421,13 +421,13 @@ Call mem_status and show the database path, embedding provider, and chunk count.
 - 其数据库路径与 `mm status` 一致；
 - 在新会话中能够找到已保存的记忆及其来源路径。
 
-即使有两个服务器处于活动状态，`mem_status` 也可能成功，数据库路径也可能一致。要验证第一个条件，请在 Claude Code 中使用 `/mcp`，在 Codex 中使用 `codex mcp list`，在 OpenCode 中查看 `mcp.memtomem` 这个确切的键。在 Antigravity CLI 中，请同时检查 `agy plugin list` 和 `agy mcp list`。在 Hermes Agent 中，请同时检查 `hermes plugins list --enabled` 中的插件和 `config.yaml` 中的每个 `mcp_servers` 条目。
+即使有两个服务器处于活动状态，`mem_status` 也可能成功，数据库路径也可能一致。要验证第一个条件，请在 Claude Code 中使用 `/mcp`，在 Codex 中使用 `codex mcp list`，在 OpenCode 中确认键名是否为 `mcp.memtomem`。在 Antigravity CLI 中，请同时检查 `agy plugin list` 和 `agy mcp list`。在 Hermes Agent 中，请同时检查 `hermes plugins list --enabled` 中的插件和 `config.yaml` 中的每个 `mcp_servers` 条目。
 
 <a id="if-it-does-not-work"></a>
 ## 如果无法正常工作
 
 1. 运行 `mm status`，区分是安装问题还是客户端问题。
-2. 对于只注册 MCP 的手动条目，确认配置的命令是 `memtomem-server`；官方插件可能使用自己固定版本的命令。
+2. 对于只注册 MCP 的手动添加的条目，确认配置的命令是 `memtomem-server`；官方插件可能使用自己固定版本的命令。
 3. 按照上文 Claude Code、Codex、OpenCode、Hermes Agent 或 Antigravity CLI 的匹配规则处理，只保留一个活动服务器。
 4. 安装插件后，重启客户端或打开新会话。
 5. 如果从图形界面启动的客户端找不到手动配置的命令，请运行 `command -v memtomem-server`，并在配置中使用该可执行文件的绝对路径。

@@ -65,7 +65,7 @@ mm context version --help
 mm context settings-doctor --json
 ```
 
-`doctor` 诊断运行时配置，并列出机器上的 memtomem 服务器进程。使用 `--mcp-client claude`、`agy` 或 `codex` 时，它改为检查注册：手动的 MCP 注册与该客户端的 memtomem 插件是否会启动两个服务器（`--claude-mcp` 仍是 Claude 检查的别名）。在该模式下，通过时以 `0` 退出，有重复风险时为 `1`，检查不完整时为 `2`。`--reconcile keep-manual` 保留手动注册和插件的技能，并停用插件随附的服务器；`--reconcile keep-plugin` 则移除手动条目。两者都只进行预览，因此预览在提出有效修复方案时也可能以 `1` 退出。`--apply` 执行编辑：它会在原文件旁以 `<filename>.mm-backup-*` 保存权限为私有的备份（备份可能含有凭据），以原子方式替换该文件，然后再次运行检查。应用对 Claude 的编辑之前，请关闭所有 Claude 会话；更新或重新安装插件可能会恢复其随附的服务器，因此之后请重新运行检查。格式错误或被遮盖的配置、多个手动注册以及受管策略，会报告为需要人工审核，绝不会自动编辑。`agent debug-resolve` 说明搜索范围。`review evidence` 把候选与已索引的记忆比较，但绝不批准候选。仅使用 BM25 或稠密向量尚未索引的存储，可能会报告证据不可用。`seed-validation` 会写入用于校验的上下文构件；选择运行之前，请先查看其帮助。`settings-doctor --json` 报告级别最高的 `status`，可能为 `duplicates`、`malformed`、`incomplete`、`advisory`、`clean`。`advisory` 表示仅有的发现是可能无法在另一台机器上运行的钩子命令；`clean` 表示所有检查项都为空。`duplicates` 和 `malformed` 以 1 退出，其余以 0 退出，因此只在 `clean` 时通过的脚本，也应接受 `advisory`，或读取具体发现。如果设置文件所在的目录memtomem 无法搜索，则跳过该文件并列为 `unreadable`；此时若没有重复项，也没有格式错误的匹配器，状态则为 `incomplete`。
+`doctor` 诊断运行时配置，并列出机器上的 memtomem 服务器进程。使用 `--mcp-client claude`、`agy` 或 `codex` 时，它会检查手动注册的 MCP 服务器是否会和该客户端的 memtomem 插件一起启动，导致服务器重复运行（`--claude-mcp` 仍是 Claude 检查的别名）。在该模式下，通过时以 `0` 退出，有重复风险时为 `1`，检查不完整时为 `2`。`--reconcile keep-manual` 保留手动注册和插件的技能，并停用插件随附的服务器；`--reconcile keep-plugin` 则移除手动添加的条目。这两种方式默认都只预览更改。即使修复方案有效，预览也可能以 `1` 退出。`--apply` 执行编辑：它会在原文件旁以 `<filename>.mm-backup-*` 保存权限为私有的备份（备份可能含有凭据），以原子方式替换该文件，然后再次运行检查。应用对 Claude 的编辑之前，请关闭所有 Claude 会话；更新或重新安装插件可能会恢复其随附的服务器，因此之后请重新运行检查。格式错误或被遮盖的配置、多个手动注册以及受管策略，会报告为需要人工审核，绝不会自动编辑。`agent debug-resolve` 说明搜索范围。`review evidence` 把候选与已索引的记忆比较，但绝不批准候选。仅使用 BM25 或稠密向量尚未索引的存储，可能会报告证据不可用。`seed-validation` 会写入用于校验的上下文构件；选择运行之前，请先查看其帮助。`settings-doctor --json` 报告级别最高的 `status`，可能为 `duplicates`、`malformed`、`incomplete`、`advisory`、`clean`。`advisory` 表示仅有的发现是可能无法在另一台机器上运行的钩子命令；`clean` 表示所有检查项都为空。`duplicates` 和 `malformed` 以 1 退出，其余以 0 退出，因此只在 `clean` 时通过的脚本，也应接受 `advisory`，或读取具体发现。如果 memtomem 无法搜索设置文件所在的目录，就会跳过该文件并列为 `unreadable`；此时若没有重复项，也没有格式错误的匹配器，状态则为 `incomplete`。
 
 <a id="setup"></a>
 ## 设置
@@ -262,7 +262,7 @@ mm index README.md                   # index a single file
 
 `indexing.memory_dirs` 中列出的路径由文件监视器监视；长期运行的 `memtomem-server`（和 Web UI）会启动它，除非启动时嵌入出现故障。监视器会重新索引它启动之后的更改。启动时已存在的文件默认不会索引：请用 `mm index <dir>`（或 `mem_index(path="<dir>")`）索引一次，或设置 `MEMTOMEM_INDEXING__STARTUP_BACKFILL=true`，在启动时扫描当时存在的根目录。每次启动还会检查一次已索引的文件，并隐藏后来被符号链接替换的文件的分块。自 0.7.16 起，启动之后出现，或被删除后重新创建的根目录，会自动发现并扫描，无需手动索引。
 
-使用 watchdog 7.0（全新安装时解析到的版本）时，在 Linux 原生后端和轮询后端（macOS 的默认方式）上，仅更改权限或所有权也会像编辑一样传到索引器，因此对已索引的笔记执行 `chmod 000` 会让它从搜索中隔离。如果监视器无法启动（例如原生 FSEvents 流打开失败），服务器会在没有实时文件事件的情况下继续响应工具调用：对已索引文件的启动检查仍会运行，`mem_status` 会显示 `watcher_unavailable` 警告，并附上错误和解决方法：把 `indexing.watcher_backend` 设为 `"polling"`（或关闭其他 `memtomem-server` 会话），然后重启服务器。`mm status` 不运行监视器，因此不会显示该警告。
+使用 watchdog 7.0（全新安装时解析到的版本）时，在 Linux 原生后端和轮询后端（macOS 的默认方式）上，即使只修改文件权限或所有者，索引器也会收到变更通知。因此，对已索引的笔记执行 `chmod 000` 后，笔记会被隔离，不再出现在搜索结果中。如果监视器无法启动（例如原生 FSEvents 流打开失败），服务器仍能响应工具调用，但收不到实时文件事件：对已索引文件的启动检查仍会运行，`mem_status` 会显示 `watcher_unavailable` 警告，并附上错误和解决方法：把 `indexing.watcher_backend` 设为 `"polling"`（或关闭其他 `memtomem-server` 会话），然后重启服务器。`mm status` 不运行监视器，因此不会显示该警告。
 
 ### `mm ingest`
 
@@ -276,7 +276,7 @@ mm ingest codex-memory --source ~/.codex/memories/      # import Codex CLI memor
 
 ### `mm mem init / rescan / rescan-files`
 
-管理显式的项目记忆信任关卡，并在不写入新记忆的情况下审计已保存的内容。
+管理项目记忆的信任设置，明确授权使用项目记忆。你也可以审查已保存的内容，审查过程不会写入新记忆。
 
 ```bash
 mm mem init --scope project_local
@@ -286,7 +286,7 @@ mm mem rescan --scope user [--source PATH] [--json] [--quiet]
 mm mem rescan-files --json
 ```
 
-`init` 需要真实的项目标记，并以原子方式注册所选的记忆层。对于 `project_local`，它会在项目的 `.gitignore` 缺少 memtomem 内容块时将其加入，创建层目录，然后（自 0.7.17 起）询问 Git 该目录是否已被忽略（`git check-ignore`）：除非 Git 确认已忽略（由哪条规则忽略都可以），否则会在注册之前停止；检查无法运行时也会停止（没有 `git`，或 20 秒内没有回答）。已创建的 `.gitignore` 内容块和层目录会保留，先前的注册也保持不变。先前已注册、但其层未被 Git 忽略的项目，下次运行时会被拒绝。`--dry-run`（0.7.16）报告项目根目录、层目录、配置文件、该层是否已注册、`.gitignore` 内容块的状态和首个拒绝原因，不写入任何内容；它不会询问 Git，因此可能在实际运行会停止的情况下报告已就绪。`--json` 需要 `--dry-run`。`rescan` 是只读的，发现隐私问题时以 1 退出；范围始终需要显式指定。`rescan-files` 审计历史上导入、获取的文件和会话文件。
+`init` 需要能识别项目根目录的标记。所选记忆层的注册是原子操作。对于 `project_local`，如果项目的 `.gitignore` 中还没有 memtomem 配置块，系统会先补上，再创建记忆层目录。自 0.7.17 起，系统还会运行 `git check-ignore`，确认该目录已被 Git 忽略。若没有匹配的忽略规则，或无法完成检查（找不到 `git` 或 20 秒内未收到响应），注册就会中止。已创建的 `.gitignore` 内容块和层目录会保留，先前的注册也保持不变。先前已注册、但其层未被 Git 忽略的项目，下次运行时会被拒绝。`--dry-run`（0.7.16）报告项目根目录、层目录、配置文件、该层是否已注册、`.gitignore` 内容块的状态和首个拒绝原因，不写入任何内容；它不会询问 Git，因此可能在实际运行会停止的情况下报告已就绪。`--json` 需要 `--dry-run`。`rescan` 是只读的，发现隐私问题时以 1 退出；范围始终需要显式指定。`rescan-files` 审计历史上导入、获取的文件和会话文件。
 
 ## Context Gateway
 
@@ -450,7 +450,7 @@ mm warmup                            # load models now (one-shot)
 
 ### `mm memory doctor`
 
-以只读方式检查记忆存储的一致性，报告磁盘上的笔记文件夹、索引文件和可搜索数据库三者之间的差异（例如服务器关闭时添加而从未索引的文件，或失效的索引链接）。默认报告是只读的，不更改任何内容。
+检查记忆存储的一致性，报告磁盘上的笔记文件夹、索引文件和可搜索数据库三者之间的差异（例如服务器关闭时添加而从未索引的文件，或失效的索引链接）。默认只报告问题，不修改数据。
 
 ```bash
 mm memory doctor                     # inspect every memory_dir (read-only)
@@ -459,9 +459,9 @@ mm memory doctor --fix               # preview removal of broken index links (dr
 mm memory doctor --fix --apply       # actually remove broken links
 ```
 
-`--fix` 只移除目标在磁盘上不存在的索引指针行，并且除非同时传入 `--apply`，否则只做试运行。存在任何错误级别的发现时以 1 退出，因此可以用作 CI 检查。被隔离的缺失来源报告为 `held_source`，属于警告，因此仅有这类发现时以 0 退出。由 `indexing.retain_missing_dirs` 保持可搜索的缺失来源，报告为 info 级别的 `archived_source`。
+`--fix` 只删除指向磁盘上已不存在的文件的索引行。默认只预览更改，同时传入 `--apply` 才会执行删除。发现错误时退出码为 1，适合在 CI 中使用。被隔离的缺失来源报告为 `held_source`，属于警告，如果只有此类警告，退出码为 0。由 `indexing.retain_missing_dirs` 保持可搜索的缺失来源，报告为 info 级别的 `archived_source`。
 
-`dangling_wikilink` 仅供参考：它可能是有意的前向引用，也可能是过时的名称。它绝不会让运行失败，`--fix` 也绝不会移除它。
+`dangling_wikilink` 仅供参考。链接可能指向尚未创建的笔记，也可能仍在使用旧名称。这类链接不会导致检查失败，`--fix` 也不会删除它们。
 
 自 0.7.15 起，它还会检查 frontmatter。`frontmatter_invalid`（警告，以 0 退出）标记开头的 frontmatter 块不是有效 YAML，或其根不是映射的 Markdown 文件：memtomem 逐行读取 frontmatter，因此仍会索引该文件，但 YAML 读取器读取同一文件时得不到任何键。`frontmatter_truncated`（仅供参考）标记后面直接跟有 `#` 注释的顶层 `name` 或 `description`，YAML 读取器看到的内容可能比预期少；请给该值加上引号。
 
@@ -493,7 +493,7 @@ mm watchdog history db_size --hours 48       # 48h trend for a specific check
 
 ### `mm schedule add / list / run-now / delete`
 
-注册由 cron 驱动的任务（压实、重要性衰减、失效链接清理、去重扫描等），并查看或运行它们。
+注册、查看或运行 cron 定时任务，包括压缩整理数据、降低记忆的重要性评分、清理失效链接和扫描重复项等。
 
 ```bash
 mm schedule add --cron "0 3 * * *" --job dedup_scan
@@ -513,9 +513,9 @@ mm schedule delete <sched-id>
 
 ### `mm gc orphan-sources`
 
-查找文件已不存在的已索引来源记录。默认只预览；传入 `--apply` 会永久删除孤立的来源记录及其分块。孤立来源按其所属的已配置记忆目录分组，不在任何根目录之下的来源另成一组；`--apply` 只有在你确认后才删除各组，`--yes` 会跳过这些提示。`--under DIR`（可重复）只考虑所指定目录之下的来源，因此 `--apply --yes` 只在其中删除。来源按其索引时的路径匹配，因此后来变为符号链接的文件按链接所在位置匹配；`DIR` 本身会被解析。
+在索引中查找源文件已不存在的记录。默认只预览；传入 `--apply` 会永久删除孤立的来源记录及其分块。孤立来源按其所属的已配置记忆目录分组，不属于任何根目录的来源单独分组；`--apply` 只有在你确认后才删除各组，`--yes` 会跳过这些提示。`--under DIR`（可重复）将范围限定为指定目录，因此 `--apply --yes` 只会删除这些目录下的孤立记录及其分块。来源按其索引时的路径匹配，因此后来变为符号链接的文件按链接所在位置匹配；`DIR` 本身会被解析。
 
-监视器、按计划进行的压实和健康维护绝不会自行删除缺失的来源，而是将其**隔离**。被隔离的来源会从搜索中隐藏，同时保留其分块以便恢复。要删除这些分块，请先用 `mm gc orphan-sources` 审核，再以 `--apply` 运行。通过 MCP 时，`cleanup_orphans` 只有在同时传入 `dry_run=false` 和 `confirm_purge=true` 时才会清除，并可以用 `under` 缩小扫描范围。同时位于索引根目录和 `indexing.retain_missing_dirs` 之下的缺失来源是例外：其因缺失而设的隔离会解除，因此仍可搜索（在 `mm status` 中为 `Archived:`），也不会提供清除选项。因其他原因（例如 `redaction_blocked` 或 `scan_unavailable`）被隔离的来源仍保持隔离。仍有一种情况会自动删除：如果路径现在是目录或其他非常规文件，其分块会在该路径的下一次事件时删除。
+文件监视、定时压缩整理和健康维护任务发现来源缺失时，只会将其**隔离**，不会自动删除。被隔离的来源会从搜索中隐藏，同时保留其分块以便恢复。要删除这些分块，请先用 `mm gc orphan-sources` 审核，再以 `--apply` 运行。通过 MCP 时，`cleanup_orphans` 只有在同时传入 `dry_run=false` 和 `confirm_purge=true` 时才会清除，并可以用 `under` 缩小扫描范围。同时位于索引根目录和 `indexing.retain_missing_dirs` 之下的缺失来源是例外：系统会解除因来源缺失而采取的隔离措施，因此仍可搜索（在 `mm status` 中为 `Archived:`），也不会提供清除选项。因其他原因（例如 `redaction_blocked` 或 `scan_unavailable`）被隔离的来源仍保持隔离。仍有一种情况会自动删除：如果路径现在是目录或其他非常规文件，其分块会在该路径的下一次事件时删除。
 
 ```bash
 mm gc orphan-sources
@@ -577,7 +577,7 @@ mm upgrade --dry-run                 # print the plan, change nothing
 - **从 0.7.0 之前的版本升级**：记忆文件以及 Context Gateway 智能体和命令文件中的 frontmatter 按 YAML 读取。重新索引后，没有加引号的 ` #` 后缀会视为注释，删除并给出警告；键的冒号之后需要空格；要使用字面的井号，请加引号。升级后请重新备份：导出现在写入 v4 包，只有 0.7.0 或更高版本才能完整恢复，因为较早的导入会忽略 v4 新增的范围、项目和有效期字段。
 - **从 0.7.1 之前的版本升级**：`namespace="!system"` 现在选择系统命名空间之外的所有命名空间，因此字面名称为 `!system` 的命名空间（在 0.7.0 中可能通过 `mm index --namespace`、命名空间规则或直接的 `mem_add` 产生）无法再用该名称选择。在 `mem_search`、`mem_recall`、`mm search` 和 `mm recall` 中，包含它的逗号列表（例如 `"!system,work"`）会被拒绝，请从已保存的过滤条件中去掉它。请用 `mem_do(action="ns_list")` 查找这样的命名空间，用 `mem_do(action="ns_rename", params={"old": "!system", "new": "<name>"})` 移动它，然后更改产生它的规则或参数。在 0.7.1 中，之后的重新索引可能会再次写入它；自 0.7.2 起，该名称会被拒绝或跳过（见下一项）。
 - **从 0.7.2 之前的版本升级**：写入时会拒绝搜索无法按名称找到的命名空间：包含 `,` 或 `*`、为 `!system`、只含空白，或智能体 ID 会被智能体工具拒绝的 `agent-runtime:` 名称（`agent-runtime:foo:bar`）。空字符串仍表示没有指定命名空间。`mem_add`、`mem_batch_add`、`mem_fetch`、`mem_index`、`mem_import`、Notion 和 Obsidian 导入工具、`mm index --namespace` 以及 Web 的添加和索引路由，会在写入之前拒绝这样的名称。该检查比 `mm add --namespace` 以及会话和 `mem_ns_*` 工具所用的检查更宽松，因此由规则生成的 `claude:-Users-me-project` 等名称仍可使用。索引器会跳过来自命名空间规则、文件夹名（`enable_auto_ns`）或 `default_namespace` 的这类名称，依次转到下一条规则、`enable_auto_ns`、`default_namespace`；`default_namespace` 未通过检查时，分块以无标签方式保存（`default`）。`mm config set`、`mem_config`、`mm init --namespace` 和 `mem_policy_add` 会拒绝这样的名称。`config.json` 或 `config.d` 片段中已有的值仍会载入，但 `namespace.rules` 作为整个列表写入，因此在通过这些方式编辑规则之前，请先修正这类条目。已保存的、以这类名称为目标的生命周期策略，运行时不会移动任何内容，并会报告错误。已保存在这类名称下的行，在普通或 `--force` 重新索引后仍保留该名称：请用 `mem_do(action="ns_rename", ...)` 移动（它会拒绝空的来源名称），或修正规则并运行 `mm index --reassign-namespaces`。
-- **从 0.7.3 之前的版本升级**：对于运行 [`harvest` 工作流](/zh-cn/ltm/project-workflows/#review-coverage)的客户端，手写的 MCP 注册或由较早的 `mm init --mcp` 写入的注册，需要在其 `env` 中设置 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`（OpenCode 为 `environment`）。没有它时，工作流在需要该工具时会在写入之前停止：在 `incremental` 或 `full` 模式下，是在完整读取至少一条提交消息之后；在 `backfill` 模式下，是在读取任何消息之前。`topic` 模式以及 `full` 工具模式的服务器（本来就公开该工具）不受影响。重新运行 `mm init --mcp kimi` 会以该变量重写 Kimi Code 条目；`mm init --mcp claude`（或 `json`）会保留已有的 Claude 注册不变，因此请自行添加（见[手动注册](/zh-cn/guides/connect-ai-client/#before-you-connect)）。同时保留手动注册的 Claude 插件用户：随 0.7.3 发布的插件启动的是该发布版，因此请运行 `mm doctor --claude-mcp`，让手动条目的启动方式与插件一致，或移除该条目，然后重新加载并检查 `/mcp`。
+- **从 0.7.3 之前的版本升级**：对于运行 [`harvest` 工作流](/zh-cn/ltm/project-workflows/#review-coverage)的客户端，手写的 MCP 注册或由较早的 `mm init --mcp` 写入的注册，需要在其 `env` 中设置 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`（OpenCode 为 `environment`）。没有它时，工作流在需要该工具时会在写入之前停止：在 `incremental` 或 `full` 模式下，是在完整读取至少一条提交消息之后；在 `backfill` 模式下，是在读取任何消息之前。`topic` 模式以及 `full` 工具模式的服务器（本来就公开该工具）不受影响。重新运行 `mm init --mcp kimi` 会以该变量重写 Kimi Code 条目；`mm init --mcp claude`（或 `json`）会保留已有的 Claude 注册不变，因此请自行添加（见[手动注册](/zh-cn/guides/connect-ai-client/#before-you-connect)）。同时保留手动注册的 Claude 插件用户：随 0.7.3 发布的插件启动的是该发布版，因此请运行 `mm doctor --claude-mcp`，让手动添加的条目的启动方式与插件一致，或移除该条目，然后重新加载并检查 `/mcp`。
 - **从 0.7.4 之前的版本升级**：0.7.4 或更高版本首次打开 [`MemtomemBaseStore`](/zh-cn/use-cases/langgraph/#do-not-confuse-the-two-adapters) 的存储时，会把其记录文件移到 `<root>/records.v2/`。升级之前，请停止在该存储上运行较早 memtomem 的所有进程。这一移动不会自动撤销，较早的 memtomem 也不读取 `records.v2/`；要退回旧版本，请恢复升级之前所做的存储根目录副本。
 - **从 0.7.5 之前的版本升级**：如果所编辑的已索引文本不是分块的来源文本（例如 wikilink 已解析或章节已合并的文本），`mem_edit` 和 `PATCH /api/chunks/{id}` 会拒绝编辑。它们不会写入，而是返回 `edit_base_mismatch`，并附上分块的来源文本和 `base_hash`；请把编辑后的来源文本连同该 `base_hash` 一起发回。带有 `base_hash` 的编辑会原样替换来源文本，因此请保留其中想留下的每一行，包括标题和头部。`GET /api/chunks/{id}/source` 可以在编辑之前返回同样的来源文本和 `base_hash`，Web UI 的编辑器就使用它。没有 `base_hash` 时，对 `mem_add` 所写条目仅编辑正文，仍会像以前一样保留其标题和 `> created:` / `> tags:` 头部。对于没有标签、已索引文本中显示 `> created:` 行的条目，如果编辑会更改或移动该行，或新正文以 `>` 开头，也会以同样方式拒绝。
 - **从 0.7.5 之前的版本升级**：存储创建行时，分块的 `created_at` 取自其条目的 `> created:` 行，因此编辑条目或重建索引都会保留条目写入的日期。按日期范围召回（`mm recall --since` / `--until`，`mem_recall` 的 `since` / `until`）、从新到旧的排序、去重时对最早副本的选择，以及基于 `created_at` 的时效策略，都遵循该日期。时间衰减读取 `updated_at`，没有变化。没有 `base_hash` 的编辑，如果新内容以自己的 `## ` 标题开头，会替换整个条目并去掉头部，因此该条目的日期为编辑日期。日期只从位于章节开头的引用块中的 `> created:` 行读取，无法解析为 ISO 8601 时间的值会忽略。已保存的行保留其 `created_at`；没有该行的文本，与以前一样以索引运行的时间为日期。
@@ -585,7 +585,7 @@ mm upgrade --dry-run                 # print the plan, change nothing
 - **从 0.7.9 之前的版本升级**：九个 Context Gateway 写入工具（`mem_context_init`、`generate`、`sync`、`pull`、`memory_migrate`、`artifact_migrate`、`artifact_transfer`、`version`、`promote`）已从 MCP 中移除，请用 `mm context` 运行（`init`、`generate`、`sync`、`pull`、`memory-migrate`、`migrate`、`copy` / `move`、`version`）。对于以显式路径索引、且不在受管理的记忆根目录、已注册的项目层和 `~/.memtomem/uploads` 之内的分块，按 ID 的 `edit` 和 `delete` 会以 `source_unmanaged` 拒绝；如果 `.memtomem`、层目录、`pinned` 或其下的目录是符号链接或目录联接，项目范围的 `mm pinned` / `mem_pinned_*` 写入和删除会被拒绝；`mm web` 会拒绝浏览器跨源的 `/api/*` 请求（读取和写入都返回 `403`；需要时请传入 `--trusted-origin <hostname>`）。已有环境在重新解析依赖之前，还会保留 `opentelemetry-api` 1.45.1（请运行 `mm upgrade` / `uv tool upgrade memtomem`；对于缓存的 `uvx` 启动，运行 `uv cache clean opentelemetry-api && uv cache prune`；在虚拟环境中运行 `pip install -U opentelemetry-api`，并确认版本为 `1.45.2` 或更高）；在运行 `pip install -U filelock` 之前会保留较旧的 `filelock`；在 macOS/Linux 上，已有的 `~/.memtomem/cache/fastembed` 目录在运行 `chmod 700 ~/.memtomem/cache/fastembed` 之前会保留原来的权限。
 - **从 0.7.10 之前的版本升级**：`mem_export` 只接受文件名，并写入 `~/.memtomem/exports/`（见[常用操作](/zh-cn/ltm/mcp-tools/#common-actions)）；传入路径的客户端、提示词或工作流会得到 `Export refused: output_file must be a file name, not a path`。`mem_config` 不再更改 `session_trace.*`，请使用 `mm config set` 或 Web UI。`mm context`、`mm mem init` 和 Web UI 的同步会拒绝属于符号链接或目录联接的项目条目（见 [Context Gateway](/zh-cn/ltm/context-gateway/)）。写入防护新增六条规则，并且还会读取标题、标签和经 JSON 转义的文本，因此以前能通过的写入、索引或同步可能会被拒绝；较早保存的内容不会重新扫描：请用 `mm mem rescan --scope <tier>` 审计已存的记忆分块，用 `mm context rescan --scope <tier>` 审计 Context Gateway 构件，每一层各运行一次（每条命令只涵盖自己的存储）。memtomem 现在要求 `opentelemetry-api>=1.45.2`，因此把 OpenTelemetry 固定为更低版本的环境（包括 `opentelemetry-sdk==1.45.1`，它要求 API 恰好为 1.45.1）在更改该固定版本之前无法再解析依赖。固定为确切发布版的 MCP 条目（`memtomem[...]==<version>`）在你更改固定版本之前，会继续提供该发布版；更新插件或 `mm` CLI 不会改动它。
 - **从 0.7.11 之前的版本升级**：已有的 `dedup_scan` 计划会开始遍历存储（见 [`mm schedule`](#mm-schedule-add--list--run-now--delete)），首个打开存储的 0.7.11 或更高版本的进程会在其 `schedules` 表中添加 `job_state` 列；较早的 memtomem 可以继续使用该数据库。在轮询监视器（macOS 的默认方式）下，在 memtomem 之外进行的编辑，会在写入后约 10 至 15 秒进入索引，而不是 5 至 6 秒；要保持原来的间隔，请把 `indexing.watcher_poll_interval_ms` 设为 `1000` 并重启服务器。放在已安装软件包的 `memtomem/server/` 目录中的 `.env` 不再读取，请把它移到 `memtomem/` 或其上级目录。
-- **从 0.7.13 之前的版本升级**：如果 MCP 条目以带附加组件的需求（`memtomem[all]==…`、`memtomem[onnx]==…`）运行 `uvx`，且没有指定 Python，当 uv 选择早于 3.12 的 Python 时，可能会在服务器启动之前停止（`No solution found`）。更改其固定版本时，请同时在 `uvx` 之后紧接着加入 `--python 3.12`（在 JSON 或 TOML 的 `args` 数组中，把 `"--python", "3.12"` 放在最前面；在 OpenCode 的 `command` 数组中，紧接在 `"uvx"` 之后）。如果 uv 配置为绝不下载 Python，则该条目要求机器上已有 Python 3.12。同时保留手动注册的 Claude 插件用户：插件现在启动 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`，因此请运行 `mm doctor --claude-mcp`，让手动条目与其一致，或移除该条目（见 [Claude Code](/zh-cn/guides/connect-ai-client/#claude-code)）。
+- **从 0.7.13 之前的版本升级**：如果 MCP 条目以带附加组件的需求（`memtomem[all]==…`、`memtomem[onnx]==…`）运行 `uvx`，且没有指定 Python，当 uv 选择早于 3.12 的 Python 时，可能会在服务器启动之前停止（`No solution found`）。更改其固定版本时，请同时在 `uvx` 之后紧接着加入 `--python 3.12`（在 JSON 或 TOML 的 `args` 数组中，把 `"--python", "3.12"` 放在最前面；在 OpenCode 的 `command` 数组中，紧接在 `"uvx"` 之后）。如果 uv 配置为绝不下载 Python，则该条目要求机器上已有 Python 3.12。同时保留手动注册的 Claude 插件用户：插件现在启动 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`，因此请运行 `mm doctor --claude-mcp`，让手动添加的条目与其一致，或移除该条目（见 [Claude Code](/zh-cn/guides/connect-ai-client/#claude-code)）。
 - **从 0.7.14 之前的版本升级**：Web UI 在 `/api/openapi.json` 提供其 OpenAPI 结构，并与 `/api/*` 的其余部分应用相同的 Host 和 Origin 检查；`/openapi.json` 现在返回 404，因此请更改读取它的客户端生成器或脚本。`/api/docs` 没有变化。
 - **从 0.7.15 之前的版本升级**：`update` 工作流改名为 `harvest`，没有别名：请运行 `/memtomem:harvest`（Claude Code）、`$memtomem-harvest`（Codex CLI）、`/memtomem-harvest`（OpenCode、Cursor）或 `memtomem-harvest` 技能（Kimi Code、Antigravity CLI）。手动复制的技能集会在新文件夹旁保留旧的 `memtomem-update` 文件夹，直到你将其删除，例如 `~/.kimi-code/skills/memtomem-update/`，或为 Cursor 或 Antigravity CLI 制作的项目级副本。它已保存的条目仍能匹配：`memory-update-item` 标签、`update-item:` 键和 `mem_update_coverage` 工具的名称不变。写入和 `namespace.default_namespace` 还会拒绝包含 NUL 字符的命名空间，目标中含有该字符的已存策略会拒绝运行；已有的行不会迁移。
 - **从 0.7.16 之前的版本升级**：带有 `file=` 的 MCP `mem_add` 或 `mem_batch_add`，会拒绝与其解析结果不同的路径：路径中任何位置有符号链接、目录联接或 `..`，或 macOS 的 `/tmp`、链接形式的主目录等别名。请直接写出目标目录。`mm add --file` 保留自己的路径检查。
