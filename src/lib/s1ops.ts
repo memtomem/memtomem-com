@@ -27,7 +27,7 @@ const copy = {
 	],
 	install: '내 데이터로 시작하기', sdk: '앱에서 기록하기', sdkNote: 'Python 3.11 이상에서 SDK로 예측과 신뢰도를 기록하고 나중에 정답을 추가하세요. 아래 실습에서 합성 데이터 40건 중 30건을 맞힌 모델의 신뢰도와 정확도를 비교하세요.',
 	sdkLink: 'SDK 예제 보기', workbench: 'Workbench에서 분석하기', docker: 'Docker에서 Workbench와 CLI를 실행하세요. 인증된 모니터에서 CSV·JSONL을 가져오고 실패한 호출을 추적하거나 집계 보고서를 내보낼 수 있습니다.',
-	download: 'Workbench 소스 보기', guide: '모니터 설정 가이드', privacy: 'Community는 로컬에 기록을 저장합니다. 집계 결과의 외부 공유는 기본적으로 꺼져 있습니다.',
+	download: '오프라인 이미지와 체크섬', guide: '모니터 설정 가이드', privacy: 'Community는 로컬에 기록을 저장합니다. 집계 결과의 외부 공유는 기본적으로 꺼져 있습니다.',
 	},
 	en: {
 	headline: 'LLMOps for System 1 models',
@@ -55,7 +55,7 @@ const copy = {
 	],
 	install: 'Start with your data', sdk: 'Log predictions from your app', sdkNote: 'Use the Python 3.11+ SDK to record predictions and confidence, then add labels later. Compare confidence with accuracy for a model that gets 30 of 40 synthetic predictions right.',
 	sdkLink: 'View SDK examples', workbench: 'Analyze in Workbench', docker: 'Run Workbench and the CLI in Docker. Use the authenticated monitor to import CSV or JSONL, trace failed calls and export aggregate reports.',
-	download: 'View Workbench source', guide: 'Set up the monitor', privacy: 'Community stores records locally. External sharing of aggregate reports is off by default.',
+	download: 'Offline images and checksums', guide: 'Set up the monitor', privacy: 'Community stores records locally. External sharing of aggregate reports is off by default.',
 	},
 	'zh-cn': {
 	headline: 'System 1 模型的 LLMOps',
@@ -83,7 +83,7 @@ const copy = {
 	],
 	install: '从自己的数据开始', sdk: '在应用中记录', sdkNote: '用适用于 Python 3.11+ 的 SDK 记录预测和置信度，稍后再补上标签。示例模型在 40 条模拟数据中预测正确 30 条。你可以据此对比置信度与准确率。',
 	sdkLink: '查看 SDK 示例', workbench: '在 Workbench 中分析', docker: '在 Docker 中运行 Workbench 和 CLI。登录监控界面后，你可以导入 CSV 或 JSONL 文件，追查调用失败的原因并导出汇总报告。',
-	download: '查看 Workbench 源代码', guide: '设置监控界面', privacy: 'Community 将记录保存在本地，默认不对外共享汇总报告。',
+	download: '离线镜像和校验和', guide: '设置监控界面', privacy: 'Community 将记录保存在本地，默认不对外共享汇总报告。',
 	},
 	ja: {
 	headline: 'System 1 モデルのための LLMOps',
@@ -111,7 +111,7 @@ const copy = {
 	],
 	install: '自分のデータで始める', sdk: 'アプリから記録する', sdkNote: 'Python 3.11 以降に対応した SDK で予測と信頼度を記録し、後からラベルを追加します。合成データを使った 40 件の予測のうち、正解は 30 件です。この例で信頼度と正解率を比較できます。',
 	sdkLink: 'SDK のサンプルを見る', workbench: 'Workbench で分析する', docker: 'Docker で Workbench と CLI を実行します。モニターにログインすると、CSV や JSONL を取り込んだり、失敗した呼び出しを調べたり、集計レポートを書き出したりできます。',
-	download: 'Workbench のソースを見る', guide: 'モニターを設定する', privacy: 'Community は記録をローカルに保存します。集計レポートの外部共有は、デフォルトで無効です。',
+	download: 'オフライン用イメージとチェックサム', guide: 'モニターを設定する', privacy: 'Community は記録をローカルに保存します。集計レポートの外部共有は、デフォルトで無効です。',
 	},
 } satisfies Record<Locale, object>;
 

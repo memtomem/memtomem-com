@@ -8,10 +8,10 @@ description: 在 Docker 中打开同一个本地存储，对比不同时段的�
 
 请先完成[快速上手](/zh-cn/developers/s1ops/)。在 macOS 或 Linux 上进入同一文件夹，启动 Docker，然后在装有 OpenSSL 的终端中运行下面的命令。监控界面需要对挂载目录有写权限。升级前，请备份已有存储，并停止旧版本的写入程序。
 
-使用新版 Docker 和 BuildKit 从公开的 0.23.0 标签构建一次 Workbench 镜像。校验和用于确认源代码的提交。
+无需登录即可拉取公开的 Workbench 镜像。Docker 会自动选择 Linux AMD64 或 ARM64 版本。离线安装时，请下载[镜像文件和校验和](https://github.com/memtomem/s1ops/releases/tag/v0.23.0)。
 
 ```bash
-docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?tag=v0.23.0&checksum=a715f653a8789ceba17c311963646a9dfd093506"
+docker pull ghcr.io/memtomem/s1ops-community:0.23.0
 ```
 
 在快速入门所用的目录中启动监控界面。
@@ -26,7 +26,7 @@ docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?ta
   docker run --rm --user "$(id -u):$(id -g)" \
     -p 127.0.0.1:8776:8765 \
     -v "$PWD/monitor:/data" -v "$keys/key:/run/key:ro" \
-    s1ops-community:0.23.0 \
+    ghcr.io/memtomem/s1ops-community:0.23.0 \
     s1 web --monitor --workspace /data --host 0.0.0.0 \
     --bridge-key-file /run/key
 )
@@ -67,5 +67,3 @@ print(page["total"])
 ## 比较置信度与准确率
 
 上面的监控服务使用 SQLite。如果以只读方式打开带有真实标签的 `records.jsonl`，可以在概览页的 **Calibration** 中对比模型的置信度与实际准确率。在 **Simulator** 中通过 **Reproduce with the CLI** 复制 Docker 命令后，请在宿主机上进入挂载到 `/data` 的目录，再执行该命令。另可参考使用不同数据的 [300 条记录示例](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/WORKBENCH.md#test-the-refund-example)。
-
-如果链接中的指南或从 Workbench 复制的命令使用了 `ghcr.io/memtomem/s1ops-community:0.23.0`，请将镜像名改为 `s1ops-community:0.23.0`，以使用上面在本地构建的镜像。

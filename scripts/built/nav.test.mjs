@@ -136,8 +136,8 @@ for (const locale of Object.keys(locales)) {
     assert.equal(selectAll('.setup bdi', tree)[0].children.map(n => n.value).join(''), `http://127.0.0.1:28765/?lang=${appLang}`);
     const commands = selectAll('.setup code', tree).map(el => el.children.map(n => n.value).join(''));
     assert.ok(commands.includes('python -m pip install s1ops==0.23.0'));
-    assert.ok(commands.includes('docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?tag=v0.23.0&checksum=a715f653a8789ceba17c311963646a9dfd093506"'));
-    assert.ok(commands.includes('docker run --rm -p 127.0.0.1:28765:8765 s1ops-community:0.23.0'));
+    assert.ok(hrefs(selectAll('.setup a', tree)).includes('https://github.com/memtomem/s1ops/releases/tag/v0.23.0'));
+    assert.ok(commands.includes('docker run --rm -p 127.0.0.1:28765:8765 ghcr.io/memtomem/s1ops-community:0.23.0'));
     assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + product]);
     for (const alt of other) assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + alt));
   });

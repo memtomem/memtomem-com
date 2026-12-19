@@ -296,11 +296,11 @@ def main():
                         raise ValueError((path, output, expected))
                 print(locale, args.product, lesson or "quickstart", "OK")
                 if args.docker and lesson == "workbench" and locale == "en":
-                    build, monitor = shell
-                    image = f"s1ops-community:{sdk.__version__}"
-                    if f"git?tag=v{sdk.__version__}&checksum=" not in build or image not in monitor:
+                    pull, monitor = shell
+                    image = f"ghcr.io/memtomem/s1ops-community:{sdk.__version__}"
+                    if pull.strip() != f"docker pull {image}" or image not in monitor.split():
                         raise ValueError("Workbench and SDK versions must match")
-                    subprocess.run(["bash", "-ec", build], cwd=folder, check=True, timeout=360)
+                    subprocess.run(["docker", "pull", image], check=True, timeout=180)
                     actual = subprocess.check_output(
                         ["docker", "run", "--rm", "--network", "none", image, "s1", "--version"],
                         text=True, timeout=30).strip()
