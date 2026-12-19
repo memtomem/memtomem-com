@@ -18,20 +18,20 @@ mm status
 
 表示されたデータベースのパスを控えておきます。後でクライアントの結果と比較します。
 
-MCP だけを手動で登録するエントリには、`memtomem-server` コマンドを使います。`memtomem` と `mm` はターミナル用の CLI なので、MCP サーバーのコマンドには使わないでください。公式プラグインは、バージョンを固定した独自の起動コマンドを使うことがあります。
+プラグインを使わずに MCP サーバーを手動で登録する場合は、`memtomem-server` コマンドを使います。`memtomem` と `mm` はターミナル用の CLI なので、MCP サーバーのコマンドには使わないでください。公式プラグインは、バージョンを固定した独自の起動コマンドを使うことがあります。
 
-memtomem の [`harvest` ワークフロー](/ja/ltm/project-workflows/#harvest)を使うクライアント（Claude Code、Codex CLI、OpenCode、Kimi Code、Antigravity CLI）では、下の手動のエントリに `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` も設定しています。これは設定項目ではなく、`topic` モード以外のワークフローに必要な 1 つのツールを公開するための変数です。サーバーが起動時に、設定より先に読み取るため、`~/.memtomem/config.json` では指定できません。その他の設定は、引き続きこのファイルから読み込まれます。ほかのクライアントのエントリでは省略しています。[Cursor プラグイン](#cursor-plugin)もこのワークフローを使いますが、付属のサーバーにはすでにこの変数が設定されています。
+memtomem の [`harvest` ワークフロー](/ja/ltm/project-workflows/#harvest)を使うクライアント（Claude Code、Codex CLI、OpenCode、Kimi Code、Antigravity CLI）では、以下の手動登録用の設定例に `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` も設定しています。これは設定項目ではなく、`topic` モード以外のワークフローに必要な 1 つのツールを公開するための変数です。サーバーが起動時に、設定より先に読み取るため、`~/.memtomem/config.json` では指定できません。その他の設定は、引き続きこのファイルから読み込まれます。ほかのクライアントのエントリでは省略しています。[Cursor プラグイン](#cursor-plugin)もこのワークフローを使いますが、付属のサーバーにはすでにこの変数が設定されています。
 
-下からクライアントを **1 つ**選びます。そのクライアントにプラグインと手動の MCP エントリの両方がある場合は、どちらかが必ず自動的に除外されると考えず、次の照合ルールを確認してください。
+下からクライアントを **1 つ**選びます。プラグインのほかに MCP サーバーを手動でも登録している場合は、次の表でサーバーが重複して起動するかどうかを確認してください。
 
 | クライアント | エントリの照合方法 | 結果 |
 |---|---|---|
-| Claude Code | コマンドと引数の完全一致 | 署名が同じならサーバーは 1 つだけ起動し、異なれば両方が起動する |
-| Codex CLI | サーバー名 | 手動の `memtomem` が優先される。名前が異なれば両方が起動する |
-| OpenCode | `mcp` キー | 手動の `mcp.memtomem` が優先される。キーが異なれば両方が起動する |
-| Hermes Agent | サーバー名 | 手動の `mcp_servers.memtomem` が優先される。名前が異なれば両方が起動する |
-| Antigravity CLI | サーバー名 | プラグインのサーバー名は `memtomem_memtomem` なので、手動の `memtomem` エントリとは一致せず、両方が起動する |
-| Cursor | 照合しない | プラグインは手動の `memtomem` エントリとは別に自身のサーバーを追加し、両方が起動する |
+| Claude Code | コマンドと引数の完全一致 | 一致すればサーバーは 1 つだけ起動し、異なれば両方が起動する |
+| Codex CLI | サーバー名 | 手動で登録した `memtomem` が優先される。名前が異なれば両方が起動する |
+| OpenCode | `mcp` キー | 手動で登録した `mcp.memtomem` が優先される。キーが異なれば両方が起動する |
+| Hermes Agent | サーバー名 | 手動で登録した `mcp_servers.memtomem` が優先される。名前が異なれば両方が起動する |
+| Antigravity CLI | サーバー名 | プラグインのサーバー名は `memtomem_memtomem` なので、手動で登録した `memtomem` エントリとは一致せず、両方が起動する |
+| Cursor | 照合しない | プラグインは手動で登録した `memtomem` エントリとは別にサーバーを追加するため、両方が起動する |
 
 ## Claude Code
 
@@ -53,27 +53,27 @@ memtomem の [`harvest` ワークフロー](/ja/ltm/project-workflows/#harvest)�
 
 ステータスには `mm status` と同じデータベースのパスが表示され、検索では保存した文が出典のパスとともに返るはずです。
 
-以前に手動でサーバーを登録した場合は、続ける前に `/mcp` を実行してください。Claude Code 2.1.218 はコマンドと引数の完全一致で照合し、環境変数は比較しません。プラグインの署名は次のとおりです。
+以前に手動でサーバーを登録した場合は、続ける前に `/mcp` を実行してください。Claude Code 2.1.218 はコマンドと引数の完全一致で照合し、環境変数は比較しません。プラグインが使うコマンドと引数は次のとおりです。
 
 ```text
 uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server
 ```
 
-署名が同じ場合は手動の登録が優先され、サーバーは 1 つだけ起動し、ツールは `mcp__memtomem__mem_*` の下に表示されます。下の `memtomem-server` だけのエントリは署名が異なるため、サーバーが 2 つ起動し、ツールは `mcp__memtomem__mem_*` と `mcp__plugin_memtomem_memtomem__mem_*` の両方の下に表示されます。
+コマンドと引数が一致すると、手動登録が優先され、サーバーは 1 つだけ起動します。ツールは `mcp__memtomem__mem_*` という名前で表示されます。下の例のように `memtomem-server` だけを指定すると、コマンドが異なるため、サーバーが 2 つ起動します。ツールは `mcp__memtomem__mem_*` と `mcp__plugin_memtomem_memtomem__mem_*` の両方の名前で表示されます。
 
 `/memtomem:setup` は、この名前空間の重複を報告し、対処方法を示しますが、登録を自動的に削除することはありません。使いたい構成を選んでください。
 
-- **プラグインを残す（推奨）**: `claude mcp remove memtomem` で手動のエントリを削除します。ユーザースコープのエントリを削除する場合は `-s user` を付けます。プロジェクトのエントリは `.mcp.json` から削除してください。
-- **手動のサーバーだけを残す**: `/plugin uninstall memtomem@memtomem` を実行します。
-- **手動のサーバーでプラグインのコマンドを使う**: プラグインを残し、プラグインと完全に同じ署名で手動のエントリを登録します。例を示します。
+- **プラグインを残す（推奨）**: `claude mcp remove memtomem` で手動で登録したエントリを削除します。ユーザースコープのエントリを削除する場合は `-s user` を付けます。プロジェクトのエントリは `.mcp.json` から削除してください。
+- **手動で登録したサーバーだけを残す**: `/plugin uninstall memtomem@memtomem` を実行します。
+- **手動で登録したサーバーでプラグインのコマンドを使う**: プラグインを残したまま、次の例のように同じコマンドと引数でサーバーを手動登録します。
 
   ```bash
   claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.7.17" memtomem-server
   ```
 
-  手動のエントリが優先され、自身の環境で動作します。そのため、`topic` モード以外でプラグインの `harvest` ワークフローを使うには、この変数が必要です。
+  手動で登録した設定が優先され、そこに指定した環境でサーバーが起動します。そのため、`topic` モード以外でプラグインの `harvest` ワークフローを使うには、この変数が必要です。
 
-  既存の手動のエントリを残し、代わりにプラグイン付属のサーバーを抑止することもできます。`mm doctor --mcp-client claude --reconcile keep-manual` でプレビューし、すべての Claude セッションを閉じてから、`--apply` を付けてもう一度実行します。プラグインを更新または再インストールすると付属のサーバーが復元されることがあるため、その後で `mm doctor --mcp-client claude` をもう一度実行してください。バックアップと終了コードについては、[`mm doctor`](/ja/ltm/cli/#additional-diagnostics-and-review) を参照してください。
+  手動で登録した設定を残し、プラグイン付属のサーバーの起動を止めることもできます。`mm doctor --mcp-client claude --reconcile keep-manual` でプレビューし、すべての Claude セッションを閉じてから、`--apply` を付けてもう一度実行します。プラグインを更新または再インストールすると付属のサーバーが復元されることがあるため、その後で `mm doctor --mcp-client claude` をもう一度実行してください。バックアップと終了コードについては、[`mm doctor`](/ja/ltm/cli/#additional-diagnostics-and-review) を参照してください。
 
 プラグインのコマンドやスキルを使わず、MCP だけを設定する場合は、Claude Code の登録スコープを 1 つ選びます。
 
@@ -164,7 +164,7 @@ approval_mode = "approve"
 
 ファイルを変更したら Codex を再起動します。
 
-Codex は、MCP サーバーを名前で照合します。プラグインもインストールされている場合は、手動の `[mcp_servers.memtomem]` セクションが優先され、サーバーは 1 つだけ起動します。そのため、`topic` モード以外でプラグインの `memtomem-harvest` スキルを使うには、上の `env` 行がこのセクションに必要です。プラグインの固定されたサーバーに切り替えるには、このセクションを削除してください。手動のセクションの名前を `[mcp_servers.memtomem-local]` に変更しないでください。異なる名前は重複とみなされないため、サーバーが 2 つ起動します。実際に使われるエントリは `codex mcp list` で確認できます。
+Codex は、MCP サーバーを名前で照合します。プラグインもインストールされている場合は、手動で追加した `[mcp_servers.memtomem]` セクションが優先され、サーバーは 1 つだけ起動します。そのため、`topic` モード以外でプラグインの `memtomem-harvest` スキルを使うには、上の `env` 行がこのセクションに必要です。プラグインが指定するバージョンのサーバーに切り替えるには、このセクションを削除してください。このセクション名を `[mcp_servers.memtomem-local]` に変更しないでください。異なる名前は重複とみなされないため、サーバーが 2 つ起動します。実際に使われるエントリは `codex mcp list` で確認できます。
 
 <a id="json-based-mcp-clients"></a>
 ## JSON で設定する MCP クライアント
@@ -197,7 +197,7 @@ Kimi Code は `harvest` ワークフローを使うため、エントリの `"ar
 mm init --mcp kimi
 ```
 
-このコマンドの再実行は、アップグレードではなく再設定です。自分で追加した環境変数を含めて、`mcpServers.memtomem` エントリ全体が置き換えられます。既存のエントリをアップグレードするには、その場で編集してください。`command` が `uvx` のエントリは、固定したリリースをそのまま起動します。固定したバージョンを変更し、`args` に Python の指定なしで extra（`memtomem[all]`、`memtomem[onnx]`）がある場合は、`args` の先頭に `"--python", "3.12"` を追加してください。`mm init` が常設のインストールから書き込む、`-m memtomem.server` でインストール済みのインタープリターを実行するエントリは、その環境にある memtomem を使います。その環境の memtomem をアップグレードし（`uv tool` でインストールした場合は `mm upgrade`）、Kimi Code を再起動してください。
+このコマンドは設定をやり直すためのものです。自分で追加した環境変数を含めて、`mcpServers.memtomem` エントリ全体が置き換えられます。バージョンを更新するには、既存のエントリを直接編集してください。`command` が `uvx` のエントリは、固定したリリースをそのまま起動します。固定したバージョンを変更し、`args` に Python の指定なしで extra（`memtomem[all]`、`memtomem[onnx]`）がある場合は、`args` の先頭に `"--python", "3.12"` を追加してください。`mm init` が常設のインストールから書き込む、`-m memtomem.server` でインストール済みのインタープリターを実行するエントリは、その環境にある memtomem を使います。その環境の memtomem をアップグレードし（`uv tool` でインストールした場合は `mm upgrade`）、Kimi Code を再起動してください。
 
 memtomem が Kimi のエントリを書き込むのは、現在の Kimi Code のホームだけです。以前の `~/.kimi/mcp.json`（または `$KIMI_SHARE_DIR` の下）に残っている memtomem のエントリは更新されず、`mm uninstall` も報告するだけなので、自分で削除してください。
 
@@ -228,7 +228,7 @@ git clone --branch v0.7.17 --depth 1 https://github.com/memtomem/memtomem.git me
 
 Cursor は、開いているワークスペースではなくホームディレクトリでプラグインのサーバーを起動するため、サーバーは**ユーザースコープ**で始まります。スキルは、Antigravity CLI のスキルと同じ方法で、サーバーをリポジトリに関連付けます。関連付けには、リポジトリに登録済みの階層が必要で（`mm mem init --scope project_local`）、サーバーを再起動するまで続きます。関連付けた後は、search と recall がリポジトリのプロジェクトメモリも読み取り、remember がプロジェクトに関する事実を `project_local` 階層に保存します。階層がない場合や Git リポジトリの外では、search と recall はユーザースコープのメモリだけを読み取ります。remember が保存するのはプロジェクト共通の設定と個人のメモだけで、プロジェクトに関する事実は拒否します。3 つのプロジェクトワークフローは停止します。関連付けの手順では、Cursor のターミナルで `git rev-parse --show-toplevel` を実行します。Cursor が取り込む Claude Code のフックを含め、シェルコマンドをブロックする Cursor のフックがあると、スキルは関連付けの前に停止します。remember、index、setup と 3 つのプロジェクトワークフローは、`/skill-name` で呼び出した場合にだけ実行されます。`~/.memtomem/config.json` のストレージのパスは、絶対パスか `~` で始まるパスにしてください。相対パスはホームディレクトリを基準に解決され、別のストアが開きます。
 
-プラグインは、`~/.cursor/mcp.json` やプロジェクトの `.cursor/mcp.json` に手動で登録した `memtomem` エントリを置き換えないため、サーバーが 2 つ起動します。`mem_status` に表示されるデータベースのパスを比較してから手動のエントリを削除すれば、サーバーは 1 つだけ起動します。詳しくは[プラグインの README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-cursor-plugin/README.md) を参照してください。
+プラグインは、`~/.cursor/mcp.json` やプロジェクトの `.cursor/mcp.json` に手動で登録した `memtomem` エントリを置き換えないため、サーバーが 2 つ起動します。`mem_status` に表示されるデータベースのパスを比較してから手動で登録したエントリを削除すれば、サーバーは 1 つだけ起動します。詳しくは[プラグインの README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-cursor-plugin/README.md) を参照してください。
 
 ## OpenCode
 
@@ -305,7 +305,7 @@ mcp_servers:
     args: []
 ```
 
-どちらの方法でも、Hermes が MCP サーバーに渡すのは、許可された少数の環境変数と、Hermes に設定した外部の秘密情報ソースの変数だけです。シェルでエクスポートした `MEMTOMEM_*` の設定は、サーバーに届きません。memtomem は起動時に、プラグインや起動時のディレクトリではなく、インストールされた場所から上に向かって `.env` ファイルを探し、自分で読み込みます（`uvx` で起動した場合、通常は `~/.env`）。ただし、`PYTHON_DOTENV_DISABLED=1` が設定されている場合は読み込みません。プラグインのサーバーエントリにはこれが設定されているため、`.env` ファイルはプラグインのサーバーの設定には使われません。この変数のない手動のエントリではファイルが読み込まれ、その中の `MEMTOMEM_*` の設定だけが適用されます。プラグインのエントリは `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` も設定し、`huggingface-hub` を 1.20 以降に保ちます。そのため、Hugging Face からのモデルのダウンロードには、保存済みの `hf auth login` のトークンも `HF_TOKEN` も使いません。利用制限のあるモデルや非公開のモデルを使うには、この変数のない手動のエントリを使い、`env:` の下に `HF_TOKEN` を設定してください。データベースのパスが `mm status` と異なる場合は、まずこれらの違いを確認します。手動のエントリでは、必要な値を `env:` の下に設定できます。
+どちらの方法でも、Hermes が MCP サーバーに渡すのは、許可された少数の環境変数と、Hermes に設定した外部の秘密情報ソースの変数だけです。シェルでエクスポートした `MEMTOMEM_*` はサーバーに引き継がれません。memtomem は起動時に、プラグインや起動時のディレクトリではなく、インストールされた場所から上に向かって `.env` ファイルを探し、読み込みます（`uvx` で起動した場合、通常は `~/.env`）。ただし、`PYTHON_DOTENV_DISABLED=1` が設定されている場合は読み込みません。プラグインはこの変数を設定するため、付属のサーバーには `.env` の設定が反映されません。この変数を指定せずに手動で登録したサーバーではファイルが読み込まれ、その中の `MEMTOMEM_*` の設定だけが適用されます。プラグインのエントリは `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` も設定し、`huggingface-hub` を 1.20 以上に制限します。そのため、Hugging Face からのモデルのダウンロードには、保存済みの `hf auth login` のトークンも `HF_TOKEN` も使いません。利用制限のあるモデルや非公開のモデルを使うには、この変数を指定せずに手動で登録したサーバーを使い、`env:` の下に `HF_TOKEN` を設定してください。データベースのパスが `mm status` と異なる場合は、まずこれらの違いを確認します。手動で登録したエントリでは、必要な値を `env:` の下に設定できます。
 
 Hermes は、MCP サーバーを名前で照合します。プラグインも有効な場合は、`config.yaml` の `mcp_servers.memtomem` エントリが優先され、サーバーは 1 つだけ起動します。プラグインのサーバーに切り替えるには、このエントリを削除してください。`mcp_servers.memtomem-local` のような異なる名前は重複とみなされないため、サーバーが 2 つ起動します。`hermes mcp list` に表示されるのは `config.yaml` のエントリだけで、プラグインのサーバーは表示されません。
 
@@ -316,7 +316,7 @@ Hermes は、MCP サーバーを名前で照合します。プラグインも有
 
 必要なものは次のとおりです。
 
-- memtomem **0.6.8 以降**（`mirror_writes` には **0.7.8 以降**）を実行する `memtomem` エントリ（上のプラグインまたは `mcp_servers.memtomem`）。プロバイダーは、structured 出力で、0.6.8 で追加された `"recorded": false` を返さないサーバーを拒否します。Hermes のカタログが現在固定しているリリースは、どちらの最低条件も満たしています。カタログのプラグインがそれより古いリリースに固定されていると、呼び出し（または反映）は無効のままです。その場合は、上の 0.7.17 のコミットでプラグインをインストールするか、十分に新しいリリースを実行する手動のエントリを使ってください。
+- memtomem **0.6.8 以降**（`mirror_writes` には **0.7.8 以降**）を実行する `memtomem` エントリ（上のプラグインまたは `mcp_servers.memtomem`）。プロバイダーは、structured 出力で、0.6.8 で追加された `"recorded": false` を返さないサーバーを拒否します。Hermes のカタログが現在固定しているリリースは、どちらの最低条件も満たしています。カタログのプラグインがそれより古いリリースに固定されていると、呼び出し（または反映）は無効のままです。その場合は、上の 0.7.17 のコミットでプラグインをインストールするか、十分に新しいリリースを実行する手動で登録したエントリを使ってください。
 - そのエントリの `trust: full` の設定。`trust` の値がないエントリは `full` として扱われます。
 
 プロバイダーも、Hermes のプラグインカタログに掲載されています。プラグインのエントリと同じく、カタログはレビュー済みのコミットに固定されているため、最新リリースより遅れることがあります。
@@ -402,7 +402,7 @@ agy plugin install https://github.com/memtomem/memtomem/tree/v0.7.17/packages/me
 
 プラグインのサーバーは**ユーザースコープ**で始まります。`agy` がプラグインのディレクトリで起動するため、プロジェクトのコンテキストがなく、インデックス化するパスは絶対パスで指定する必要があります。0.7.4 以降、6 つのスキル（search、recall、remember と 3 つのプロジェクトワークフロー）は、先にサーバーを作業中のリポジトリに関連付けます。`git rev-parse --show-toplevel` が出力するルートを指定し、`mem_do` を通して [`mem_project_bind`](/ja/ltm/mcp-tools/#project-binding) を呼び出し、ツールが同じルートを返した場合にだけ続行します。親ディレクトリの階層だけが登録されていると、サーバーはその親ディレクトリを返します。この場合も、その他の異なる結果の場合も、プロジェクトワークフローは停止します。リポジトリには登録済みの階層が必要です（`mm mem init --scope project_local`）。関連付けはサーバーのプロセスを再起動するまで続くため、別のリポジトリで作業するには、先に再起動が必要です。関連付けた後は、search と recall がユーザースコープのメモリとリポジトリのプロジェクトメモリを一緒に読み取り、remember がプロジェクトに関する事実をリポジトリの `project_local` 階層に、プロジェクト共通の設定をユーザースコープに保存します。登録済みの階層がない場合や Git リポジトリの外では、search と recall はユーザースコープのメモリだけを読み取ります。remember は、プロジェクト共通の設定と個人のメモをユーザースコープに保存しますが、プロジェクトに関する事実はそこに保存せずに拒否します。index、status、setup は関連付けを行いません。`~/.memtomem/config.json` のストレージのパスは、絶対パスか `~` で始まるパスにしてください。相対パスはプラグインのディレクトリを基準に解決され、別のストアが開きます。
 
-`agy` ではプラグインのサーバー名が `memtomem_memtomem` になるため、手動で登録した `memtomem` エントリは置き換えられず、サーバーが 2 つ起動します。どちらか 1 つを残してください。`agy mcp remove memtomem` で手動のエントリを削除すれば、サーバーは 1 つだけ起動します。手動のエントリとプラグインのスキルを残すには、`mm doctor --mcp-client agy --reconcile keep-manual` でプレビューし、`--apply` で適用します（`keep-plugin` は、代わりに手動のエントリを削除します）。プラグインを更新すると付属のサーバーが復元されることがあるため、再インストールした後はもう一度確認してください。`agy mcp list` に表示されるのは手動で登録したエントリだけで、プラグインのサーバーは表示されません。プラグインは `agy plugin list` に表示されます。どちらかを削除する前に、`mem_status` に表示されるデータベースのパスを比較してください。詳しくは[プラグインの README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-antigravity-plugin/README.md) を参照してください。
+`agy` ではプラグインのサーバー名が `memtomem_memtomem` になるため、手動で登録した `memtomem` エントリは置き換えられず、サーバーが 2 つ起動します。どちらか 1 つを残してください。`agy mcp remove memtomem` で手動で登録したエントリを削除すれば、サーバーは 1 つだけ起動します。手動で登録したエントリとプラグインのスキルを残すには、`mm doctor --mcp-client agy --reconcile keep-manual` でプレビューし、`--apply` で適用します（`keep-plugin` は、代わりに手動で登録したエントリを削除します）。プラグインを更新すると付属のサーバーが復元されることがあるため、再インストールした後はもう一度確認してください。`agy mcp list` に表示されるのは手動で登録したエントリだけで、プラグインのサーバーは表示されません。プラグインは `agy plugin list` に表示されます。どちらかを削除する前に、`mem_status` に表示されるデータベースのパスを比較してください。詳しくは[プラグインの README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-antigravity-plugin/README.md) を参照してください。
 
 <a id="verify-the-connection"></a>
 ## 接続を確認する

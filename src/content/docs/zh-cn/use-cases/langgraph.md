@@ -1,6 +1,6 @@
 ---
-title: 为 LangGraph 工作流提供可重新打开的记忆
-description: 两个韩文 Notebook 区分线程状态、标准的持久 Store 和带来源的 Core 检索，且不需要 LLM。
+title: 在 LangGraph 中保存记忆，供下次运行时读取
+description: 用两个韩文笔记本比较线程状态、标准持久化 Store 和带来源的 Core 检索。无需调用 LLM。
 ---
 
 **适合**：学习 LangGraph 记忆的 Python 开发者。**Notebook 语言**：韩文，代码标识符保持英文。
@@ -8,9 +8,9 @@ description: 两个韩文 Notebook 区分线程状态、标准的持久 Store �
 <a id="the-problem"></a>
 ## 问题
 
-对话状态与可复用的知识是两回事。checkpointer 跟踪某个线程的图状态；Store 让应用可以显式选择跨线程的记忆。两者不能相互替代。
+checkpointer 按线程记录图状态。应用可以把需要跨线程复用的信息保存到 Store 中。两者用途不同，不能互相替代。
 
-这些是合成的学习示例。默认响应是确定性的模板，并不模拟或声称真实的 LLM 行为。
+这些练习使用模拟数据。默认情况下，程序按固定模板生成响应，无法反映真实 LLM 的行为。
 
 <a id="two-short-independent-notebooks"></a>
 ## 两个简短且相互独立的 Notebook
@@ -88,7 +88,7 @@ graph = builder.compile(store=store)  # builder: StateGraph
 
 Notebook 06 包含一个需要自行启用的 OpenAI Responses API 单元格。它需要 `RUN_LLM=True`、`OPENAI_API_KEY` 和显式指定的 `OPENAI_MODEL`。它只发送合成的检索文本，可能产生 API 费用，并把响应留作未保存的草稿。缺少配置时会跳过 LLM 调用。如果已发出的请求失败，Notebook 会将其视为错误。
 
-模型访问权限、计费、远程追踪、生产环境的检查点恢复以及广泛的 MCP 适配器兼容性，都不在默认验证的范围内。
+模型访问权限、计费、远程追踪、生产环境中从检查点恢复的能力以及与各类 MCP 适配器的兼容性，均不在默认验证范围内。
 
 **下一步**：[Core 记忆概念](/zh-cn/ltm/overview/)、[搜索行为](/zh-cn/ltm/hybrid-search/)，或[编码智能体场景](/zh-cn/use-cases/vibe-coding/)。
 

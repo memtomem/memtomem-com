@@ -1,9 +1,9 @@
 ---
 title: STM の CLI リファレンス
-description: memtomem-stm プロキシのすべての mms コマンドを、セットアップと登録、関連メモリの提示とフック、診断、プロジェクトとホスト、--json の失敗時の出力まで説明します。
+description: memtomem-stm の mms コマンド一覧。初期設定と登録、関連メモリの提示、フック、診断、プロジェクトとホストの管理、失敗時の --json 出力を確認できます。
 ---
 
-`mms` コマンドは、`memtomem-stm` v0.8.0 パッケージと一緒にインストールされます。このページでは、トップレベルのすべてのコマンドを掲載しています。インストール済みのバージョンの正確なオプションは `mms <command> --help` で、実行中のバージョンは `mms --version`（または `mms version`）で確認してください。
+`mms` コマンドは、`memtomem-stm` v0.8.0 パッケージと一緒にインストールされます。以下はトップレベルのコマンド一覧です。インストール済みのバージョンの正確なオプションは `mms <command> --help` で、実行中のバージョンは `mms --version`（または `mms version`）で確認してください。
 
 STM への取り込みは元に戻せます。上流サーバーを STM プロキシの背後に移しても、元の登録は保存されます。期待した結果にならなければ、`mms eject` でホストの元の MCP クライアント設定に戻せます。
 
@@ -31,7 +31,7 @@ mms doctor
 | `--mcp claude\|json\|skip` | 以前の登録方法の、互換用の書き方 |
 | `--resume` | プロキシの設定がすでにある場合に、クライアントの登録を続ける |
 | `--demo` | 付属の、常に同じ結果を返す読み取り専用サーバーを設定する |
-| `--freshness live\|balanced\|reuse` | 応答キャッシュの新しさのプリセット（デフォルト `balanced`） |
+| `--freshness live\|balanced\|reuse` | キャッシュした応答の鮮度を指定するプリセット（デフォルト `balanced`） |
 | `--allow-project-configs` | プロジェクトローカルの MCP 設定を検出することを承認する |
 | `--replace-registration` | 選んだクライアントの既存の登録を置き換える |
 | `--save-unverified` | 任意の接続確認に失敗しても保存する |
@@ -51,7 +51,7 @@ mms doctor
 mms try
 ```
 
-STM に付属する issue のスレッド（5 つの段階のコメントと最終的な決定からなる合成サンプルデータ）を使い、ローカルの MCP セッションを 2 つ実行します。
+STM に付属する issue のスレッド（5 つの段階のコメントと最終的な決定からなる架空のデータ）を使い、ローカルの MCP セッションを 2 つ実行します。
 
 1. 付属のデモサーバーの `demo_issue_thread` ツールを直接呼び出します。
 2. 同じツールを STM 経由で呼び出します。selective 圧縮、2,000 文字の上限を使い、応答キャッシュと関連メモリの提示は無効にします。最初の応答に最終的な決定とその根拠が含まれていない場合は、エージェントと同じように、`stm_proxy_select_chunks` で `Final decision` セクションを取得します。
@@ -125,11 +125,11 @@ mms add --import                     # alias
 mms add --from-clients --prune       # also remove the direct registration from each source client
 ```
 
-取り込みに成功すると、同じサーバーが、元のクライアントからの直接の経路と STM のプロキシの名前空間の 2 つの経路で公開されます。直接の経路では、圧縮、キャッシュ、LTM の関連メモリの提示が行われません。取り込んだ各エントリには、元のクライアントの種類と元の登録のコピーも記録されるため、いつでも [`mms eject`](#mms-eject-name) で復元できます。
+取り込み後は同じサーバーに 2 通りの方法で接続できます。元のクライアントから直接接続する方法と、STM プロキシの名前空間を使う方法です。直接接続では、圧縮、キャッシュ、LTM の関連メモリの提示は使えません。取り込んだ各エントリには、元のクライアントの種類と元の登録のコピーも記録されるため、いつでも [`mms eject`](#mms-eject-name) で復元できます。
 
-`--prune`（または TTY で表示される対話形式の確認。デフォルトは **No**）は、Claude Code のスコープごとに `claude mcp remove` を呼び出し、Claude Desktop の JSON をアトミックに書き換えて、二重の登録を解消します。削除する各エントリは、先に `~/.memtomem/pruned_upstreams.json` にバックアップされるため、整理も元に戻せます。TTY でない環境で `--prune` を指定しない場合は、従来どおり案内だけを行います。取り込みは成功し、警告に手動で削除するための正確なコマンドが表示されます。
+`--prune`（または TTY で表示される対話形式の確認。デフォルトは **No**）は、Claude Code のスコープごとに `claude mcp remove` を呼び出し、Claude Desktop の JSON をアトミックに書き換えて、二重の登録を解消します。削除する各エントリは、先に `~/.memtomem/pruned_upstreams.json` にバックアップされるため、整理も元に戻せます。TTY でない環境で `--prune` を指定しない場合は、削除手順だけが表示されます。取り込みは成功し、警告に手動で削除するための正確なコマンドが表示されます。
 
-対話形式でサーバーを 1 つだけ取り込む場合は、先にプレビュー（`Preview: add <name> as <prefix>__… in <config>.`）を表示し、ターミナルでは `Save this upstream to STM?` と尋ねます（デフォルトは yes）。スクリプトからの実行を含め、`--json` なしで 1 つのサーバーを保存すると、次の手順が表示されます。`mms register --client claude|codex --config <config>` とクライアントの再起動、読み取り専用の `<prefix>__` ツールを 1 回呼び出すようクライアントに依頼するプロンプト、サーバーの MCP 呼び出し回数が増えたことを確認する `mms stats --week --source mcp --config <config>` です。元に戻すコマンドは、`--prune` または確認への承認によって、直接の登録を実際に削除したかどうかで変わります。削除していなければ `mms remove --config <config> -- <name>`、1 つでも削除していれば `mms eject --dry-run …`、続けて `mms eject … -- <name>` です。`remove` は、削除した登録を復元しません。取り込めるサーバーが見つからない場合は、Codex 専用の手順を案内します。`mms import --from codex` で Codex の stdio の定義をプレビューし、`--apply` でレジストリに追加し、プロジェクトに目印がまだなければ `mms project init` を実行し、`mms project enable` で選択して `mms project route` をプレビューします。
+対話形式でサーバーを 1 つだけ取り込む場合は、先にプレビュー（`Preview: add <name> as <prefix>__… in <config>.`）を表示し、ターミナルでは `Save this upstream to STM?` と尋ねます（デフォルトは yes）。スクリプトからの実行を含め、`--json` なしで 1 つのサーバーを保存すると、次の手順が表示されます。`mms register --client claude|codex --config <config>` とクライアントの再起動、読み取り専用の `<prefix>__` ツールを 1 回呼び出すようクライアントに依頼するプロンプト、サーバーの MCP 呼び出し回数が増えたことを確認する `mms stats --week --source mcp --config <config>` です。元に戻すコマンドは、`--prune` を指定するか確認画面で削除を承認して、クライアントへの直接登録を削除したかどうかで変わります。削除していなければ `mms remove --config <config> -- <name>`、1 つでも削除していれば `mms eject --dry-run …`、続けて `mms eject … -- <name>` です。`remove` は、削除した登録を復元しません。取り込めるサーバーが見つからない場合は、Codex 専用の手順を案内します。`mms import --from codex` で Codex の stdio の定義をプレビューし、`--apply` でレジストリに追加し、プロジェクトに目印がまだなければ `mms project init` を実行し、`mms project enable` で選択して `mms project route` をプレビューします。
 
 `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` とは同時に使えません。`--prune` には `--from-clients` / `--import` が必要です。
 
@@ -265,7 +265,7 @@ mms surfacing filesystem on          # re-enable
 
 `mms hook install --host claude --apply` は、`--host claude` とデーモン、タイムアウト、クエリテキストの明示的なフラグを付けた同等のハンドラーを、Claude Code のユーザー設定（`$CLAUDE_CONFIG_DIR/settings.json`、なければ `~/.claude/settings.json`）に書き込みます。プロジェクトやローカルの設定には書き込みません。インストールとアンインストールが管理するのは、install が書き込むハンドラーだけです。具体的には、`hooks.PostToolUse[i].hooks[j]` にある `command` ハンドラーで、`args` キーがなく、`shell` がないか `"bash"` で、コマンドの行が `memtomem-stm hook --host claude` と完全に一致するものです。単独でも、`uv run --directory <absolute dir>` の後でもよく、その後ろには何もないか、install が書き込む順序で設定の語が続くものに限ります。install はこのハンドラーをその場で更新し、デーモン、タイムアウト、クエリテキストの設定を維持します。環境変数の接頭部分や、管理対象外のハンドラーから設定を読み取ることはありません。管理対象のハンドラーがほかにもあれば、更新するハンドラーに統合します。引き継ぐ設定に違いがある場合は、`--apply` の有無に関係なく拒否し、0 以外の終了コードで終わります。設定は変更せず、ハンドラーの場所と設定名をエラーに示しますが、値は示しません。設定の違いは `--daemon` / `--no-daemon` と `--surfacing-timeout` で解消でき、`--inherit-runtime-env` を使うと、設定の語のない 1 つのハンドラーに統合されます。それ以外の場合は、1 つを残して手動で削除してください。`mms hook --host claude` や `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook` のように、STM のフックに見えるだけのハンドラーは、どちらのコマンドも変更せず、テキストではなく場所だけを表示します。install はその隣に自身のハンドラーを追加するため、古いハンドラーが不要なら手動で削除してください。`inf` や `nan` のような、フックが守れない期限は拒否します。すべてのホストの正確な照合ルールは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#install--uninstall--per-host-registration)にあります。既存の登録に `--host claude` を追加するには、手動で編集してください。
 
-フックは常に終了コード 0 で終わります。関連メモリの提示、デーモン、圧縮が失敗した場合、ホストのツールの出力は変更されずに渡されます。
+フックは常に終了コード 0 で終わります。関連メモリの提示や圧縮に失敗した場合や、デーモンに障害が発生した場合は、ホストのツールの出力をそのまま渡します。
 
 | オプション | 説明 |
 |---|---|
@@ -293,15 +293,15 @@ mms daemon restart                   # stop this config, then start it once
 mms daemon run                       # foreground long-lived server loop
 ```
 
-デーモンは、現在の設定用に、準備済みの LTM の MCP セッションを 1 つ保持します。デーモンのフラグがないフックのコマンドで、従来の、毎回プロセス内で処理する経路を強制するには、`MEMTOMEM_STM_HOOK__USE_DAEMON=0` を設定します（コマンドに明示的な `--use-daemon` または `--no-daemon` がある場合は、そちらが優先されます。`mms hook install` は、`--inherit-runtime-env` を指定しない限りこれを書き込みます）。デーモンが使えないときに、プロセス内の処理に切り替えるには `MEMTOMEM_STM_HOOK__FALLBACK=cold` を設定します。デーモンの応答が `busy` または `expired` の場合は、どちらの設定でも、その呼び出しの提示をスキップします。設定のフィンガープリントが異なるデーモンは、`MEMTOMEM_STM_*` の環境が異なる、動作中の STM プロセスのもの（MCP から起動したサーバーと、シェルやフックなど）である可能性があります。`--all` で停止する前に、`mms daemon status` で確認してください。
+デーモンは現在の設定で LTM への MCP セッションを 1 つ開き、次の呼び出しに備えて接続を維持します。フックのコマンドにデーモン用のフラグがない場合に、従来どおり毎回プロセス内で処理するには、`MEMTOMEM_STM_HOOK__USE_DAEMON=0` を設定します（コマンドに明示的な `--use-daemon` または `--no-daemon` がある場合は、そちらが優先されます。`mms hook install` は、`--inherit-runtime-env` を指定しない限りこれを書き込みます）。デーモンが使えないときに、プロセス内の処理に切り替えるには `MEMTOMEM_STM_HOOK__FALLBACK=cold` を設定します。デーモンの応答が `busy` または `expired` の場合は、どちらの設定でも、その呼び出しの提示をスキップします。設定のフィンガープリントが異なるデーモンは、別の STM プロセスが使っている可能性があります。たとえば、MCP から起動したサーバーとシェルやフックとで `MEMTOMEM_STM_*` の値が異なる場合です。`--all` で停止する前に、`mms daemon status` で確認してください。
 
 フックとデーモンの間のプロトコルのバージョンは、デーモンのフィンガープリントに含まれ、0.7.0 以降は v9 です。リリースのアップグレードに関する注意にプロトコルの変更が記載されている場合は、アップグレードの**前に**、STM を実行する MCP ホストを終了し、古いビルドで `mms daemon stop` を実行してください。新しいビルドは、古いビルドが起動したデーモンに接続できません。また、保留中の SQLite ストアを共有するプロセスは、同じバージョンで動作している必要があります。0.7.9 へのアップグレードではプロトコル v9 のままですが、フィンガープリントに `<data_dir>/stm-discovery.key` の鍵を使うようになります。そのため、以前のビルドが起動したデーモンは `foreign` として表示され、`mms daemon stop` や `restart` では操作できず、フックはその隣に新しいデーモンを起動します。macOS/Linux では `mms daemon stop --all` で停止し、Windows では一覧に表示されたプロセスを終了してください。その後、古い `stm-daemon-*.json` と `.lock` のファイルは削除できますが、`stm-discovery.key` は残してください。プロトコルのバージョンが変わらない場合でも、アップグレード後は MCP ホストを終了し、古いデーモンを停止して、動作中のプロセスに新しいコードと `-P` の起動フラグを反映させます（macOS/Linux では `mms daemon stop --all`。Windows では `--all` を付けても停止信号が送られないため、タスクマネージャーから古いデーモンのプロセスを終了します。`mms daemon` は設定を読み込むため、OTLP の `endpoint` が無効な場合は先に修正してください）。全手順は、上流リポジトリの[アップグレード手順書](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/guides/operations.md#upgrading)にあります。`idle_timeout_seconds=0` に固定したデーモンは、アイドル状態でも停止しないため、`mms daemon stop --all` で停止してください。Windows ではこのコマンドで終了できないため、代わりにタスクマネージャーからプロセスを終了します。
 
 `start`、`stop`、`status`、`restart` では `--hook-command claude` を使えます。登録済みのフックのコマンドのオプション（`--surfacing-timeout-seconds`、`--[no-]persist-query-text` など）は、フックが組み立てる設定に影響し、そのうち 2 つはデーモンのフィンガープリントに含まれます。そのため、シェルから `mms daemon` だけを実行すると、フックが使うデーモンとは別のデーモンを操作することがあります（デフォルトのインストールでは `--no-persist-query-text` が書き込まれます）。このオプションを付けると、`mms hook install --host claude` が Claude Code のユーザー設定に書き込んだ STM のフックのコマンドのオプションを、フックと同じように適用します。`start` が起動するデーモンにも、それらが渡されます。操作の対象は、`mms doctor` がフックのデーモンの経路で確認するデーモンです。`status` は、そのコマンドに `--use-daemon` / `--no-daemon` がある場合、それに基づいてフックがデーモンを使うかどうかを報告します。このオプションを使った実行のメッセージが `stop --all` を勧めることはありません。それは、フック自身のものを含め、`data_dir` の下で接続を受け付けているすべてのデーモンを対象とするためです。設定に install が管理する STM のフックのコマンドがない場合、2 つ以上ある場合、フックを実行する可能性があるが読み取れないコマンドがある場合、設定を読み取れない場合は、何もせずに終了コード 1 で終わります。フックのコマンドを読み取らない Windows では、常に同じ結果になります。それ以外の設定はシェルの環境から取得するため、Claude Code が異なる環境、作業ディレクトリ、STM のバージョンで実行するフックは、別のデーモンを使うことがあります。
 
-`mms daemon stop` が終了コード 0 で終わるのは、対象のすべてのデーモンの終了が完了した場合、動作中のデーモンがない場合、見つかった記録が古かった場合だけです。それ以外の場合は、理由を stderr に表示して終了コード 1 で終わります。たとえば、5 秒待ってもデーモンの存続を示すロックが解放されない場合、pid にシグナルを送れない場合、Windows で、シグナルによる代替手段が必要なデーモンがまだ接続を待ち受けている場合です。`--all` は合計で最大 10 秒待ち、終了時に、ハンドシェイクのないデーモンがまだロックを保持しているか、そのロックを確認できない場合は、終了コード 1 で終わります。`data_dir` が存在しても一覧を取得できない場合は、ほかの構成のデーモンを 1 つも停止せず、終了コード 1 で終わります。`stm-discovery.key` を読み取れない、または形式が正しくない場合、`start`、`stop`、`restart`、`status` は終了コード 1 で終わります。`mms daemon restart` は、停止の段階が成功した後にだけ、代わりのデーモンを起動します。
+`mms daemon stop` が終了コード 0 で終わるのは、対象のデーモンがすべて終了した場合、動作中のデーモンがない場合、見つかった記録が古かった場合だけです。それ以外の場合は、理由を stderr に表示して終了コード 1 で終わります。たとえば、5 秒待ってもデーモンが稼働中に保持するロックが解放されない場合、pid にシグナルを送れない場合、Windows で、シグナルによる代替手段が必要なデーモンがまだ接続を待ち受けている場合です。`--all` は合計で最大 10 秒待ち、終了時に、ハンドシェイクのないデーモンがまだロックを保持しているか、そのロックを確認できない場合は、終了コード 1 で終わります。`data_dir` が存在しても一覧を取得できない場合は、ほかの構成のデーモンを 1 つも停止せず、終了コード 1 で終わります。`stm-discovery.key` を読み取れない、または形式が正しくない場合、`start`、`stop`、`restart`、`status` は終了コード 1 で終わります。`mms daemon restart` は、停止の段階が成功した後にだけ、代わりのデーモンを起動します。
 
-ハンドシェイクがなく、存続を示すロックが保持されているか、ロックを確認できない場合、`mms daemon status` はこの設定のデーモンを `starting` または `unknown` と報告します。`mms daemon status --json` は、設定のフィンガープリントが異なる動作中のデーモンを `foreign` のエントリとして一覧表示します。各エントリには `fingerprint`、`pid`、`host`、`port`、`idle_shutdown_seconds`、`exits_when_idle` が含まれ、認証トークンは含まれません。`exits_when_idle` は、アイドル時に停止するデーモンでは `true`、停止しないデーモンでは `false`（`idle_shutdown_seconds` は `null`）です。ハンドシェイクに情報がない場合や、デーモンが書き込むはずのない値がある場合は `null` です。エントリには `listening` と `lock` も含まれます。ハンドシェイクなしでロックを保持しているほかのデーモンは、`handshake_absent: true` と `pid` の `null` で示されます（テキスト出力では `pid=?`）。鍵を読み取れない場合、`status --json` は `"state": "unknown"` と `error` を報告します。鍵がなく `data_dir` を走査できない場合は、以前のビルドの `"stale"` の代わりに `"unknown"` を報告します。記録を読み取れないほかのデーモンは、ロックが保持されているか、ロックを確認できない間だけ表示され、`handshake_unreadable: true` が設定され、`pid`、`host`、`port`、`idle_shutdown_seconds`、`exits_when_idle` は `null` になります。`data_dir` が存在しても一覧を取得できない場合、`foreign` は `null` になり、`foreign_error` にエラーのクラス名が入ります。`queue` オブジェクトと、テキスト出力の `queue:` 行は `pre_auth_evictions` を報告します。デーモンは、まだ認証されていない接続を最大 64 件保持し、それを超えると最も古い接続を切断して、ここに数えます。
+ハンドシェイクがなく、デーモンがロックを保持しているか、ロックの状態を確認できない場合、`mms daemon status` はこの設定のデーモンを `starting` または `unknown` と報告します。`mms daemon status --json` は、設定のフィンガープリントが異なる動作中のデーモンを `foreign` のエントリとして一覧表示します。各エントリには `fingerprint`、`pid`、`host`、`port`、`idle_shutdown_seconds`、`exits_when_idle` が含まれ、認証トークンは含まれません。`exits_when_idle` は、アイドル時に停止するデーモンでは `true`、停止しないデーモンでは `false`（`idle_shutdown_seconds` は `null`）です。ハンドシェイクに情報がない場合や、デーモンが書き込むはずのない値がある場合は `null` です。エントリには `listening` と `lock` も含まれます。ハンドシェイクなしでロックを保持しているほかのデーモンは、`handshake_absent: true` と `pid` の `null` で示されます（テキスト出力では `pid=?`）。鍵を読み取れない場合、`status --json` は `"state": "unknown"` と `error` を報告します。鍵がなく `data_dir` を走査できない場合は、以前のビルドの `"stale"` の代わりに `"unknown"` を報告します。記録を読み取れないほかのデーモンは、ロックが保持されているか、ロックを確認できない間だけ表示され、`handshake_unreadable: true` が設定され、`pid`、`host`、`port`、`idle_shutdown_seconds`、`exits_when_idle` は `null` になります。`data_dir` が存在しても一覧を取得できない場合、`foreign` は `null` になり、`foreign_error` にエラーのクラス名が入ります。`queue` オブジェクトと、テキスト出力の `queue:` 行は `pre_auth_evictions` を報告します。デーモンは、まだ認証されていない接続を最大 64 件保持し、それを超えると最も古い接続を切断して、切断した件数をここに表示します。
 
 <a id="diagnostics--tuning"></a>
 ## 診断と調整
@@ -345,9 +345,9 @@ mms doctor --measure-ltm             # five read-only searches through an alread
 
 オプション: `--config`、`--json`、`--timeout`、`--measure-ltm`。測定のために、停止しているデーモンを起動することはありません。
 
-起動時に拒否される環境変数があると、`config schema` の確認が FAIL になり、`doctor` は終了コード 1 で終わります。機会ログに数えるものがある場合は、情報だけを示す `surfacing opportunities` の確認も表示されます。アップグレード後のプロセスが `stm_feedback.db` を開くまで、`doctor` は新しいテーブルがないと報告します。エラーの表示は [`mms health`](#mms-health) と同じです。WARN の行には、STM の外にある Codex の MCP 登録（`codex_extra_servers`）と、STM を通らない Claude Code プラグインのサーバー（`plugin_bypass`）も表示されます。これらの一覧は `MMS_NO_HOST_PROBE=1` で省略できます。0.7.10 以降、`hook registration` 行（`--json` では `"id": "hook_registration"`）は、Claude Code のユーザー設定にある `PostToolUse` ハンドラーを読み取ります。STM のフックのコマンドに `--host claude` がない場合、フックを実行しない場合、通常の語だけで構成されていないため確認できない場合（引用符、`$HOME` または `~`、別のランチャー。Windows では、シェル形式のすべてのコマンド）に、コマンドのテキストではなく場所を示して WARN を表示します。設定ファイルを読み取れない場合は、理由を示す WARN になります。この行が表示されるのは、STM のものに見えるハンドラーがファイルにある場合と、ファイルを読み取れない場合だけです。そのため、以前は通っていた構成でも WARN が表示されることがありますが、終了コードは変わりません。`next:` 行が示すのは手動の編集で、`mms hook install --apply` ではありません。install が置き換えるのは自身が書き込む形式のハンドラーだけで、`mms hook` や `NAME=value mms hook` など、ほかの STM のフックの行は、追加するハンドラーの隣にそのまま残ります。PASS は、この行が認識したコマンドだけを対象とするため、ラッパースクリプトの背後にあるフックは見落とすことがあります。プロジェクト、ローカル、管理対象の Claude Code 設定は読み取りません。
+起動時に拒否される環境変数があると、`config schema` の確認が FAIL になり、`doctor` は終了コード 1 で終わります。自動提示の判定ログに集計対象の記録がある場合は、参考情報として `surfacing opportunities` も表示されます。アップグレード後のプロセスが `stm_feedback.db` を開くまで、`doctor` は新しいテーブルがないと報告します。エラーの表示は [`mms health`](#mms-health) と同じです。WARN の行には、STM の外にある Codex の MCP 登録（`codex_extra_servers`）と、STM を通らない Claude Code プラグインのサーバー（`plugin_bypass`）も表示されます。これらの一覧は `MMS_NO_HOST_PROBE=1` で省略できます。0.7.10 以降、`hook registration` 行（`--json` では `"id": "hook_registration"`）は、Claude Code のユーザー設定にある `PostToolUse` ハンドラーを読み取ります。STM のフックのコマンドに `--host claude` がない場合、フックを実行しない場合、通常の語だけで構成されていないため確認できない場合（引用符、`$HOME` または `~`、別のランチャー。Windows では、シェル形式のすべてのコマンド）に、コマンドのテキストではなく場所を示して WARN を表示します。設定ファイルを読み取れない場合は、理由を示す WARN になります。この行が表示されるのは、STM のフックと思われるハンドラーがファイルにある場合と、ファイルを読み取れない場合だけです。そのため、以前は通っていた構成でも WARN が表示されることがありますが、終了コードは変わりません。`next:` 行の案内に従って手動で編集してください。`mms hook install --apply` は使いません。install が置き換えるのは自身が書き込む形式のハンドラーだけで、`mms hook` や `NAME=value mms hook` など、ほかの STM のフックの行は、追加するハンドラーの隣にそのまま残ります。PASS は、この行が認識したコマンドだけを対象とするため、ラッパースクリプト経由で実行するフックは見落とすことがあります。プロジェクト、ローカル、管理対象の Claude Code 設定は読み取りません。
 
-0.8.0 以降、Claude Code のユーザー設定に、`mms hook install` が管理するハンドラーがちょうど 1 つあり、STM のフックを実行する可能性のあるものがほかにない場合、doctor はそのコマンドのフラグを適用し、フックと同じように設定を組み立てます。`ltm server` 行は、その設定が選ぶ経路を確認し、新しい `env overrides` 行は、設定を組み立てられるかどうかを報告します。案内には `mms daemon start --hook-command claude` が示されることがあります。それ以外の場合、doctor は自身の環境だけを読み取り、その理由を表示します。ホストではなく自身の環境を読み取るため、結果がフックと異なることがあります。`--config` を指定した場合、独立したデーモンに関する案内では、そのファイルを使ってデーモンのコマンドを実行する方法が示されます（Windows では、`MEMTOMEM_STM_PROXY__CONFIG_PATH` を自分で設定します）。各行の条件は、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#doctor)にあります。
+0.8.0 以降、Claude Code のユーザー設定に、`mms hook install` が管理するハンドラーがちょうど 1 つあり、STM のフックを実行する可能性のあるものがほかにない場合、doctor はそのコマンドのフラグを適用して、フックと同じ設定を再現します。`ltm server` 行は、その設定で使われる経路を確認し、新しい `env overrides` 行は、設定を再現できるかどうかを報告します。案内には `mms daemon start --hook-command claude` が示されることがあります。それ以外の場合、doctor は自身の環境だけを読み取り、その理由を表示します。ホストではなく自身の環境を読み取るため、結果がフックと異なることがあります。`--config` を指定した場合、独立したデーモンに関する案内では、そのファイルを使ってデーモンのコマンドを実行する方法が示されます（Windows では、`MEMTOMEM_STM_PROXY__CONFIG_PATH` を自分で設定します）。各行の条件は、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#doctor)にあります。
 
 ### `mms config validate`
 
@@ -385,7 +385,7 @@ CLI が確認できるのは、ディスクに保存されたメトリクスだ�
 - **エラーの件数**: プロキシ自身の呼び出し処理が記録した `lock_timeout` と `internal_error` の行を、エラーとして数えます。アップグレード前に記録された行は書き換えられません。
 - **関連メモリの提示:**
   - 実際に表示したイベントだけを、提示として数えます。
-  - 保留した（ホールドアウト）呼び出しは別の `withheld (holdout)` 行に、機会ログは `opportunities` 行に表示されます。それぞれ、数えるものがある場合にだけ表示されます。
+  - 効果測定のためにメモリを提示しなかった呼び出しは `withheld (holdout)` 行に、自動提示の判定ログは `opportunities` 行に表示されます。集計対象の記録がない行は表示されません。
 - **ツールごとの行**: 表と `by_tool` は、両方の出所を通してサーバーとツールごとに行をまとめるため、フックのツールはホストのラベルごとに 1 回ずつ表示されます。
 - **ツールごとの `tuner_calls`**: 残っている行を対象とする `--json` では、ツールの `calls` が一致するすべての行を、`tuner_calls` が自動調整に使う行を数えます。メタデータによる処理の省略が記録された行は、自動調整のプロファイルから除外されるため、`tuner_calls` にも含まれません。`compression_strategy` 列のないデータベースでは、すべての行を数えます。全期間の `by_tool` のエントリには `tuner_calls` がありません。
 - **不明な値**: STM の定義にない評価や提示の判定は、`other` に数えます。
@@ -408,7 +408,7 @@ mms tune --apply [--yes]
 
 ### `mms selection replay`
 
-機密情報を取り除いた選択テレメトリを再実行し、決定的なリスクのペナルティを評価します。推奨はプレビューだけで、プロキシの設定は更新しません。デコードしたテキストが STM の機密内容のパターンに一致する `--dataset` は拒否されます（`dataset matched sensitive-content patterns`、終了コード 1）。
+機密情報を除いた選択テレメトリを再生し、リスクに応じて一定の規則で決まるペナルティを評価します。推奨設定はプレビューにのみ表示し、プロキシの設定は変更しません。デコードしたテキストが STM の機密内容のパターンに一致する `--dataset` は拒否されます（`dataset matched sensitive-content patterns`、終了コード 1）。
 
 ```bash
 mms selection replay [--config PATH] [--log FILE] [--dataset FILE]
@@ -523,7 +523,7 @@ mms gateway mode strict|review|explore [--config PATH] [--bundle PATH] [--apply|
 mms gateway explain server::tool [--config PATH] [--json]
 ```
 
-`mode` はデフォルトでプレビューを表示します。`--apply` はバンドルの取得元を有効にし、Toolgraph の問い合わせのプロファイルを STM の公開設定にアトミックに合わせます。`explain` は、バンドルの 1 つの判定について報告します。
+`mode` はデフォルトでプレビューを表示します。`--apply` はバンドルの取得元を有効にし、Toolgraph の問い合わせ用プロファイルを STM の公開設定に合わせて同時に更新します（変更は一括で適用されます）。`explain` は、バンドルによる判定結果を 1 件表示します。
 
 `status` と `explain` は、サーバーの起動時と同じく、ファイルに `MEMTOMEM_STM_*` の環境を適用します。ただし、ファイルのスキーマの検証に失敗した場合は、サーバーが環境とデフォルト値で起動できるときでも、`config_invalid` と報告します。`--json` の文書には、環境で設定された gateway のフィールドが示されます（`env_overrides`）。`mode` は、表示または書き込むフィールドを環境が上書きしている場合、stderr に警告を表示します。`--apply` の後は、サーバーがバンドルを使えなくなるような、バンドルのパスとプロファイルの問題も警告します。このような問題があると、`strict` では、プロキシを有効にしたサーバーは起動を拒否します。それぞれの結果と条件は、上流リポジトリの [gateway CLI リファレンス](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/reference/cli-gateway.md)にあります。
 

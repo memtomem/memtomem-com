@@ -3,7 +3,7 @@ title: LTM の CLI リファレンス
 description: memtomem LTM サーバーを管理する mm CLI のコマンドです。
 ---
 
-`mm` コマンドは `memtomem` パッケージと一緒にインストールされます。セットアップ、検索、インデックス化、セッションの記録、プロジェクトをまたぐコンテキストの同期を行えます。すべてのコマンドは `mm --help` で、インストール済みのバージョンは `mm --version` で確認できます（サブコマンドの `mm version` も使えます）。
+`mm` コマンドは `memtomem` パッケージに含まれています。初期設定、検索、インデックス作成、セッションの記録、プロジェクト間のコンテキスト同期に使います。コマンド一覧は `mm --help`、インストール済みのバージョンは `mm --version` または `mm version` で確認できます。
 
 > このページは memtomem v0.7.17 を対象としています。コマンドを機能別に分けていますが、全体で 1 つのリファレンスです。上から順に参照してください。
 
@@ -65,7 +65,7 @@ mm context version --help
 mm context settings-doctor --json
 ```
 
-`doctor` は、実行時の設定を診断し、このコンピューター上の memtomem サーバーのプロセスを一覧表示します。`--mcp-client claude`、`agy`、`codex` を指定すると、代わりに登録を確認します。手動の MCP 登録とそのクライアントの memtomem プラグインによって、サーバーが 2 つ起動するかどうかを調べます（`--claude-mcp` は Claude の確認の別名として残っています）。このモードの終了コードは、問題がなければ `0`、重複の可能性があれば `1`、確認が完了しなければ `2` です。`--reconcile keep-manual` は、手動の登録とプラグインのスキルを残し、プラグインに付属するサーバーを無効にします。`--reconcile keep-plugin` は、代わりに手動のエントリを削除します。どちらもプレビューだけなので、有効な修正を提案しながら終了コード `1` で終わることがあります。`--apply` を付けると編集を行います。元のファイルを、その隣に `<filename>.mm-backup-*` として本人だけが読める権限でバックアップし（認証情報が含まれることがあります）、その 1 つのファイルをアトミックに置き換え、もう一度確認します。Claude の設定を編集する前に、すべての Claude セッションを閉じてください。プラグインの更新や再インストールで付属のサーバーが元に戻ることがあるため、その後も確認をやり直してください。形式の正しくない設定、ほかの設定に隠れた設定、複数の手動の登録、管理対象のポリシーは、手動での確認が必要なものとして報告し、編集しません。`agent debug-resolve` は、検索のスコープを説明します。`review evidence` は、候補をインデックス化済みのメモリと比べますが、承認は行いません。BM25 だけのストアや、ベクトルのないストアでは、根拠を使えないと報告されることがあります。`seed-validation` は検証用のコンテキストのアセットを書き込むため、実行する前にヘルプを確認してください。`settings-doctor --json` は、`duplicates`、`malformed`、`incomplete`、`advisory`、`clean` のうち最も優先度の高い `status` を報告します。`advisory` は、別のコンピューターでは動作しない可能性のあるフックのコマンドだけが見つかったことを、`clean` は、どの項目にも問題がないことを示します。`duplicates` と `malformed` は終了コード 1、それ以外は 0 で終わります。そのため、`clean` だけを合格とするスクリプトでは、`advisory` も受け入れるか、検出結果を読み取ってください。memtomem が検索できないディレクトリにある設定ファイルは、スキップして `unreadable` として表示します。重複も形式の正しくない matcher もなければ、状態は `incomplete` になります。
+`doctor` は、実行時の設定を診断し、このコンピューター上の memtomem サーバーのプロセスを一覧表示します。`--mcp-client claude`、`agy`、`codex` を指定すると、代わりに登録を確認します。MCP の手動登録とそのクライアントの memtomem プラグインの併用で、サーバーが 2 つ起動するかどうかを調べます（`--claude-mcp` は Claude の確認の別名として残っています）。このモードの終了コードは、問題がなければ `0`、重複の可能性があれば `1`、確認が完了しなければ `2` です。`--reconcile keep-manual` は、手動登録とプラグインのスキルを残し、プラグインに付属するサーバーを無効にします。`--reconcile keep-plugin` は、代わりに手動で登録したエントリを削除します。どちらもデフォルトでは変更内容をプレビューするだけです。修正案が有効でも終了コード `1` で終わることがあります。`--apply` を付けると変更を適用します。元のファイルと同じディレクトリに `<filename>.mm-backup-*` として本人だけが読める権限でバックアップし（認証情報が含まれることがあります）、元のファイル 1 つをアトミックに置き換え、もう一度確認します。Claude の設定を編集する前に、すべての Claude セッションを閉じてください。プラグインの更新や再インストールで付属のサーバーが元に戻ることがあるため、その後も確認をやり直してください。形式の正しくない設定、ほかの設定に隠れた設定、複数の手動登録、管理対象のポリシーは、手動での確認が必要なものとして報告し、編集しません。`agent debug-resolve` は、検索のスコープを説明します。`review evidence` は、候補をインデックス化済みのメモリと比べますが、承認は行いません。BM25 だけのストアや、ベクトルのないストアでは、根拠を使えないと報告されることがあります。`seed-validation` は検証用のコンテキストのアセットを書き込むため、実行する前にヘルプを確認してください。`settings-doctor --json` は、`duplicates`、`malformed`、`incomplete`、`advisory`、`clean` のうち最も優先度の高い `status` を報告します。`advisory` は、別のコンピューターでは動作しない可能性のあるフックのコマンドだけが見つかったことを、`clean` は、どの項目にも問題がないことを示します。`duplicates` と `malformed` は終了コード 1、それ以外は 0 で終わります。そのため、`clean` だけを合格とするスクリプトでは、`advisory` も受け入れるか、検出結果を読み取ってください。memtomem が検索できないディレクトリにある設定ファイルは、スキップして `unreadable` として表示します。重複も形式が不正なマッチャー もなければ、状態は `incomplete` になります。
 
 <a id="setup"></a>
 ## セットアップ
@@ -276,7 +276,7 @@ mm ingest codex-memory --source ~/.codex/memories/      # import Codex CLI memor
 
 ### `mm mem init / rescan / rescan-files`
 
-プロジェクトメモリを明示的に信頼する設定を管理し、新しいメモリを書き込まずに、保存済みの内容を監査します。
+プロジェクトメモリの利用を明示的に許可するための設定を管理します。新しいメモリを書き込まずに、保存済みの内容を監査することもできます。
 
 ```bash
 mm mem init --scope project_local
@@ -286,7 +286,7 @@ mm mem rescan --scope user [--source PATH] [--json] [--quiet]
 mm mem rescan-files --json
 ```
 
-`init` には、実際のプロジェクトの目印が必要で、選んだメモリの階層をアトミックに登録します。`project_local` では、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層のディレクトリを作成します。0.7.17 以降は、その後、ディレクトリが無視されるかを Git に確認します（`git check-ignore`）。無視されることを Git が確認できなければ（どのルールによるものでもかまいません）、登録する前に停止します。確認を実行できない場合（`git` がない、20 秒以内に応答がない）も停止します。作成した `.gitignore` のブロックと階層のディレクトリは残り、以前の登録はそのまま変わりません。以前に登録したプロジェクトの階層を Git が無視していない場合、次の実行は拒否されます。`--dry-run`（0.7.16）は、プロジェクトのルート、階層のディレクトリ、設定ファイル、階層が登録済みかどうか、`.gitignore` のブロックの状態、最初に見つかった拒否の理由を報告し、何も書き込みません。Git には確認しないため、実際の実行では停止する場合でも、準備ができていると報告することがあります。`--json` には `--dry-run` が必要です。`rescan` は読み取り専用で、プライバシーの問題が見つかると終了コード 1 で終わります。スコープは常に明示します。`rescan-files` は、以前に取り込んだファイル、取得したファイル、セッションのファイルを監査します。
+`init` には、プロジェクトのルートを特定できる目印が必要です。選んだメモリの階層をアトミックに登録します。`project_local` では、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層のディレクトリを作成します。0.7.17 以降は、作成後にディレクトリが Git の追跡対象から外れているか確認します（`git check-ignore`）。どの除外ルールにも該当しない場合は、登録する前に停止します。確認を実行できない場合（`git` がない、20 秒以内に応答がない）も停止します。作成した `.gitignore` のブロックと階層のディレクトリは残り、以前の登録はそのまま変わりません。以前に登録したプロジェクトの階層を Git が無視していない場合、次の実行は拒否されます。`--dry-run`（0.7.16）は、プロジェクトのルート、階層のディレクトリ、設定ファイル、階層が登録済みかどうか、`.gitignore` のブロックの状態、最初に見つかった拒否の理由を報告し、何も書き込みません。Git には確認しないため、実際の実行では停止する場合でも、準備ができていると報告することがあります。`--json` には `--dry-run` が必要です。`rescan` は読み取り専用で、プライバシーの問題が見つかると終了コード 1 で終わります。スコープは常に明示します。`rescan-files` は、以前に取り込んだファイル、取得したファイル、セッションのファイルを監査します。
 
 ## Context Gateway
 
@@ -398,7 +398,7 @@ mm activity log --type decision --content "picked strategy X" --meta '{"k":"v"}'
 
 ### `mm agent register / list / share`
 
-MCP の `mem_agent_*` ツールに対応する CLI です。エージェントの登録、レジストリの確認、スコープ間でのチャンクのコピーを行います。
+MCP の `mem_agent_*` ツールに対応する CLI です。エージェントの登録やレジストリの確認に使えます。スコープ間でチャンクをコピーすることもできます。
 
 ```bash
 mm agent register planner --description "Planning subagent" --color "#6c5ce7"
@@ -459,15 +459,15 @@ mm memory doctor --fix               # preview removal of broken index links (dr
 mm memory doctor --fix --apply       # actually remove broken links
 ```
 
-`--fix` は、リンク先がディスクにないインデックスの行だけを取り除きます。`--apply` も渡さない限り、ドライランになります。重大度がエラーの問題があると終了コード 1 で終わるため、CI の確認にも使えます。保留中の、ファイルがなくなったソースは、`held_source` という警告として報告されるため、それだけであれば終了コード 0 で終わります。`indexing.retain_missing_dirs` によって検索可能なままになっているソースは、重大度が情報の `archived_source` として報告されます。
+`--fix` は、ディスク上に参照先が存在しないインデックス行だけを取り除きます。`--apply` も渡さない限り、ドライランになります。エラーがあると終了コード 1 で終わるため、CI の確認にも使えます。ファイルが見つからず保留になったソースは、`held_source` という警告として報告されるため、それだけであれば終了コード 0 で終わります。`indexing.retain_missing_dirs` の設定で引き続き検索できるソースは、情報レベルの `archived_source` として報告されます。
 
-`dangling_wikilink` は情報だけを示します。これから作成するノートへの意図的な参照か、古い名前のどちらかである可能性があります。これによって実行が失敗することはなく、`--fix` が取り除くこともありません。
+`dangling_wikilink` は参考情報です。まだ作成していないノートへのリンクや、変更前の名前を使ったリンクが該当することがあります。実行結果は失敗にならず、`--fix` でも削除されません。
 
 0.7.15 以降は frontmatter も確認します。`frontmatter_invalid`（警告、終了コード 0）は、先頭の frontmatter ブロックが有効な YAML でないか、最上位がマッピングでない Markdown ファイルを示します。memtomem は frontmatter を 1 行ずつ読み取るため、ファイルはインデックス化されますが、同じファイルを YAML として読むツールはキーを取得できません。`frontmatter_truncated`（情報）は、最上位の `name` または `description` のすぐ後ろに `#` のコメントが続くものを示します。YAML として読むと、意図より短い値になることがあるため、値を引用符で囲んでください。
 
 ### `mm quality`
 
-常に同じ条件で検索を評価するためのケースを管理し、再実行、報告の比較、品質ゲートの適用を行います。検索の実行とラベルは、開発モードの Web UI の Search Runs と Quality Lab のページでも使えます。
+同じ条件で検索を評価するためのテストケースを管理します。テストの再実行、レポートの比較、品質ゲートの適用ができます。検索の実行とラベルは、開発モードの Web UI の Search Runs と Quality Lab のページでも使えます。
 
 ```bash
 mm quality cases
@@ -523,7 +523,7 @@ mm gc orphan-sources --apply
 mm gc orphan-sources --apply --under ~/notes
 ```
 
-`mm gc orphan-projects` は、別の場合を扱います。記録された `project_root` がもう存在しないチャンクです。デフォルトではプレビューを表示します。ルートごとに確認する場合は `--apply` を、対話なしで削除することを明示する場合は `--apply --yes` を使います。確認する前に、取り外し可能なディスクや、一時的にマウントされていないルートでないかを確かめてください。
+`mm gc orphan-projects` は、記録された `project_root` がすでに存在しないチャンクを対象にします。デフォルトではプレビューを表示します。ルートごとに確認する場合は `--apply` を、対話なしで削除することを明示する場合は `--apply --yes` を使います。削除を確定する前に、リムーバブルディスクを取り外していないか、対象のルートが一時的にマウントされていないだけではないかを確認してください。
 
 ### `mm embedding-reset`
 
@@ -577,7 +577,7 @@ extras は、デフォルトで現在の uv-tool のインストールから自�
 - **0.7.0 より前から**: メモリファイルと、Context Gateway のエージェントとコマンドのファイルにある frontmatter は、YAML として読み取られます。再インデックス化の後は、引用符のない ` #` 以降がコメントとして扱われ、警告とともに取り除かれます。また、キーのコロンの後ろには空白が必要です。ハッシュ記号をそのまま使うには、引用符で囲んでください。アップグレード後に、バックアップを取り直してください。エクスポートではバンドル v4 が書き込まれ、完全に復元できるのは 0.7.0 以降だけです。それ以前のインポートは、v4 で追加されたスコープ、プロジェクト、有効期間のフィールドを無視します。
 - **0.7.1 より前から**: `namespace="!system"` は、システム用のものを除くすべての名前空間を選ぶようになりました。そのため、`!system` という名前そのものの名前空間（0.7.0 では、`mm index --namespace`、名前空間のルール、直接の `mem_add` で作成できました）は、その名前では選べなくなりました。`mem_search`、`mem_recall`、`mm search`、`mm recall` では、`"!system,work"` のように、これを含むコンマ区切りのリストが拒否されるため、保存したフィルターから取り除いてください。該当する名前空間を `mem_do(action="ns_list")` で探し、`mem_do(action="ns_rename", params={"old": "!system", "new": "<name>"})` で移動してから、その名前を作ったルールまたはフラグを変更してください。0.7.1 では、後の再インデックス化でもう一度書き込まれることがあります。0.7.2 以降は、この名前は拒否またはスキップされます（次の項目）。
 - **0.7.2 より前から**: 検索で名前を指定できない名前空間への書き込みは拒否されます。`,` または `*` を含む名前、`!system`、空白だけの名前、エージェント用のツールが拒否するエージェント ID を持つ `agent-runtime:` の名前（`agent-runtime:foo:bar`）が対象です。空の文字列は、引き続き、名前空間の指定がないことを意味します。`mem_add`、`mem_batch_add`、`mem_fetch`、`mem_index`、`mem_import`、Notion と Obsidian のインポーター、`mm index --namespace`、Web の追加とインデックス化のエンドポイントは、書き込む前にこれらの名前を拒否します。この確認は、`mm add --namespace` やセッションと `mem_ns_*` のツールが行う確認より範囲が狭いため、ルールが生成する `claude:-Users-me-project` などの名前は引き続き使えます。インデクサーは、名前空間のルール、フォルダ名（`enable_auto_ns`）、`default_namespace` から得たこれらの名前をスキップし、次のルール、`enable_auto_ns`、`default_namespace` の順に進みます。`default_namespace` も確認に通らなければ、チャンクはタグなし（`default`）で保存されます。`mm config set`、`mem_config`、`mm init --namespace`、`mem_policy_add` もこれらの名前を拒否します。すでに `config.json` または `config.d` の断片にある値は引き続き読み込まれますが、`namespace.rules` はリスト全体として書き込まれるため、これらの方法でルールを編集する前に、該当する項目を修正してください。すでに保存されたライフサイクルポリシーの移動先がこれらの名前の場合、何も移動せず、実行時にエラーを報告します。すでに保存された行の名前は、通常の再インデックス化でも `--force` でも変わりません。空の移動元の名前を拒否する `mem_do(action="ns_rename", ...)` で移動するか、ルールを修正して `mm index --reassign-namespaces` を実行してください。
-- **0.7.3 より前から**: [`harvest` ワークフロー](/ja/ltm/project-workflows/#review-coverage)を実行するクライアントの、手書きの MCP 登録、または以前の `mm init --mcp` が書き込んだ MCP 登録には、`env`（OpenCode では `environment`）に `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` が必要です。設定がないと、このツールが必要になるたびに、ワークフローは書き込む前に停止します。`incremental` と `full` モードでは、コミットメッセージを 1 つ以上全文読み取った後、`backfill` モードでは、コミットメッセージを読み取る前です。`topic` モードと、このツールを最初から公開する `full` ツールモードのサーバーには影響しません。`mm init --mcp kimi` をもう一度実行すると、この変数を含めて Kimi Code のエントリが書き換えられます。`mm init --mcp claude`（または `json`）は、既存の Claude の登録を変更しないため、自分で追加してください（[手動の登録](/ja/guides/connect-ai-client/#before-you-connect)を参照）。手動の登録も残している Claude プラグインの利用者は、0.7.3 とともにリリースされたプラグインがそのリリースを起動するため、`mm doctor --claude-mcp` を実行し、手動のエントリの起動方法をプラグインに合わせるか、エントリを削除してから、再読み込みして `/mcp` を確認してください。
+- **0.7.3 より前から**: [`harvest` ワークフロー](/ja/ltm/project-workflows/#review-coverage)を実行するクライアントの、手書きの MCP 登録、または以前の `mm init --mcp` が書き込んだ MCP 登録には、`env`（OpenCode では `environment`）に `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` が必要です。設定がないと、このツールが必要になるたびに、ワークフローは書き込む前に停止します。`incremental` と `full` モードでは、コミットメッセージを 1 つ以上全文読み取った後、`backfill` モードでは、コミットメッセージを読み取る前です。`topic` モードと、このツールを最初から公開する `full` ツールモードのサーバーには影響しません。`mm init --mcp kimi` をもう一度実行すると、この変数を含めて Kimi Code のエントリが書き換えられます。`mm init --mcp claude`（または `json`）は、既存の Claude の登録を変更しないため、自分で追加してください（[手動登録](/ja/guides/connect-ai-client/#before-you-connect)を参照）。手動登録も残している Claude プラグインの利用者は、0.7.3 とともにリリースされたプラグインがそのリリースを起動するため、`mm doctor --claude-mcp` を実行し、手動で登録したエントリの起動方法をプラグインに合わせるか、エントリを削除してから、再読み込みして `/mcp` を確認してください。
 - **0.7.4 より前から**: 0.7.4 以降がストアを初めて開くと、[`MemtomemBaseStore`](/ja/use-cases/langgraph/#do-not-confuse-the-two-adapters) の記録ファイルは `<root>/records.v2/` に移動します。アップグレードする前に、そのストアで古い memtomem を実行しているすべてのプロセスを停止してください。移動は自動的には元に戻らず、古い memtomem は `records.v2/` を読み取りません。戻すには、アップグレード前に取ったストアのルートのコピーを復元してください。
 - **0.7.5 より前から**: `mem_edit` と `PATCH /api/chunks/{id}` は、解決済みの wikilink や統合されたセクションを含むテキストなど、チャンクのソースとは異なるインデックス化済みのテキストの編集を拒否します。書き込む代わりに、チャンクのソーステキストと `base_hash` を含む `edit_base_mismatch` を返します。編集したソーステキストを、その `base_hash` と一緒に送り返してください。`base_hash` を付けた編集は、ソーステキストをそのまま置き換えるため、見出しやヘッダーを含め、残したい行はすべて含めてください。`GET /api/chunks/{id}/source` は、編集前に同じソーステキストと `base_hash` を返し、Web UI のエディターもこれを使います。`base_hash` がない場合、`mem_add` が書き込んだエントリの本文だけを編集すると、以前と同じように、見出しと `> created:` / `> tags:` のヘッダーが維持されます。タグのないエントリでは、インデックス化したテキストに `> created:` 行が表示されます。この行を変更または移動する編集や、新しい本文が `>` で始まる編集は、同じように拒否されます。
 - **0.7.5 より前から**: ストアが行を作成するとき、チャンクの `created_at` には常にエントリの `> created:` 行の日付が使われるため、エントリの編集やインデックスの再構築を行っても、書き込んだ日付が維持されます。日付の範囲を指定した参照（`mm recall --since` / `--until`、`mem_recall` の `since` / `until`）、新しい順の並べ替え、重複排除での最も古いコピーの選択、`created_at` に基づく経過日数のポリシーは、この日付に従います。時間による減衰は `updated_at` を使い、変更はありません。`base_hash` のない編集で、新しい内容が独自の `## ` 見出しで始まる場合は、エントリ全体が置き換えられ、ヘッダーがなくなるため、編集した日付になります。日付は、セクションの先頭にある引用ブロックの `> created:` 行からだけ読み取り、ISO 8601 形式の時刻として解析できない値は無視します。保存済みの行の `created_at` は変わらず、この行のないテキストには、以前と同じようにインデックス化した日付が使われます。
@@ -585,7 +585,7 @@ extras は、デフォルトで現在の uv-tool のインストールから自�
 - **0.7.9 より前から**: Context Gateway の 9 つの書き込みツール（`mem_context_init`、`generate`、`sync`、`pull`、`memory_migrate`、`artifact_migrate`、`artifact_transfer`、`version`、`promote`）は MCP から削除されました。`mm context`（`init`、`generate`、`sync`、`pull`、`memory-migrate`、`migrate`、`copy` / `move`、`version`）で実行してください。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` の外の明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します。`.memtomem`、階層のディレクトリ、`pinned`、またはその下のディレクトリがシンボリックリンクやジャンクションの場合、プロジェクトスコープの `mm pinned` / `mem_pinned_*` による書き込みと削除は拒否されます。`mm web` は、ほかのオリジンからのブラウザの `/api/*` リクエストを拒否します（読み取りも書き込みも `403`。必要な場合は `--trusted-origin <hostname>` を渡します）。既存の環境では、依存関係をもう一度解決するまで `opentelemetry-api` 1.45.1 が残ります（`mm upgrade` / `uv tool upgrade memtomem`、キャッシュを使う `uvx` の起動では `uv cache clean opentelemetry-api && uv cache prune`、仮想環境では `pip install -U opentelemetry-api` を実行し、`1.45.2` 以降になったことを確認してください）。また、`pip install -U filelock` を実行するまで古い `filelock` が残り、macOS/Linux では、`chmod 700 ~/.memtomem/cache/fastembed` を実行するまで既存の `~/.memtomem/cache/fastembed` ディレクトリの権限が以前のまま残ります。
 - **0.7.10 より前から**: `mem_export` はファイル名だけを受け取り、`~/.memtomem/exports/` に書き込みます（[よく使うアクション](/ja/ltm/mcp-tools/#common-actions)を参照）。パスを渡すクライアント、プロンプト、ワークフローには `Export refused: output_file must be a file name, not a path` が返されます。`mem_config` では `session_trace.*` を変更できなくなったため、`mm config set` または Web UI を使ってください。`mm context`、`mm mem init`、Web UI の同期は、シンボリックリンクまたはジャンクションのプロジェクトのエントリを拒否します（[Context Gateway](/ja/ltm/context-gateway/) を参照）。書き込みガードには 6 つのルールが追加され、タイトル、タグ、JSON でエスケープされたテキストも確認するため、以前は通っていた書き込み、インデックス化、同期が拒否されることがあります。以前に保存した内容は再スキャンされません。保存済みのメモリのチャンクは `mm mem rescan --scope <tier>` で、Context Gateway のアーティファクトは `mm context rescan --scope <tier>` で、階層ごとに 1 回ずつ監査してください（それぞれのコマンドは、自身のストアだけを対象とします）。memtomem には `opentelemetry-api>=1.45.2` が必要になったため、OpenTelemetry をそれより古いバージョンに固定した環境（API 1.45.1 だけに対応する `opentelemetry-sdk==1.45.1` を含む）では、固定を変更するまで依存関係を解決できません。正確なリリースに固定した MCP エントリ（`memtomem[...]==<version>`）は、固定を変更するまでそのリリースを使い続けます。プラグインや `mm` CLI を更新しても、このエントリは変わりません。
 - **0.7.11 より前から**: 既存の `dedup_scan` のスケジュールは、ストア全体を順に処理するようになります（[`mm schedule`](#mm-schedule-add--list--run-now--delete) を参照）。0.7.11 以降のプロセスがストアを初めて開くと、`schedules` テーブルに `job_state` 列が追加されますが、古い memtomem も引き続きそのデータベースを使えます。ポーリングの監視（macOS のデフォルト）では、memtomem の外で行った編集がインデックスに反映されるまでの時間が、書き込みから 5～6 秒ではなく、約 10～15 秒になります。以前の間隔を維持するには、`indexing.watcher_poll_interval_ms` を `1000` に設定し、サーバーを再起動してください。インストール済みパッケージの `memtomem/server/` ディレクトリに置いた `.env` は読み取られなくなったため、`memtomem/` またはその上のディレクトリに移してください。
-- **0.7.13 より前から**: extra を指定した要件（`memtomem[all]==…`、`memtomem[onnx]==…`）で `uvx` を実行し、Python のバージョンを指定していない MCP エントリは、uv が 3.12 より古い Python を選ぶと、サーバーの起動前に停止することがあります（`No solution found`）。固定するバージョンを変更するときに、`uvx` のすぐ後ろに `--python 3.12` も追加してください（JSON または TOML の `args` 配列では先頭に `"--python", "3.12"`、OpenCode の `command` 配列では `"uvx"` のすぐ後ろ）。uv が Python をダウンロードしないように設定されている環境では、このエントリを使うコンピューターに Python 3.12 が必要になります。手動の登録も残している Claude プラグインの利用者は、プラグインが `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server` を起動するようになったため、`mm doctor --claude-mcp` を実行し、手動のエントリを合わせるか削除してください（[Claude Code](/ja/guides/connect-ai-client/#claude-code) を参照）。
+- **0.7.13 より前から**: extra を指定した要件（`memtomem[all]==…`、`memtomem[onnx]==…`）で `uvx` を実行し、Python のバージョンを指定していない MCP エントリは、uv が 3.12 より古い Python を選ぶと、サーバーの起動前に停止することがあります（`No solution found`）。固定するバージョンを変更するときに、`uvx` のすぐ後ろに `--python 3.12` も追加してください（JSON または TOML の `args` 配列では先頭に `"--python", "3.12"`、OpenCode の `command` 配列では `"uvx"` のすぐ後ろ）。uv が Python をダウンロードしないように設定されている環境では、このエントリを使うコンピューターに Python 3.12 が必要になります。手動登録も残している Claude プラグインの利用者は、プラグインが `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server` を起動するようになったため、`mm doctor --claude-mcp` を実行し、手動で登録したエントリを合わせるか削除してください（[Claude Code](/ja/guides/connect-ai-client/#claude-code) を参照）。
 - **0.7.14 より前から**: Web UI の OpenAPI スキーマは `/api/openapi.json` で提供され、ほかの `/api/*` と同じ Host と Origin の確認が適用されます。`/openapi.json` は 404 を返すようになったため、これを読み取るクライアント生成ツールやスクリプトの参照先を変更してください。`/api/docs` は変わりません。
 - **0.7.15 より前から**: `update` ワークフローの名前は `harvest` に変わり、別名はありません。`/memtomem:harvest`（Claude Code）、`$memtomem-harvest`（Codex CLI）、`/memtomem-harvest`（OpenCode、Cursor）、または `memtomem-harvest` スキル（Kimi Code、Antigravity CLI）を実行してください。手動でコピーしたスキルでは、削除するまで、古い `memtomem-update` フォルダが新しいフォルダの隣に残ります。たとえば、`~/.kimi-code/skills/memtomem-update/` や、Cursor または Antigravity CLI 用にプロジェクトに作成したコピーです。保存済みの項目は引き続き照合されます。`memory-update-item` タグ、`update-item:` キー、`mem_update_coverage` ツールの名前は変わりません。書き込みと `namespace.default_namespace` は、NUL 文字を含む名前空間も拒否します。移動先に NUL 文字を含む保存済みのポリシーは実行を拒否し、既存の行は移行されません。
 - **0.7.16 より前から**: MCP の `mem_add` または `mem_batch_add` で `file=` を指定すると、解決後のパスと異なるパスは拒否されます。途中にシンボリックリンク、ジャンクション、`..` があるパスや、macOS の `/tmp`、シンボリックリンクのホームなどの別名が対象です。実際のディレクトリを直接指定してください。`mm add --file` では、独自のパスの確認が引き続き使われます。

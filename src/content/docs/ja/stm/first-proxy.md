@@ -1,6 +1,6 @@
 ---
 title: MCP サーバーに STM を追加
-description: 付属のデモで STM プロキシを確認し、実際の MCP サーバーを経由させて記録を調べ、元の登録に戻します。
+description: 付属のデモで STM の動作を確認します。次に MCP サーバーへの接続を STM 経由に切り替え、ログを確認して元の登録に戻します。
 ---
 
 **所要時間**: 10～15 分
@@ -72,9 +72,9 @@ Use the memtomem-stm MCP tool demo__demo_search with topic="privacy".
 Do not use a built-in file or shell tool.
 ```
 
-クライアントによっては、完全な名前が `mcp__memtomem-stm__demo__demo_search` と表示されます。重要なのは、ツールが `memtomem-stm` の下に表示され、`demo__` の接頭辞が付いていることです。
+クライアントによっては、完全な名前が `mcp__memtomem-stm__demo__demo_search` と表示されます。`memtomem-stm` のツール一覧に、`demo__` で始まる名前があることを確認してください。
 
-永続的な記録を確認します。
+呼び出しの記録が保存されたか確認します。
 
 ```bash
 mms doctor

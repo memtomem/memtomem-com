@@ -1,13 +1,13 @@
 {
 	"head": {
-		"title": "memtomem — AI エージェントのための長期・短期記憶インフラ",
-		"description": "ノート、ドキュメント、コードを、検索できるローカルファーストのメモリに変えます。MCP 対応の AI エージェントなら、セッションやエージェントが変わっても同じメモリを使えます。",
-		"structuredDescription": "AI エージェント向けの MCP ネイティブな記憶インフラ。STM と LTM を分離した構成で、セッションやエージェントをまたいで知識を共有できます。"
+		"title": "memtomem — AI エージェント向けのローカルメモリ",
+		"description": "プロジェクトの決定事項を Markdown に保存し、ノートやドキュメント、コードと一緒にローカルで検索できます。MCP 対応の別のエージェントでも同じ記録を参照できます。",
+		"structuredDescription": "memtomem は長期記憶（LTM）と短期記憶（STM）を分けて管理します。MCP を通じて、セッションやエージェントが変わっても記録を共有できます。"
 	},
 	"hero": {
-		"badge": "AI エージェントのための記憶インフラ · Apache 2.0",
-		"titleHtml": "昨日 <span class=\"nowrap\">Claude Code</span> で進めた作業を、<br><em>今日は Codex で続きから</em>",
-		"sub": "同じツールに戻っても、別のツールに切り替えても、プロジェクトのメモリは自分で管理する Markdown ファイルに残ります。以下の各ステップは、呼び出したときにだけ実行されます。",
+		"badge": "AI エージェント向けのメモリ · Apache 2.0",
+		"titleHtml": "<span class=\"nowrap\">Claude Code</span> の作業を<br><em>Codex で再開</em>",
+		"sub": "プロジェクトの記録は手元の Markdown ファイルに残ります。別のツールでも同じ記録を使えます。以下の操作は、コマンドを実行したときだけ行われます。",
 		"cta": {
 			"quickStart": "クイックスタート",
 			"github": "GitHub"
@@ -20,11 +20,11 @@
 		},
 		"resume": {
 			"when": "次のセッション · Codex CLI",
-			"bodyHtml": "有効な引き継ぎを一覧表示し、その 1 件を読み込んで現在のコミットと照合します。"
+			"bodyHtml": "引き継ぎ可能な記録を一覧にし、その中から 1 件を読み込んで現在のコミットと照合します。"
 		},
 		"harvest": {
 			"when": "何度かコミットした後 · Claude Code",
-			"bodyHtml": "決定事項、バグの原因、好みの設定を同じファイルに書き戻します。"
+			"bodyHtml": "決定事項やバグの原因、作業の進め方に関する希望を同じファイルに記録します。"
 		}
 	},
 	"install": {
@@ -35,71 +35,71 @@
 			"fail": "選択してコピーしてください"
 		},
 		"cliLead": "インストール",
-		"quickStartLink": "10 分でクイックスタート →",
+		"quickStartLink": "10 分で試す →",
 		"codexLead": "新しいスレッド",
 		"prerequisiteLink": "始める前に →",
 		"pluginNoteHtml": "先に CLI をインストールし、リポジトリのルートで <code>mm mem init --scope project_local</code> を一度実行してください。"
 	},
 	"features": {
-		"lead": "メモリのためのレイヤー。",
-		"text": "ツール連携には MCP、安全性には Guardrails、可観測性には Langfuse があります。メモリにも専用のレイヤーが必要です。",
+		"lead": "memtomem でできること",
+		"text": "プロジェクトの記録を保存して検索できます。STM を組み合わせると、長いツール応答を短くまとめたり、関連する記録を添えたりできます。",
 		"cards": {
 			"hybridSearch": {
 				"title": "検索できる長期記憶",
-				"bodyHtml": "ノート、ドキュメント、コードから、識別子の完全一致と意味の近い内容の両方を見つけます。Minimal プリセットはキーワードで検索します。埋め込みを有効にすると、BM25 と密ベクトルの結果を統合します。"
+				"bodyHtml": "ノートやドキュメント、コードから目的の識別子や、質問に関連する箇所を探せます。Minimal プリセットではキーワードで検索します。埋め込みを有効にすると、BM25 と密ベクトル検索の結果を統合します。"
 			},
 			"projectWorkflows": {
-				"title": "セッションとエージェントをまたぐメモリ",
-				"bodyHtml": "<code>handoff</code>、<code>brief</code>、<code>harvest</code> を使い、Claude Code、Codex、Antigravity CLI の間で作業を引き継ぎます。名前空間は検索範囲を絞るためのもので、アクセス制御の境界ではありません。"
+				"title": "エージェント間で作業を引き継ぐ",
+				"bodyHtml": "<code>handoff</code>、<code>brief</code>、<code>harvest</code> を使うと、Claude Code、Codex、Antigravity CLI の間で作業を引き継げます。名前空間で検索範囲を絞れますが、アクセス権は制限できません。"
 			},
 			"contextGateway": {
 				"title": "Context Gateway",
-				"bodyHtml": "スキル、コマンド、サブエージェントの原本を <code>.memtomem/</code> Store で管理します。ランタイム側のコピーをプレビューしてから Pull で取り込み、確認済みの版を選んだランタイムに Push します。"
+				"bodyHtml": "スキル、コマンド、サブエージェントの原本は <code>.memtomem/</code> に保存します。各ランタイムの内容を確認し、Pull で取り込みます。確認した版は Push で指定のランタイムに反映できます。"
 			},
 			"surfacing": {
 				"title": "関連メモリの自動提示",
-				"bodyHtml": "オプションの STM プロキシは、経由する MCP ツールの応答に関連メモリを添えられます。各メモリには ID が付くため、エージェントが評価したり無効にしたりできます。"
+				"bodyHtml": "STM プロキシを使うと、MCP ツールの応答に関連するメモリを添えられます。エージェントは ID を指定して各メモリを評価したり、無効にしたりできます。"
 			},
 			"compression": {
-				"title": "トークン量を踏まえた圧縮",
-				"bodyHtml": "STM は、経由する MCP ツールの応答をエージェントに届く前に圧縮できます。圧縮するかどうかは設定した上限と条件で決まり、実際の削減量は応答によって異なります。"
+				"title": "ツール応答の圧縮",
+				"bodyHtml": "STM は MCP ツールの応答をエージェントに渡す前に、設定した上限と条件に従って圧縮します。削減できるトークン数は応答によって異なります。"
 			},
 			"privacy": {
 				"title": "ローカルファーストとプライバシー",
-				"bodyHtml": "SQLite ストレージとローカルの ONNX 推論には、GPU もクラウドアカウントも不要です。Ollama、OpenAI 互換、Cohere、Langfuse との連携は任意で、有効にすると設定したサービスに接続することがあります。"
+				"bodyHtml": "SQLite への保存と ONNX を使ったローカル推論には、GPU もクラウドアカウントも不要です。Ollama、OpenAI 互換 API、Cohere、Langfuse との連携は任意です。有効にすると設定したサービスに接続することがあります。"
 			}
 		}
 	},
 	"stmTrial": {
-		"lead": "長い応答で試す。",
-		"text": "付属のツール応答 1 件を、直接の場合と STM 経由の場合で読み取り、エージェントに届く量を比較します。",
-		"requires": "STM パッケージが必要です：",
-		"note": "付属の合成 issue スレッドを使った出力例です。比較はローカルで実行され、ネットワーク、LTM、クライアントの登録は不要です。設定も変更しません。",
+		"lead": "長い応答を圧縮して比較する",
+		"text": "同じサンプルを直接受け取った場合と STM を経由した場合で、エージェントに届く文字数を比べます。",
+		"requires": "必要なパッケージは STM です。",
+		"note": "付属の架空の Issue を使った実行例です。比較はローカルで完結し、ネットワーク接続も LTM もクライアント登録も不要です。設定は変更されません。",
 		"guideLink": "自分の MCP サーバーを接続 →",
 		"compare": {
-			"label": "エージェントに届いた文字数",
+			"label": "エージェントが受け取った文字数",
 			"direct": "MCP に直接接続",
 			"stm": "STM 経由",
 			"fewer": "このサンプルでは {percent}% 減"
 		}
 	},
 	"architecture": {
-		"lead": "2 つのレイヤー。",
+		"lead": "LTM と STM の仕組み",
 		"text": "長期記憶サーバーとオプションの STM プロキシを、MCP で接続します。",
 		"ltmOverview": "LTM の概要",
 		"stmOverview": "STM の概要",
-		"clientsLabel": "主要な AI ランタイム / その他",
+		"clientsLabel": "AI ツールとクライアント",
 		"otherClients": "その他の MCP クライアント",
 		"stmRole": "STM プロキシ",
 		"surfacing": "関連メモリの提示",
 		"ltmRole": "LTM サーバー",
 		"ltmTools": "9 個の Core MCP ツール",
 		"upstream": "上流の MCP サーバー",
-		"caption": "その他の MCP クライアントやフレームワーク用アダプターも、同じ MCP 標準で接続します。"
+		"caption": "他の MCP クライアントやフレームワーク用のアダプターも MCP で接続できます。"
 	},
 	"nextSteps": {
-		"lead": "次のステップ。",
-		"text": "まずは 10 分の動作確認から始め、必要な作業へ進みましょう。",
+		"lead": "次に試すこと",
+		"text": "まず 10 分で保存と検索を試せます。次に、目的に合うガイドを選んでください。",
 		"cards": {
 			"quickstart": {
 				"title": "クイックスタート",
@@ -112,19 +112,19 @@
 				"tag": "接続"
 			},
 			"vibeCoding": {
-				"title": "コーディングの決定事項と出典を探す",
-				"bodyHtml": "保存した理由と、その出典である ADR を新しいセッションで検索します。",
+				"title": "実装方針を決めた理由を調べる",
+				"bodyHtml": "新しいセッションで、判断の根拠と、それを記録した ADR を検索します。",
 				"tag": "活用例"
 			},
 			"langgraph": {
-				"title": "モデルなしで LangGraph のメモリを作る",
-				"bodyHtml": "API キーなしで動く 2 つの入門ノートブックから始めます。",
+				"title": "モデルなしで LangGraph のメモリを試す",
+				"bodyHtml": "API キーのいらない入門用ノートブックが 2 つあります。",
 				"tag": "活用例"
 			}
 		}
 	},
 	"footer": {
-		"tagline": "AI エージェントのための MCP ネイティブな記憶インフラ",
+		"tagline": "MCP 対応の AI エージェント向けメモリ",
 		"start": {
 			"heading": "はじめに"
 		},

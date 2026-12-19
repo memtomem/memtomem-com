@@ -3,7 +3,7 @@ title: LTM MCP 工具
 description: memtomem 如何向 MCP 客户端提供记忆功能。
 ---
 
-memtomem 以 MCP 工具的形式提供 LTM 功能。新用户请保持默认的 `core` 模式：它直接向智能体提供常用工具，其余操作都经由 `mem_do`，让智能体看到的工具列表保持简短。
+memtomem 通过 MCP 工具提供 LTM 功能。初次使用时，建议保留默认的 `core` 模式。智能体可以直接调用列表中的常用工具，其他操作则通过 `mem_do` 执行。
 
 <a id="tool-modes"></a>
 ## 工具模式
@@ -116,7 +116,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 
 - 它们需要与 memtomem 建立本地 stdio 连接，可以是直接连接，也可以经由同一用户的共享守护进程；HTTP 或 SSE 传输会被拒绝。
 - 请先用 `mm collection connect` 连接各提供商。在 macOS 和 Linux 上，还要在 MCP 服务器运行的环境中安装 `collections` 附加组件。
-- 插件随附的服务器启动的是 `memtomem[onnx]`，不包含该附加组件，因此在 macOS 和 Linux 上，即使你的 `mm` CLI 已有该组件，其 `collection_search` 也会返回 `keyring_unavailable`。在这种情况下使用插件时，请改用 CLI 搜索集合（`mm collection search`，包含在 `[all]` 安装中）。
+- 插件随附的服务器启动的是 `memtomem[onnx]`，不包含该附加组件，因此在 macOS 和 Linux 上，即使你的 `mm` CLI 已有该组件，其 `collection_search` 也会返回 `keyring_unavailable`。这时请改用 CLI 搜索集合（`mm collection search`，包含在 `[all]` 安装中）。
 - 每次搜索都会把查询发送到 Notion 或 Slack，并返回最多十条匹配的 JSON；Notion 的范围规则和错误代码见 [`mm collection`](/zh-cn/ltm/cli/#mm-collection)。
 
 <a id="duplicate-warning"></a>
@@ -134,7 +134,7 @@ mem_do(action="collection_search", params={"collection": "slack", "query": "rele
 mem_do(action="dedup_scan", params={"after": "<chunk-id>"})
 ```
 
-如果一个候选池中的对数超过 `limit`（默认 50，最多 500），最后一行会说明截去了多少；请以更大的 `limit` 再次扫描同一位置来查看。一个候选池超过 500 对时，没有任何单次调用能全部列出；自 0.7.14 起，最后一行会给出下一个 `offset`，请与相同的 `after` 一起传入。请按照最后一行对当前候选池的要求操作（更大的 `limit` 或下一个 `offset`），直到两者都不再要求，然后才以不带 `offset` 的方式继续下一个 `after`。只有当每次扫描给出相同列表时，各页才能对得上：完全相同的副本是稳定的，但在向量截断处，近似对的顺序不作保证。另外，分步扫描并不等于对整个存储的一次扫描：完全相同的副本（内容哈希相同）只在同一候选池内配对，因此位于不同候选池的副本只能由近似重复搜索找到，而仅关键词的存储不运行该搜索。之后，请用以下两种方式之一处理你确认的对：
+如果同一候选池中的配对数量超过 `limit`（默认 50，最多 500），最后一行会显示省略的对数。请调高 `limit`，从同一位置重新扫描。候选池超过 500 对时，需要分多次调用才能列完；自 0.7.14 起，最后一行会给出下一个 `offset`，请与相同的 `after` 一起传入。请按照最后一行对当前候选池的要求操作（更大的 `limit` 或下一个 `offset`），直到两种提示都不再出现。然后去掉 `offset`，用下一个 `after` 继续扫描。只有当每次扫描给出相同列表时，各页才能对得上：完全相同的副本是稳定的，但在向量截断处，相似条目的配对顺序可能改变。另外，分步扫描并不等于对整个存储的一次扫描：完全相同的副本（内容哈希相同）只在同一候选池内配对，因此位于不同候选池的副本只能由近似重复搜索找到，而只支持关键词搜索的存储不会执行这种搜索。之后，请用以下两种方式之一处理已确认的重复项：
 
 ```text
 mem_do(action="dedup_merge", params={"keep_id": "<chunk-id>", "delete_ids": ["<chunk-id>"], "dry_run": false})
@@ -158,7 +158,7 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 - 它只能在 stdio 服务器上使用，因为 streamable HTTP 的多个客户端共用一个上下文。
 - `project_root` 必须是已注册层（`mm mem init --scope project_local`）的项目之内的绝对路径，否则调用会被拒绝。
 - 每个 MCP 会话只能绑定一次，且不能更改。独立的 stdio 服务器只服务一个会话，因此要绑定另一个项目，需要重启。在[共享守护进程](/zh-cn/ltm/cli/#shared-daemon)上，每个客户端连接都是各有绑定的独立会话，因此新连接可以绑定另一个项目，无需停止守护进程。如果服务器的工作目录已位于另一个已注册的项目中，绑定会被拒绝。
-- 如果之后取消注册该层，读取仍留在已绑定的项目，向该层添加会被拒绝，固定上下文在服务器重启之前不会重新检查。在此之前，`mem_status` 会警告 `bound_project_unregistered`；请重启服务器，或用 `mm mem init` 重新注册该层。
+- 如果之后取消注册该层，读取范围仍限于已绑定的项目，系统会拒绝向该层添加内容，直到服务器重启才会重新检查固定上下文。在此之前，`mem_status` 会警告 `bound_project_unregistered`；请重启服务器，或用 `mm mem init` 重新注册该层。
 
 自 0.7.2 起，Antigravity CLI 插件的项目工作流（`handoff`、`brief`、`harvest`）会把服务器绑定到其运行所在的仓库，见[项目工作流](/zh-cn/ltm/project-workflows/#antigravity-cli)。绑定后，Antigravity 的 `remember` 工作流会把项目事实保存到该仓库的 `project_local` 层；没有已注册的层时，则拒绝项目事实。Hermes Agent 插件的工作流不绑定项目，其 `remember` 工作流始终保存到用户范围。
 
@@ -176,7 +176,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - `record=true` 时，把这些 SHA 记录为已审视，并保存 `run_id`（规范的小写 UUID，必需）作为出处。请只记录读取了完整消息的提交，并且只在本次运行的最后一次 `mem_add` 之后记录；仅限于某一主题的审视不作任何记录。记录时还会清理超过 90 天的行。
 - 它需要项目上下文：请在已注册层的项目中启动服务器，或用 [`mem_project_bind`](#project-binding) 绑定。
 - coverage 只保存在 SQLite 数据库中。JSON 导出不包含它，导入也不会添加或清除它，因此把包恢复到没有该项目 coverage 的存储后，这些提交会再次审视。
-- 该工具标记为非只读，因此带缓存的代理不会重放先前的回答。
+- 该工具未标记为只读，因此代理不会复用之前缓存的响应。
 - 随 Core 0.7.17 发布的插件的 `harvest` 工作流（0.7.15 之前名为 `update`）会在 `incremental`、`full` 和 `backfill` 模式下调用它，使用的是它自己的工具名称而不是 `mem_do`，见[审视覆盖记录](/zh-cn/ltm/project-workflows/#review-coverage)。
 
 <a id="when-to-change-modes"></a>
@@ -190,7 +190,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 
 如果某个 MCP 客户端直接使用工具比经由 `mem_do` 效果更好，请使用 `standard`。
 
-测试、编写文档或手动试用每个工具时，请使用 `full`。`full` 有意公开大量工具。
+测试、编写文档或逐个试用工具时，可以切换到 `full` 模式。请注意，`full` 会显示大量工具。
 
 <a id="cli-mirrors"></a>
 ## 对应的 CLI 命令

@@ -1,18 +1,18 @@
 ---
 title: 快速上手
-description: 在连接 AI 客户端之前，用 10 分钟安装 memtomem，并验证一条记忆能够保存和找回。
+description: 先用 10 分钟安装 memtomem，保存并检索一条记忆，再连接 AI 客户端。
 ---
 
 **预计用时**： 10 分钟
 
-**目标**： 初始化本地存储，添加一条记忆，然后在终端中把它找回来。
+**目标**：初始化本地存储，添加一条记忆，然后在终端中搜索这条记忆。
 
 本教程只使用 LTM，不需要现成的笔记文件夹、嵌入模型、云账号、MCP 客户端或 STM 代理。
 
 <a id="1-install"></a><a id="1-check-the-prerequisites"></a>
 ## 1. 检查前提条件
 
-memtomem 需要 Python 3.12 或更高版本。本指南建议使用 `uv` 持久安装 CLI。
+memtomem 需要 Python 3.12 或更高版本。这里用 `uv` 安装 CLI，以便在以后的会话中继续使用。
 
 ```bash
 uv --version
@@ -58,7 +58,7 @@ mm add "切换流量之前先运行发布 smoke test" --tags release,decision
 mm search "smoke test"
 ```
 
-结果中应包含刚才保存的句子及其 Markdown 来源路径。这说明本地存储、写入路径、索引和关键词检索都能正常工作。
+结果中应包含刚才保存的句子及其 Markdown 来源路径。看到这两项就说明本地存储、写入、索引和关键词检索都正常。
 
 :::tip[首次验证完成]
 到这里就可以停下了。MCP 和 STM 是后续的可选项，持久存储和检索并不依赖它们。
@@ -71,7 +71,7 @@ mm search "smoke test"
 
 首次验证成功后，如果想更换嵌入提供方，请重新运行 `mm init`。更改现有索引的嵌入模型之前，请先阅读[安装](/zh-cn/guides/installation/)。
 
-如果计划使用 STM 的[主动呈现相关记忆](/zh-cn/stm/surfacing/)功能，请切换到带嵌入模型的预设：在默认设置下，STM 不会主动呈现 Minimal 存储中普通的关键词检索结果。由于本教程已经创建了 Minimal 存储，切换时还需要重建向量，具体步骤请参阅 [`mm init`](/zh-cn/ltm/cli/#mm-init)。
+如果计划使用 STM 的[自动附上相关记忆](/zh-cn/stm/surfacing/)功能，请切换到带嵌入模型的预设：在默认设置下，STM 不会自动附上 Minimal 存储中普通的关键词检索结果。由于本教程已经创建了 Minimal 存储，切换时还需要重建向量，具体步骤请参阅 [`mm init`](/zh-cn/ltm/cli/#mm-init)。
 
 <a id="optional-practice--your-first-handoff"></a>
 ## 可选练习 · 第一次任务交接
@@ -98,7 +98,7 @@ mm web --open
 - <a id="4-connect-your-mcp-client"></a>[连接 AI 客户端](/zh-cn/guides/connect-ai-client/) — 注册一个客户端并验证 `mem_status`。Claude Code 和 Codex 用户建议使用官方插件。安装插件或注册 MCP 不会自动索引整个项目、监视文件、导入内置记忆或保存对话。
 - <a id="5-index-existing-notes"></a><a id="5-add-and-search-memory"></a><a id="5-add-and-search"></a>[索引与导入现有内容](/zh-cn/ltm/index-and-import/) — 使用 `mm index` 或 `mm ingest`，支持试运行（dry run）和带来源的检索
 - [跨会话记忆](/zh-cn/ltm/memory-persistence/) — 在新会话中找回保存过的决策
-- <a id="optional-add-stm-later"></a>[为 MCP 服务器添加 STM](/zh-cn/stm/first-proxy/) — 仅在 MCP 工作流需要响应压缩、缓存或主动呈现 LTM 记忆时添加；`mms eject` 可恢复原来的配置
+- <a id="optional-add-stm-later"></a>[为 MCP 服务器添加 STM](/zh-cn/stm/first-proxy/) — 仅在 MCP 工作流需要响应压缩、缓存或自动附上 LTM 记忆时添加；`mms eject` 可恢复原来的配置
 - [本地优先与隐私](/zh-cn/guides/privacy/) — 本地默认行为与需要主动启用的网络连接
 - [故障排查](/zh-cn/guides/troubleshooting/) — 针对失败步骤的具体解决办法
 - [选择适合的起点](/zh-cn/guides/choose-your-path/) — 按目标查找下一步任务

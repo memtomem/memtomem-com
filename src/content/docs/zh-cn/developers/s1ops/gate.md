@@ -1,12 +1,12 @@
 ---
 title: 用 DecisionGate 分流
-description: 根据带标签的预测选定阈值，并把不确定的调用转交复核。
+description: 根据带标签的预测选择阈值，将置信度低的预测交给人工复核。
 ---
 
 <a id="choose-a-threshold"></a>
 ## 选定阈值
 
-请使用[快速上手](/zh-cn/developers/s1ops/)中的 **refunds** 数据集。保存为 `gate.py` 并运行 `python gate.py`。这个小示例把带标签的评估分片读入内存，在实际出现过的置信度中，选出覆盖范围最大、且已接受部分的实测错误率不超过 10% 的阈值。
+请使用[快速上手](/zh-cn/developers/s1ops/)中的 **refunds** 数据集。保存为 `gate.py` 并运行 `python gate.py`。示例将一批带标签的评估数据读入内存，逐一测试数据中出现过的置信度。在自动接受的预测中，实测错误率必须不超过 10%。程序从满足此条件的阈值中选择覆盖率最高的一个。
 
 ```python
 from tempfile import TemporaryDirectory
@@ -56,4 +56,4 @@ print(round(cut, 2), route(0.96), route(0.55), route(0.04))
 <a id="before-production"></a>
 ## 用于生产之前
 
-请在另一份预留的数据集上评估选定的策略。在这 40 条合成示例上测得的错误预算，不能保证今后的表现。问题和实际提供服务的模型必须完全一致。使用 `DecisionGate.from_files` 时，请把经过审核的策略文件和校准文件放在一起保管。[API 参考](/zh-cn/developers/s1ops/api/)。
+请在另一份预留的数据集上评估选定的策略。即使这 40 条模拟数据的错误率符合要求，也不能保证今后仍能达标。问题和实际提供服务的模型必须完全一致。使用 `DecisionGate.from_files` 时，请把经过审核的策略文件和校准文件放在一起保管。[API 参考](/zh-cn/developers/s1ops/api/)。

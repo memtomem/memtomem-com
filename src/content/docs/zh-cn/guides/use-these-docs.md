@@ -1,11 +1,11 @@
 ---
 title: 使用本文档
-description: 如何让 AI 智能体读取 memtomem 文档：通过 llms.txt 和本地 MCP 服务器（mcpdoc）。
+description: 用 llms.txt 和本地 MCP 服务器（mcpdoc）让 AI 智能体读取 memtomem 文档。
 ---
 
-让 AI 智能体使用本文档有三种实用方式。请根据需要选择：一次性读取、可重复使用的 MCP 工具，或 memtomem 本地搜索。智能体读取到的文档为英文版。
+智能体可以直接读取英文文档，也可以通过 MCP 工具反复查阅，或在本地 memtomem 索引中搜索。下表列出了这三种方式的用法。
 
-| 需求 | 使用 | 成功标志 |
+| 需求 | 使用的工具 | 如何确认结果 |
 |---|---|---|
 | 让智能体读取一页或全部文档 | `llms.txt` URL | 客户端取得所请求的文本 |
 | 让智能体通过 MCP 搜索文档 | 本地 `mcpdoc` 服务器 | 先后调用 `list_doc_sources` 和 `fetch_docs` 后返回页面 |
@@ -76,7 +76,7 @@ Codex CLI 和其他 stdio MCP 客户端注册相同的 `command` / `args` 即可
 
 > 遇到 memtomem 相关问题时，请使用 `memtomem-docs` MCP 服务器：先调用 `list_doc_sources`，再用 `fetch_docs` 阅读相关页面。
 
-只有两个工具都调用成功，才算验证了连接。仅在客户端列表中看到 `memtomem-docs`、却没有读取页面，不算端到端检查。
+在客户端列表中找到 `memtomem-docs` 后，还需要成功调用两个工具并获取页面，才能确认连接正常。
 
 :::note[允许的域名]
 让 mcpdoc 指向远程 llms.txt URL 时，它只会自动允许该域名（`memtomem.com`）。要使用本地文件，请用 `--allowed-domains` 显式指定域名。

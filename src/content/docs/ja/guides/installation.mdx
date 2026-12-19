@@ -10,14 +10,14 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 - **Python 3.12 以降**（下の `uv` コマンドでは 3.12 に固定しています。表の下の注記を参照）
 - **pip**、**uv**、**pipx** のいずれか
-- セマンティック検索用の埋め込みプロバイダー：`mm init` の実行中に選びます（下の[埋め込みプロバイダー](#embedding-providers)を参照）。最初は省略できます。選ぶまでは、キーワード検索だけを使います。
+- セマンティック検索用の埋め込みプロバイダー：`mm init` の実行中に選びます（下の[埋め込みプロバイダー](#embedding-providers)を参照）。後から選ぶこともできます。それまではキーワード検索のみ利用できます。
 
 <a id="which-installer-should-i-use"></a>
 ### どのインストーラーを使うか
 
 | 状況 | 推奨 | 理由 |
 |---|---|---|
-| 初めてのインストール | `uv tool install --python 3.12 'memtomem[all]'` | 分離された環境に CLI を常設し、このサイトで使うすべての機能をまとめて入れられる |
+| 初めてのインストール | `uv tool install --python 3.12 'memtomem[all]'` | 専用の環境に CLI をインストールし、このサイトで紹介する機能をすべて使える |
 | すでに pipx で CLI 環境を管理している | `pipx install 'memtomem[all]'` | 同じツール管理の流れを続けられる |
 | プロジェクトの依存関係、または管理された仮想環境 | `pip install 'memtomem[all]'` | パッケージのバージョンをその環境の中に固定できる |
 

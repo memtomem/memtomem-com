@@ -1,6 +1,6 @@
 ---
 title: トラブルシューティング
-description: Python と初期化から、検索、MCP クライアント、Web UI、STM まで、作業の順にセットアップの問題を診断します。
+description: Python の準備や初期化から検索、MCP クライアント、Web UI、STM の設定まで、問題の原因を手順ごとに切り分けます。
 ---
 
 失敗した手順から読み始めてください。各対処法の最後に、再試行するコマンドまたはガイドのセクションを示します。
@@ -48,7 +48,7 @@ mm --version
 ## 2. 初期化
 
 <a id="the-setup-wizard-is-unclear-or-a-model-download-fails"></a>
-### セットアップウィザードの選び方がわからない、またはモデルのダウンロードに失敗する
+### セットアップで何を選べばよいかわからない、またはモデルをダウンロードできない
 
 ダウンロードが不要で、結果が一定の基本構成に戻します。
 
@@ -147,14 +147,14 @@ command -v memtomem-server
 
 重複するのは MCP サーバーの名前空間とツールで、プラグインのスラッシュコマンドやスキルが重複するとは限りません。クライアントに応じて対処してください。
 
-- **Claude Code**: `/mcp` を実行します。プラグインの署名は `uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server` です。手動の登録がこれと完全に一致すればサーバーは 1 つだけ起動し、コマンドが異なれば `mcp__memtomem__mem_*` と `mcp__plugin_memtomem_memtomem__mem_*` の両方が動作します。`claude mcp remove memtomem` でプラグインを残すか、`/plugin uninstall memtomem@memtomem` で手動のサーバーを残します。手動のエントリをプラグインの署名と完全に一致させれば、プラグインのコマンドも残せます。
+- **Claude Code**: `/mcp` を実行します。プラグインの起動コマンドは `uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server` です。手動で指定したコマンドと引数がこれと完全に一致すればサーバーは 1 つだけ起動し、コマンドが異なれば `mcp__memtomem__mem_*` と `mcp__plugin_memtomem_memtomem__mem_*` の両方が動作します。`claude mcp remove memtomem` でプラグインを残すか、`/plugin uninstall memtomem@memtomem` で手動で登録したサーバーを残します。手動登録のコマンドと引数をプラグインと同じにすれば、プラグインのコマンドも残せます。
 - **Codex**: `codex mcp list` を実行します。`[mcp_servers.memtomem]` はプラグインより優先され、サーバーは 1 つだけ起動します。`[mcp_servers.memtomem-local]` のような別の名前では両方が起動するため、`memtomem` に変更するか、削除してプラグインのサーバーを使います。
-- **OpenCode**: 手動のエントリを正確に `mcp.memtomem` というキーにするか、削除してプラグインのサーバーを使います。`mcp."memtomem-local"` のような別のキーでは両方が起動します。
-- **Antigravity CLI**: プラグインのサーバー名は `memtomem_memtomem` なので、手動で登録した `memtomem` エントリは必ずこれと並行して起動します。`agy mcp remove memtomem` で手動のエントリを削除するか、残す場合は `mm doctor --mcp-client agy --reconcile keep-manual --apply` でプラグインのサーバーを抑止します。
+- **OpenCode**: 手動で登録する場合は、キーを `mcp.memtomem` にしてください。プラグインのサーバーを使う場合は、手動で追加した設定を削除します。`mcp."memtomem-local"` のような別のキーでは両方が起動します。
+- **Antigravity CLI**: プラグインのサーバー名は `memtomem_memtomem` なので、手動で登録した `memtomem` とプラグインのサーバーが両方とも起動します。`agy mcp remove memtomem` で手動で登録したエントリを削除するか、残す場合は `mm doctor --mcp-client agy --reconcile keep-manual --apply` でプラグインのサーバーを無効にします。
 
-手動のエントリを残すと、そちらが優先されます。プラグインのコマンドとスキルは、手動のエントリの環境で動作するそのサーバーと通信します。`topic` モード以外でプラグインの [`harvest` ワークフロー](/ja/ltm/project-workflows/#review-coverage)を使うには、[手動の登録例](/ja/guides/connect-ai-client/#before-you-connect)のように、そのエントリに `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` が必要です。これがないと、カバレッジの呼び出しが必要になるたびに、`harvest` は書き込む前に停止します。
+手動で登録したエントリを残すと、そちらが優先されます。プラグインのコマンドとスキルは、そのサーバーに接続し、手動で指定した環境変数を使います。`topic` モード以外でプラグインの [`harvest` ワークフロー](/ja/ltm/project-workflows/#review-coverage)を使うには、[手動登録例](/ja/guides/connect-ai-client/#before-you-connect)のように、そのエントリに `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` が必要です。これがないと、カバレッジの呼び出しが必要な場合に`harvest` は書き込む前に停止します。
 
-Claude Code、Codex、Antigravity CLI では、`mm doctor --mcp-client claude`（または `codex`、`agy`）で、手動の登録とプラグインによってサーバーが 2 つ起動するかどうかを確認できます。`--reconcile keep-manual` または `keep-plugin` は修正をプレビューし、`--apply` で適用します。編集したファイルのバックアップは残ります。[`mm doctor`](/ja/ltm/cli/#additional-diagnostics-and-review) を参照してください。
+Claude Code、Codex、Antigravity CLI では、`mm doctor --mcp-client claude`（または `codex`、`agy`）で、手動登録とプラグインの併用でサーバーが 2 つ起動するかどうかを確認できます。`--reconcile keep-manual` または `keep-plugin` は修正をプレビューし、`--apply` で適用します。編集したファイルのバックアップは残ります。[`mm doctor`](/ja/ltm/cli/#additional-diagnostics-and-review) を参照してください。
 
 登録を変更したら、新しいセッションを開始します。両方を使う場合の選択肢は、[AI クライアントを接続](/ja/guides/connect-ai-client/)にまとめています。
 
@@ -187,7 +187,7 @@ mms health
 mms doctor
 ```
 
-`mms add` または `mms init` で、プロキシを有効にして上流サーバーを追加しておく必要があります。`mms doctor` は、FAIL の項目がなければ終了コード 0 を返します。WARN があってもかまいません。`memtomem-stm` を 0.7.8 以降にアップグレードしたら、既存の登録を更新し、`<python> -m memtomem_stm` のエントリに `-P` が含まれるようにしてください（`mms register --client json --replace-registration`、`mms register --client claude --replace-registration`、`mms register --client codex --replace-registration`、独自の設定ファイルには `--config <path>`、手動のエントリと `upstream_servers.demo.args` では `"-m"` の前に `"-P"`）。古いデーモンも停止します（macOS/Linux では `mms daemon stop --all`、Windows ではタスクマネージャー）。`otlp.endpoint` が認証情報の検出パターンに一致すると、`otlp.enabled=false` の場合でも、起動と `mms daemon` は直ちに失敗します。
+`mms add` または `mms init` で、プロキシを有効にして上流サーバーを追加しておく必要があります。`mms doctor` は、FAIL の項目がなければ終了コード 0 を返します。WARN があってもかまいません。`memtomem-stm` を 0.7.8 以降にアップグレードしたら、既存の登録を更新し、`<python> -m memtomem_stm` のエントリに `-P` が含まれるようにしてください（`mms register --client json --replace-registration`、`mms register --client claude --replace-registration`、`mms register --client codex --replace-registration`、独自の設定ファイルには `--config <path>`、手動で登録したエントリと `upstream_servers.demo.args` では `"-m"` の前に `"-P"`）。古いデーモンも停止します（macOS/Linux では `mms daemon stop --all`、Windows ではタスクマネージャー）。`otlp.endpoint` が認証情報の検出パターンに一致すると、`otlp.enabled=false` の場合でも、起動と `mms daemon` は直ちに失敗します。
 
 <a id="proxied-tools-go-missing-64-character-limit"></a>
 ### プロキシ経由のツールが消える（64 文字の上限）

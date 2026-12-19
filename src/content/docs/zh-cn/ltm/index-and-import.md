@@ -1,6 +1,6 @@
 ---
-title: 为已有内容建立索引和导入
-description: 用可验证、可撤销的流程，让笔记文件夹或 Claude、Codex、Gemini/Antigravity 的内置记忆可以搜索。
+title: 为现有内容建立索引或导入记忆
+description: 将笔记文件夹或 Claude、Codex、Gemini/Antigravity 的内置记忆纳入搜索范围，检查导入结果并了解如何撤销导入。
 ---
 
 **预计用时**：10 分钟
@@ -22,7 +22,7 @@ description: 用可验证、可撤销的流程，让笔记文件夹或 Claude、
 这两种操作都不会删除或改写源文件，也不会启动后台监视。需要纳入变更时，请再次运行该操作。
 
 <a id="path-a-index-a-notes-or-code-folder"></a>
-## 路径 A：为笔记或代码文件夹建立索引
+## 方法 A：为笔记或代码文件夹建立索引
 
 请从一个不含凭据或个人数据的小目录开始。在编辑器中创建 `memtomem-demo-notes/deployment.md`，内容如下：
 
@@ -52,7 +52,7 @@ mm search "smoke suite traffic cutover"
 Markdown、Python、JavaScript、TypeScript、JSON、YAML 或 TOML 来源都使用同样的 `mm index` 流程。受支持格式和索引参数的完整列表见 [LTM CLI 参考](/zh-cn/ltm/cli/#mm-index-path)。
 
 <a id="path-b-import-built-in-ai-memory"></a>
-## 路径 B：导入 AI 内置记忆
+## 方法 B：导入 AI 内置记忆
 
 请务必先预览，并把每个示例路径换成你机器上实际存在的来源。
 

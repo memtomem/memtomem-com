@@ -109,7 +109,7 @@ export const topics = [
 		items: [
 			{ label: 'Overview', slug: 'stm/overview', translations: { ko: '개요', 'zh-CN': '概览', ja: '概要' } },
 			{ label: 'Add STM to an MCP Server', slug: 'stm/first-proxy', translations: { ko: 'MCP 서버에 STM 추가', 'zh-CN': '为 MCP 服务器添加 STM', ja: 'MCP サーバーに STM を追加' } },
-			{ label: 'Proactive Surfacing', slug: 'stm/surfacing', translations: { ko: '관련 기억 자동 표시', 'zh-CN': '主动呈现相关记忆', ja: '関連メモリの自動提示' } },
+			{ label: 'Proactive Surfacing', slug: 'stm/surfacing', translations: { ko: '관련 기억 자동 표시', 'zh-CN': '自动附上相关记忆', ja: '関連メモリの自動提示' } },
 			{ label: 'Compression Strategies', slug: 'stm/compression', translations: { ko: '압축 전략', 'zh-CN': '压缩策略', ja: '圧縮方式' } },
 			{
 				label: 'Reference',

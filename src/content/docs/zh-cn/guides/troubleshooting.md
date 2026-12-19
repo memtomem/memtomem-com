@@ -1,6 +1,6 @@
 ---
 title: 故障排查
-description: 按照使用顺序诊断设置问题：从 Python 和初始化，到搜索、MCP 客户端、Web UI 和 STM。
+description: 按操作步骤排查 Python 环境、初始化、搜索、MCP 客户端、Web UI 和 STM 的常见问题。
 ---
 
 请从失败的那一步开始。每种解决方法的结尾都给出要重试的命令或指南章节。
@@ -57,7 +57,7 @@ mm init --preset minimal --non-interactive --mcp skip
 mm status
 ```
 
-Minimal 只使用 BM25，不下载嵌入模型。请在这条路径走通之后，再添加 English (Recommended) 或 Korean-optimized 的语义搜索。
+Minimal 只使用 BM25，不下载嵌入模型。确认关键词搜索可用后，再切换到 English (Recommended) 或 Korean-optimized 预设来启用语义搜索。
 
 <a id="configuration-or-database-is-not-created"></a>
 ### 没有创建配置或数据库
@@ -112,9 +112,9 @@ Claude Code 和 Codex 有本站所述的官方插件安装方式。其他客户�
 <a id="the-agent-cannot-see-memtomem-tools"></a>
 ### 智能体看不到 memtomem 工具
 
-- 只注册 MCP 的手动条目必须使用 `memtomem-server`；`memtomem` 和 `mm` 是 CLI。官方插件可能使用自己固定版本的启动命令。
+- 只注册 MCP 的手动添加的条目必须使用 `memtomem-server`；`memtomem` 和 `mm` 是 CLI。官方插件可能使用自己固定版本的启动命令。
 - 更改配置后，重启客户端或打开新会话。
-- 在 Claude Code 会话中运行 `/mcp`；在 Codex 中运行 `codex mcp list`；在 OpenCode 中查看 `mcp.memtomem` 这个确切的键。
+- 在 Claude Code 会话中运行 `/mcp`；在 Codex 中运行 `codex mcp list`；在 OpenCode 中确认键名是否为 `mcp.memtomem`。
 - 明确要求客户端调用 `mem_status`。
 
 <a id="claude-automation-does-nothing-after-a-plugin-update"></a>
@@ -147,12 +147,12 @@ command -v memtomem-server
 
 重复的是 MCP 服务器命名空间和工具，插件的斜杠命令或技能不一定重复。请根据客户端处理：
 
-- **Claude Code**：运行 `/mcp`。插件的签名是 `uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server`；手动条目与之完全一致时只运行一个服务器，命令不同则 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 都会运行。可以用 `claude mcp remove memtomem` 保留插件，或用 `/plugin uninstall memtomem@memtomem` 保留手动服务器。把手动条目改成与插件完全相同的签名，也能继续使用插件命令。
+- **Claude Code**：运行 `/mcp`。插件的启动命令是 `uvx --python 3.12 --from memtomem[onnx]==0.7.17 memtomem-server`；手动指定的命令和参数与之完全一致时只运行一个服务器，命令不同则 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 都会运行。可以用 `claude mcp remove memtomem` 保留插件，或用 `/plugin uninstall memtomem@memtomem` 保留手动服务器。手动注册时使用与插件完全相同的命令和参数，也能继续使用插件命令。
 - **Codex**：运行 `codex mcp list`。`[mcp_servers.memtomem]` 优先于插件，只运行一个服务器。`[mcp_servers.memtomem-local]` 等不同名称会让两个都运行；请改名为 `memtomem`，或删除它以使用插件的服务器。
-- **OpenCode**：把手动条目放在 `mcp.memtomem` 这个确切的键下，或删除它以使用插件的服务器。`mcp."memtomem-local"` 等不同的键会让两个都运行。
-- **Antigravity CLI**：插件的服务器名为 `memtomem_memtomem`，因此手动注册的 `memtomem` 条目总会与它同时运行。请用 `agy mcp remove memtomem` 删除手动条目；或者保留它，并用 `mm doctor --mcp-client agy --reconcile keep-manual --apply` 停用插件的服务器。
+- **OpenCode**：手动注册时，键名必须是 `mcp.memtomem`。要使用插件的服务器，请删除手动添加的配置。`mcp."memtomem-local"` 等不同的键会导致两个服务器同时启动。
+- **Antigravity CLI**：插件的服务器名为 `memtomem_memtomem`，因此手动注册的 `memtomem` 条目总会与它同时运行。请用 `agy mcp remove memtomem` 删除手动添加的条目；或者保留它，并用 `mm doctor --mcp-client agy --reconcile keep-manual --apply` 停用插件的服务器。
 
-如果保留手动条目，它会优先：插件的命令和技能会与该服务器通信，并使用手动条目的环境。在 `topic` 模式之外使用插件的 [`harvest` 工作流](/zh-cn/ltm/project-workflows/#review-coverage)时，该条目需要 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`，如[手动注册](/zh-cn/guides/connect-ai-client/#before-you-connect)所示；没有它，只要需要调用 coverage，`harvest` 就会在写入之前停止。
+手动注册的服务器优先。保留它时，插件的命令和技能会连接到这个服务器，并使用手动配置的环境变量。在 `topic` 模式之外使用插件的 [`harvest` 工作流](/zh-cn/ltm/project-workflows/#review-coverage)时，该条目需要 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`，如[手动注册](/zh-cn/guides/connect-ai-client/#before-you-connect)所示；没有它，只要需要调用 coverage，`harvest` 就会在写入之前停止。
 
 对于 Claude Code、Codex 和 Antigravity CLI，`mm doctor --mcp-client claude`（或 `codex`、`agy`）会报告手动注册和插件是否会启动两个服务器。`--reconcile keep-manual` 或 `keep-plugin` 预览修复方案，`--apply` 执行修复，并保留所编辑文件的备份。见 [`mm doctor`](/zh-cn/ltm/cli/#additional-diagnostics-and-review)。
 
@@ -200,7 +200,7 @@ mms doctor
 客户端使用的可能是内置工具，而不是 STM 的 MCP 别名。请让它明确调用可见的 `<prefix>__<tool>` 名称，然后再次查看统计。
 
 <a id="surfacing-is-not-firing"></a>
-### 没有主动呈现相关记忆
+### 没有自动附上相关记忆
 
 `mms health` 必须报告可选的 LTM 链接已连接，且 LTM 服务器必须提供 `mem_search`。如果只有 LTM 不可用，代理、压缩和缓存仍可正常工作。
 
@@ -211,7 +211,7 @@ mms doctor
 - **仓库范围**：默认情况下，没有固定命名空间的 Claude Code 内置工具调用（`mms hook`）只搜索其 `cwd` 所在仓库的命名空间和 `default`。只有当 Claude Code 为该仓库建有项目目录时才适用；否则会搜索所有命名空间。
 - **排除的命名空间**：默认情况下，无论是钩子调用还是经代理的调用，都不会注入从 `claude-plans` 和 `codex` 检索到的结果。Pinned Context 不受此限制。
 - **过短的查询**：如果内置工具调用的查询少于 `min_query_tokens` 个词元（在 0.7.8+ 中，对于只含路径的原生钩子查询，例如单独的 `Read`，为 `max(1, min_query_tokens - 1)`），会直接跳过而不搜索。
-- **敏感查询（`sensitive_query`）**：在 0.7.8+ 中，如果查询（或在查询由其派生时的原始参数/模板）匹配凭据或电子邮件模式，主动呈现会在访问 LTM 之前停止，不提供任何内容，包括 Pinned Context。
+- **敏感查询（`sensitive_query`）**：在 0.7.8+ 中，如果查询（或在查询由其派生时的原始参数/模板）匹配凭据或电子邮件模式，记忆提示会在访问 LTM 之前停止，不提供任何内容，包括 Pinned Context。
 
 前两项的关闭方法见[按仓库和命名空间限定范围](/zh-cn/stm/surfacing/#scoping-by-repository-and-namespace)。
 

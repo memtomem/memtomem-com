@@ -1,20 +1,20 @@
 ---
 title: 把 STM 接入 MCP 服务器
-description: 用随附的演示验证 STM 代理，让真实的 MCP 服务器经由它调用，查看依据，并恢复原来的注册。
+description: 先用内置示例验证 STM 代理，再让客户端通过 STM 调用自己的 MCP 服务器。查看调用记录后，恢复原来的注册配置。
 ---
 
 **预计用时**：10–15 分钟
 
-**目标**：通过 STM 调用一个工具，在持久化的指标中确认该调用，并了解如何撤销更改。
+**目标**：通过 STM 调用一个工具，在已保存的统计数据中查到这次调用，并了解如何撤销更改。
 
 <a id="is-stm-the-right-layer"></a>
 ## STM 适合当前需求吗？
 
-如果你已经有 MCP 服务器，并且需要响应压缩、缓存或主动呈现 LTM 中的相关记忆，请使用 STM。仅保存或搜索持久记忆时，不需要 STM。
+如果已有 MCP 服务器，想要压缩或缓存响应，或在响应中自动附上 LTM 的相关记忆，可以使用 STM。仅保存和搜索长期记忆时，无需安装 STM。
 
-主动呈现还取决于 LTM 存储的搜索方式。在默认设置下，来自 Minimal [预设](/zh-cn/guides/installation/#preset-choice)存储的普通关键词命中不会呈现，因此请使用 English 或 Korean-optimized 预设。见[分数过滤](/zh-cn/stm/surfacing/#relevance-gating)。
+记忆提示还取决于 LTM 存储的搜索方式。在默认设置下，来自 Minimal [预设](/zh-cn/guides/installation/#preset-choice)存储的普通关键词命中不会附在响应中，因此请使用 English 或 Korean-optimized 预设。见[分数过滤](/zh-cn/stm/surfacing/#relevance-gating)。
 
-通过 `Read`、`Bash` 或 `apply_patch` 等客户端内置工具进行的调用不经过 MCP 代理。本指南验证的是真正经代理的 MCP 别名。
+调用 `Read`、`Bash` 或 `apply_patch` 等客户端内置工具时，请求不会经过 MCP 代理。本指南使用 MCP 工具别名来验证代理能否正常转发请求。
 
 <a id="1-install-and-run-the-local-demo"></a>
 ## 1. 安装并运行本地演示
@@ -35,7 +35,7 @@ mms init --demo --client auto
 mms doctor
 ```
 
-随附的演示结果确定、只读，且不需要 Node.js 或网络。`mms doctor` 以 0 退出即为成功，允许出现 WARN。LTM 警告只涉及主动呈现，与代理、压缩或缓存无关。
+随附的演示结果确定、只读，且不需要 Node.js 或网络。`mms doctor` 以 0 退出即为成功，允许出现 WARN。LTM 警告只涉及记忆提示，与代理、压缩或缓存无关。
 
 如果自动检测客户端没有注册 STM，请选择一种方式：
 
@@ -74,7 +74,7 @@ Do not use a built-in file or shell tool.
 
 客户端可能显示完整的组合名称 `mcp__memtomem-stm__demo__demo_search`。重要的是，该工具出现在 `memtomem-stm` 之下，并带有 `demo__` 前缀。
 
-检查持久化的依据：
+检查统计数据中是否记录了这次调用：
 
 ```bash
 mms doctor
@@ -150,13 +150,13 @@ mms remove demo
 - **没有列出经代理的工具**：运行 `mms health --names`。它会报告连接状态，并列出因组合名称超过 64 个字符而省略的工具。
 - **某个工具消失**：缩短 STM 服务器名称和上游前缀，最终组合的名称不能超过 64 个字符。
 - **指标一直为空**：确认客户端调用的是 MCP 别名，而不是内置工具。
-- **只有 LTM 主动呈现失败**：运行 `mms health`；即使可选的 LTM 链接不可用，代理也可以正常工作。如果链接正常，但 Minimal 预设的存储没有呈现任何内容，见[分数过滤](/zh-cn/stm/surfacing/#relevance-gating)。
+- **只有 LTM 记忆提示失败**：运行 `mms health`；即使可选的 LTM 链接不可用，代理也可以正常工作。如果链接正常，但 Minimal 预设的存储没有附上任何记忆，见[分数过滤](/zh-cn/stm/surfacing/#relevance-gating)。
 
 <a id="next"></a>
 ## 下一步
 
 - [STM 概览](/zh-cn/stm/overview/)
-- [主动呈现相关记忆](/zh-cn/stm/surfacing/)
+- [自动附上相关记忆](/zh-cn/stm/surfacing/)
 - [压缩策略](/zh-cn/stm/compression/)
 - [STM CLI 参考](/zh-cn/stm/cli/)
 - [故障排查](/zh-cn/guides/troubleshooting/)

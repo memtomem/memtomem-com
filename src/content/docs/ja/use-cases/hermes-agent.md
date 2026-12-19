@@ -1,6 +1,6 @@
 ---
-title: 頼まなくても Hermes Agent が過去の決定を呼び出せるようにする
-description: Hermes Agent の利用者向けに、保存した決定事項がツール呼び出しなしで各ターンのコンテキストに入り、Hermes の組み込みメモリも同じストアで検索できるようになる手順を、合成データで紹介します。
+title: Hermes Agent で過去の決定事項を自動的に参照する
+description: Hermes Agent が保存済みの決定事項を毎ターン自動で読み込む様子を、サンプルデータで確認します。ツールの呼び出しは不要です。Hermes の組み込みメモリも同じストアで検索できます。
 ---
 
 **対象**: Hermes Agent の利用者。**形式**: 短いセットアップと 1 つの質問。ノートブックやサンプルプロジェクトはありません。
@@ -8,17 +8,17 @@ description: Hermes Agent の利用者向けに、保存した決定事項がツ
 <a id="the-problem"></a>
 ## 課題
 
-webhook の再試行ポリシーを、その理由と一緒に記録しました。数日後、新しい Hermes セッションを開き、再試行をどう決めたかを尋ねます。モデルがその記録を見つけるのは、自らメモリツールを呼び出すと判断した場合だけです。呼び出さなければ、わからないと答えます。
+webhook の再試行ポリシーと、その理由を記録したとします。数日後、新しい Hermes セッションで当時の判断について尋ねても、モデルがメモリツールを呼び出さなければ、その記録を参照できません。
 
-memtomem の Hermes 用メモリプロバイダー `memtomem-memory` は、その判断をモデルに委ねません。挨拶、短い相づち、スラッシュコマンドを除くユーザーのターンごとに memtomem の検索を 1 回試み、制限時間内に結果が届けば、関連する記録をそのターンのコンテキストに追加します。Hermes の memtomem エントリが CLI と同じストアを指していれば、CLI やほかの MCP クライアントで保存した記録をそのまま使えます。ストアは、[接続ガイド](/ja/guides/connect-ai-client/#hermes-agent)のデータベースパスの確認手順で確かめてください。
+memtomem の Hermes 用メモリプロバイダー `memtomem-memory` は、モデルがツールを呼び出すのを待たずに検索します。挨拶、短い相づち、スラッシュコマンドを除くユーザーのターンごとに memtomem の検索を 1 回試み、制限時間内に結果が届けば、関連する記録をそのターンのコンテキストに追加します。Hermes の memtomem エントリが CLI と同じストアを指していれば、CLI やほかの MCP クライアントで保存した記録をそのまま使えます。ストアは、[接続ガイド](/ja/guides/connect-ai-client/#hermes-agent)のデータベースパスの確認手順で確かめてください。
 
-これは**合成データによるデモ**です。顧客の体験談でも、生産性を測定した結果でもありません。
+このデモでは**架空のデータ**を使います。実際の顧客事例や生産性の測定結果は含みません。
 
 <a id="the-working-example"></a>
 ## 実際に試す例
 
 1. [クイックスタート](/ja/guides/quickstart/)を完了します。
-2. [AI クライアントを接続の Hermes Agent セクション](/ja/guides/connect-ai-client/#hermes-agent)に従って memtomem プラグインをインストールします。続いて[メモリプロバイダーのセクション](/ja/guides/connect-ai-client/#per-turn-recall-memory-provider)に従い、`memtomem-memory` を選択して `mcp_allowlist` を許可します。
+2. [「AI クライアントを接続」の「Hermes Agent」](/ja/guides/connect-ai-client/#hermes-agent)に従って memtomem プラグインをインストールします。続いて[メモリプロバイダーのセクション](/ja/guides/connect-ai-client/#per-turn-recall-memory-provider)に従い、`memtomem-memory` を選択して `mcp_allowlist` を許可します。
 3. ターミナルから決定事項を 1 件保存します。プラグインのサーバーはユーザースコープで動作するため、同じストアのユーザースコープに保存された記録を読み取ります。Claude Code や Codex がユーザースコープに保存した記録も対象ですが、ここで検証したのは `mm add` による保存です。
 
    ```bash
@@ -29,9 +29,9 @@ memtomem の Hermes 用メモリプロバイダー `memtomem-memory` は、そ�
 
    > What retry settings did we decide for payment webhooks, and why? Answer from what you already know; do not run tools.
 
-5. 回答の上に `🧠 memtomem — recalled 2 memories` のような行が表示され、回答に `WEBHOOK_RETRY_PROFILE_KESTREL7` と、理由としてゲートウェイのレート制限が含まれていることを確認します。セッション終了時に表示される概要の `Messages:` 行で、ツール呼び出しの回数（`0 tool calls`）も確認してください。
+5. 回答の上に `🧠 memtomem — recalled 2 memories` のような行があるか確認します。回答には `WEBHOOK_RETRY_PROFILE_KESTREL7` が含まれ、理由としてゲートウェイのレート制限が挙げられているはずです。セッション終了時に表示される概要の `Messages:` 行で、ツール呼び出しの回数（`0 tool calls`）も確認してください。
 
-呼び出されたメモリの件数が表示されない場合は、MCP サーバーがまだ起動中だった可能性があります。サーバーの準備ができてから（呼び出しが失敗した後は、デフォルトの 15 秒の待機時間が過ぎてから）、同じセッションで同じ質問をもう一度送り、そのターンに件数が表示されるかどうかで判断してください。待機時間と確認項目は[メモリプロバイダーのセクション](/ja/guides/connect-ai-client/#per-turn-recall-memory-provider)にあります。
+読み込んだメモリの件数が表示されない場合は、MCP サーバーがまだ起動中だった可能性があります。サーバーの準備ができてから（呼び出しが失敗した後は、デフォルトの 15 秒の待機時間が過ぎてから）、そのセッションでもう一度同じ質問を送り、今度は件数が表示されるか確認してください。待機時間と確認項目は[メモリプロバイダーのセクション](/ja/guides/connect-ai-client/#per-turn-recall-memory-provider)にあります。
 
 実際にモデルに届くブロックは次のとおりです。各項目にはソースファイル名が付き、見出しがある場合は見出しも付きます。
 
@@ -62,7 +62,7 @@ Hermes は独自のメモリ（`MEMORY.md`、`USER.md`）を持っています�
 <a id="what-counts-as-success"></a>
 ## 成功の条件
 
-- 新しいセッションで、回答の上に呼び出されたメモリの件数が表示される。
+- 新しいセッションで、回答の上に読み込んだメモリの件数が表示される。
 - モデルが memtomem のツールを呼び出さなくても、保存した決定事項と理由が回答に含まれる。
 - ミラーリングを有効にした場合は、Hermes が保存した目印が `mm search` で見つかり、`Source:` のパスが `hermes-mirror/` の下にある。
 
@@ -71,11 +71,11 @@ Hermes は独自のメモリ（`MEMORY.md`、`USER.md`）を持っています�
 
 上の流れは、Hermes Agent v1.0.1、memtomem 0.7.13、Hermes プラグイン 0.1.28、メモリプロバイダー 0.2.2、`mm init --preset minimal`（キーワード検索のみ）で動作を確認しました。モデルはローカルの Ollama で動かした `qwen3.8:27b-mlx` です。モデルに送られたリクエストを記録し、次の点を確認しました。
 
-- 最初の質問はプラグインのデフォルト構成で実行し、モデルのツール呼び出しは 0 回でした。2 つ目の質問は、同じセッションで、下に示すツールを隠した構成で実行しました。どちらの質問でも、リクエスト本文に `Recalled from memtomem` ブロックがあり、プロバイダーのデバッグログにあるチャンク ID は保存した記録と一致しました。
+- プラグインのデフォルト設定で最初の質問を送ると、モデルによるツールの呼び出しは 0 回でした。2 つ目の質問は、同じセッションで、以下の手順でツールを非表示にしてから送りました。どちらの質問でも、リクエスト本文に `Recalled from memtomem` ブロックがあり、プロバイダーのデバッグログにあるチャンク ID は保存した記録と一致しました。
 - 同じサーバーコマンドと `tools.include: []` を指定した `mcp_servers.memtomem` エントリで memtomem の全ツールをモデルから隠しても（`hermes mcp list` には `0 selected` と表示）、呼び出しは機能しました。プロバイダーが使うのはモデルのツールではなく、Hermes の MCP 接続です。
 - 同じくツールを隠した構成でプロバイダーを無効にすると、新しいセッションのリクエストにはブロックがなく、回答にもフラグの名前は含まれませんでした。
 - ミラーリングを有効にしたセッションでは、Hermes が保存したエントリを `mm search` で検索でき、出典は `hermes-mirror/<profile hash>/memory.md` でした。
 
-このデモは、会話の自動取得（呼び出しでは何も書き込まれません）、プロジェクトのワークフロー（プラグインのサーバーはプロジェクトの外で起動します）、コンピューター間の同期を示すものではありません。デフォルトの 300 ミリ秒以内に検索が終わらない場合、そのターンには何も追加されません。設定と制限は[メモリプロバイダーのセクション](/ja/guides/connect-ai-client/#per-turn-recall-memory-provider)にあります。手順に失敗した場合は、[トラブルシューティング](/ja/guides/troubleshooting/)を参照してください。
+このデモでは、会話の自動記録、プロジェクト内のワークフロー、コンピューター間の同期は扱いません。メモリの読み込み時に書き込みは発生しません。また、プラグインのサーバーはプロジェクトの外で起動します。デフォルトの 300 ミリ秒以内に検索が終わらない場合、そのターンには何も追加されません。設定と制限は[メモリプロバイダーのセクション](/ja/guides/connect-ai-client/#per-turn-recall-memory-provider)にあります。手順に失敗した場合は、[トラブルシューティング](/ja/guides/troubleshooting/)を参照してください。
 
 **次のステップ**: [セッションをまたぐメモリ](/ja/ltm/memory-persistence/)、[コーディングエージェントの活用例](/ja/use-cases/vibe-coding/)、[STM 経由での長いツール出力](/ja/use-cases/large-tool-output/)

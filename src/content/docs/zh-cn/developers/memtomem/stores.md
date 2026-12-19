@@ -3,7 +3,7 @@ title: 为 Python 应用选择存储
 description: 比较 Markdown、JSON 和 SQLite 适配器，并查看带过滤条件的搜索结果。
 ---
 
-要搜索已有的 Markdown 笔记，请从 `MemtomemStore` 开始。需要能传给 LangGraph `builder.compile(store=...)` 的存储时，请从另外三个适配器中选择。
+要搜索已有的 Markdown 笔记，可使用 `MemtomemStore`。若要把存储传给 LangGraph 的 `builder.compile(store=...)`，请从其余三个适配器中选择。
 
 | 你的需求 | 适配器 | 存储与检索方式 |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ description: 比较 Markdown、JSON 和 SQLite 适配器，并查看带过滤条
 **更换存储**不会迁移已有记录。请为 HybridStore 指定新的 SQLite 文件，它无法直接打开 Core 的搜索数据库，也无法直接读取 BaseStore 的 JSON 文件。
 
 <a id="filter-results-and-check-how-the-search-ran"></a>
-## 过滤结果并查看搜索的执行方式
+## 筛选结果并检查搜索方式
 
 请使用已安装 LangGraph 的[快速上手](/zh-cn/developers/memtomem/)环境。保存为 `preferences.py` 并运行 `python preferences.py`。示例会先关闭数据库，重新打开后再搜索。临时目录会在程序退出时删除。
 

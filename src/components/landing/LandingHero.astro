@@ -15,7 +15,7 @@ const { hero } = await landingCopy(locale);
 	<h1 id="_top" set:html={hero.titleHtml} />
 	<p class="hero-sub">{hero.sub}</p>
 	<div class="hero-actions">
-		<a class="btn" href={route(locale, '/ltm/#handoff')}>{{ en: 'Try a handoff', ko: '작업 인계 체험', 'zh-cn': '体验任务交接', ja: '引き継ぎを試す' }[locale]}</a>
+		<a class="btn" href={route(locale, '/ltm/#handoff')}>{{ en: 'Try a handoff', ko: '작업 인계 체험', 'zh-cn': '试用任务交接', ja: '引き継ぎを試す' }[locale]}</a>
 		<a class="btn ghost" href={route(locale, '/guides/quickstart/')}>{hero.cta.quickStart}</a>
 		<a class="btn ghost" href="https://github.com/memtomem/memtomem">{hero.cta.github}</a>
 	</div>

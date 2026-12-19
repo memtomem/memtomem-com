@@ -24,7 +24,7 @@ memtomem-stm は、MCP ツールの応答を内容の種類に応じて自動的
 | **schema_pruning** | JSON の配列 | スキーマを保ちながら再帰的に抜き出す |
 | **skeleton** | API ドキュメント | 見出しと本文の最初の行を残す |
 | **llm_summary** | 複雑なテキスト | LLM による要約（OpenAI/Anthropic/Ollama）。タイムアウトあり（デフォルト 60 秒） |
-| **auto** | すべての種類 | 内容を分析し、最適な方式を自動的に選ぶ |
+| **auto** | すべての種類 | 内容に応じて圧縮方式を自動で選ぶ |
 | **none** | — | 圧縮せずに原文をそのまま渡す |
 
 `selective` の目次では、各 Markdown セクションに見出し行が残ります。見出しは Markdown の規則に従います。コードフェンス内の `#` の行は見出しとみなさず、見出しは 3 文字までの空白で字下げでき、末尾の `#` はキーに含まれません（`## Title ##` のキーは `Title`）。JSON の目次では、`number`、`boolean`、`null` など、各値の実際の型を示します。
@@ -32,7 +32,7 @@ memtomem-stm は、MCP ツールの応答を内容の種類に応じて自動的
 <a id="auto-selection-logic"></a>
 ## 自動選択の仕組み
 
-デフォルトの `auto` は、内容を分析して最適な方式を選びます。
+既定の `auto` では、応答の内容に応じて圧縮方式が決まります。
 
 | 内容の種類 | 選ばれる方式 |
 |---|---|
@@ -50,7 +50,7 @@ memtomem-stm は、MCP ツールの応答を内容の種類に応じて自動的
 <a id="query-aware-budget-allocation"></a>
 ## クエリを踏まえた上限の配分
 
-圧縮では、エージェントの現在のクエリを考慮し、関連するセクションに多くのトークンを割り当てます。`selective` / `hybrid` / `schema_pruning` / `skeleton` は、目次の項目も、現在のクエリに対する BM25 の関連度で順位付けします。ここで使う決定的な BM25 スコアは、オフライン分析のために選択テレメトリに記録されます（[環境変数](/ja/stm/configuration/)を参照）。
+圧縮では、エージェントの現在のクエリを考慮し、関連するセクションに多くのトークンを割り当てます。`selective` / `hybrid` / `schema_pruning` / `skeleton` は、目次の項目も、現在のクエリに対する BM25 の関連度で順位付けします。同じ条件なら BM25 スコアは一定です。このスコアはオフラインで分析できるよう、選択テレメトリに記録されます（[環境変数](/ja/stm/configuration/)を参照）。
 
 上限は `max_result_chars` または `max_result_tokens` で指定できます。トークン数の上限には `chars_per_token` と `token_estimation_mode`（`static` または Unicode を考慮する `unicode`）を使います。`consumer_model` と `context_budget_ratio` を設定すると、受け取るモデルのコンテキストウィンドウに合わせて結果を制限できます。上流サーバーごと、ツールごとの値は、プロキシのデフォルトより優先されます。
 
@@ -72,7 +72,7 @@ JSON 用の段階では、圧縮後に厳密な JSON として再びシリアラ
 
 legacy 配信では、progressive のすべてのチャンクが標準のフッター `\n---\n[progressive: chars=<n>]` で終わります。エージェントは、`memtomem_stm.proxy.progressive` からエクスポートされる `PROGRESSIVE_FOOTER_TOKEN` の文字列全体で分割する必要があります。`\n---\n` だけで分割すると、内容に Markdown の水平線や YAML の区切りが含まれる場合、気付かないうちにデータが失われます。
 
-progressive 配信の応答ごとの続きの取得率と到達範囲、および主ストアの障害によってそのまま渡した件数は、`stm_admin(action="progressive_stats")` が報告します（[MCP ツール](/ja/stm/mcp-tools/)を参照）。[`mms stats`](/ja/stm/cli/#mms-stats) は同じテレメトリをディスクから読み取り、生成した文字数と配信した文字数を比べる **Progressive delivery** ブロックを表示します（`--json` では `progressive`）。
+`stm_admin(action="progressive_stats")` では、progressive 配信で応答ごとに続きを取得した割合と取得範囲を確認できます。主ストアの障害で応答をそのまま渡した件数も表示されます（[MCP ツール](/ja/stm/mcp-tools/)を参照）。[`mms stats`](/ja/stm/cli/#mms-stats) は同じテレメトリをディスクから読み取り、生成した文字数と配信した文字数を比べる **Progressive delivery** ブロックを表示します（`--json` では `progressive`）。
 
 応答キャッシュはキースキーマ 8 を使い、`content`、`structuredContent`、`_meta` を含む標準の MCP エンベロープを保持します。互換性のない古いキャッシュは、異なるバージョンのエンベロープを混在させずに、一度だけリセットされます。STM の progressive のフッター（`\n---\n[progressive: chars=`）を引用した上流の結果は、`stm_proxy_read_more(key="…")` の呼び出しも含む場合を除いてキャッシュされます。
 
@@ -80,7 +80,7 @@ progressive 配信の応答ごとの続きの取得率と到達範囲、およ�
 ## チャンクの structured 配信
 
 :::caution[実験的機能]
-チャンクの structured 配信（`delivery_format: "structured"`）は、0.7.0 以降、実験的機能であり、デフォルトでは無効です。動作し、テストも行っていますが、挙動を確定できるほどの実際の利用例がまだありません。デフォルトの `legacy` 配信よりも大きな変更があり得ます。
+チャンクの structured 配信（`delivery_format: "structured"`）は 0.7.0 で追加された実験的な機能で、既定では無効です。テストは実施していますが、実運用での利用例がまだ少ないため、既定の `legacy` 配信に比べて仕様が大きく変わる可能性があります。
 :::
 
 `delivery_format: "structured"` は、全体（`MEMTOMEM_STM_PROXY__DELIVERY_FORMAT`）、上流サーバー、`tool_overrides` のエントリのいずれかに設定します。最も範囲の狭い設定が優先されます。progressive、selective、hybrid のキーは、発行時の形式を保ちます。続きを取得するツールでは、呼び出しごとに `response_format`（`legacy` または `structured`）で形式を変更できます。

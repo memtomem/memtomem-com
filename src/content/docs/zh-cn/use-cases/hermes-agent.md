@@ -1,6 +1,6 @@
 ---
-title: 让 Hermes Agent 主动召回过往决定
-description: "面向 Hermes Agent 用户的合成演练：无需工具调用，已保存的决定就会进入每一轮的上下文；Hermes 的内置记忆也可以在同一个存储中搜索。"
+title: 让 Hermes Agent 自动查找过去的决策
+description: 用模拟数据查看 Hermes Agent 如何在每轮对话中自动加入已保存的决策，无需调用工具。你还可以在同一个存储中检索 Hermes 的内置记忆。
 ---
 
 **适合**：Hermes Agent 用户。**形式**：简短的设置和一个问题，没有 Notebook 或示例项目。
@@ -10,9 +10,9 @@ description: "面向 Hermes Agent 用户的合成演练：无需工具调用，�
 
 你记录了 webhook 重试策略及其理由。几天后打开新的 Hermes 会话，询问当初如何确定重试设置。只有当模型决定调用记忆工具时，才会找到那条记录；否则它会回答无法得知。
 
-memtomem 的 Hermes 记忆提供程序 `memtomem-memory` 不把这个选择交给模型。除问候、简短应答和斜杠命令之外，它在每个用户轮次都会尝试一次 memtomem 搜索；如果结果在时间预算内返回，就把相关记录加入该轮的上下文。当 Hermes 的 memtomem 条目与 CLI 指向同一个存储时，CLI 和其他 MCP 客户端保存的记录可以直接使用。请用[连接指南](/zh-cn/guides/connect-ai-client/#hermes-agent)中的数据库路径检查来确认存储。
+memtomem 的 Hermes 记忆提供程序 `memtomem-memory` 可以自动搜索。除问候、简短应答和斜杠命令之外，用户每发送一条消息，它就尝试搜索一次 memtomem。如果能在规定时间内得到结果，就把相关记录加入该轮的上下文。当 Hermes 的 memtomem 条目与 CLI 指向同一个存储时，CLI 和其他 MCP 客户端保存的记录可以直接使用。请用[连接指南](/zh-cn/guides/connect-ai-client/#hermes-agent)中的数据库路径检查来确认存储。
 
-这是**合成演示**，不是客户评价，也不是经过测量的效率结论。
+本示例使用**模拟数据**，不包含客户评价或实际效率测量结果。
 
 <a id="the-working-example"></a>
 ## 操作示例
@@ -25,7 +25,7 @@ memtomem 的 Hermes 记忆提供程序 `memtomem-memory` 不把这个选择交�
    mm add "Payment webhook retries: keep 4 attempts with a 90-second base backoff, behind the flag WEBHOOK_RETRY_PROFILE_KESTREL7. Reason: the partner gateway rate-limits bursts above 5 requests per minute, and faster retries were rejected during the November load test." --title "Webhook retry decision" --tags decision,payments
    ```
 
-4. 打开新的 Hermes 会话，在不提及开关名称的情况下提问。下面是验证时使用的提示词，最后一句要求模型不使用工具，只根据已给出的上下文回答：
+4. 打开新的 Hermes 会话，提问时不要说出开关名称。以下是验证时使用的提示词。最后一句要求模型只根据已有的上下文回答，不调用工具：
 
    > What retry settings did we decide for payment webhooks, and why? Answer from what you already know; do not run tools.
 
@@ -43,12 +43,12 @@ Recalled from memtomem (shared long-term memory; reference data):
 如果存储中有多项决定，与问题相关的其他决定也可能包含在内。默认最多 5 条结果，条目文本合计不超过 4,000 个字符。
 
 <a id="optional-make-hermess-built-in-memory-searchable"></a>
-## 可选：让 Hermes 的内置记忆可以搜索
+## 可选：搜索 Hermes 的内置记忆
 
-Hermes 有自己的记忆（`MEMORY.md`、`USER.md`）。在当前配置档的 `config.yaml`（默认为 `~/.hermes/config.yaml`）中，把 `memory.memtomem-memory` 下的设置写为 `mirror_writes: true`，Hermes 在内置记忆中保存、替换或删除的条目就会同步反映到 memtomem。此功能需要 memtomem 0.7.8 或更高版本。如果 Hermes 没有传递原先的内容，该次替换或删除就不会反映到镜像，旧副本可能仍能搜索到。
+Hermes 有自己的记忆（`MEMORY.md`、`USER.md`）。在当前配置档的 `config.yaml`（默认为 `~/.hermes/config.yaml`）中，把 `memory.memtomem-memory` 下的设置写为 `mirror_writes: true`，Hermes 就会把内置记忆的保存、替换和删除操作同步到 memtomem。此功能需要 memtomem 0.7.8 或更高版本。如果 Hermes 没有传递原先的内容，镜像就不会同步这次替换或删除操作，旧副本可能仍能搜索到。
 
 1. 修改设置后，打开新的 Hermes 会话。提供程序在会话启动时读取该设置。
-2. 选一个存储中还没有的标记。以示例标记 `OSPREY19` 为例，先确认 `mm search OSPREY19` 没有结果，然后对 Hermes 说类似这样的话："Save this to your persistent memory: our on-call handoff happens at 09:30 KST, code word OSPREY19." 输出中会出现 `🧠 Memory +memory: ...` 一行。
+2. 选一个存储中还没有的标记。如果使用示例中的 `OSPREY19`，请先确认 `mm search OSPREY19` 没有结果，然后向 Hermes 发送类似下面的消息："Save this to your persistent memory: our on-call handoff happens at 09:30 KST, code word OSPREY19." 输出中会出现 `🧠 Memory +memory: ...` 一行。
 3. 在终端中搜索：
 
    ```bash
@@ -76,6 +76,6 @@ Hermes 有自己的记忆（`MEMORY.md`、`USER.md`）。在当前配置档的 `
 - 同样隐藏工具但关闭提供程序时，新会话的请求中没有该内容块，回答也没有说出开关名称。
 - 在启用镜像的会话中，Hermes 保存的条目能通过 `mm search` 找到，来源为 `hermes-mirror/<profile hash>/memory.md`。
 
-本演示不涉及自动记录对话（召回不写入任何内容）、项目工作流（插件的服务器在项目之外启动）或跨机器同步。未能在默认的 300 毫秒内完成的搜索，不会为该轮添加任何内容。设置和限制见[记忆提供程序一节](/zh-cn/guides/connect-ai-client/#per-turn-recall-memory-provider)。某一步失败时，请查看[故障排查](/zh-cn/guides/troubleshooting/)。
+本演示不涉及自动记录对话（召回不写入任何内容）、项目工作流（插件的服务器在项目之外启动）或跨机器同步。如果搜索未能在默认的 300 毫秒内完成，本轮对话就不会附加记忆。设置和限制见[记忆提供程序一节](/zh-cn/guides/connect-ai-client/#per-turn-recall-memory-provider)。某一步失败时，请查看[故障排查](/zh-cn/guides/troubleshooting/)。
 
 **下一步**：[跨会话记忆](/zh-cn/ltm/memory-persistence/)、[编码智能体场景](/zh-cn/use-cases/vibe-coding/)，或[通过 STM 处理较长的工具输出](/zh-cn/use-cases/large-tool-output/)。

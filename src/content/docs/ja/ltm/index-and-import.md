@@ -1,6 +1,6 @@
 ---
 title: 既存コンテンツのインデックス化と取り込み
-description: ノートのフォルダや、Claude、Codex、Gemini/Antigravity の組み込みメモリを、確認しながら元に戻せる手順で検索できるようにします。
+description: ノートや Claude、Codex、Gemini/Antigravity の組み込みメモリを検索対象に加えます。取り込み結果の確認方法と元に戻す手順も紹介します。
 ---
 
 **所要時間**: 10 分
@@ -105,7 +105,7 @@ mm search "EXACT_PHRASE_FROM_THE_FILE"
 Minimal プリセットはキーワード検索を使うため、最初の確認では、ソースに実際に含まれる語で検索してください。セマンティック検索は、後から English または Korean-optimized プリセットで `mm init` を再実行して追加できます。
 
 <a id="safety-boundaries"></a>
-## 安全のための境界
+## 安全対策と制限事項
 
 - API キー、トークン、パスワード、秘密鍵、個人データ、生の会話ログはインデックス化しないでください。
 - 認証情報を除外する組み込みルールは、ユーザーの除外パターンで打ち消そうとしても有効なままです。

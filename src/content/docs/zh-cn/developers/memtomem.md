@@ -1,6 +1,6 @@
 ---
 title: memtomem Python · 快速上手
-description: 保存一条笔记，重新打开存储后再把它检索出来。
+description: 保存笔记，重新打开存储，检查能否搜到刚才的内容。
 ---
 
 **memtomem 0.7.18 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [选择存储](/zh-cn/developers/memtomem/stores/) · [Python API](/zh-cn/developers/memtomem/api/)
@@ -15,9 +15,9 @@ python -m pip install "memtomem[langgraph]==0.7.18" "langgraph==1.3.3"
 ```
 
 <a id="write-and-reopen-a-note"></a>
-## 写入笔记并重新打开
+## 保存笔记，重新打开存储并搜索
 
-保存为 `notes.py`，在没有既有用户配置的干净环境中运行 `python notes.py`。示例会在临时文件夹中创建 Markdown 和本地搜索索引，不使用嵌入，只做关键词搜索。
+保存为 `notes.py`，在没有用户配置的环境中运行 `python notes.py`。示例会在临时文件夹中创建 Markdown 和本地搜索索引，不使用嵌入，只做关键词搜索。
 
 ```python
 import asyncio

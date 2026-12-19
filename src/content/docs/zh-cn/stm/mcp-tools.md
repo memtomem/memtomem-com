@@ -1,9 +1,9 @@
 ---
 title: STM MCP 工具
-description: STM 代理提供 5 个面向模型的工具、一个包含 8 项可观测性操作的 stm_admin 调度工具，以及一个可选的记忆提议工具。
+description: STM 向模型提供 5 个工具。你还可以通过 stm_admin 执行 8 项监控和诊断操作，或按需启用生成候选记忆的工具。
 ---
 
-想了解代理节省了多少、清除过期缓存或调整主动呈现的内容时，可以通过 MCP 使用 memtomem-stm 的**控制工具**。除了代理上游 MCP 工具之外，它还提供 **5** 个面向模型的工具、`stm_admin` 调度工具，以及需要自行启用的记忆提议工具 `stm_memory_propose`。
+想了解代理节省了多少、清除过期缓存或调整记忆提示的内容时，可以通过 MCP 使用 memtomem-stm 的**控制工具**。除了代理上游 MCP 工具之外，它还提供 **5** 个面向模型的工具、`stm_admin` 调度工具，以及需要自行启用的记忆提议工具 `stm_memory_propose`。
 
 <a id="advertising-observability-tools"></a>
 ## 公开可观测性工具
@@ -65,18 +65,18 @@ description: STM 代理提供 5 个面向模型的工具、一个包含 8 项可
 
 ### `stm_surfacing_feedback`
 
-为所呈现的记忆评分，供自动调优器调整阈值。每条呈现的记忆都有自己的 `memory_id`，因此可以逐条评分；标为 `not_relevant` 或 `already_known` 的记忆会在下一次主动呈现时失效，且只影响该条记忆。
+为附上的记忆评分，供自动调优器调整阈值。每条附上的记忆都有自己的 `memory_id`，因此可以逐条评分；标为 `not_relevant` 或 `already_known` 的记忆会在下一次记忆提示时失效，且只影响该条记忆。
 
 | 参数 | 类型 | 必需 | 说明 |
 |---|---|---|---|
-| `surfacing_id` | string | 是 | 主动呈现页脚中的 ID |
+| `surfacing_id` | string | 是 | 记忆提示页脚中的 ID |
 | `rating` | string | 否 | `helpful` / `partially_helpful` / `not_relevant` / `already_known`（单次评分方式） |
 | `memory_id` | string | 否 | 单次评分所针对的具体记忆 |
 | `ratings` | object[] | 否 | 按记忆批量反馈，每项包含 `memory_id` 和 `rating`（不能与单次评分字段同时使用） |
 
 ### `stm_compression_feedback`
 
-报告因压缩而缺失的信息。这是供学习用的信号，而不是修复：它不会恢复当前轮次的内容。报告会累积起来，供 `stm_admin(action="compression_stats")` 查看。
+报告因压缩而缺失的信息。这些反馈用于改进后续压缩，无法恢复本轮缺失的内容。可用 `stm_admin(action="compression_stats")` 查看累计报告。
 
 | 参数 | 类型 | 必需 | 说明 |
 |---|---|---|---|
@@ -100,13 +100,13 @@ description: STM 代理提供 5 个面向模型的工具、一个包含 8 项可
 
 | 操作 | 参数 | 报告内容 |
 |---|---|---|
-| `proxy_stats` | — | token 节省量、缓存命中、各工具的调用历史；有实时样本时还有 `Stage latency` 行：每次调用的清理 + 压缩 + 主动呈现总时间的 p50/p95/p99，包含 LTM 查询，但不含上游获取时间。Core 的搜索提示只显示数量（`last: N hint(s)`），不显示文本。 |
-| `proxy_health` | — | 上游连接状态和代理健康状况。对每个上游，报告**发现**了多少工具以及实际**公开**了多少，因此可以一眼看出资格过滤造成的差额。还会显示主动呈现熔断器的状态；启用外部工具图资格提供程序时，也显示其状态。`startup connect failed` 行和反馈数据库错误只显示异常类型（例如 `ConnectError`、`DatabaseError (SQLITE_CORRUPT)`），不显示消息。 |
-| `proxy_cache_clear` | `server`、`tool` | 清除缓存。不带过滤条件时，同时清空 SQLite 响应缓存和内存中的主动呈现缓存；带过滤条件（`server` 和/或 `tool`）时只清除响应缓存，因为主动呈现缓存以查询哈希为键，没有服务器或工具维度。仅在启动时使用的工具图查询缓存不受影响。 |
-| `surfacing_stats` | `tool`、`since`、`limit` | `events_total`、`distinct_tools`、`total_feedback`、各工具明细、评分分布、有用率 % 以及可配置的近期记录。`since` 是 ISO-8601 时间戳；`limit` 默认为 `10`，设为 `0` 时不显示近期记录。有可统计的内容时，还会加入 `Withheld:`（对照组事件，不计入上述数字）和 `Opportunities:`（已保存的机会记录行、本进程因采样而舍弃的数量，以及 `by decision` 明细）。正常跳过的原因包括 `empty_render`（没有可呈现的内容）、`sensitive_query`（查询或原始参数在访问 LTM 之前匹配了凭据或电子邮件模式）、`upstream_disabled` 和 `cancelled`（调用在做出决定之前取消）。健康判定把 `empty_render` 计为已完成的搜索，不计入 `cancelled`。STM 不认识的 `score_scale` 显示为 `unrecognized`；重排序器只显示为 `reranker reported`，不显示模型 ID。不在 STM 自身词汇表中的评分或决定计入 `other`。 |
+| `proxy_stats` | — | token 节省量、缓存命中、各工具的调用历史；有实时样本时还有 `Stage latency` 行：每次调用的清理 + 压缩 + 记忆提示总时间的 p50/p95/p99，包含 LTM 查询，但不含上游获取时间。Core 的搜索提示只显示数量（`last: N hint(s)`），不显示文本。 |
+| `proxy_health` | — | 上游连接状态和代理健康状况。对每个上游，报告**发现**了多少工具以及实际**公开**了多少，因此可以一眼看出资格过滤造成的差额。还会显示记忆提示熔断器的状态；启用外部工具图资格提供程序时，也显示其状态。`startup connect failed` 行和反馈数据库错误只显示异常类型（例如 `ConnectError`、`DatabaseError (SQLITE_CORRUPT)`），不显示消息。 |
+| `proxy_cache_clear` | `server`、`tool` | 清除缓存。不带过滤条件时，同时清空 SQLite 响应缓存和内存中的记忆提示缓存；带过滤条件（`server` 和/或 `tool`）时只清除响应缓存，因为记忆提示缓存以查询哈希为键，没有服务器或工具维度。仅在启动时使用的工具图查询缓存不受影响。 |
+| `surfacing_stats` | `tool`、`since`、`limit` | `events_total`、`distinct_tools`、`total_feedback`、各工具明细、评分分布、有用率 % 以及可配置的近期记录。`since` 是 ISO-8601 时间戳；`limit` 默认为 `10`，设为 `0` 时不显示近期记录。有可统计的内容时，还会加入 `Withheld:`（对照组事件，不计入上述数字）和 `Opportunities:`（已保存的机会记录行、本进程因采样而舍弃的数量，以及 `by decision` 明细）。正常跳过的原因包括 `empty_render`（没有可附加的记忆）、`sensitive_query`（查询或原始参数在访问 LTM 之前匹配了凭据或电子邮件模式）、`upstream_disabled` 和 `cancelled`（调用在做出决定之前取消）。健康判定把 `empty_render` 计为已完成的搜索，不计入 `cancelled`。STM 不认识的 `score_scale` 显示为 `unrecognized`；重排序器只显示为 `reranker reported`，不显示模型 ID。不在 STM 自身词汇表中的评分或决定计入 `other`。 |
 | `selection_stats` | — | 工具选择与执行的遥测。需要 `proxy.selection_telemetry.enabled = true`，让代理写入 JSONL 日志；该操作把日志读回并汇总为：事件数、按排序器版本的选择数、按服务器和工具的选择数、执行成功/错误及延迟百分位数，以及资格硬过滤的拒绝原因统计。还会显示本进程写入路径的计数器（写入的事件 / 因采样舍弃 / 因脱敏丢弃 / 写入错误）。只汇总当前日志；会注明已轮转的备份，但不解析。 |
 | `compression_stats` | `tool` | 各工具的压缩反馈数量。不符合 MCP 工具名语法的名称合并计入 `(unrecognized)`。 |
-| `progressive_stats` | `tool` | 经 progressive 压缩的调用中，每个响应的后续读取率和覆盖率。每个初始分块和每次后续 `stm_proxy_read_more` 都是 `progressive_reads` 中的一行；汇总时按缓存键合并，因此有五次后续读取的响应与没有后续读取的响应权重相同。报告总读取数、总响应数、后续读取率、平均提供字符数、平均总字符数、平均覆盖率和各工具明细，以及主要的 `PROGRESSIVE` 存储路径失败并降级为不缓存的全文直通的次数，因此底层存储出现故障时不会毫无迹象。还会报告已记录的初始和后续载荷字符数，以及没有创建/后续标记的旧读取事件数；这些数量不含页脚和主动呈现的内容，重复读取会重复计算。 |
+| `progressive_stats` | `tool` | 经 progressive 压缩的调用中，每个响应的后续读取率和覆盖率。每个初始分块和每次后续 `stm_proxy_read_more` 都是 `progressive_reads` 中的一行；汇总时按缓存键合并，因此有五次后续读取的响应与没有后续读取的响应权重相同。报告总读取数、总响应数、后续读取率、平均提供字符数、平均总字符数、平均覆盖率和各工具明细，以及主要的 `PROGRESSIVE` 存储路径失败并降级为不缓存的全文直通的次数，因此底层存储出现故障时不会毫无迹象。还会报告已记录的初始和后续载荷字符数，以及没有创建/后续标记的旧读取事件数；这些数量不含页脚和记忆提示的内容，重复读取会重复计算。 |
 | `tuning_recommendations` | `since_hours`、`tool` | 根据近期反馈，给出各工具的自动调优建议。`since_hours` 默认为 `24.0`。空的 `tool` 不匹配任何工具；省略它则分析全部工具。 |
 
 <a id="proxied-upstream-tools"></a>
@@ -125,6 +125,6 @@ STM 不会一对一地公开所有上游工具，而是在公开时进行资格�
 
 经代理的工具的**标题**，即 MCP 工具选择界面（例如 Claude Code 的 `/mcp`）显示的 `annotations.title` 字段，会自动加上 `[{server}]` 前缀以标明来源：`filesystem` 服务器的 `Read file` 工具显示为 `[filesystem] Read file`。它与调用工具时使用的 `{prefix}__{tool}` 名称无关，并且只在上游工具提供 `annotations.title` 时适用。
 
-智能体调用 `fs__read_file` 时，随附的代理会运行 **CLEAN → COMPRESS → SURFACE**，返回压缩后的响应和所呈现的记忆，不会把响应写回 LTM。例外是带注解的多文本块响应，以及在实验性的结构化传递方式下带有上游 `structuredContent` 或非文本内容的成功响应（见[压缩策略](/zh-cn/stm/compression/)）。
+智能体调用 `fs__read_file` 时，随附的代理会运行 **CLEAN → COMPRESS → SURFACE**，返回压缩后的响应和附上的记忆，不会把响应写回 LTM。例外是带注解的多文本块响应，以及在实验性的结构化传递方式下带有上游 `structuredContent` 或非文本内容的成功响应（见[压缩策略](/zh-cn/stm/compression/)）。
 
-> 工作机制详见[主动呈现相关记忆](/zh-cn/stm/surfacing/)和[压缩策略](/zh-cn/stm/compression/)。
+> 工作机制详见[自动附上相关记忆](/zh-cn/stm/surfacing/)和[压缩策略](/zh-cn/stm/compression/)。
