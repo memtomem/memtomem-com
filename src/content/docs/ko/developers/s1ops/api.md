@@ -3,7 +3,7 @@ title: s1ops Python API
 description: s1ops의 공개 Python API를 소개합니다. label의 기본값이 생략 부호(...)인 경우에는 정답을 입력하지 않아도 됩니다.
 ---
 
-**s1ops 0.22.0** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [빠른 시작](/ko/developers/s1ops/)
+**s1ops 0.23.0** · [PyPI](https://pypi.org/project/s1ops/0.23.0/) · [빠른 시작](/ko/developers/s1ops/)
 
 s1ops의 공개 Python API를 소개합니다. label의 기본값이 생략 부호(...)인 경우에는 정답을 입력하지 않아도 됩니다.
 
@@ -12,7 +12,7 @@ s1ops의 공개 Python API를 소개합니다. label의 기본값이 생략 부�
 ## `__version__`
 
 ```text
-__version__ = '0.22.0'
+__version__ = '0.23.0'
 ```
 
 ## `NoulQuestion`

@@ -28,7 +28,7 @@ export const topics = [
 				],
 			},
 			{
-				label: 's1ops · 0.22.0',
+				label: 's1ops · 0.23.0',
 				items: [
 					{ label: 'Quickstart', slug: 'developers/s1ops', translations: { ko: '빠른 시작', 'zh-CN': '快速上手', ja: 'クイックスタート' } },
 					{ label: 'App example', slug: 'developers/s1ops/examples', translations: { ko: '고객 앱 예제', 'zh-CN': '应用示例', ja: 'アプリの例' } },

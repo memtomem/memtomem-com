@@ -3,7 +3,7 @@ title: s1ops Python SDK · 快速上手
 description: 用本地 Python SDK 评估 40 条预测，找出其中需要复核的 10 条。
 ---
 
-**Community 0.22.0 · Python 3.11+** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [API 参考](/zh-cn/developers/s1ops/api/)
+**Community 0.23.0 · Python 3.11+** · [PyPI](https://pypi.org/project/s1ops/0.23.0/) · [API 参考](/zh-cn/developers/s1ops/api/)
 
 **System 1** 模型给新工单打分后，应用可以自动分配哪些工单？先用模拟的退款请求测试分类流程，再接入实际模型。SDK 将结果保存在本地。运行 Python 示例无需 Docker 或服务商密钥。
 
@@ -13,7 +13,7 @@ description: 用本地 Python SDK 评估 40 条预测，找出其中需要复核
 新建一个空文件夹并激活虚拟环境。接下来的四节都在这个目录中操作。
 
 ```bash
-python -m pip install s1ops==0.22.0
+python -m pip install s1ops==0.23.0
 ```
 
 <a id="record-a-batch"></a>

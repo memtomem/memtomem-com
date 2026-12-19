@@ -132,10 +132,12 @@ for (const locale of Object.keys(locales)) {
     assert.equal(selectAll('input[name="policy"]', tree).length, 3);
     assert.deepEqual(selectAll('[data-route]', tree).map(el => String(el.properties.dataRoute)), ['65', '80', '95']);
     assert.equal(selectAll('.capacity', tree).length, 3);
-    assert.ok(hrefs(selectAll('.s1ops a', tree)).includes('https://github.com/memtomem/s1ops#from-sdk-to-first-analysis'));
+    assert.ok(hrefs(selectAll('.s1ops a', tree)).includes(route(locale, 'developers/s1ops/examples')));
     assert.equal(selectAll('.setup bdi', tree)[0].children.map(n => n.value).join(''), `http://127.0.0.1:28765/?lang=${appLang}`);
-    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('s1ops==0.22.0')));
-    assert.ok(selectAll('.setup code', tree).some(el => el.children[0].value.includes('ghcr.io/memtomem/s1ops-community:0.22.0')));
+    const commands = selectAll('.setup code', tree).map(el => el.children.map(n => n.value).join(''));
+    assert.ok(commands.includes('python -m pip install s1ops==0.23.0'));
+    assert.ok(commands.includes('docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?tag=v0.23.0&checksum=a715f653a8789ceba17c311963646a9dfd093506"'));
+    assert.ok(commands.includes('docker run --rm -p 127.0.0.1:28765:8765 s1ops-community:0.23.0'));
     assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + product]);
     for (const alt of other) assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + alt));
   });

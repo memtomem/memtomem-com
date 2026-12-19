@@ -3,7 +3,7 @@ title: s1ops Python SDK · 빠른 시작
 description: 로컬 Python SDK로 예측 40건을 기록하고 검토가 필요한 10건을 찾습니다.
 ---
 
-**Community 0.22.0 · Python 3.11 이상** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [API 레퍼런스](/ko/developers/s1ops/api/)
+**Community 0.23.0 · Python 3.11 이상** · [PyPI](https://pypi.org/project/s1ops/0.23.0/) · [API 레퍼런스](/ko/developers/s1ops/api/)
 
 **System 1** 모델이 분류한 환불 문의 예시 40건 중 어떤 문의를 자동으로 처리하고 어떤 문의를 직접 검토할지 정해 봅니다. Python 예제는 Docker나 모델 API 키 없이 실행되며 결과는 내 컴퓨터에 저장됩니다.
 
@@ -12,7 +12,7 @@ description: 로컬 Python SDK로 예측 40건을 기록하고 검토가 필요�
 빈 폴더에서 Python 가상 환경을 활성화하세요. 이후 예제도 모두 같은 폴더에서 실행합니다.
 
 ```bash
-python -m pip install s1ops==0.22.0
+python -m pip install s1ops==0.23.0
 ```
 
 ## 첫 예측 기록하기

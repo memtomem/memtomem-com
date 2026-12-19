@@ -11,7 +11,7 @@ description: memtomem 与 s1ops 的快速上手、Python API 和可运行示例�
 
 [快速上手](/zh-cn/developers/memtomem/) · [选择存储](/zh-cn/developers/memtomem/stores/) · [Python API](/zh-cn/developers/memtomem/api/) · [LangGraph](/zh-cn/developers/memtomem/langgraph/) · [示例](/zh-cn/developers/memtomem/examples/)
 
-## s1ops · 0.22.0
+## s1ops · 0.23.0
 
 记录 40 条退款预测，在 Workbench 中分析错误，并选定自动化阈值。
 

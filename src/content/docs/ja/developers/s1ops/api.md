@@ -3,7 +3,7 @@ title: s1ops Python API
 description: s1ops の公開 API 一覧です。label の既定値が「...」のメソッドでは、label を指定せずに呼び出せます。
 ---
 
-**s1ops 0.22.0** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [クイックスタート](/ja/developers/s1ops/)
+**s1ops 0.23.0** · [PyPI](https://pypi.org/project/s1ops/0.23.0/) · [クイックスタート](/ja/developers/s1ops/)
 
 s1ops の公開 API 一覧です。label の既定値が「...」のメソッドでは、label を指定せずに呼び出せます。
 
@@ -12,7 +12,7 @@ s1ops の公開 API 一覧です。label の既定値が「...」のメソッド
 ## `__version__`
 
 ```text
-__version__ = '0.22.0'
+__version__ = '0.23.0'
 ```
 
 ## `NoulQuestion`

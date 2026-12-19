@@ -3,7 +3,7 @@ title: s1ops Python API
 description: 这里列出 s1ops 的公开 API。若 label 的默认值显示为省略号（...），调用时可以不传 label。
 ---
 
-**s1ops 0.22.0** · [PyPI](https://pypi.org/project/s1ops/0.22.0/) · [快速上手](/zh-cn/developers/s1ops/)
+**s1ops 0.23.0** · [PyPI](https://pypi.org/project/s1ops/0.23.0/) · [快速上手](/zh-cn/developers/s1ops/)
 
 这里列出 s1ops 的公开 API。若 label 的默认值显示为省略号（...），调用时可以不传 label。
 
@@ -12,7 +12,7 @@ description: 这里列出 s1ops 的公开 API。若 label 的默认值显示为�
 ## `__version__`
 
 ```text
-__version__ = '0.22.0'
+__version__ = '0.23.0'
 ```
 
 ## `NoulQuestion`
