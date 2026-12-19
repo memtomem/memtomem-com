@@ -63,3 +63,5 @@ Expect **40 0 0** (current, previous, unknown time), then **10**. The query uses
 ## Explore calibration
 
 The monitor above uses SQLite. For a read-only workspace with labeled `records.jsonl`, start with **Calibration** and **Simulator** on the overview. Calibration explains how confidence compares with observed accuracy. In Simulator, **Reproduce with the CLI** gives a Docker command to run on the host from the folder mounted at `/data`. See the [300-record walkthrough](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/WORKBENCH.md#test-the-refund-example) for a separate sample.
+
+If a linked guide or a command copied from Workbench uses `ghcr.io/memtomem/s1ops-community:0.23.0`, replace that image name with `s1ops-community:0.23.0` to use the local build above.

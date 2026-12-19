@@ -67,3 +67,5 @@ print(page["total"])
 ## 信頼度と正解率を比べる
 
 上のモニターは SQLite を使います。正解ラベル付きの `records.jsonl` を読み取り専用で開いた場合は、概要画面の **Calibration** でモデルの信頼度と実際の正解率を比較できます。**Simulator** の **Reproduce with the CLI** でコピーした Docker コマンドは、ホスト側で `/data` にマウントしたフォルダーから実行してください。別のデータを使った [300 件の実習](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/WORKBENCH.md#test-the-refund-example)もあります。
+
+リンク先のガイドや Workbench からコピーしたコマンドに `ghcr.io/memtomem/s1ops-community:0.23.0` が含まれている場合は、イメージ名を `s1ops-community:0.23.0` に置き換えると、上でビルドしたローカルイメージを使えます。

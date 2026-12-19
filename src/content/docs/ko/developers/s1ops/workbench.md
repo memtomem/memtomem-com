@@ -65,3 +65,5 @@ print(page["total"])
 ## 0.23.0에서 신뢰도 보정 살펴보기
 
 위 모니터는 SQLite를 사용합니다. 정답이 포함된 `records.jsonl` 파일을 읽기 전용 작업 공간으로 열면 개요에서 **신뢰도 보정**과 **자동 분류 시뮬레이터**를 먼저 안내합니다. 신뢰도 보정에서는 모델의 확신과 실제 정답률을 비교합니다. 시뮬레이터에서 복사한 Docker 명령은 호스트 컴퓨터에서 `/data`에 연결한 폴더로 이동해 실행하세요. 별도의 [300건 실습](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/GETTING_STARTED_KO.md)과 [내 데이터로 시작하기](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/YOUR_DATA_KO.md)도 참고하세요.
+
+연결된 가이드나 Workbench에서 복사한 명령에 `ghcr.io/memtomem/s1ops-community:0.23.0`이 있으면 이미지 이름을 `s1ops-community:0.23.0`으로 바꾸세요. 위에서 빌드한 로컬 이미지를 사용할 수 있습니다.

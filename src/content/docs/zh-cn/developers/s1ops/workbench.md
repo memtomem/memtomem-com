@@ -67,3 +67,5 @@ print(page["total"])
 ## 比较置信度与准确率
 
 上面的监控服务使用 SQLite。如果以只读方式打开带有真实标签的 `records.jsonl`，可以在概览页的 **Calibration** 中对比模型的置信度与实际准确率。在 **Simulator** 中通过 **Reproduce with the CLI** 复制 Docker 命令后，请在宿主机上进入挂载到 `/data` 的目录，再执行该命令。另可参考使用不同数据的 [300 条记录示例](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/WORKBENCH.md#test-the-refund-example)。
+
+如果链接中的指南或从 Workbench 复制的命令使用了 `ghcr.io/memtomem/s1ops-community:0.23.0`，请将镜像名改为 `s1ops-community:0.23.0`，以使用上面在本地构建的镜像。
