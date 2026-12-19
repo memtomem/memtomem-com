@@ -8,10 +8,10 @@ description: 同じローカルストアを Docker で開き、期間ごとの�
 
 先に[クイックスタート](/ja/developers/s1ops/)を実行します。macOS または Linux の同じフォルダで Docker を起動し、OpenSSL が使えるターミナルで次のコマンドを実行してください。モニターには、マウントしたディレクトリへの書き込み権限が必要です。アップグレードの前には、既存のストアをバックアップし、書き込みを行う古いプロセスを停止します。
 
-最新の Docker と BuildKit で公開タグ 0.23.0 から Workbench イメージを一度ビルドします。チェックサムで対象のコミットを確認します。
+公開 Workbench イメージはログインせずに取得できます。Docker が Linux AMD64 または ARM64 を自動で選択します。オフラインで使う場合は[イメージとチェックサム](https://github.com/memtomem/s1ops/releases/tag/v0.23.0)をダウンロードしてください。
 
 ```bash
-docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?tag=v0.23.0&checksum=a715f653a8789ceba17c311963646a9dfd093506"
+docker pull ghcr.io/memtomem/s1ops-community:0.23.0
 ```
 
 クイックスタートのフォルダでモニターを起動します。
@@ -26,7 +26,7 @@ docker build -t s1ops-community:0.23.0 "https://github.com/memtomem/s1ops.git?ta
   docker run --rm --user "$(id -u):$(id -g)" \
     -p 127.0.0.1:8776:8765 \
     -v "$PWD/monitor:/data" -v "$keys/key:/run/key:ro" \
-    s1ops-community:0.23.0 \
+    ghcr.io/memtomem/s1ops-community:0.23.0 \
     s1 web --monitor --workspace /data --host 0.0.0.0 \
     --bridge-key-file /run/key
 )
@@ -67,5 +67,3 @@ print(page["total"])
 ## 信頼度と正解率を比べる
 
 上のモニターは SQLite を使います。正解ラベル付きの `records.jsonl` を読み取り専用で開いた場合は、概要画面の **Calibration** でモデルの信頼度と実際の正解率を比較できます。**Simulator** の **Reproduce with the CLI** でコピーした Docker コマンドは、ホスト側で `/data` にマウントしたフォルダーから実行してください。別のデータを使った [300 件の実習](https://github.com/memtomem/s1ops/blob/v0.23.0/docs/WORKBENCH.md#test-the-refund-example)もあります。
-
-リンク先のガイドや Workbench からコピーしたコマンドに `ghcr.io/memtomem/s1ops-community:0.23.0` が含まれている場合は、イメージ名を `s1ops-community:0.23.0` に置き換えると、上でビルドしたローカルイメージを使えます。

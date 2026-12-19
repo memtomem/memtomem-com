@@ -11,8 +11,6 @@ const repo = 'https://github.com/memtomem/s1ops';
 // The s1ops demo and Workbench have English and Korean UIs; Chinese and Japanese pages open the English one.
 const appLang = locale === 'ko' ? 'ko' : 'en';
 const version = sdkVersions.s1ops;
-const source = 'a715f653a8789ceba17c311963646a9dfd093506';
-const build = `docker build -t s1ops-community:${version} "${repo}.git?tag=v${version}&checksum=${source}"`;
 const demo = `https://memtomem.github.io/s1ops/?lang=${appLang}`;
 const text = productCopy(locale);
 // Baseline cohort in the Community demo. Keep the preview local, including without JS.
@@ -114,10 +112,9 @@ const number = new Intl.NumberFormat(locales[locale].lang);
 			<div>
 				<h3>{text.workbench}</h3>
 				<p>{text.docker}</p>
-				<code>{build}</code>
-				<code>docker run --rm -p 127.0.0.1:28765:8765 s1ops-community:{version}</code>
+				<code>docker run --rm -p 127.0.0.1:28765:8765 ghcr.io/memtomem/s1ops-community:{version}</code>
 				<p class="note">{text.launch} <bdi>http://127.0.0.1:28765/?lang={appLang}</bdi></p>
-				<a href={repo + '/tree/v' + version}>{text.download} ↗</a>
+				<a href={repo + '/releases/tag/v' + version}>{text.download} ↗</a>
 				<a href={route(locale, '/developers/s1ops/workbench/')}>{text.guide} →</a>
 			</div>
 		</div>
