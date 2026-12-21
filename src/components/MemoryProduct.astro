@@ -33,7 +33,7 @@ const links = [
 		<div>
 			<div class="badge"><strong>{name}</strong> {ltm ? 'memtomem' : 'memtomem-stm'}</div>
 			<h1 id="_top">{copy.titlePhrases.length > 1
-				? copy.titlePhrases.map((phrase) => <><span class="nowrap">{phrase.trimEnd()}</span>{phrase.endsWith(' ') && ' '}</>)
+				? copy.titlePhrases.map((phrase) => phrase.endsWith(' ') ? <><span class="nowrap">{phrase.slice(0, -1)}</span>{' '}</> : <span class="nowrap">{phrase}</span>)
 				: copy.title}</h1>
 			<p class="hero-sub">{description}</p>
 			<div class="hero-actions">

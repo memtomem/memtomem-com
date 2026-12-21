@@ -114,7 +114,7 @@ for (const locale of Object.keys(locales)) {
         const spans = selectAll('span.nowrap', h1);
         assert.deepEqual(spans.map((span) => text(span).replaceAll('\u00A0', ' ')), jaTitlePhrases[id]);
         assert.ok(spans.every((span) => span.children.every((node) => node.type === 'text')));
-        assert.ok(h1.children.every((node) => node.type === 'element' ? spans.includes(node) : node.value === ' '));
+        assert.ok(h1.children.every((node) => node.type === 'element' ? spans.includes(node) : node.type === 'text' && node.value === ' '));
         assert.equal(heading, id === 'ltm' ? 'Claude Code で残した決定事項を Codex で探せます' : 'エージェントに必要な部分だけを渡す');
       }
       assert.equal(selectAll('#preview input[type=radio]', tree).length, 3);
