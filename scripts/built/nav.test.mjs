@@ -21,6 +21,11 @@ async function page(locale, slug) {
   return pages.get(key);
 }
 
+const jaTitlePhrases = {
+  ltm: ['Claude Code で', '残した', '決定事項を', 'Codex で', '探せます'],
+  stm: ['エージェントに', '必要な', '部分だけを', '渡す'],
+};
+const text = (node) => node.type === 'text' ? node.value : (node.children ?? []).map(text).join('');
 const hrefs = (nodes) => nodes.map((el) => decodeURI(String(el.properties.href)));
 const sidebarLinks = (tree) => hrefs(selectAll('#starlight__sidebar ul.top-level a[href]', tree));
 const currentTabs = (tree, placement) => hrefs(selectAll(`nav.product-switch--${placement} a[aria-current="true"]`, tree));
@@ -99,6 +104,19 @@ for (const locale of Object.keys(locales)) {
       assert.deepEqual(hrefs(selectAll('link[rel="canonical"]', tree)), ['https://memtomem.com' + here]);
       for (const alt of other) assert.ok(hrefs(selectAll('link[rel="alternate"]', tree)).includes('https://memtomem.com' + alt));
       assert.equal(selectAll('h1#_top', tree).length, 1);
+      const [h1] = selectAll('h1#_top', tree);
+      const heading = text(h1).replaceAll('\u00A0', ' ');
+      const name = id.toUpperCase() + ' · ' + heading;
+      assert.deepEqual(selectAll('head > title', tree).map(text), [name + ' | memtomem']);
+      assert.deepEqual(selectAll('meta[property="og:title"]', tree).map((meta) => meta.properties.content), [name]);
+      if (locale === 'ja') {
+        // Each phrase stays on one line where auto-phrase is unsupported (src/lib/memory-products.ts).
+        const spans = selectAll('span.nowrap', h1);
+        assert.deepEqual(spans.map((span) => text(span).replaceAll('\u00A0', ' ')), jaTitlePhrases[id]);
+        assert.ok(spans.every((span) => span.children.every((node) => node.type === 'text')));
+        assert.ok(h1.children.every((node) => node.type === 'element' ? spans.includes(node) : node.value === ' '));
+        assert.equal(heading, id === 'ltm' ? 'Claude Code で残した決定事項を Codex で探せます' : 'エージェントに必要な部分だけを渡す');
+      }
       assert.equal(selectAll('#preview input[type=radio]', tree).length, 3);
       assert.equal(selectAll('#preview input[checked]', tree).length, 1);
       assert.equal(selectAll('button[data-copy="commands"]', tree).length, 1);
