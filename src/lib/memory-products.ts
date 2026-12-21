@@ -30,9 +30,14 @@ export function memoryCopy(locale: Locale, product: Product) {
 		{ label: t('Verify', '검증', '验证', '確認'), body: t('Sign in with a test account. Place a test order and check that the order number appears in the activity log.', '테스트 계정으로 로그인합니다. 시험 주문을 넣고 활동 로그에 주문 번호가 나타나는지 확인합니다.', '用测试账号登录。提交一笔测试订单，确认活动日志中出现订单号。', 'テスト用アカウントでログインしてテスト用の注文を出し、アクティビティログに注文番号が表示されるか確認します。') },
 		{ label: t('Rollback', '복구', '回滚', 'ロールバック'), body: t('Restore the previous build, repeat the login check and confirm that the test order is still visible.', '이전 빌드를 복원하고 다시 로그인한 뒤 시험 주문이 그대로 보이는지 확인합니다.', '恢复上一个构建，重新检查登录，并确认测试订单仍然可见。', '前のビルドに戻し、ログインを再確認します。テスト注文が引き続き表示されることも確認します。') },
 	];
+	// '|' marks the phrases of a Japanese title. word-break: auto-phrase breaks between
+	// phrases only in Chromium; elsewhere a heading could split a word such as 決定事項,
+	// so the h1 keeps each phrase on one line. The page title joins them again.
+	const titlePhrases = (ltm ? t('Find your Claude\u00A0Code decisions in Codex', 'Claude\u00A0Code에서 남긴 결정을 Codex에서 다시 찾습니다', '在 Codex 中找回 Claude\u00A0Code 里留下的决策', 'Claude\u00A0Code で|残した|決定事項を |Codex で|探せます') : t('Read one section of a long tool response', '긴 도구 응답에서 필요한 부분만 전달하세요', '只把需要的部分交给智能体', 'エージェントに|必要な|部分だけを|渡す')).split('|');
 	return {
 		decisions, sections,
-		title: ltm ? t('Find your Claude\u00A0Code decisions in Codex', 'Claude\u00A0Code에서 남긴 결정을 Codex에서 다시 찾습니다', '在 Codex 中找回 Claude\u00A0Code 里留下的决策', 'Claude\u00A0Code で残した決定事項を Codex で探せます') : t('Read one section of a long tool response', '긴 도구 응답에서 필요한 부분만 전달하세요', '只把需要的部分交给智能体', 'エージェントに必要な部分だけを渡す'),
+		title: titlePhrases.join(''),
+		titlePhrases,
 		description: ltm ? t('LTM is long-term memory for AI agents. Record a decision with its reason and source, and another agent with access to that memory can find it in a new session and pick up the work.', 'LTM은 AI 에이전트의 장기 기억입니다. 결정과 이유, 출처를 기록해 두면 그 기록에 접근할 수 있는 다른 에이전트도 새 세션에서 다시 찾아 작업을 이어 갈 수 있습니다.', 'LTM 是 AI 智能体的长期记忆。记录决策及其理由和出处后，能访问这些记录的其他智能体也能在新会话中找到它们，继续工作。', 'LTM は AI エージェントの長期記憶です。決定事項とその理由、出典を記録しておけば、その記録を参照できる別のエージェントも、新しいセッションで見つけて作業を続けられます。') : t('The STM proxy can turn a long MCP tool response into a table of contents. Your agent can then request just the section it needs.', 'STM은 AI 에이전트와 MCP 서버 사이에서 단기 기억을 관리합니다. 긴 도구 응답을 목차로 바꾸고 에이전트가 요청한 부분만 가져올 수 있습니다.', 'STM 是支持 MCP 的短期记忆代理。它为工具返回的长文本生成目录，智能体可以按需读取其中的章节。', 'STM は MCP 対応の短期記憶プロキシです。長いツール応答の目次を作り、エージェントが必要な箇所だけを読めるようにします。'),
 		preview: ltm ? t('Recall a decision', '이전 결정 찾기', '找回决策', '決定事項を探す') : t('Compare responses', '응답 비교하기', '对比响应', '応答を比較する'),
 		prompt: ltm ? t('New Codex session · Choose a question', 'Codex 새 세션 · 궁금한 주제를 선택하세요', 'Codex 新会话 · 选择一个问题', 'Codex の新しいセッション · 質問を選んでください') : t('Release runbook · Select a section', '배포 매뉴얼 · 필요한 항목을 선택하세요', '发布手册 · 选择章节', 'リリース手順書 · セクションを選んでください'),

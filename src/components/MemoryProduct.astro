@@ -32,7 +32,9 @@ const links = [
 	<div class="intro">
 		<div>
 			<div class="badge"><strong>{name}</strong> {ltm ? 'memtomem' : 'memtomem-stm'}</div>
-			<h1 id="_top">{copy.title}</h1>
+			<h1 id="_top">{copy.titlePhrases.length > 1
+				? copy.titlePhrases.map((phrase) => phrase.endsWith(' ') ? <><span class="nowrap">{phrase.slice(0, -1)}</span>{' '}</> : <span class="nowrap">{phrase}</span>)
+				: copy.title}</h1>
 			<p class="hero-sub">{description}</p>
 			<div class="hero-actions">
 				<a class="btn" href={ltm ? '#handoff' : '#preview'}>{ltm ? t('Try a handoff', '작업 인계 체험', '试用任务交接', '引き継ぎを試す') : copy.preview} ↓</a>
