@@ -1,8 +1,9 @@
 ---
 // The landing passes `hero: {}` only so Starlight skips its page title; the landing
-// renders its own h1 (#_top, the skip link's target). Other hero pages (the 404)
-// keep Starlight's hero.
+// renders its own h1 (#_top, the skip link's target). So does src/pages/404.astro.
 import Default from '@astrojs/starlight/components/Hero.astro';
 import { landingLocale } from '../../lib/landing';
+
+const ownHeading = landingLocale(Astro.url.pathname) || /^\/404(\.html|\/)?$/.test(Astro.url.pathname);
 ---
-{!landingLocale(Astro.url.pathname) && <Default />}
+{!ownHeading && <Default />}

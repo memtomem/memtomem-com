@@ -1,4 +1,4 @@
-// Turns each [data-install-tabs] block into a tab set. The server renders every
+// Turns each [data-install-tabs] block (the install commands and the hero's handoff demo) into a tab set. The server renders every
 // panel stacked under a visible label, so a page without JS still shows every
 // install path; this script adds the tab controls and the ARIA relationships.
 for (const root of document.querySelectorAll<HTMLElement>('[data-install-tabs]')) {
@@ -57,4 +57,19 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-install-tabs]')
 	root.prepend(tablist);
 	root.classList.add('is-tabbed');
 	select(0, false);
+
+	// data-tab-advance="n" shows tab n once, on its own, a moment after the block is in view:
+	// a single move, so nothing keeps running. Any pointer or key on the block cancels it,
+	// as does a preference for reduced motion.
+	const target = Number(root.dataset.tabAdvance);
+	if (target && target < tabs.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const seen = new IntersectionObserver(([entry]) => {
+			clearTimeout(timer);
+			if (entry.isIntersecting) timer = setTimeout(() => { stop(); select(target, false); }, 3500);
+		}, { threshold: 0.6 });
+		const stop = () => { clearTimeout(timer); seen.disconnect(); };
+		for (const type of ['pointerenter', 'pointerdown', 'focusin', 'keydown']) root.addEventListener(type, stop, { once: true });
+		seen.observe(root);
+	}
 }

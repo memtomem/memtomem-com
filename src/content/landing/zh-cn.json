@@ -7,7 +7,7 @@
 	"hero": {
 		"badge": "AI 智能体的本地记忆 · Apache 2.0",
 		"titleHtml": "用 <span class=\"nowrap\">Claude Code</span> 开始<br><em>换到 Codex 继续</em>",
-		"sub": "项目记录保存在你管理的 Markdown 文件中，换个工具也能继续使用。以下操作需要手动触发。",
+		"sub": "项目记录保存在你管理的 Markdown 文件中，换个工具也能继续使用。保存、继续和记录决策都需要手动触发。",
 		"cta": {
 			"quickStart": "快速上手",
 			"github": "GitHub"

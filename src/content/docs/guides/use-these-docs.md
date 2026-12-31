@@ -17,7 +17,8 @@ LLM-friendly documentation indexes, generated statically at build time.
 
 | File | Purpose |
 |---|---|
-| [`/llms.txt`](https://memtomem.com/llms.txt) | Index — lists the available doc sets |
+| [`/llms.txt`](https://memtomem.com/llms.txt) | Index — lists every page and the available doc sets |
+| `/guides/quickstart.md` | One page as Markdown — replace the `/` at the end of a page's address with `.md`, or use **Copy as Markdown** under its title |
 | [`/llms-full.txt`](https://memtomem.com/llms-full.txt) | The entire documentation in one file |
 | [`/llms-small.txt`](https://memtomem.com/llms-small.txt) | Abridged version for small context windows |
 

@@ -125,13 +125,14 @@ export const topics = [
 ];
 
 /**
- * Every slug in the topics' sidebars, in order, with the topic it belongs to.
- * @returns {{ slug: string, topic: string }[]}
+ * Every slug in the topics' sidebars, in order, with the topic it belongs to and the English
+ * label of its sidebar group (the topic's own label outside a group).
+ * @returns {{ slug: string, topic: string, group: string }[]}
  */
 export function topicSlugs() {
-	/** @param {SidebarItem[]} items @param {string} topic @returns {{ slug: string, topic: string }[]} */
-	const walk = (items, topic) => items.flatMap((item) => 'slug' in item ? [{ slug: item.slug, topic }] : walk(item.items, topic));
-	return topics.flatMap((topic) => walk(topic.items, topic.id));
+	/** @param {SidebarItem[]} items @param {string} topic @param {string} group @returns {{ slug: string, topic: string, group: string }[]} */
+	const walk = (items, topic, group) => items.flatMap((item) => 'slug' in item ? [{ slug: item.slug, topic, group }] : walk(item.items, topic, item.label));
+	return topics.flatMap((topic) => walk(topic.items, topic.id, topic.label.en));
 }
 
 /**

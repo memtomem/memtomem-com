@@ -1,11 +1,53 @@
 /* Brand layer on top of Starlight's --sl-* tokens, loaded on every page (customCss).
-   Pretendard is the site font, docs included.
+   Pretendard is the site font, docs included. Korean pages load its full dynamic subset
+   (src/routeData.ts links it); the other locales take only the four files that hold Latin
+   text and symbols, so the language menu's Korean, Chinese and Japanese names do not pull
+   a font file each into every page.
    One purple per theme: --sl-color-accent is #534AB7 (light) / #8B83E0 (dark);
    the logo SVGs use the same two, the dark OG cards (design/og-image.html) the dark one. */
-@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+/* Subset 91 holds Latin letters and digits (src/routeData.ts preloads it), 88 the symbols
+   & + > @ ~, and 82 the arrow and multiplication sign. */
+@font-face {
+	font-family: 'Pretendard Latin';
+	font-display: swap;
+	font-weight: 45 920;
+	src: url('pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.91.woff2') format('woff2-variations');
+	unicode-range: U+20-22, U+27-2a, U+2c-3b, U+3f, U+41-5d, U+61-7b, U+7d, U+a0-ff, U+2013-2014;
+}
+@font-face {
+	font-family: 'Pretendard Latin';
+	font-display: swap;
+	font-weight: 45 920;
+	src: url('pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.88.woff2') format('woff2-variations');
+	unicode-range: U+26, U+2b, U+3e, U+40, U+7e;
+}
+@font-face {
+	font-family: 'Pretendard Latin';
+	font-display: swap;
+	font-weight: 45 920;
+	src: url('pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.82.woff2') format('woff2-variations');
+	unicode-range: U+d7, U+2192;
+}
+
+/* Curly quotes are a family of their own: Japanese text takes them from its system face. */
+@font-face {
+	font-family: 'Pretendard Quotes';
+	font-display: swap;
+	font-weight: 45 920;
+	src: url('pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.91.woff2') format('woff2-variations');
+	unicode-range: U+201c-201d;
+}
+@font-face {
+	font-family: 'Pretendard Quotes';
+	font-display: swap;
+	font-weight: 45 920;
+	src: url('pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.71.woff2') format('woff2-variations');
+	unicode-range: U+2018-2019;
+}
 
 :root {
-	--sl-font: 'Pretendard Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--sl-font: 'Pretendard Latin', 'Pretendard Quotes', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	--mm-radius: 0.5rem;
 	--mm-ltm: var(--sl-color-accent);
 	/* Darker than the brand teal and coral so tag text reaches 4.5:1 on white. */
@@ -16,4 +58,8 @@
 :root[data-theme='dark'] {
 	--mm-stm: #3DDBA9;
 	--mm-guide: #F08C6A;
+}
+
+:root[lang='ko'] {
+	--sl-font: 'Pretendard Variable', 'Pretendard Latin', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 }

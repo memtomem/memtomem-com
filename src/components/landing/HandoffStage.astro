@@ -1,0 +1,42 @@
+---
+// The hero's demo: one checkpoint saved in Claude Code, picked up in Codex, then harvested.
+// install-tabs.ts turns the panels into tabs and moves once from Save to Resume; without JS
+// the three steps stack. Sample text comes from handoff-demo.ts, shared with the LTM page.
+import { handoffSteps } from '../../lib/handoff-demo';
+import { landingCopy, type Locale } from '../../lib/landing';
+
+interface Props {
+	locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { loop } = await landingCopy(locale);
+const [save, brief, resume, harvest] = handoffSteps(locale);
+const id = ' · 7e2d91ac…';
+const label = { en: 'Handoff example', ko: '작업 인계 예시', 'zh-cn': '任务交接示例', ja: '引き継ぎの例' }[locale];
+const sample = { en: 'Sample data', ko: '예시 데이터', 'zh-cn': '示例数据', ja: 'サンプルデータ' }[locale];
+const panels = [
+	{ key: 'save', name: save.name, copy: loop.save, note: save.body, runs: [{ cmd: '/memtomem:handoff save', step: save, id }] },
+	{ key: 'resume', name: resume.name, copy: loop.resume, note: '', runs: [{ cmd: '$memtomem-brief', step: { ...brief, result: '' }, id }, { cmd: '$memtomem-handoff resume', step: resume, id: '' }] },
+	{ key: 'harvest', name: harvest.name, copy: loop.harvest, note: harvest.body, runs: [{ cmd: '/memtomem:harvest', step: harvest, id: '' }] },
+];
+---
+<div class="stage" data-install-tabs data-tab-advance="1" data-tablist-label={label}>
+	{panels.map(({ key, name, copy, note, runs }, index) => (
+		<div class={`stage-panel ${key}`} id={`stage-${key}`} data-tab-label={`${index + 1} · ${name}`}>
+			<p class="stage-when">{copy.when}</p>
+			<div class="stage-screen">
+				{note && <p>{note}</p>}
+				{runs.map((run) => (
+					<div class="stage-run">
+						<code class="stage-cmd">{run.cmd}</code>
+						<p class="stage-key">{run.step.key}{run.id && <span>{run.id}</span>}</p>
+						{run.step.result && <p>{run.step.result}</p>}
+					</div>
+				))}
+			</div>
+			<p class="stage-about" set:html={copy.bodyHtml} />
+		</div>
+	))}
+	<p class="stage-sample">{sample}</p>
+</div>

@@ -7,7 +7,7 @@
 	"hero": {
 		"badge": "AI エージェント向けのメモリ · Apache 2.0",
 		"titleHtml": "<span class=\"nowrap\">Claude Code</span> の作業を<br><em>Codex で再開</em>",
-		"sub": "プロジェクトの記録は手元の Markdown ファイルに残ります。別のツールでも同じ記録を使えます。以下の操作は、コマンドを実行したときだけ行われます。",
+		"sub": "プロジェクトの記録は手元の Markdown ファイルに残ります。別のツールでも同じ記録を使えます。保存、再開、決定事項の記録は、コマンドを実行したときだけ行われます。",
 		"cta": {
 			"quickStart": "クイックスタート",
 			"github": "GitHub"

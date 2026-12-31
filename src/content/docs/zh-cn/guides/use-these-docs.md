@@ -17,7 +17,8 @@ description: 用 llms.txt 和本地 MCP 服务器（mcpdoc）让 AI 智能体读
 
 | 文件 | 用途 |
 |---|---|
-| [`/llms.txt`](https://memtomem.com/llms.txt) | 索引，列出可用的文档集 |
+| [`/llms.txt`](https://memtomem.com/llms.txt) | 索引，列出所有页面和可用的文档集 |
+| `/zh-cn/guides/quickstart.md` | 单个页面的 Markdown。将页面网址末尾的 `/` 换成 `.md`，或点击标题下方的**复制为 Markdown** |
 | [`/llms-full.txt`](https://memtomem.com/llms-full.txt) | 把全部文档合并为一个文件 |
 | [`/llms-small.txt`](https://memtomem.com/llms-small.txt) | 适合较小上下文窗口的精简版 |
 

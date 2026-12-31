@@ -37,9 +37,14 @@ src/
   content/landing/        # Landing copy: en.json, ko.json, zh-cn.json, ja.json (strict schema in lib/landing-schema.ts)
   components/landing/     # Landing sections; hrefs, ids, commands and tags live here, not in the copy
   components/chrome/      # SiteFooter (landing footer), ProductSwitch (product tabs)
-  components/starlight/   # Starlight overrides: SiteTitle (header tabs), Sidebar (tabs below 72rem), Hero and Footer (landing only)
+  components/starlight/   # Starlight overrides: SiteTitle (header tabs), Sidebar (tabs below 72rem), Hero and Footer (landing only), PageTitle (docs: Copy as Markdown)
   lib/landing.ts          # Locale routes, landing detection, copy loader
-  lib/seo.ts              # Landing head entries added to Starlight's (title, JSON-LD, og:locale, twitter)
+  lib/seo.ts              # Landing head entries (title, JSON-LD, og:locale, twitter) and the JSON-LD of product and docs pages
+  lib/handoff-demo.ts     # Sample handoff shared by the home hero and the LTM page
+  lib/doc-markdown.ts     # Turns a document into the plain Markdown served at <page>.md
+  routeData.ts            # Per-page head: card image, font links, structured data, Markdown alternate
+  pages/[...slug].md.ts   # Markdown copy of every document (Copy as Markdown, llms.txt)
+  pages/404.astro         # One 404 for all locales; picks the language from the address
   data/docs-contract.json # Reviewed upstream versions/counts/hashes
   data/site-nav.mjs       # Product tabs and each tab's sidebar
   content/docs/           # Starlight docs pages (Markdown)
@@ -63,7 +68,7 @@ Navigation is configured in `src/data/site-nav.mjs`: three documentation topics 
 
 - Accent: `#534AB7`, Teal: `#1D9E75`, Coral: `#D85A30`
 - One purple per theme: Starlight accent `#534AB7` (light) / `#8B83E0` (dark); use `--sl-color-accent`, not hex values
-- Font: Pretendard Variable on every page (self-hosted via the npm `pretendard` package, loaded by `src/styles/tokens.css`, bundled under `dist/_astro/`)
+- Font: Pretendard Variable on every page (self-hosted via the npm `pretendard` package, bundled under `dist/_astro/`). `src/styles/tokens.css` declares the few Latin files every locale uses; `src/routeData.ts` links the full Korean subset on Korean pages only
 - Tokens: Starlight's `--sl-*` plus the `--mm-*` layer in `src/styles/tokens.css`; the landing uses no colors of its own
 
 ## Language
