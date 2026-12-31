@@ -5,6 +5,10 @@
 	--sl-color-accent-low: #EEEDFE;
 	--sl-color-accent: #534AB7;
 	--sl-color-accent-high: #3A339E;
+	/* Starlight's tip callout uses its own purple; keep one purple per theme. */
+	--sl-color-purple-low: var(--sl-color-accent-low);
+	--sl-color-purple: var(--sl-color-accent);
+	--sl-color-purple-high: var(--sl-color-accent-high);
 	--sl-font-system: -apple-system, BlinkMacSystemFont, 'Pretendard Variable', 'Noto Sans KR', sans-serif;
 	--sl-text-sm: 0.875rem;
 	--sl-text-base: 0.95rem;
@@ -27,11 +31,11 @@
 }
 
 /* ── Navigation — glass effect ───────────────────────────── */
-:root[data-theme='dark'] header {
+/* header.header is the bar; Starlight nests a div.header inside it, which must stay bare
+   or the bar shows a second rule. */
+:root[data-theme='dark'] header.header {
 	backdrop-filter: blur(16px) !important;
 	-webkit-backdrop-filter: blur(16px) !important;
-}
-:root[data-theme='dark'] .header {
 	background: rgba(9, 9, 15, 0.85) !important;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
 }
@@ -62,25 +66,32 @@ nav.sidebar .group-label {
 .sl-markdown-content {
 	line-height: 1.75;
 }
-.content-panel:first-child > h1 {
-	font-weight: 700 !important;
-	letter-spacing: -0.5px !important;
-	font-size: 2.2rem !important;
-	line-height: 1.2 !important;
+/* One step between levels: the title leads, h2 marks sections, h3 stays near body size. */
+.content-panel:first-child h1#_top:not(:where(.not-content *)) {
+	font-weight: 700;
+	letter-spacing: -0.02em;
+	font-size: clamp(2rem, 1.7rem + 1.2vw, 2.5rem);
+	line-height: 1.2;
 }
 .sl-markdown-content h2:not(:where(.not-content *)) {
 	font-weight: 700;
 	letter-spacing: -0.3px;
-	margin-top: 2.5rem;
-	padding-bottom: 0.5rem;
+	font-size: 1.625rem;
 }
-:root[data-theme='dark'] .sl-markdown-content h2:not(:where(.not-content *)) {
-	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+/* An anchored heading is inline inside its wrapper, so the wrapper carries the spacing. */
+.sl-markdown-content .sl-heading-wrapper.level-h2:not(:where(.not-content *)) {
+	margin-top: 3rem;
+}
+.sl-markdown-content .sl-heading-wrapper + :not(.sl-heading-wrapper):not(:where(.not-content *)) {
+	margin-top: 0.75rem;
 }
 .sl-markdown-content h3:not(:where(.not-content *)) {
 	font-weight: 600;
 	letter-spacing: -0.2px;
-	margin-top: 1.75rem;
+	font-size: 1.25rem;
+}
+.sl-markdown-content .sl-heading-wrapper.level-h3:not(:where(.not-content *)) {
+	margin-top: 2rem;
 }
 .sl-markdown-content p:not(:where(.not-content *)) {
 	margin-bottom: 1.15rem;
@@ -209,6 +220,12 @@ nav.sidebar .group-label {
 	background: #F8F7FE;
 }
 
+/* Wide tables scroll sideways; src/scripts/scroll-regions.ts makes those focusable. */
+.sl-markdown-content table:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
 /* ── Starlight asides / note callouts ────────────────────── */
 :root[data-theme='dark'] .starlight-aside {
 	border-radius: 10px;
@@ -232,6 +249,13 @@ starlight-toc a {
 }
 starlight-toc {
 	font-size: 0.85rem;
+}
+
+/* ── Edit link and last-updated date ─────────────────────── */
+/* Starlight draws these in gray-3, which is under 4.5:1 on the dark background. */
+footer .meta,
+footer .meta a:not(:hover) {
+	color: var(--sl-color-gray-2);
 }
 
 /* ── Pagination (prev/next) ──────────────────────────────── */
@@ -318,6 +342,11 @@ starlight-toc {
 	text-wrap: balance;
 }
 
+/* The Korean name of the dark theme is wider than the select Starlight sizes for "Light". */
+:root[lang='ko'] starlight-theme-select label {
+	--sl-select-width: 8.5em !important;
+}
+
 /* ── Simplified Chinese ──────────────────────────────────── */
 /* Pretendard has no Simplified Chinese glyphs; name the system fonts so Latin text keeps
    Pretendard and Chinese text does not fall back to a Japanese or Korean face. */
@@ -329,29 +358,23 @@ starlight-toc {
 	unicode-range: U+3000-303F, U+FF00-FF65;
 }
 :root[lang='zh-CN'] {
-	--sl-font: 'Chinese Punctuation', 'Pretendard Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+	--sl-font: 'Chinese Punctuation', 'Pretendard Latin', 'Pretendard Quotes', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
 }
 
 /* ── Japanese ────────────────────────────────────────────── */
 /* Pretendard draws kana but not every kanji, so one word would mix two faces. Take only Latin
-   text and symbols from its subsets (88, 89 and 91 hold them) and Japanese text from the system. */
-@font-face {
-	font-family: 'Pretendard Latin';
-	font-display: swap;
-	font-weight: 45 920;
-	src: url('pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.91.woff2') format('woff2-variations');
-	unicode-range: U+20-22, U+27-2a, U+2c-3b, U+3f, U+41-5d, U+61-7b, U+7d, U+a0-ff, U+2013-2014;
-}
-@font-face {
-	font-family: 'Pretendard Latin';
-	font-display: swap;
-	font-weight: 45 920;
-	src: url('pretendard/dist/web/variable/woff2-dynamic-subset/PretendardVariable.subset.88.woff2') format('woff2-variations');
-	unicode-range: U+26, U+2b, U+3e, U+40, U+7e;
-}
+   text and symbols from it (tokens.css) and Japanese text from the system. */
 :root[lang='ja'] {
 	--sl-font: 'Pretendard Latin', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic Medium', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
 }
 :root[lang='ja'] body { line-break: strict; }
 /* Break headings between phrases where the browser can (Chromium); others wrap anywhere. */
 :root[lang='ja'] :is(.sl-heading-wrapper, h1, h2, h3, h4) { word-break: auto-phrase; text-wrap: balance; }
+
+/* ── Page changes ────────────────────────────────────────── */
+/* A short cross-fade between pages where the browser supports it; no script involved. */
+@media (prefers-reduced-motion: no-preference) {
+	@view-transition { navigation: auto; }
+	::view-transition-old(root),
+	::view-transition-new(root) { animation-duration: 0.12s; }
+}

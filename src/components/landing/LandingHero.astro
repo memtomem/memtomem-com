@@ -1,5 +1,5 @@
 ---
-import SessionLoop from './SessionLoop.astro';
+import HandoffStage from './HandoffStage.astro';
 import InstallTabs from './InstallTabs.astro';
 import { landingCopy, route, type Locale } from '../../lib/landing';
 
@@ -11,6 +11,7 @@ const { locale } = Astro.props;
 const { hero } = await landingCopy(locale);
 ---
 <section class="hero">
+	<div class="hero-intro">
 	<div class="hero-badge">{hero.badge}</div>
 	<h1 id="_top" set:html={hero.titleHtml} />
 	<p class="hero-sub">{hero.sub}</p>
@@ -19,7 +20,8 @@ const { hero } = await landingCopy(locale);
 		<a class="btn ghost" href={route(locale, '/guides/quickstart/')}>{hero.cta.quickStart}</a>
 		<a class="btn ghost" href="https://github.com/memtomem/memtomem">{hero.cta.github}</a>
 	</div>
-	<SessionLoop locale={locale} />
+	</div>
+	<HandoffStage locale={locale} />
 	<InstallTabs locale={locale} />
 	<p class="sr-only" id="copy-status" aria-live="polite"></p>
 </section>

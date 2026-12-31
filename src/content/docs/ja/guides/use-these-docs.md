@@ -17,7 +17,8 @@ LLM が読みやすい形式のドキュメントインデックスです。ビ�
 
 | ファイル | 用途 |
 |---|---|
-| [`/llms.txt`](https://memtomem.com/llms.txt) | インデックス：利用できるドキュメントセットの一覧 |
+| [`/llms.txt`](https://memtomem.com/llms.txt) | インデックス：全ページと利用できるドキュメントセットの一覧 |
+| `/ja/guides/quickstart.md` | 1 ページ分の Markdown。ページの URL 末尾の `/` を `.md` に変えるか、タイトルの下の **Markdown でコピー** を使います |
 | [`/llms-full.txt`](https://memtomem.com/llms-full.txt) | ドキュメント全体を 1 つにまとめたファイル |
 | [`/llms-small.txt`](https://memtomem.com/llms-small.txt) | コンテキストウィンドウが小さい場合の要約版 |
 

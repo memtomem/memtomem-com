@@ -44,3 +44,8 @@ export function landingPage(pathname: string) {
 export function landingLocale(pathname: string): Locale | undefined {
 	return landingPage(pathname)?.locale;
 }
+
+/** The Markdown copy of a document (src/pages/[...slug].md.ts), by collection id: 'ko/guides/quickstart' → '/ko/guides/quickstart.md'. */
+export function docMarkdownPath(id: string): string {
+	return `${base}/${id}.md`;
+}

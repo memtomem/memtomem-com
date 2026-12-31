@@ -18,6 +18,7 @@ AI 도구가 이 문서를 사용하는 방법은 세 가지입니다. 한 번 �
 | 파일 | 용도 |
 |---|---|
 | [`/llms.txt`](https://memtomem.com/llms.txt) | 읽을 수 있는 문서 목록 안내 |
+| `/ko/guides/quickstart.md` | 한 페이지만 담은 Markdown. 페이지 주소 끝의 `/`를 `.md`로 바꾸거나 제목 아래의 **Markdown으로 복사**를 누르세요 |
 | [`/llms-full.txt`](https://memtomem.com/llms-full.txt) | 전체 문서를 합친 단일 파일 |
 | [`/llms-small.txt`](https://memtomem.com/llms-small.txt) | 작은 컨텍스트 윈도우용 축약본 |
 

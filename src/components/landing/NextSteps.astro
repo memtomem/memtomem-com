@@ -20,7 +20,10 @@ const cards = [
 ---
 <section class="section">
 	<div class="section-inner">
-		<h2 class="section-head"><span class="lead">{nextSteps.lead}</span> {nextSteps.text}</h2>
+		<div class="section-head">
+			<h2>{nextSteps.lead}</h2>
+			<p>{nextSteps.text}</p>
+		</div>
 		<div class="next-grid">{cards.map((card) => (
 			<>{' '}<a href={route(locale, card.path)} class="doc-card">
 				<h3>{card.title}</h3>

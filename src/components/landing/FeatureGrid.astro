@@ -1,4 +1,5 @@
 ---
+import { Icon } from '@astrojs/starlight/components';
 import { landingCopy, route, type Locale } from '../../lib/landing';
 
 interface Props {
@@ -10,21 +11,25 @@ const { features } = await landingCopy(locale);
 // Display order and links live here; the copy supplies title and body by card id.
 const { cards: copy } = features;
 const cards = [
-	{ ...copy.hybridSearch, tone: 'accent', path: '/ltm/hybrid-search/', tag: 'ltm', tagLabel: 'LTM' },
-	{ ...copy.projectWorkflows, tone: 'teal', path: '/ltm/project-workflows/', tag: 'ltm', tagLabel: 'LTM' },
-	{ ...copy.contextGateway, tone: 'coral', path: '/ltm/context-gateway/', tag: 'ltm', tagLabel: 'LTM' },
-	{ ...copy.surfacing, tone: 'amber', path: '/stm/surfacing/', tag: 'stm', tagLabel: 'STM' },
-	{ ...copy.compression, tone: 'blue', path: '/stm/compression/', tag: 'stm', tagLabel: 'STM' },
-	{ ...copy.privacy, tone: 'green', path: '/guides/privacy/', tag: 'guide', tagLabel: 'LTM + STM' },
+	{ ...copy.hybridSearch, icon: 'magnifier' as const, path: '/ltm/hybrid-search/', tag: 'ltm', tagLabel: 'LTM' },
+	{ ...copy.projectWorkflows, icon: 'random' as const, path: '/ltm/project-workflows/', tag: 'ltm', tagLabel: 'LTM' },
+	{ ...copy.contextGateway, icon: 'puzzle' as const, path: '/ltm/context-gateway/', tag: 'ltm', tagLabel: 'LTM' },
+	{ ...copy.surfacing, icon: 'comment-alt' as const, path: '/stm/surfacing/', tag: 'stm', tagLabel: 'STM' },
+	{ ...copy.compression, icon: 'list-format' as const, path: '/stm/compression/', tag: 'stm', tagLabel: 'STM' },
+	{ ...copy.privacy, icon: 'laptop' as const, path: '/guides/privacy/', tag: 'guide', tagLabel: 'LTM + STM' },
 ];
 // A map renders no whitespace between items, so each card starts with the space
 // the hand-written markup had between cards.
 ---
 <section class="section">
 	<div class="section-inner">
-		<h2 class="section-head"><span class="lead">{features.lead}</span> {features.text}</h2>
+		<div class="section-head">
+			<h2>{features.lead}</h2>
+			<p>{features.text}</p>
+		</div>
 		<div class="feature-grid">{cards.map((card) => (
-			<>{' '}<a class={`feature-card ${card.tone}`} href={route(locale, card.path)}>
+			<>{' '}<a class="feature-card" href={route(locale, card.path)}>
+				<span class={`feature-icon tag-${card.tag}`} aria-hidden="true"><Icon name={card.icon} size="1.125rem" /></span>
 				<h3>{card.title}</h3>
 				<p set:html={card.bodyHtml} />
 				<span class={`tag tag-${card.tag}`}>{card.tagLabel}</span>
