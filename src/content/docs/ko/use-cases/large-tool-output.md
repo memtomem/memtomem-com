@@ -52,7 +52,7 @@ memtomem-stm(STM)은 MCP 서버와 에이전트 사이의 프록시입니다. `s
    mms add docs --command uv --args "run --no-project --with mcp==2.3.0 python '/ABSOLUTE/PATH/docs_fixture.py'" --prefix docs --compression selective --validate
    ```
 
-   직접 운영하는 서버로 실습하려면 샘플처럼 긴 Markdown 페이지를 텍스트로 반환하도록 설정하세요. 텍스트 블록이 둘 이상이고 그중 하나라도 `annotations`나 `_meta`가 붙은 응답은 압축과 서피싱을 건너뜁니다. 기본 전달 방식에서는 `structuredContent`에 본문 사본이 있으면 목차와 함께 본문이 그대로 전달됩니다. Python MCP SDK는 `str`을 돌려주는 도구에 이 사본을 기본으로 붙이므로, 위 샘플은 `structured_output=False`를 지정했습니다.
+   직접 운영하는 서버로 실습하려면 샘플처럼 긴 Markdown 페이지를 텍스트로 반환하도록 설정하세요. 텍스트 블록이 둘 이상이고 `_meta`가 붙은 블록이 있거나 블록마다 `annotations`가 다르면 압축과 서피싱을 건너뜁니다. Python MCP SDK는 `str`을 돌려주는 도구의 `structuredContent`에 본문 사본을 기본으로 붙이므로, 위 샘플은 `structured_output=False`를 지정했습니다. STM 0.8.1 전에는 이 사본이 목차와 함께 그대로 전달됐지만, [이후 버전은 SDK의 기본 사본도 압축합니다](/ko/stm/compression/).
 
    새로 추가한 upstream은 STM이 시작할 때 연결되므로, 등록을 마치면 AI 클라이언트를 다시 시작하세요.
 
@@ -112,7 +112,7 @@ memtomem-stm 0.7.10, memtomem 0.7.13(English 프리셋), 위의 결정 하나와
 | `stm_proxy_select_chunks`로 받은 롤백 절차 섹션 | 2,350 |
 
 - `ROLLBACK_GATE_TERN58`은 첫 MCP 응답에는 없었고 섹션을 선택한 뒤 받은 응답에만 있었습니다. 서피싱 블록의 청크 ID는 저장한 결정의 ID와 같았습니다.
-- 앞선 실행에서 Python MCP SDK(`mcp` 2.3.0)의 기본값을 그대로 둔 서버는 `structuredContent`에 본문 사본을 함께 넣었고, STM은 텍스트 블록만 목차로 바꾼 채 그 사본을 그대로 전달했습니다.
+- 앞선 실행에서 Python MCP SDK(`mcp` 2.3.0)의 기본값을 그대로 둔 서버는 `structuredContent`에 본문 사본을 함께 넣었고, STM은 텍스트 블록만 목차로 바꾼 채 그 사본을 그대로 전달했습니다. STM 0.8.1부터는 이 사본도 압축합니다.
 - 같은 저장소를 Minimal 프리셋(키워드 검색만)으로 두었을 때는 STM이 서피싱을 건너뛰었습니다(`no_results_score`).
 - 앞선 실행에서 응답이 짧은 상태 확인 도구를 추가해 두 번 호출했습니다. 두 번째 호출에는 캐시에서 응답했고, 목차 응답은 캐시에 저장되지 않았습니다(`stm_admin`의 `proxy_stats`: `Cache hits: 1`, `Unstorable: 1`).
 

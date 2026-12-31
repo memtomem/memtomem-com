@@ -70,7 +70,7 @@ uv tool install 'memtomem[all]' --refresh
 | `ollama` | Ollama プロバイダーのクライアント | `pip install "memtomem[ollama]"` |
 | `openai` | OpenAI プロバイダーのクライアント | `pip install "memtomem[openai]"` |
 | `korean` | kiwipiepy による韓国語の形態素解析 | `pip install "memtomem[korean]"` |
-| `code` | tree-sitter による AST チャンク分割（Python / JS / TS） | `pip install "memtomem[code]"` |
+| `code` | tree-sitter による AST チャンク分割（Python / JS / TS / Go / Rust / Java / C / C++ / C# / Kotlin / Swift / Ruby / Bash） | `pip install "memtomem[code]"` |
 | `web` | FastAPI + uvicorn の Web UI | `pip install "memtomem[web]"` |
 | `langfuse` | Langfuse による可観測性トレース | `pip install "memtomem[langfuse]"` |
 | `langgraph` | `MemtomemStore` と `MemtomemBaseStore` のアダプター | `pip install "memtomem[langgraph]"` |
@@ -189,6 +189,6 @@ memtomem は、ローカルのデータベースと設定をホームディレ�
 | MCP | FastMCP（stdio、SSE、Streamable HTTP） |
 | フレームワーク | Pydantic v2、Click（CLI）、FastAPI（Web UI） |
 | データベース | SQLite（FTS5 全文検索）、sqlite-vec（ベクトル検索） |
-| コード解析 | tree-sitter（Python、JS、TS の AST） |
+| コード解析 | tree-sitter の AST（`code` extra が対応する言語） |
 | 韓国語 | kiwipiepy 形態素解析器（任意） |
 | 可観測性 | Langfuse（任意） |

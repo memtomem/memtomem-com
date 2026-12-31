@@ -39,10 +39,10 @@ STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 
 |---|---|---|
 | 1 | 도구별 검색어 템플릿 | 도구 이름별로 미리 정한 검색어 패턴. 템플릿이 설정되어 있으면 이것만 사용 |
 | 2 | `_context_query` 인자 | 에이전트가 명시적으로 전달한 검색어 |
-| 3 | 호출 인자 조합 | 쓸 만한 인자 값을 검색어 하나로 합칩니다. 경로와 검색 패턴은 단어로 나눌 수 있고(`/src/auth/jwt_handler.py` → `src auth jwt handler py`), 긴 텍스트는 첫 문장을, `query`·`name` 같은 키는 짧은 값도 사용합니다. 정확한 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고 |
+| 3 | 호출 인자 조합 | 쓸 만한 인자 값을 검색어 하나로 합칩니다. 경로와 검색 패턴은 단어로 나눌 수 있고(`/src/auth/jwt_handler.py` → `src auth jwt handler py`), 긴 텍스트는 첫 문장을, `query`·`name` 같은 키는 짧은 값도 사용합니다. 정확한 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)를 참고 |
 | 4 | 도구 이름 | 인자 토큰이 `min_query_tokens`에 못 미칠 때 덧붙임(프록시 호출만 해당) |
 
-0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 4단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
+0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 4단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
 
 프록시는 `_context_query` 인자를 항상 허용하지만, 업스트림 도구 스키마에는 `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true`일 때만 노출합니다. 기본값은 `false`이므로 일반 에이전트에 이 내부 힌트 생성을 요구하지 않습니다.
 
@@ -88,7 +88,7 @@ STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 
 
 응답에 추가된 각 기억에는 제공자마다 척도가 다른 원점수 대신 관련성 구간(`[weak]` / `[related]` / `[strong]`)이 표시됩니다. 이 등급은 `[min_score, 상한]` 구간을 3등분해 결정합니다. `score_scale`이 `rrf`로 표시된 결과의 상한은 검색을 처리한 Core 세션의 `runtime_profile`에서 `sum(rrf_weights) / (rrf_k + 1)`로 계산합니다. 프로필이 없거나 유효하지 않거나 2경로(BM25 + dense) 결합이 아닌 경우, 또는 이전 버전 데몬이 이 표시를 생략한 경우에는 기본 기준값인 `2/61`(약 0.033)로 대체합니다.
 
-`score_scale` 표시가 없거나(compact 형식, 이전 Core) STM이 인식하지 못하는 레이블이면 `[min_score, 1.0]` 구간을 유지합니다. 리랭커 로짓(logit)처럼 RRF가 아닌 알려진 척도로 표시된 결과에는 유의미한 구간을 정할 수 없으므로 등급 레이블을 붙이지 않습니다. 또한 각 기억마다 고유한 `memory_id`(백틱 토큰)가 함께 노출되므로, 에이전트는 이벤트 전체를 한 번에 평가하거나 개별 기억을 하나씩 평가할 수 있습니다.
+`score_scale` 표시가 없거나(compact 형식, 이전 Core) STM이 인식하지 못하는 레이블이면 `[min_score, 1.0]` 구간을 유지합니다. 리랭커 로짓(logit)처럼 RRF가 아닌 알려진 척도로 표시된 결과에는 유의미한 구간을 정할 수 없으므로 등급 레이블을 붙이지 않습니다. 기본 [블록 형식](#block-style)에서는 각 기억마다 고유한 `memory_id`(백틱 토큰)가 함께 노출되므로, 에이전트는 이벤트 전체를 한 번에 평가하거나 개별 기억을 하나씩 평가할 수 있습니다.
 
 - 이벤트 전체 평가: `stm_surfacing_feedback(surfacing_id=..., rating="helpful")`
 - 개별 기억 평가: `stm_surfacing_feedback(surfacing_id=..., ratings=[{"memory_id": ..., "rating": "not_relevant"}])`
@@ -109,6 +109,25 @@ STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 
 이미 저장된 조정값 자체를 다시 쓰지는 않습니다. 상한보다 높게 조정되어 있던 도구는 다음 검색부터 상한 기준으로 필터링하되, `stm_admin(action="surfacing_stats")`에는 저장된 기존 값을 그대로 보여 줍니다. 이 규칙은 프록시와 `hook.record_feedback_events`가 켜진 데몬 모두에 적용됩니다.
 
 개별 기억을 `not_relevant`나 `already_known`으로 평가하면 다음 캐시 적중 시 이벤트 전체를 버리지 않고 해당 기억만 응답에서 제외합니다.
+
+<a id="block-style"></a>
+
+## 블록 형식
+
+`MEMTOMEM_STM_SURFACING__BLOCK_STYLE`(0.8.4)은 기억 블록에 미리보기 외의 정보를 얼마나 넣을지 정합니다. 기본값 `full`은 평가 목록과 기억별 `memory_id`를 표시합니다. `compact`는 더 짧습니다.
+
+```
+_surfacing_id: 0123456789abcdef_
+> Rate: `stm_surfacing_feedback(surfacing_id='0123456789abcdef', rating='helpful')`
+
+- **notes/auth_notes.md** [strong]: OAuth2 implementation uses PKCE flow...
+```
+
+- 평가 목록 대신 복사해서 쓸 수 있는 평가 호출 한 줄을 표시합니다. 기억별 ID가 없으므로 에이전트는 블록 전체를 평가합니다.
+- 저장소 범위로 검색할 때는 검색한 네임스페이스의 기억에 네임스페이스 배지를 붙이지 않습니다. 그 밖의 배지는 `[ns:<namespace>]`로 표시합니다.
+- YAML frontmatter로 시작하는 기억은 `description:` 줄과 본문을 미리보기로 표시합니다.
+
+이 설정은 데몬 식별값에 포함되므로 훅, 데몬, 이를 함께 쓰는 모든 클라이언트에 같은 값을 지정하세요.
 
 <a id="업스트림-단위-서피싱-스코핑"></a>
 
@@ -175,6 +194,8 @@ export MEMTOMEM_STM_SURFACING__LTM_MCP_HEADERS='{"Authorization":"Bearer ..."}'
 ```
 
 STM은 프록시에서 압축하거나 캐시하지 않고 LTM 응답을 바로 처리합니다.
+
+STM은 추적 ID를 요청 `_meta`의 `com.memtomem/trace_id`로 LTM과 업스트림 서버에 전달합니다(0.8.3부터. 이전 버전은 `_trace_id` 인자로 전달).
 
 서피싱과 단계적 공개 경로 전체에 동일한 `trace_id`가 전달되므로, Langfuse나 OpenTelemetry 호환 추적 도구에서 첫 번째 청크와 뒤이어 호출한 읽기 요청을 함께 확인할 수 있습니다.
 

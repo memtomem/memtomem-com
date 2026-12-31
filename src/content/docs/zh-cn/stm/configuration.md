@@ -7,7 +7,7 @@ memtomem-stm（STM）使用 [pydantic-settings](https://docs.pydantic.dev/latest
 
 解析顺序（优先级从高到低）：CLI 参数 → 环境变量 → 配置文件 → 内置默认值。
 
-本页列出 `memtomem-stm` 0.8.0 的全部配置项。LTM 设置（前缀 `MEMTOMEM_`）见 [LTM 环境变量](/zh-cn/ltm/configuration/)。
+本页列出 `memtomem-stm` 0.8.5 的全部配置项。LTM 设置（前缀 `MEMTOMEM_`）见 [LTM 环境变量](/zh-cn/ltm/configuration/)。
 
 <a id="stm-memtomem-stm--prefix-memtomem_stm_"></a>
 ## STM（memtomem-stm） — 前缀 `MEMTOMEM_STM_`
@@ -16,7 +16,7 @@ STM 设置由根字段以及 `PROXY__*`、`SURFACING__*`、`FORMATION__*`、`HOO
 
 `~/.memtomem/stm_proxy.json` 只用于加载 `ProxyConfig`。根字段、记忆提示、formation、钩子、守护进程和 Langfuse 设置只能来自环境变量或默认值；将这些设置写入 JSON 文件不会生效。`proxy.consumer_model` 是一个例外，系统会用它来计算记忆提示可用的预算。
 
-自 0.8.0 起，以下时限必须是有限的数值；`inf` 和 `nan` 与其他无效值一样无法通过校验：`MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`、LLM 压缩器的 `llm_timeout_seconds`，以及各上游的 `connect_timeout_seconds`、`call_timeout_seconds` 和 `overall_deadline_seconds`。`MEMTOMEM_STM_PROXY__CONFIG_PATH` 为空时视为未设置，因此服务器与 CLI 一样使用默认路径。
+自 0.8.0 起，以下时限必须是有限的数值；`inf` 和 `nan` 与其他无效值一样无法通过校验：`MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`、LLM 压缩器的 `llm_timeout_seconds`，以及各上游的 `connect_timeout_seconds`、`call_timeout_seconds` 和 `overall_deadline_seconds`。自 0.8.1 起，各上游的 `reconnect_delay_seconds`、`max_reconnect_delay_seconds` 和 `circuit_reset_seconds`，以及 `MEMTOMEM_STM_SURFACING__CIRCUIT_RESET_SECONDS` 也必须是有限值。`MEMTOMEM_STM_PROXY__CONFIG_PATH` 为空时视为未设置，因此服务器与 CLI 一样使用默认路径。
 
 自 0.8.0 起，`mms register` 或 `mms init` 写入的客户端注册还带有 `MEMTOMEM_STM_SERVER_FLAGS`，服务器会用它覆盖 `MEMTOMEM_STM_SURFACING__USE_DAEMON`、`MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS` 和 `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`。因此，只在注册中编辑其中某个变量不会有任何变化；值格式错误或无效时会停止启动。见 [`mms register`](/zh-cn/stm/cli/#mms-register)。
 
@@ -69,7 +69,7 @@ STM 设置由根字段以及 `PROXY__*`、`SURFACING__*`、`FORMATION__*`、`HOO
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | 触发缓存淘汰的条目数上限 | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | MCP 工具注解如何影响缓存：`conservative`、`strict` 或 `ignore` | `"conservative"` |
 
-缓存键结构版本 8 保存规范的 MCP 内容外层结构，包括 `structuredContent` 和 `_meta`，并用数据库的 `.key` 文件为每一行生成键。遇到不兼容的旧结构版本时，STM 会执行文档说明的一次性缓存重置，而不会返回混合的外层结构。
+响应缓存保存规范的 MCP 内容外层结构，包括 `structuredContent` 和 `_meta`，并用数据库的 `.key` 文件为每一行生成键。使用旧键结构的缓存会清空一次，而不会混用不同版本；升级到 0.8.5 时也会清空一次。
 
 <a id="proxy--auto-index-stage-4"></a>
 ### 代理 → 自动索引（第 4 阶段）
@@ -332,6 +332,7 @@ STM 可以向独立的工具图 MCP 服务器查询跨服务器授权和数据�
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_NEGATIVE_THRESHOLD` | 触发本地降权所需的负面反馈次数（按不同的记忆提示事件计数） | `3` |
 | `MEMTOMEM_STM_SURFACING__CONSUMER_MODEL` | 记忆提示专用的接收方模型；为空时继承 `proxy.consumer_model` | `""` |
 | `MEMTOMEM_STM_SURFACING__RESULT_FORMAT` | LTM 响应模式：`compact` 或 `structured` | `"structured"` |
+| `MEMTOMEM_STM_SURFACING__BLOCK_STYLE` | 记忆块除预览外还包含多少信息：`full` 或 [`compact`](/zh-cn/stm/surfacing/#block-style)（0.8.4） | `"full"` |
 | `MEMTOMEM_STM_SURFACING__RERANK` | 查找相关记忆时，向 Core 指定本次调用的重排序方式：`false` 跳过重排序阶段，`true` 请求使用所配置的重排序器，`none` 不发送请求，由 Core 配置决定。仅当 Core 声明支持逐次调用设置重排序时才发送此参数 | `false` |
 | `MEMTOMEM_STM_SURFACING__SCALE_GATED_MIN_SCORE` | 如果批次的 `score_scale` 是可识别的非 RRF 尺度，则跳过全局或自动调整的 `min_score`，并暂停对其自动调整。按工具的 `min_score` 仍然应用；不会换算分数 | `true` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_TRANSPORT` | LTM MCP 传输方式：`stdio`、`sse` 或 `streamable_http` | `"stdio"` |
@@ -391,7 +392,7 @@ STM 可以向独立的工具图 MCP 服务器查询跨服务器授权和数据�
 | `truncate` | 作为回退方式的截断 |
 | `none` | 直通 |
 
-> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/configuration.md)。
+> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/configuration.md)。
 
 <a id="defaults-from-pinned-sources"></a>
 ## 取自固定版本源代码的默认值
@@ -420,4 +421,4 @@ STM 可以向独立的工具图 MCP 服务器查询跨服务器授权和数据�
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_CACHE_SIZE` | 相关性嵌入缓存的条目上限 | `256` |
 | `MEMTOMEM_STM_TEARDOWN_WATCHDOG_SECONDS` | 监视程序允许的最长关停时间（秒） | `60` |
 
-缓存键结构版本 8 使用带长度前缀的键分帧和 Unicode 序列化，把缓存的回复与上游的连接设置绑定，并用数据库的 `.key` 文件为每一行生成键。初始化时会丢弃旧的缓存行，因此升级到 0.7.9 后，缓存会清空一次；这不会删除 LTM 中的记忆。
+缓存键使用带长度前缀的键分帧和 Unicode 序列化，把缓存的回复与上游的连接设置绑定，并用数据库的 `.key` 文件为每一行生成键。初始化时会丢弃旧的缓存行，因此升级到 0.7.9 后，缓存会清空一次；这不会删除 LTM 中的记忆。

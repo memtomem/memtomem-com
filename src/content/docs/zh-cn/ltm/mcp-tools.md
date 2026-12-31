@@ -14,7 +14,7 @@ memtomem 通过 MCP 工具提供 LTM 功能。初次使用时，建议保留默�
 |---|---|---|
 | `core`（默认） | 共 9 个，包括 `mem_do` | 适合大多数智能体的默认选择 |
 | `standard` | 39 个，包括 `mem_do` | 希望直接看到常用的管理工具 |
-| `full` | 当前的 95 个工具 | 用于调试、编写文档，或客户端能很好地处理较长的工具列表 |
+| `full` | 当前的 96 个工具 | 用于调试、编写文档，或客户端能很好地处理较长的工具列表 |
 
 下面的示例适用于只注册 MCP 的手动连接。如果客户端插件已经提供 memtomem，请先在[连接 AI 客户端](/zh-cn/guides/connect-ai-client/)中查看该客户端的并存规则，再添加此条目。
 
@@ -67,7 +67,7 @@ mem_do(action="version")
 
 在 MCP 客户端中使用 `mem_do(action="help")`，可以查看已安装版本的操作目录。help 接受 `category`（整个类别及其使用说明）或 `action`（单个操作的参数）之一；其他键都会被拒绝。
 
-v0.7.17 的注册表包含当前的 95 个工具和 92 个 `mem_do` 操作。0.7.16 新增 `collection_list` 和 `collection_search` 操作，0.7.15 新增 `mem_decision_record`，0.7.11 新增 `mem_dedup_remove`，0.7.9 从 MCP 中移除了九个 Context Gateway 写入工具（请改用 `mm context` 运行；只读的 `context_detect`、`context_diff` 和 `context_compose` 仍然保留），0.7.8 新增 `hermes_mirror_apply` 操作，0.7.2 新增 `mem_update_coverage`（[Update Coverage](#update-coverage)），0.7.1 新增 `mem_project_bind`（[项目绑定](#project-binding)）。Pinned Context 提供 `mem_pinned_list/get/set/delete` 和 `mem_context_compose`；先审核后保存的记忆提议提供 `mem_formation_scan` 和 `mem_candidate_propose/list/review/recover/evidence`。full 模式还包括用于确定性 Quality Lab 重放的 `mem_quality_replay`。对于以显式路径索引、且不在受管理的记忆根目录、已注册的项目层和 `~/.memtomem/uploads` 任何一处之内的分块，按 ID 的 `edit` 和 `delete` 会以 `source_unmanaged` 拒绝（0.7.9）。
+v0.8.0 的注册表包含当前的 96 个工具和 93 个 `mem_do` 操作。0.8.0 新增 `mem_entity_graph`（[实体图](#entity-graph)）。0.7.16 新增 `collection_list` 和 `collection_search` 操作，0.7.15 新增 `mem_decision_record`，0.7.11 新增 `mem_dedup_remove`，0.7.9 从 MCP 中移除了九个 Context Gateway 写入工具（请改用 `mm context` 运行；只读的 `context_detect`、`context_diff` 和 `context_compose` 仍然保留），0.7.8 新增 `hermes_mirror_apply` 操作，0.7.2 新增 `mem_update_coverage`（[Update Coverage](#update-coverage)），0.7.1 新增 `mem_project_bind`（[项目绑定](#project-binding)）。Pinned Context 提供 `mem_pinned_list/get/set/delete` 和 `mem_context_compose`；先审核后保存的记忆提议提供 `mem_formation_scan` 和 `mem_candidate_propose/list/review/recover/evidence`。full 模式还包括用于确定性 Quality Lab 重放的 `mem_quality_replay`。对于以显式路径索引、且不在受管理的记忆根目录、已注册的项目层和 `~/.memtomem/uploads` 任何一处之内的分块，按 ID 的 `edit` 和 `delete` 会以 `source_unmanaged` 拒绝（0.7.9）。
 
 `mem_do(action="version")` 返回服务器版本、功能表，以及不含密钥的 `runtime_profile`，其中说明实际生效的嵌入/重排序运行时和缺少的可选依赖。
 
@@ -99,10 +99,28 @@ v0.7.17 的注册表包含当前的 95 个工具和 92 个 `mem_do` 操作。0.7
 | `analytics` | `quality_replay`, `activity`, `timeline`, `eval`, `reflect` |
 | `decisions` | `decision_record`（0.7.15）：在该项目 `project_local` 层的 `shared:<project>` 下记录一个决策点（智能体提供的选项、它的建议及理由，以及用户的选择） |
 | `collections` | `collection_list`、`collection_search`（0.7.16；见[下文](#live-search-collections)） |
+| `entity` | `entity_scan`、`entity_search`、`entity_graph`（0.8.0；见[下文](#entity-graph)） |
 
 第一列是 `mem_do` help 所接受的类别名称，例如 `mem_do(action="help", params={"category": "coverage"})`。
 
 自 0.7.10 起，`export`（`mem_export`）的 `output_file` 只接受文件名，不接受路径，并写入 `~/.memtomem/exports/`；结果会给出完整路径。文件名可以使用 ASCII 字母、数字、`.`、`_` 和 `-`（最多 64 个字符，不能以连字符开头，不能以点结尾，不能是 Windows 设备名），例如 `backup.json`。`~/backup.json` 这样的路径会被拒绝，不会导出任何内容；`exports` 目录是符号链接或目录联接时也是如此。`import` 仍接受路径，Web UI 的导出和导入没有变化。
+
+<a id="entity-graph"></a>
+## 实体图
+
+`mem_entity_graph`（0.8.0）显示一个实体与哪些实体相连，或两个实体如何相连。同一分块同时提到两个实体时，它们就会相连。每条连接都会引用其来源分块。
+
+```text
+mem_do(action="entity_graph", params={"entity": "Redis"})
+mem_do(action="entity_graph", params={"entity": "Redis", "connect_to": "Postgres"})
+mem_do(action="entity_graph", params={"entity": "Redis", "neighbor_types": ["decision"], "as_of": "2026-Q3"})
+```
+
+- `entity` 是精确值，不区分大小写。如果同一个值以多种类型（`person`、`date`、`decision`、`action_item`、`technology`、`concept`）保存，请加上 `entity_type`。
+- 不使用 `connect_to` 时，按连接强度从高到低列出相邻实体。`limit` 设置数量（默认 15，最多 100），`neighbor_types` 只保留指定类型。
+- 使用 `connect_to` 时，返回它在两个实体之间找到的最短路径，长度不超过 `max_hops`（默认 3，最大 4）。
+- `namespace`、`scope` 和 `as_of` 的规则与搜索相同，因此用 `valid_to` 标记为过期的笔记会被排除，除非 `as_of` 在其有效期内。
+- 每次调用都根据实体索引计算，无需重建。如果结果提示实体覆盖不完整，请运行 `mem_do(action="entity_scan")`。
 
 <a id="live-search-collections"></a>
 ## 实时搜索集合
@@ -142,7 +160,7 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 ```
 
 - `dedup_merge` 只删除索引行。文件中仍保留文本，因此下一次索引会把它带回来。没有 `"dry_run": false` 时，它只预览合并。
-- `dedup_remove`（0.7.11）从文件中删除 `remove_id` 的各行并重新索引该文件，与 `mem_delete` 对源文件存在的分块的处理相同。两个成员的文件都必须存在；要删除源文件已不存在的分块，请使用 `mem_delete(chunk_id=...)`：自 0.7.14 起，它只删除该索引行，不影响该文件的其他分块，并保留其他拒绝条件（`project_shared` 确认，以及 memtomem 不管理或配置为只读的来源）。写入之前，`dedup_remove` 会检查两个成员：各自的文件和已存行必须仍与该文件的最近一次索引回执一致，两者必须位于不同文件，且两个文件都不能有其他硬链接名称。拒绝时会指明成员和原因，不删除任何内容。普通的 `mm index <file>` 会写入该检查所需的回执；`mm index --force`、记忆写入时运行的重新索引，以及启用了 `indexing.enrich_chunk_context` 或 `indexing.auto_summarize` 的索引过程则不会。该检查不判断两者说的是不是同一件事，因此请先阅读两个成员。如果 `remove_id` 是 `project_shared` 分块，调用还需要 `"confirm_project_shared": true`。
+- `dedup_remove`（0.7.11）从文件中删除 `remove_id` 的各行并重新索引该文件，与 `mem_delete` 对源文件存在的分块的处理相同。两个成员的文件都必须存在；要删除源文件已不存在的分块，请使用 `mem_delete(chunk_id=...)`：自 0.7.14 起，它只删除该索引行，不影响该文件的其他分块，并保留其他拒绝条件（`project_shared` 确认，以及 memtomem 不管理或配置为只读的来源）。写入之前，`dedup_remove` 会检查两个成员：各自的文件和已存行必须仍与该文件的最近一次索引回执一致，两者必须位于不同文件，且两个文件都不能有其他硬链接名称。从 0.7.17 或更早版本升级后，请运行一次 `mm index <file>` 更新回执。拒绝时会指明成员和原因，不删除任何内容。普通的 `mm index <file>` 会写入该检查所需的回执；`mm index --force`、记忆写入时运行的重新索引，以及启用了 `indexing.enrich_chunk_context` 或 `indexing.auto_summarize` 的索引过程则不会。该检查不判断两者说的是不是同一件事，因此请先阅读两个成员。如果 `remove_id` 是 `project_shared` 分块，调用还需要 `"confirm_project_shared": true`。
 
 <a id="project-binding"></a>
 ## 项目绑定
@@ -177,7 +195,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - 它需要项目上下文：请在已注册层的项目中启动服务器，或用 [`mem_project_bind`](#project-binding) 绑定。
 - coverage 只保存在 SQLite 数据库中。JSON 导出不包含它，导入也不会添加或清除它，因此把包恢复到没有该项目 coverage 的存储后，这些提交会再次审视。
 - 该工具未标记为只读，因此代理不会复用之前缓存的响应。
-- 随 Core 0.7.17 发布的插件的 `harvest` 工作流（0.7.15 之前名为 `update`）会在 `incremental`、`full` 和 `backfill` 模式下调用它，使用的是它自己的工具名称而不是 `mem_do`，见[审视覆盖记录](/zh-cn/ltm/project-workflows/#review-coverage)。
+- 随 Core 0.8.0 发布的插件的 `harvest` 工作流（0.7.15 之前名为 `update`）会在 `incremental`、`full` 和 `backfill` 模式下调用它，使用的是它自己的工具名称而不是 `mem_do`，见[审视覆盖记录](/zh-cn/ltm/project-workflows/#review-coverage)。
 
 <a id="when-to-change-modes"></a>
 ## 何时更改模式
@@ -227,7 +245,7 @@ sources 的一页为 `{"sources": [...], "page_size": N, "next": ...}`。`next` 
 <a id="full-mode-tool-names"></a>
 ## full 模式的工具名称
 
-以下是 full 模式下当前的 95 个名称，与 core 模式默认公开的九个工具不同。
+以下是 full 模式下当前的 96 个名称，与 core 模式默认公开的九个工具不同。
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -262,6 +280,7 @@ sources 的一页为 `{"sources": [...], "page_size": N, "next": ...}`。`next` 
 - `mem_do`
 - `mem_edit`
 - `mem_embedding_reset`
+- `mem_entity_graph`
 - `mem_entity_scan`
 - `mem_entity_search`
 - `mem_eval`

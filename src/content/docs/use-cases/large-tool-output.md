@@ -52,7 +52,7 @@ This is a **synthetic demonstration**, not a customer testimonial or a measured 
    mms add docs --command uv --args "run --no-project --with mcp==2.3.0 python '/ABSOLUTE/PATH/docs_fixture.py'" --prefix docs --compression selective --validate
    ```
 
-   To use your own server instead, it must return a long Markdown page as text, like the sample. A response with more than one text block where any block carries `annotations` or `_meta` skips compression and surfacing. A copy of the body in `structuredContent`, which the Python MCP SDK adds by default for a tool returning `str` (hence `structured_output=False` above), still reaches the agent alongside the TOC under the default delivery format.
+   To use your own server instead, it must return a long Markdown page as text, like the sample. A response with more than one text block where a block carries `_meta`, or where the blocks carry different `annotations`, skips compression and surfacing. The Python MCP SDK adds a copy of the body to `structuredContent` by default for a tool returning `str` (hence `structured_output=False` above). Before STM 0.8.1, that copy reached the agent in full alongside the TOC; [later releases compress the SDK's default copy too](/stm/compression/).
 
    STM connects a newly added upstream when it starts, so restart your AI client after adding it.
 
@@ -112,7 +112,7 @@ The flow above ran on memtomem-stm 0.7.10 and memtomem 0.7.13 (English preset), 
 | Rollback section received with `stm_proxy_select_chunks` | 2,350 |
 
 - `ROLLBACK_GATE_TERN58` was absent from the complete first MCP result and present only in the selection response. The chunk ID in the surfaced block matched the saved decision.
-- In earlier runs, a server using the default Python MCP SDK behavior (`mcp` 2.3.0) also copied the body to `structuredContent`. STM converted the text block to a table of contents but passed the copy through unchanged.
+- In earlier runs, a server using the default Python MCP SDK behavior (`mcp` 2.3.0) also copied the body to `structuredContent`. STM converted the text block to a table of contents but passed the copy through unchanged. STM 0.8.1 and later compress that copy too.
 - With the same store on the Minimal preset (keyword search only), STM skipped surfacing (`no_results_score`).
 - In an earlier run with an extra short status tool, calling it twice served the second call from the cache, and the TOC response was not cached (`stm_admin` `proxy_stats`: `Cache hits: 1`, `Unstorable: 1`).
 

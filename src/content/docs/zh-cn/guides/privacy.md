@@ -17,7 +17,7 @@ memtomem 默认将记忆和搜索索引保存在本机。只有配置了外部�
 | 实时搜索集合（`mm collection`、`collection_search`；0.7.16） | 自行启用，按次搜索 | 会：每次搜索指定已连接的集合时，查询会发送到 Notion 或 Slack |
 | `mm search --translate en`（0.7.16） | 自行启用，按次搜索 | 所配置的 LLM 端点在远程时会：查询会发送到该端点进行翻译 |
 
-只有在搜索时指定已连接的实时搜索集合，系统才会向相应的服务发送查询：Notion（`mcp.notion.com`）搜索你的工作区，Slack（`slack.com/api`）搜索公共频道的消息。建立连接时也会访问提供商：连接 Notion 时需要登录，并用固定的关键词执行一次测试搜索（`memtomem connection check`），Slack 会检查令牌。如果 Notion 的工作区过滤失效，查询可能会到达与你的工作区相连的来源；memtomem 如果从 Notion 的响应中检测到这种情况，会尝试阻止该连接（见 [`mm collection`](/zh-cn/ltm/cli/#mm-collection)）。集合调用不会进入 memtomem 自身的搜索历史、缓存和 webhook；MCP 客户端、shell 以及任何代理仍各自保留历史。`mm uninstall` 不会删除连接凭据。
+只有在搜索时指定已连接的实时搜索集合，系统才会向相应的服务发送查询：Notion（`mcp.notion.com`）搜索你的工作区，Slack（`slack.com/api`）搜索公共频道的消息。建立连接时也会访问提供商：连接 Notion 时需要登录，并用固定的关键词执行一次测试搜索（`memtomem connection check`），Slack 会检查令牌。如果 Notion 的工作区过滤失效，查询可能会到达与你的工作区相连的来源；memtomem 如果从 Notion 的响应中检测到这种情况，会尽力阻止该连接上的后续搜索，直到你重新连接（见 [`mm collection`](/zh-cn/ltm/cli/#mm-collection)）。集合调用不会进入 memtomem 自身的搜索历史、缓存和 webhook；MCP 客户端、shell 以及任何代理仍各自保留历史。`mm uninstall` 不会删除连接凭据。
 
 <a id="model-downloads"></a>
 ### 模型下载
@@ -42,7 +42,7 @@ memtomem 默认将记忆和搜索索引保存在本机。只有配置了外部�
 - **存储** — 默认存储是本地 SQLite（`~/.memtomem/`）。MCP 使用 stdio 连接时不会开放网络端口。`mm web` 默认绑定到回环地址。
 - **嵌入** — 只用关键词搜索时不需要嵌入服务。内置的 ONNX（fastembed）在本地进行推理，并按[模型下载](#model-downloads)所述下载模型文件。只有手动配置后，系统才会使用 Ollama 或兼容 OpenAI 的服务。
 - **重排序** — 启用重排序时，默认提供商是本地 ONNX（fastembed），不需要外部 API。
-- **ONNX Runtime 遥测** — 自 1.29 起，官方 ONNX Runtime 构建在 Linux 和 macOS 上默认向 Microsoft 上传遥测数据。自 memtomem 0.6.8 起，导入该包时会设置 `ORT_DISABLE_TELEMETRY=1`，默认关闭服务器、`mm` CLI 和 Web UI 的遥测。若环境中已有该变量，则保留原值。要允许上传，请在导入前设置 `ORT_DISABLE_TELEMETRY=0`。固定到 memtomem 0.7.17 的 Claude Code、Codex、OpenCode、[Antigravity CLI](/zh-cn/guides/connect-ai-client/#antigravity-cli-plugin) 和 [Cursor](/zh-cn/guides/connect-ai-client/#cursor-plugin) 插件，以及按 0.7.17 提交安装的 [Hermes 插件](/zh-cn/guides/connect-ai-client/#hermes-agent)，也会在服务器的启动环境中设置 `ORT_DISABLE_TELEMETRY=1`，Hermes 目录目前固定的提交同样如此。早于 0.6.8 的服务器在导入时不会设置该变量，因此用手动条目启动这类版本时，除非条目自行设置该变量，否则遥测处于开启状态。如果某个程序在导入 memtomem 之前就初始化了 `onnxruntime`，则不在此范围内。在 Windows 上，ONNX Runtime 不读取该变量，而是发出 ETW 事件，Windows 只在有跟踪会话收集时才会记录这些事件。
+- **ONNX Runtime 遥测** — 自 1.29 起，官方 ONNX Runtime 构建在 Linux 和 macOS 上默认向 Microsoft 上传遥测数据。自 memtomem 0.6.8 起，导入该包时会设置 `ORT_DISABLE_TELEMETRY=1`，默认关闭服务器、`mm` CLI 和 Web UI 的遥测。若环境中已有该变量，则保留原值。要允许上传，请在导入前设置 `ORT_DISABLE_TELEMETRY=0`。固定到 memtomem 0.8.0 的 Claude Code、Codex、OpenCode、[Antigravity CLI](/zh-cn/guides/connect-ai-client/#antigravity-cli-plugin) 和 [Cursor](/zh-cn/guides/connect-ai-client/#cursor-plugin) 插件，以及按 0.8.0 提交安装的 [Hermes 插件](/zh-cn/guides/connect-ai-client/#hermes-agent)，也会在服务器的启动环境中设置 `ORT_DISABLE_TELEMETRY=1`，Hermes 目录目前固定的提交同样如此。早于 0.6.8 的服务器在导入时不会设置该变量，因此用手动条目启动这类版本时，除非条目自行设置该变量，否则遥测处于开启状态。如果某个程序在导入 memtomem 之前就初始化了 `onnxruntime`，则不在此范围内。在 Windows 上，ONNX Runtime 不读取该变量，而是发出 ETW 事件，Windows 只在有跟踪会话收集时才会记录这些事件。
 - **STM 代理** — 默认的客户端传输方式是 stdio。持久化的响应缓存、指标和反馈是 `~/.memtomem/` 下的本地 SQLite 文件；与上游 MCP 服务器和远程 LTM 的通信取决于各自的连接配置。
 - **无需账户** — 不需要登录或注册即可使用。
 - **可能向外发送数据的可选功能** — 兼容 OpenAI 的嵌入、Cohere 重排序、非回环地址的 Ollama、外部压缩/提取 LLM、远程 MCP/LTM、webhook、Toolgraph 和 Langfuse 可能会把数据传输到所配置的端点；`mm init` 和 `mm status` 会显示所配置的远程嵌入、LLM 和重排序端点，方便核对数据去向。STM 调用外部 LLM 时，`privacy_scan_enabled`（默认开启）会在调用之前检查凭据，命中时改为在本地处理；关闭它会在不扫描的情况下发送上游响应，并在目标为外部时触发启动警告。嵌入相关性评分器有自己的 `relevance_scorer.privacy_scan_enabled`（默认开启）：命中时，该次处理改用 BM25 排序，不发送任何内容。

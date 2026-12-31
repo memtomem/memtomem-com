@@ -13,7 +13,7 @@ Set the mode with `MEMTOMEM_TOOL_MODE` in your MCP client config.
 |---|---|---|
 | `core` (default) | 9 total, including `mem_do` | Best default for most agents |
 | `standard` | 39, including `mem_do` | You want common management tools directly visible |
-| `full` | 95 current tools | You are debugging, documenting, or using a client that handles large tool lists well |
+| `full` | 96 current tools | You are debugging, documenting, or using a client that handles large tool lists well |
 
 The following example is for a manual MCP-only connection. If a client plugin
 already supplies memtomem, check that client's coexistence rule in
@@ -67,8 +67,9 @@ mem_do(action="version")
 
 Use `mem_do(action="help")` from your MCP client to see the action catalog for the installed version. Help takes either `category` (a whole category with its usage notes) or `action` (one action's parameters); any other key is refused.
 
-The v0.7.17 registry has 95 current tools and 92 `mem_do` actions.
+The v0.8.0 registry has 96 current tools and 93 `mem_do` actions.
 
+- 0.8.0 added `mem_entity_graph` ([Entity Graph](#entity-graph)).
 - 0.7.16 added the `collection_list` and `collection_search` actions.
 - 0.7.15 added `mem_decision_record`.
 - 0.7.11 added `mem_dedup_remove`.
@@ -116,10 +117,27 @@ candidate; reusing it with different content is rejected.
 | `analytics` | `quality_replay`, `activity`, `timeline`, `eval`, `reflect` |
 | `decisions` | `decision_record` (0.7.15): records one decision point (the options an agent offered, what it recommended and why, and what the user chose) in this project's `project_local` tier under `shared:<project>` |
 | `collections` | `collection_list`, `collection_search` (0.7.16; see [below](#live-search-collections)) |
+| `entity` | `entity_scan`, `entity_search`, `entity_graph` (0.8.0; see [below](#entity-graph)) |
 
 The first column is the category name `mem_do` help takes, as in `mem_do(action="help", params={"category": "coverage"})`.
 
 Since 0.7.10, `export` (`mem_export`) takes `output_file` as a bare file name, not a path, and writes it to `~/.memtomem/exports/`; the result names the full path. The name may use ASCII letters, digits, `.`, `_`, and `-` (at most 64 characters, no leading hyphen, no trailing dot, no Windows device name), such as `backup.json`. A path such as `~/backup.json` is refused and nothing is exported, as is an `exports` directory that is a symbolic link or junction. `import` still takes a path, and the Web UI's export and import are unchanged.
+
+## Entity Graph
+
+`mem_entity_graph` (0.8.0) shows what an entity is connected to, or how two entities are connected. Two entities are linked when the same chunk mentions both. Every link cites the chunks it comes from.
+
+```text
+mem_do(action="entity_graph", params={"entity": "Redis"})
+mem_do(action="entity_graph", params={"entity": "Redis", "connect_to": "Postgres"})
+mem_do(action="entity_graph", params={"entity": "Redis", "neighbor_types": ["decision"], "as_of": "2026-Q3"})
+```
+
+- `entity` is an exact value, ignoring case. Add `entity_type` when the same value is stored under several types (`person`, `date`, `decision`, `action_item`, `technology`, `concept`).
+- Without `connect_to`, it lists the neighbors, strongest link first. `limit` sets how many (default 15, at most 100), and `neighbor_types` keeps only those types.
+- With `connect_to`, it returns the shortest chain it finds between the two entities, up to `max_hops` links (default 3, at most 4).
+- `namespace`, `scope` and `as_of` work as they do in a search, so a note retired with `valid_to` drops out unless `as_of` covers its dates.
+- The graph is computed from the entity index on each call, so there is nothing to rebuild. If the answer says that entity coverage is incomplete, run `mem_do(action="entity_scan")`.
 
 ## Live Search Collections
 
@@ -165,7 +183,7 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 - `dedup_merge` deletes index rows only. The file still holds the text, so the next index pass brings it back. Without `"dry_run": false`, it only previews the merge.
 - `dedup_remove` (0.7.11) removes `remove_id`'s lines from its file and re-indexes the file, as `mem_delete` does for a chunk whose file exists. Both files must exist. To drop a chunk whose source file is gone, use `mem_delete(chunk_id=...)`, which since 0.7.14 removes only that index row, leaves the other chunks of the file alone, and keeps its other refusals (the `project_shared` confirmation, and sources that memtomem does not manage or that are configured read-only).
 
-  Before writing, `dedup_remove` checks both members — each member's file and stored rows must still match that file's last index receipt, the two must be in different files, and neither file may have another hard-linked name. A refusal names the member and the reason and removes nothing.
+  Before writing, `dedup_remove` checks both members — each member's file and stored rows must still match that file's last index receipt, the two must be in different files, and neither file may have another hard-linked name. After an upgrade from 0.7.17 or earlier, run `mm index <file>` once to renew the receipt. A refusal names the member and the reason and removes nothing.
 
   A plain `mm index <file>` writes the receipt the check needs; `mm index --force`, the re-index a memory write runs, and index passes with `indexing.enrich_chunk_context` or `indexing.auto_summarize` on do not. The check does not decide whether the two say the same thing, so read both members first. When `remove_id` is a `project_shared` chunk, the call also needs `"confirm_project_shared": true`.
 
@@ -201,7 +219,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - It needs a project context: start the server inside a project with a registered tier, or bind one with [`mem_project_bind`](#project-binding).
 - Coverage is stored only in the SQLite database. A JSON export does not carry it, and an import neither adds nor clears it, so after a bundle is restored into a store without that project's coverage, those commits are reviewed again.
 - The tool is marked as not read-only, so a caching proxy does not replay an earlier answer.
-- The `harvest` workflow of the plugins released with Core 0.7.17 (named `update` before 0.7.15) calls it in `incremental`, `full`, and `backfill` mode, through its own tool name rather than `mem_do`; see [Review coverage](/ltm/project-workflows/#review-coverage).
+- The `harvest` workflow of the plugins released with Core 0.8.0 (named `update` before 0.7.15) calls it in `incremental`, `full`, and `backfill` mode, through its own tool name rather than `mem_do`; see [Review coverage](/ltm/project-workflows/#review-coverage).
 
 ## When to Change Modes
 
@@ -247,7 +265,7 @@ A sources page is `{"sources": [...], "page_size": N, "next": ...}`. `next` is t
 
 ## Full-mode tool names
 
-These are the 95 current names in full mode, distinct from the nine tools exposed by default in core mode.
+These are the 96 current names in full mode, distinct from the nine tools exposed by default in core mode.
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -282,6 +300,7 @@ These are the 95 current names in full mode, distinct from the nine tools expose
 - `mem_do`
 - `mem_edit`
 - `mem_embedding_reset`
+- `mem_entity_graph`
 - `mem_entity_scan`
 - `mem_entity_search`
 - `mem_eval`

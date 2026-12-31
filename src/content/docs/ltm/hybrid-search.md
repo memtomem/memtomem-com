@@ -86,11 +86,11 @@ During indexing, supported documents are split into meaningful units by structur
 |---|---|---|
 | **Markdown** | `.md` files | Split by heading level, preserving hierarchy |
 | **Structured data** | `.json`, `.yaml`, `.yml`, `.toml` files | Top-level key splitting, with recursive mode available via config |
-| **Code** | `.py`, `.js`, `.ts`, `.tsx`, `.jsx` files | Function / class-aware splitting when code chunking extras are installed |
+| **Code** | Python, JavaScript, TypeScript, Go, Rust, Java, C, C++, C#, Kotlin, Swift, Ruby and shell files | Function / class-aware splitting when the `code` extra is installed; otherwise split at blank lines and line limits |
 
 Very short sections are greedily packed with adjacent siblings up to `indexing.target_chunk_tokens` (default `384`) to keep each chunk informative enough to retrieve. Set `target_chunk_tokens=0` to disable the pass and keep every small section as its own chunk.
 
-Directory indexing is extension-filtered. If a file type is not chunked by the active registry, it is skipped rather than indexed as plain text.
+Directory indexing includes only the extensions in [`indexing.supported_extensions`](/ltm/configuration/). Other files are skipped. A text file type that you add to the list and that has no chunker of its own is split at blank lines and line limits.
 
 ## Incremental Indexing
 

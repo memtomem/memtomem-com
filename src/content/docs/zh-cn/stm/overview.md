@@ -85,7 +85,7 @@ mms doctor                                               # 3. diagnose the compl
 2. **COMPRESS** — 缩减响应（从 10 种策略中自动选择）
 3. **SURFACE** — 从 LTM 取得相关记忆并注入（相关性门控和结果过滤）
 
-成功的响应如果包含多个文本块，且其中任何一个带有 `annotations` 或 `_meta`，则会逐块清理并截短到预算之内，不经过 COMPRESS 或 SURFACE。在实验性的结构化传递方式下，带有上游 `structuredContent` 或非文本内容的成功响应也是如此，见[压缩策略](/zh-cn/stm/compression/)。
+成功的响应如果包含多个文本块，且有块带有 `_meta` 或各块的 `annotations` 不同，则会逐块清理并截短到预算之内，不经过 COMPRESS 或 SURFACE。在实验性的结构化传递方式下，带有上游 `structuredContent` 或非文本内容的成功响应也是如此，见[压缩策略](/zh-cn/stm/compression/)。
 
 随附的 `mms` 运行时不会把记忆写回 LTM。它实际运行的响应流程是 **CLEAN → COMPRESS → SURFACE**，记忆提示通过 MCP 从 LTM 读取。
 
@@ -106,7 +106,7 @@ STM 和 LTM 是**相互独立的软件包**，彼此没有 Python 依赖。两�
 | | |
 |---|---|
 | **PyPI** | [`memtomem-stm`](https://pypi.org/project/memtomem-stm/) |
-| **最新版本** | `0.8.0` |
+| **最新版本** | `0.8.5` |
 | **CLI** | `mms` |
 | **许可证** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem-stm](https://github.com/memtomem/memtomem-stm) |

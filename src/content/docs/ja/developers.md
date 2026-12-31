@@ -5,7 +5,7 @@ description: memtomem と s1ops の導入手順、Python API、実行例を紹�
 
 アプリで記録を保存、検索するには **memtomem** を使います。モデルの予測を評価し、判断が難しいケースをレビューに回すには **s1ops** を使います。どちらのサンプルもモデルの API キーなしで実行できます。
 
-## memtomem · 0.7.18
+## memtomem · 0.8.0
 
 Markdown に保存した記録を読み直し、LangGraph のワークフローでユーザーごとの設定を取得します。
 

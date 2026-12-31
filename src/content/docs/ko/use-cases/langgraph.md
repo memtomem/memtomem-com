@@ -18,10 +18,10 @@ description: LLM 없이 대화 상태·표준 Store·Core 검색을 구분하는
 | 05: 기억 기초 | `compile(store=...)`로 사용자 선호 저장 | 같은 사용자의 새 스레드에서 조회, 다른 네임스페이스에서는 검색되지 않는지 확인, 새 저장소 객체로 파일 다시 열기 |
 | 06: 검색 기반 기억 | 검색 → 초안 → 승인 → 저장 | 미승인 초안은 결과 기억을 저장하지 않음, 승인 결과의 Markdown 원본과 재개방 후 검색 |
 
-- [한국어 노트북 05 읽기](https://github.com/memtomem/memtomem/blob/v0.7.17/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [노트북 05 다운로드](https://raw.githubusercontent.com/memtomem/memtomem/v0.7.17/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [한국어 노트북 06 읽기](https://github.com/memtomem/memtomem/blob/v0.7.17/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
-- [노트북 06 다운로드](https://raw.githubusercontent.com/memtomem/memtomem/v0.7.17/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [한국어 노트북 05 읽기](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [노트북 05 다운로드](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [한국어 노트북 06 읽기](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [노트북 06 다운로드](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
 
 브라우저에서 JSON이 표시되면 링크를 “다른 이름으로 저장”하세요. 각 파일에 입력·코드·검증·해석·복구·연습이 모두 포함되어 있습니다. 비공개 저장소에 접근하거나 이전 노트북을 먼저 실행할 필요는 없습니다.
 
@@ -31,7 +31,7 @@ Python 3.12 이상에서 격리 환경을 만듭니다.
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python "memtomem[langgraph]==0.7.17" jupyterlab ipykernel
+uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.0" jupyterlab ipykernel
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 
@@ -59,7 +59,7 @@ SQLite 검색과 TTL도 필요하다면 [Python 저장소 4종 비교와 검색 
 
 ## Core 검색 파이프라인으로 순위를 매기는 Store
 
-`compile(store=...)`에 넘길 Store가 Core의 검색 파이프라인(BM25와 벡터 검색 결합, 선택적 리랭킹)으로 순위를 매기게 하려면 별도 패키지 [`langchain-memtomem`](https://pypi.org/project/langchain-memtomem/0.2.1/)의 `MemtomemPipelineStore`를 사용합니다. Python 3.12 이상, `langgraph>=1.0,<2`, `memtomem>=0.7.9,<0.8`이 필요합니다. 위에서 만든 환경에 추가하려면 다음 명령을 실행합니다(Windows에서는 `.venv/Scripts/python.exe` 사용).
+`compile(store=...)`에 넘길 Store가 Core의 검색 파이프라인(BM25와 벡터 검색 결합, 선택적 리랭킹)으로 순위를 매기게 하려면 별도 패키지 [`langchain-memtomem`](https://pypi.org/project/langchain-memtomem/0.2.3/)의 `MemtomemPipelineStore`를 사용합니다. Python 3.12 이상, `langgraph>=1.0,<2`, `memtomem>=0.7.9,<0.9`이 필요합니다. 위에서 만든 환경에 추가하려면 다음 명령을 실행합니다(Windows에서는 `.venv/Scripts/python.exe` 사용).
 
 ```bash
 uv pip install --python .venv/bin/python langchain-memtomem
@@ -78,7 +78,7 @@ graph = builder.compile(store=store)  # builder: StateGraph
 - `index=False`로 저장한 항목은 목록 조회와 필터 대상이지만 검색 순위에는 오르지 않습니다. TTL은 지원하지 않습니다.
 - 위의 두 노트북은 이 패키지를 사용하지 않습니다.
 
-자세한 동작은 [PyPI 배포 페이지](https://pypi.org/project/langchain-memtomem/0.2.1/)를 참고하세요.
+자세한 동작은 [PyPI 배포 페이지](https://pypi.org/project/langchain-memtomem/0.2.3/)를 참고하세요.
 
 ## 선택: 초안 노드를 실제 LLM으로 교체
 

@@ -62,7 +62,7 @@ Every page carries `text`, `format`, `total_chars`, `generation` and `next_offse
 
 ### `stm_surfacing_feedback`
 
-Rate surfaced memories so the auto-tuner can adjust thresholds. Each surfaced memory carries its own `memory_id`, so you can rate them one at a time; a memory marked `not_relevant` or `already_known` is invalidated — only that memory — on the next surfacing call.
+Rate surfaced memories so the auto-tuner can adjust thresholds. With the default `full` [block style](/stm/surfacing/#block-style), each surfaced memory carries its own `memory_id`, so you can rate them one at a time; a memory marked `not_relevant` or `already_known` is invalidated — only that memory — on the next surfacing call.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|

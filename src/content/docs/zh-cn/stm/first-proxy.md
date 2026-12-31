@@ -26,7 +26,7 @@ mms --version
 mms try
 ```
 
-`mms try` 会比较直接读取和通过 STM 读取同一个随附工具响应时，到达智能体的字符数，并检查两条路径是否都包含最终决定及其依据。它在本地运行，不需要网络、LTM 或客户端注册，也不更改任何配置。如果 `mms --version` 可用但没有 `try` 子命令，请用 `uv tool upgrade memtomem-stm` 升级。最后一行中的 `mms add --import` 是 `mms add --from-clients` 的别名，第 3 步会加上 `--validate` 运行它。其工作方式和输出示例见 [CLI 参考](/zh-cn/stm/cli/#mms-try)。
+`mms try` 会比较直接读取和通过 STM 读取同一个随附工具响应时，到达智能体的字符数，并检查两条路径是否都包含最终决定及其依据。它在本地运行，不需要网络、LTM 或客户端注册，也不更改任何配置。如果 `mms --version` 可用但没有 `try` 子命令，请用 `uv tool upgrade memtomem-stm` 升级。输出末尾附近的 `mms add --import` 是 `mms add --from-clients` 的别名，第 3 步会加上 `--validate` 运行它。其工作方式和输出示例见 [CLI 参考](/zh-cn/stm/cli/#mms-try)。
 
 然后把随附的演示注册到 STM 代理：
 
@@ -87,6 +87,12 @@ mms stats --source mcp
 - 客户端列出 `memtomem-stm` 和 `demo__demo_search`；
 - 调用返回确定的隐私相关结果；
 - `mms stats --source mcp` 中有这次 MCP 调用。
+
+要在客户端中查看压缩效果，请让它读取更长的随附讨论串。在 STM 0.8.4 或更高版本中新运行的 `mms init --demo` 会应用与 `mms try` 相同的设置：客户端先收到目录，再收到它所请求的章节。
+
+```text
+Use the demo__demo_issue_thread tool: what was the final decision?
+```
 
 <a id="3-add-a-real-mcp-server"></a>
 ## 3. 添加真实的 MCP 服务器

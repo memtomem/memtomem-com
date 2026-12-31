@@ -88,11 +88,11 @@ BM25 用路径补充检索时，只索引去掉扩展名后的文件名（`octop
 |---|---|---|
 | **Markdown** | `.md` 文件 | 按标题级别拆分，保留层级 |
 | **结构化数据** | `.json`、`.yaml`、`.yml`、`.toml` 文件 | 按顶层键拆分，可以通过配置启用递归模式 |
-| **代码** | `.py`、`.js`、`.ts`、`.tsx`、`.jsx` 文件 | 安装代码分块附加组件后，按函数/类拆分 |
+| **代码** | Python、JavaScript、TypeScript、Go、Rust、Java、C、C++、C#、Kotlin、Swift、Ruby 和 shell 文件 | 安装 `code` 附加组件后，按函数/类拆分；否则按空行和行数上限拆分 |
 
 很短的章节会与相邻的同级章节依次合并，直到达到 `indexing.target_chunk_tokens`（默认 `384`），让每个分块都包含足够的信息供检索。设置 `target_chunk_tokens=0` 可以关闭这一步，让每个小章节各自成为一个分块。
 
-目录索引会按扩展名过滤。当前注册的分块器不支持的文件类型会被跳过，而不会作为纯文本索引。
+目录索引只包含 [`indexing.supported_extensions`](/zh-cn/ltm/configuration/) 中的扩展名，其他文件会被跳过。如果加入列表的文本文件类型没有专用的分块器，则按空行和行数上限拆分。
 
 <a id="incremental-indexing"></a>
 ## 增量索引

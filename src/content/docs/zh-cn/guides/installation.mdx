@@ -70,7 +70,7 @@ uv tool install 'memtomem[all]' --refresh
 | `ollama` | Ollama 提供商客户端 | `pip install "memtomem[ollama]"` |
 | `openai` | OpenAI 提供商客户端 | `pip install "memtomem[openai]"` |
 | `korean` | kiwipiepy 韩语形态分析 | `pip install "memtomem[korean]"` |
-| `code` | tree-sitter AST 分块（Python / JS / TS） | `pip install "memtomem[code]"` |
+| `code` | tree-sitter AST 分块（Python / JS / TS / Go / Rust / Java / C / C++ / C# / Kotlin / Swift / Ruby / Bash） | `pip install "memtomem[code]"` |
 | `web` | FastAPI + uvicorn Web UI | `pip install "memtomem[web]"` |
 | `langfuse` | Langfuse 可观测性追踪 | `pip install "memtomem[langfuse]"` |
 | `langgraph` | `MemtomemStore` 和 `MemtomemBaseStore` 适配器 | `pip install "memtomem[langgraph]"` |
@@ -189,6 +189,6 @@ memtomem 把本地数据库和配置保存在主目录下。默认的 ONNX 路�
 | MCP | FastMCP（stdio、SSE、Streamable HTTP） |
 | 框架 | Pydantic v2、Click（CLI）、FastAPI（Web UI） |
 | 数据库 | SQLite（FTS5 全文搜索）、sqlite-vec（向量搜索） |
-| 代码解析 | tree-sitter（Python、JS、TS AST） |
+| 代码解析 | tree-sitter AST（`code` 附加组件支持的语言） |
 | 韩语 | kiwipiepy 形态分析器（可选） |
 | 可观测性 | Langfuse（可选） |

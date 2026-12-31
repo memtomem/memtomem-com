@@ -18,7 +18,7 @@ export const topics = [
 		items: [
 			{ label: 'Developers', slug: 'developers', translations: { ko: '개발자 홈', 'zh-CN': '开发者', ja: '開発者' } },
 			{
-				label: 'memtomem · 0.7.18',
+				label: 'memtomem · 0.8.0',
 				items: [
 					{ label: 'Quickstart', slug: 'developers/memtomem', translations: { ko: '빠른 시작', 'zh-CN': '快速上手', ja: 'クイックスタート' } },
 					{ label: 'Choose a store', slug: 'developers/memtomem/stores', translations: { ko: '저장소 선택', 'zh-CN': '选择存储', ja: 'ストアを選ぶ' } },

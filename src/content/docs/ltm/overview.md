@@ -52,7 +52,7 @@ By default, memtomem runs LTM alone. To compress tool responses and include rele
 | | |
 |---|---|
 | **PyPI** | [`memtomem`](https://pypi.org/project/memtomem/) |
-| **Latest release** | `0.7.17` |
+| **Latest release** | `0.8.0` |
 | **CLI** | `mm` |
 | **License** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem](https://github.com/memtomem/memtomem) |

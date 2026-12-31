@@ -85,7 +85,7 @@ STM は、すべての MCP ツール呼び出しを次のパイプラインで�
 2. **COMPRESS** — 応答を短くする（10 種類の方式から自動選択）
 3. **SURFACE** — LTM から関連メモリを取得して挿入する（関連性の確認と結果の絞り込み）
 
-テキストブロックが 2 つ以上あり、そのいずれかに `annotations` または `_meta` が付いた成功応答は、COMPRESS と SURFACE を通らず、ブロックごとに整形して上限に収まるよう切り詰められます。実験的な structured 配信では、上流の `structuredContent` またはテキスト以外の内容を含む成功応答も同じ扱いになります。[圧縮方式](/ja/stm/compression/)を参照してください。
+テキストブロックが 2 つ以上あり、`_meta` が付いたブロックがある、またはブロックごとに `annotations` が異なる成功応答は、COMPRESS と SURFACE を通らず、ブロックごとに整形して上限に収まるよう切り詰められます。実験的な structured 配信では、上流の `structuredContent` またはテキスト以外の内容を含む成功応答も同じ扱いになります。[圧縮方式](/ja/stm/compression/)を参照してください。
 
 付属の `mms` ランタイムは、メモリを LTM に書き戻しません。実際に動作する応答のパイプラインは **CLEAN → COMPRESS → SURFACE** で、関連メモリは MCP 経由で LTM から読み取ります。
 
@@ -106,7 +106,7 @@ STM と LTM は**独立したパッケージ**で、Python の依存関係はあ
 | | |
 |---|---|
 | **PyPI** | [`memtomem-stm`](https://pypi.org/project/memtomem-stm/) |
-| **最新リリース** | `0.8.0` |
+| **最新リリース** | `0.8.5` |
 | **CLI** | `mms` |
 | **ライセンス** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem-stm](https://github.com/memtomem/memtomem-stm) |

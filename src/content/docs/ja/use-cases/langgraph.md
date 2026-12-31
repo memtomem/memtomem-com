@@ -20,10 +20,10 @@ description: 韓国語の 2 つのノートブックで、スレッドの状態�
 | 05: メモリの基礎 | `compile(store=...)` に渡したストアに設定を保存する | 同じユーザーの新しいスレッドからは読み取れ、別の名前空間からは読み取れない。新しいストアオブジェクトでファイルを開き直せる |
 | 06: 検索メモリ | 検索 → 下書き → 承認 → 保存 | 未承認の下書きは出力メモリを作成しない。承認した結果には Markdown の出典があり、開き直した後も検索できる |
 
-- [韓国語ノートブック 05 を読む](https://github.com/memtomem/memtomem/blob/v0.7.17/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [ノートブック 05 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.7.17/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [韓国語ノートブック 06 を読む](https://github.com/memtomem/memtomem/blob/v0.7.17/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
-- [ノートブック 06 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.7.17/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [韓国語ノートブック 05 を読む](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [ノートブック 05 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [韓国語ノートブック 06 を読む](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [ノートブック 06 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
 
 ブラウザに JSON が表示される場合は、「リンク先を別名で保存」を使って raw ファイルをダウンロードしてください。各ノートブックには、入力、コード、アサーション、説明、復旧手順、演習が含まれています。非公開のリポジトリや、前のノートブックの実行は必要ありません。
 
@@ -34,7 +34,7 @@ description: 韓国語の 2 つのノートブックで、スレッドの状態�
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python "memtomem[langgraph]==0.7.17" jupyterlab ipykernel
+uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.0" jupyterlab ipykernel
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 
@@ -62,7 +62,7 @@ memtomem 0.7.4 以降で `MemtomemBaseStore` を初めて開くと、ロック�
 <a id="a-store-ranked-by-cores-search-pipeline"></a>
 ## Core の検索パイプラインで順位付けする Store
 
-`compile(store=...)` に渡す Store で、Core の検索パイプライン（BM25 と密ベクトルの統合、任意のリランク）による順位付けが必要な場合は、別パッケージ [`langchain-memtomem`](https://pypi.org/project/langchain-memtomem/0.2.1/) の `MemtomemPipelineStore` を使います。Python 3.12+、`langgraph>=1.0,<2`、`memtomem>=0.7.9,<0.8` が必要です。上の環境に追加するには、次を実行します（Windows では `.venv/Scripts/python.exe` を使います）。
+`compile(store=...)` に渡す Store で、Core の検索パイプライン（BM25 と密ベクトルの統合、任意のリランク）による順位付けが必要な場合は、別パッケージ [`langchain-memtomem`](https://pypi.org/project/langchain-memtomem/0.2.3/) の `MemtomemPipelineStore` を使います。Python 3.12+、`langgraph>=1.0,<2`、`memtomem>=0.7.9,<0.9` が必要です。上の環境に追加するには、次を実行します（Windows では `.venv/Scripts/python.exe` を使います）。
 
 ```bash
 uv pip install --python .venv/bin/python langchain-memtomem
@@ -81,7 +81,7 @@ graph = builder.compile(store=store)  # builder: StateGraph
 - `index=False` で保存したアイテムは一覧表示や絞り込みの対象になりますが、順位付けはされません。TTL には対応していません。
 - 上の 2 つのノートブックは、このパッケージを使いません。
 
-その他の動作は、[PyPI のリリースページ](https://pypi.org/project/langchain-memtomem/0.2.1/)で説明しています。
+その他の動作は、[PyPI のリリースページ](https://pypi.org/project/langchain-memtomem/0.2.3/)で説明しています。
 
 <a id="optional-replace-the-draft-node-with-an-llm"></a>
 ## 任意: 下書きのノードを LLM に置き換える

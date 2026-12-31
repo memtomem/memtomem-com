@@ -7,7 +7,7 @@ memtomem (LTM) uses [pydantic-settings](https://docs.pydantic.dev/latest/concept
 
 Resolution order (highest priority first): CLI flags → environment variables → config file → built-in defaults.
 
-This public reference tracks the complete `memtomem` 0.7.17 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. STM settings (prefix `MEMTOMEM_STM_`) are listed in [STM Environment Variables](/stm/configuration/).
+This public reference tracks the complete `memtomem` 0.8.0 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. STM settings (prefix `MEMTOMEM_STM_`) are listed in [STM Environment Variables](/stm/configuration/).
 
 ## LTM (memtomem) — prefix `MEMTOMEM_`
 
@@ -16,7 +16,7 @@ This public reference tracks the complete `memtomem` 0.7.17 configuration surfac
 | Variable | Description | Default |
 |---|---|---|
 | `MEMTOMEM_STORAGE__BACKEND` | Storage backend | `"sqlite"` |
-| `MEMTOMEM_STORAGE__SQLITE_PATH` | SQLite database file path | `"~/.memtomem/memtomem.db"` |
+| `MEMTOMEM_STORAGE__SQLITE_PATH` | SQLite database file path. Since 0.7.18, `file:` URIs are refused | `"~/.memtomem/memtomem.db"` |
 | `MEMTOMEM_STORAGE__COLLECTION_NAME` | Logical collection name | `"memories"` |
 
 ### Embedding
@@ -46,9 +46,9 @@ This public reference tracks the complete `memtomem` 0.7.17 configuration surfac
 |---|---|---|
 | `MEMTOMEM_INDEXING__MEMORY_DIRS` | Directories reactively re-indexed by the long-running `memtomem-server` file watcher (JSON list). Files that already exist when the watcher starts are not indexed by default — seed them once with `mm index <dir>` or turn on `MEMTOMEM_INDEXING__STARTUP_BACKFILL`; a root that appears or is recreated later is picked up and scanned (0.7.16). Populated by `mm init` when you opt in to AI agent memory enrollment. | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | Project-tier memory roots under `.memtomem/memories` or `.memtomem/memories.local` | `[]` |
-| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | Roots memtomem indexes and searches but never rewrites. Must be disjoint from the writable roots. | `[]` |
+| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | Roots memtomem indexes and searches but never rewrites. Must be disjoint from the writable roots. Since 0.7.18, no `.lock` files are created there, so read-only mounts work. | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | Directories whose files other tools delete on their own (Claude Code plans, Codex memories), where the indexed chunks are the only copy left. A missing source under one of these that is also under an index root stays searchable instead of being held, and is not offered for purge. Not an index root itself, and a source held for another reason (`redaction_blocked`, `scan_unavailable`) stays held. (JSON list, APPEND merge) | `[]` |
-| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | File extensions to index (JSON list) | `[".js",".json",".jsx",".md",".py",".toml",".ts",".tsx",".yaml",".yml"]` |
+| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | File extensions to index and to accept as Web UI uploads (JSON list; case-insensitive). `.lock`, `.tmp` and `.bak` are not allowed. 0.7.18 added 17 code extensions to the default | `[".c",".cjs",".cpp",".cs",".cts",".go",".h",".hpp",".java",".js",".json",".jsx",".kt",".md",".mjs",".mts",".py",".pyi",".rb",".rs",".sh",".swift",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | Maximum tokens per chunk | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | Merge threshold for short chunks | `128` |
 | `MEMTOMEM_INDEXING__AUTO_DISCOVER` | Deprecated one-shot migration trigger. Existing configs convert detected provider directories into explicit `memory_dirs`, persist them, and flip this field to `false`; new installs skip the migration. Use `mm init --include-provider ...` for new configuration. | `true` |
@@ -197,7 +197,7 @@ Shared LLM backend used by `query_expansion.strategy=llm`, consolidation summari
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core` (9 names incl. `mem_do`) / `standard` (39) / `full` (95 current tools; no deprecated aliases) | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core` (9 names incl. `mem_do`) / `standard` (39) / `full` (96 current tools; no deprecated aliases) | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | Comma-separated registered tool names to expose individually on top of `MEMTOMEM_TOOL_MODE`, e.g. `mem_update_coverage`. Read at server startup; unknown names are logged and ignored | `""` |
 
 ### Web UI
@@ -300,8 +300,8 @@ Setting `langfuse_enabled=true` requires the `langfuse` extra installed and both
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` |
-| `MEMTOMEM_LOG_FORMAT` | Log format | — |
+| `MEMTOMEM_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR`. Applies to the MCP server and, since 0.8.0, `mm web` | `INFO` |
+| `MEMTOMEM_LOG_FORMAT` | Log format: `text` or `json`. Applies to the MCP server and, since 0.8.0, `mm web` | — |
 
 ### Hooks / Context Gateway
 
@@ -338,7 +338,7 @@ These process-level variables are not part of the layered `config.json` / `confi
 | `ollama` | No | Free | Requires Ollama. `ollama pull nomic-embed-text` |
 | `openai` | No | Paid | Requires API key |
 
-> Full list: [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/configuration.md) in the upstream repo.
+> Full list: [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md) in the upstream repo.
 
 ## Defaults from pinned sources
 

@@ -5,11 +5,11 @@ description: Manage the memtomem long-term memory (LTM) server with the mm CLI.
 
 The `mm` command is installed with the `memtomem` package. It provides setup, search, indexing, session tracking, and cross-project context sync. Run `mm --help` for the full command list or `mm --version` to print the installed version (the `mm version` subcommand also works).
 
-> This page targets memtomem v0.7.17. Commands are grouped by function, but it's a single reference — scan top to bottom.
+> This page targets memtomem v0.8.0. Commands are grouped by function, but it's a single reference — scan top to bottom.
 
 ## Complete Command Index
 
-The current top-level surface is preserved here in full. Detailed task flows follow below; use `mm <command> --help` for the option types accepted by the installed 0.7.17 binary.
+The current top-level surface is preserved here in full. Detailed task flows follow below; use `mm <command> --help` for the option types accepted by the installed 0.8.0 binary.
 
 | Group | Commands |
 |---|---|
@@ -91,9 +91,19 @@ empty. `duplicates` and `malformed` exit 1; the others exit 0, so a script that 
 cannot search is skipped and listed as `unreadable`; with no duplicates or
 malformed matchers the status is then `incomplete`.
 
+Since 0.8.0, `mm doctor` also reads the manual memtomem entries in Claude's user and
+local settings, `./.mcp.json`, Kimi Code and Codex. An entry whose
+`MEMTOMEM_EXTRA_TOOLS` does not list `mem_update_coverage` gets an
+`mcp-update-coverage` warning with the line to add, so `--json` can report
+`"status": "warn"`. The exit code does not change.
+
+If the memtomem Claude plugin comes from a local directory marketplace, or
+`known_marketplaces.json` cannot be read, `mm doctor --mcp-client claude` exits `2`
+and refuses `--reconcile`. `mm init --mcp claude` also exits `2`.
+
 ## Setup
 
-In v0.7.17, `-y` is accepted but ignored. Scripts must pass `--non-interactive` explicitly. To restore search after an embedding reset, follow step 3 of the recovery list under [`mm init`](#mm-init).
+In v0.8.0, `-y` is accepted but ignored. Scripts must pass `--non-interactive` explicitly. To restore search after an embedding reset, follow step 3 of the recovery list under [`mm init`](#mm-init).
 
 ### `mm init`
 
@@ -115,14 +125,14 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 Applying a preset — from the picker, `--preset`, or `--non-interactive` — sets `storage.sqlite_path` in `~/.memtomem/config.json` back to the default `~/.memtomem/memtomem.db`. If your store is somewhere else, pass `--db-path <db-file>` on the same command. After writing the config, when a database exists at that path, `mm init` checks it for an embedding mismatch with the new settings. On mismatch, recover in this order:
 
 1. Check the effective settings. Environment variables such as `MEMTOMEM_STORAGE__SQLITE_PATH` and `MEMTOMEM_EMBEDDING__PROVIDER` override `~/.memtomem/config.json` at runtime. Before running the commands below, make sure `mm config show` prints the `sqlite_path` of the database `mm init` checked and the embedding `provider`, `model`, and `dimension` that `mm init` set, and correct any override that differs.
-2. Complete the reset of the vector index (`chunks_vec`) to the new settings. The interactive wizard offers to reset it on the spot. If you declined, or ran with `--non-interactive`, run `mm embedding-reset --mode apply-current` and confirm (in scripts, `--yes` skips the confirmation). The reset keeps the chunks table and deletes the vectors. The wizard's reset does not update the stored embedding policy, so after it, run `mm embedding-reset`, and if it still reports a mismatch, run `mm embedding-reset --mode apply-current`.
-3. Restore search. If the new settings use embeddings, run `mm index --force <source-path>` for each file or directory you had indexed. A reset to the keyword-only Minimal preset leaves no vectors to restore, so no forced re-index is needed. If the preset change also switched the tokenizer, rebuild the keyword index as described below.
+2. Complete the reset of the vector index (`chunks_vec`) to the new settings. The interactive wizard offers to reset it right after it saves the configuration and before it registers the MCP server, and shows how many stored vectors the reset deletes. If you declined, or ran with `--non-interactive`, run `mm embedding-reset --mode apply-current` and confirm (in scripts, `--yes` skips the confirmation). The reset keeps the chunks table and deletes the vectors. Since 0.8.0, the wizard's reset also updates the stored embedding policy, so no further reset is needed after it. After a wizard reset by 0.7.18 or earlier, run `mm embedding-reset`, and if it still reports a mismatch, run `mm embedding-reset --mode apply-current`.
+3. Restore search. If the new settings use embeddings, run `mm index --force <source-path>` for each file or directory you had indexed. A reset to the keyword-only Minimal preset leaves no vectors to restore, so no forced re-index is needed. If the preset change also switched the tokenizer, check the keyword index as described below.
 
-A preset change can also switch the keyword-search tokenizer (`search.tokenizer`): Korean-optimized uses `kiwipiepy`, Minimal and English use `unicode61`. `mm init` saves the new tokenizer but does not rebuild the keyword (full-text) index, so rows indexed with the old tokenizer stay, and keyword search can miss them. This happens with or without an embedding mismatch: with their default embedding settings, English and Korean-optimized use the same embedding model, so a switch between them can report no mismatch and still need the rebuild.
+A preset change can also switch the keyword-search tokenizer (`search.tokenizer`): Korean-optimized uses `kiwipiepy`, Minimal and English use `unicode61`. Since 0.8.0, `mm init` rebuilds the keyword (full-text) index of the active database when the tokenizer or the selected database changes, with or without an embedding mismatch. No separate command is needed when it reports the rebuild as complete.
 
-Whenever the tokenizer changes, check that `mm config show` prints the `sqlite_path` of your database and the new `search.tokenizer`, and correct any override that differs. Then run `mm config set search.tokenizer <tokenizer>` with the new tokenizer (for `kiwipiepy`, with the `korean` extra installed). It rebuilds that database's keyword index from every stored chunk, even when the value is already set, and names the tokenizer it built with.
+Rebuild it yourself if `mm init` says that the rebuild failed or that it fell back to another tokenizer, or if the change was made with 0.7.18 or earlier. First check that `mm config show` prints the `sqlite_path` of your database and the new `search.tokenizer`, and correct any override that differs. Then run `mm config set search.tokenizer <tokenizer>` with the new tokenizer (for `kiwipiepy`, with the `korean` extra installed). It rebuilds that database's keyword index from every stored chunk, even when the value is already set, and names the tokenizer it built with.
 
-If `mm init` reported a mismatch, run it after step 2: before the reset, the rebuild can fail for a Minimal store switched to Korean-optimized. The forced re-index in step 3 re-tokenizes only the chunks of the sources it re-indexes. Restart memtomem servers that are already running so that they search with the new tokenizer.
+If `mm init` reported an embedding mismatch, run it after step 2: a Minimal store switched to a preset that uses embeddings cannot be opened for the rebuild before the reset, and `mm init` then prints both commands in order. The forced re-index in step 3 re-tokenizes only the chunks of the sources it re-indexes. Restart memtomem servers that are already running so that they search with the new tokenizer.
 
 `--fresh` restores built-in defaults for standard settings the wizard leaves untouched. It preserves custom keys, credentials, endpoints, and lists you created. It writes a backup only if it removes keys.
 
@@ -130,7 +140,7 @@ If `mm init` reported a mismatch, run it after step 2: before the reset, the reb
 
 memtomem's MCP server ships as the `memtomem-server` console script. You normally don't launch it by hand — your MCP client (Claude Desktop, Claude Code, Cursor, etc.) starts it automatically from its config file. See [Connect an AI Client](/guides/connect-ai-client/) for the per-client registration steps.
 
-To filter which tools the server advertises, set `MEMTOMEM_TOOL_MODE` (`core` / `standard` / `full`) in the client's MCP config. The default is `core` (8 core tools + the `mem_do` router, 9 total); `full` exposes 95 current tools without deprecated aliases. See the [MCP Tools](/ltm/mcp-tools/) page for modes and tool catalogs.
+To filter which tools the server advertises, set `MEMTOMEM_TOOL_MODE` (`core` / `standard` / `full`) in the client's MCP config. The default is `core` (8 core tools + the `mem_do` router, 9 total); `full` exposes 96 current tools without deprecated aliases. See the [MCP Tools](/ltm/mcp-tools/) page for modes and tool catalogs.
 
 Since v0.1.25, an MCP handshake alone no longer creates `~/.memtomem/memtomem.db` — the DB opens on the first tool call, and the server pid/flock file moved to `$XDG_RUNTIME_DIR/memtomem/server.pid` (or `$TMPDIR/memtomem-$UID/` on platforms without one). A client that connects but never calls a tool leaves the home directory untouched.
 
@@ -151,7 +161,7 @@ mm daemon stop                # every running daemon
 
 Since 0.7.17 `mm daemon stop` (like `mm web stop` and `mm upgrade`) signals a daemon only while the OS still reports the start token its pid file records; a daemon started by 0.7.16 or earlier recorded none and is refused with no signal sent (see the [upgrade checks](#mm-upgrade)). Stopping a daemon, or a daemon crash, ends every session connected to it: its `memtomem-server` exits with status 1, and whether the client starts a new one or needs a reconnect or restart depends on the client.
 
-`mm doctor` adds a `shared-daemons` check. Join reasons, what has to match, and limits are in the upstream [shared daemon guide](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/shared-daemon.md).
+`mm doctor` adds a `shared-daemons` check. Join reasons, what has to match, and limits are in the upstream [shared daemon guide](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/shared-daemon.md).
 
 ### `mm config show / set / unset`
 
@@ -202,8 +212,8 @@ mm collection disconnect slack        # removes the local credential only
 ```
 
 - Each search sends the query to that provider and returns up to ten matches in the provider's order, with the original URL. It bypasses local indexing, search history, reranking, caching and webhooks; the client, shell and any proxy keep their own histories.
-- memtomem requests a workspace filter for Notion searches. If the tools indicate a wider scope, memtomem rejects the connection before sending your query (`unsupported_scope`). If the filter fails, Notion AI search may still reach connected sources. memtomem blocks the connection when it detects this in the response, but detection is best effort. The [Core reference](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/reference/data-config-cli.md#live-search-collections) lists each case.
-- A failed search exits nonzero and names an error code such as `not_connected`, `reauth_required`, `permission_denied` or `rate_limited`; pass `--json` for a machine-readable result.
+- memtomem requests a workspace filter for Notion searches. If the tools indicate a wider scope, memtomem rejects the connection before sending your query (`unsupported_scope`). If the filter fails, Notion AI search may still reach connected sources. memtomem blocks the connection when it detects this in the response, but detection is best effort. Once an answer has come from outside Notion, later searches also return `unsupported_scope` until you reconnect. Since 0.8.0, Notion searches run one at a time across your CLI and MCP processes; restart servers started by an older version so that they take part. The [Core reference](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/reference/data-config-cli.md#live-search-collections) lists each case.
+- A failed search exits nonzero and names an error code such as `not_connected`, `reauth_required`, `permission_denied` or `rate_limited`; pass `--json` for a machine-readable result. `busy` means that another search or a credential change is still running, so retry shortly. `runtime_unavailable` means that memtomem could not use its runtime directory. On Windows, `credential_conflict` means that another user name owns the credential entry.
 - `disconnect` removes the local credential; revoke the grant in the provider's settings. `mm uninstall` does not remove these credentials.
 - From MCP, the same searches are `mem_do` actions on a local stdio connection; see [Live search collections](/ltm/mcp-tools/#live-search-collections).
 
@@ -289,6 +299,10 @@ Since 0.7.15, memtomem rejects entries that leave a code fence open because late
 
 Since 0.7.17, `source_too_large` means the file already exceeds the indexing limit or would exceed it after the append. Split the file and index the parts so every entry is searchable.
 
+Since 0.7.18, memtomem also refuses to write to a file that has more than one hard link (`source_hard_linked`). Keep one name, remove the others, and retry through the name you kept. Reading, indexing and search are not affected.
+
+If the entry text starts with its own `## ` heading, 0.8.0 and later put the `> created:` and `> tags:` lines under that heading. Entries already written are not changed.
+
 These checks also apply to `mem_add`, `mem_batch_add`, `mm agent share`, `mm review approve`, and the Web UI. Edits and deletions (`mem_edit`, `mem_delete`, `dedup_remove`) fail if they would enclose later entries in a code block or rewrite a file that already exceeds the size limit or would exceed it after the change.
 
 ### `mm index <path>`
@@ -304,6 +318,8 @@ mm index README.md                   # index a single file
 Paths listed in `indexing.memory_dirs` are watched by a file watcher that the long-running `memtomem-server` (and the Web UI) starts, unless embeddings are broken at startup. The watcher reindexes changes made after it starts. Files that already exist when it starts are not indexed by default: seed them once with `mm index <dir>` (or `mem_index(path="<dir>")`), or set `MEMTOMEM_INDEXING__STARTUP_BACKFILL=true` to scan the roots present at startup.
 
 Each start also checks the files already indexed once and hides the chunks of a file that has since been replaced by a symlink. Since 0.7.16 a root that appears after startup, or is deleted and recreated, is picked up and scanned without manual seeding.
+
+The watcher retries an edit that it cannot index yet, for example because another process holds the file's lock or the embedding service returned a temporary error. Since 0.8.0, an edit still waiting when the server stops is recorded and retried at the next start.
 
 With watchdog 7.0 (the version a fresh install resolves), on the native Linux backend and the polling backend (the macOS default), a change of permissions or ownership alone reaches the indexer like an edit, so `chmod 000` on an indexed note holds it out of search. If the watcher cannot start (for example, a native FSEvents stream that fails to open), the server keeps answering tool calls without live file events: the startup check of indexed files still runs, and `mem_status` shows a `watcher_unavailable` warning with the error and a fix: set `indexing.watcher_backend` to `"polling"` (or close other `memtomem-server` sessions), then restart the server.
 
@@ -482,6 +498,8 @@ Since 0.7.17, when a running server's backend still uses another tokenizer than 
 
 When a remote embedding, reranker, or LLM endpoint is configured, both surfaces also report the active remote endpoint with credentials stripped (0.7.6).
 
+Since 0.8.0, the first row under `User sources` is always the directory where new memories are written.
+
 ### `mm sync-doctor`
 
 Run six read-only checks against the current private memory-sync repository. Failures exit non-zero; warnings do not.
@@ -639,7 +657,7 @@ On Windows, `mm upgrade` refuses to proceed while a server or `mm web` is runnin
 
 ```bash
 mm upgrade                           # reinstall to the latest version (extras auto-detected)
-mm upgrade --version 0.7.17          # pin a specific version
+mm upgrade --version 0.8.0          # pin a specific version
 mm upgrade --extras all              # name the extras to install (default: auto-detect)
 mm upgrade --dry-run                 # print the plan, change nothing
 ```
@@ -683,13 +701,21 @@ Checks after upgrading from an earlier release:
 - **From before 0.7.11:** Existing `dedup_scan` schedules now advance through the store one batch at a time (see [`mm schedule`](#mm-schedule-add--list--run-now--delete)). The first process running 0.7.11 or later to open the store adds a `job_state` column to the `schedules` table. Older memtomem versions can still use the database.
 
   Under the polling watcher (the macOS default), an edit made outside memtomem reaches the index about 10 to 15 s after the write instead of 5 to 6 s; to keep the old interval, set `indexing.watcher_poll_interval_ms` to `1000` and restart the server. A `.env` kept inside the installed package's `memtomem/server/` directory is no longer read; move it to `memtomem/` or a directory above it.
-- **From before 0.7.13:** An MCP entry that runs `uvx` with an extra (`memtomem[all]==…`, `memtomem[onnx]==…`) without specifying a Python version can fail before the server starts (`No solution found`) when uv picks a Python older than 3.12. When you update the pinned version, also put `--python 3.12` right after `uvx` (`"--python", "3.12"` first in a JSON or TOML `args` array, right after `"uvx"` in OpenCode's `command` array). If uv cannot download Python, install Python 3.12 locally first. Claude plugin users who also keep a manual registration: the plugin now launches `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`, so run `mm doctor --claude-mcp` and align the manual entry with it or remove the entry (see [Claude Code](/guides/connect-ai-client/#claude-code)).
+- **From before 0.7.13:** An MCP entry that runs `uvx` with an extra (`memtomem[all]==…`, `memtomem[onnx]==…`) without specifying a Python version can fail before the server starts (`No solution found`) when uv picks a Python older than 3.12. When you update the pinned version, also put `--python 3.12` right after `uvx` (`"--python", "3.12"` first in a JSON or TOML `args` array, right after `"uvx"` in OpenCode's `command` array). If uv cannot download Python, install Python 3.12 locally first. Claude plugin users who also keep a manual registration: the plugin now launches `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server`, so run `mm doctor --claude-mcp` and align the manual entry with it or remove the entry (see [Claude Code](/guides/connect-ai-client/#claude-code)).
 - **From before 0.7.14:** the Web UI serves its OpenAPI schema at `/api/openapi.json`, behind the same Host and Origin checks as the rest of `/api/*`; `/openapi.json` now returns 404, so update any client generator or script that used the old URL. `/api/docs` is unchanged.
 - **From before 0.7.15:** the `update` workflow is renamed `harvest`, with no alias: run `/memtomem:harvest` (Claude Code), `$memtomem-harvest` (Codex CLI), `/memtomem-harvest` (OpenCode, Cursor), or the `memtomem-harvest` skill (Kimi Code, Antigravity CLI). If you copied the skills manually, delete the old `memtomem-update` folder next to the new one. Check locations such as `~/.kimi-code/skills/memtomem-update/` or a project-level copy made for Cursor or Antigravity CLI. Previously saved items still match because the `memory-update-item` tag, the `update-item:` keys and the `mem_update_coverage` tool keep their names.
 
   Writes and `namespace.default_namespace` also reject a namespace that contains a NUL character, and a stored policy whose destination contains one refuses to run; existing rows are not migrated.
 - **From before 0.7.16:** For MCP calls to `mem_add` or `mem_batch_add`, pass the resolved path in `file=`. Paths containing symbolic links, junctions, `..`, or aliases such as macOS `/tmp` or a symlinked home directory are rejected. `mm add --file` keeps its own path check.
 - **From before 0.7.17:** stop every memtomem server, shared daemon and `mm web` before you upgrade. In 0.7.17, `mm upgrade`, `mm daemon stop`, and `mm web stop` send a signal only if the start token in the PID file matches the one the OS reports for that PID. Processes started by 0.7.16 or earlier have no token, so these commands refuse to stop them. If the CLI is already replaced, stop those processes with your OS tools, or restart them from a launcher that runs 0.7.17 or later (move an MCP entry's pin first) so they can record a token; where the OS does not report one, use your OS tools.
+- **From before 0.7.18:** If you never saved an `indexing.supported_extensions` list, the next scan indexes and embeds 17 more code extensions, including `.sh` scripts, which often hold exported credentials. To keep the previous set, add `"supported_extensions": [".md",".json",".yaml",".yml",".toml",".py",".js",".ts",".tsx",".jsx"]` to the `indexing` section of `~/.memtomem/config.json` before you upgrade (`mm config set` accepts this list only from 0.7.18). If you saved a custom list with 0.7.17, check that `indexing.memory_dirs` still holds all your directories: a later settings save could drop the `indexing` values.
+
+  A `storage.sqlite_path` written as a `file:` URI is refused; use an absolute path. A memory file with several hard links refuses appends, edits and deletions until only one name is left. `mem_dedup_remove` refuses a source until a plain `mm index <file>` has renewed its receipt. If several memtomem processes write to a root in `read_only_memory_dirs`, upgrade them together.
+- **From before 0.8.0:** Only 0.8.x receives security fixes. MCP entries and plugins pinned to an exact release keep launching it until you update them. The Claude Code automation plugin runs its hooks only when the `mm` on your `PATH` is the exact version it was released with, so upgrade both. `langchain-memtomem` 0.2.2 and earlier cannot be installed with 0.8.0; upgrade to 0.2.3.
+
+  `mem_fetch` no longer uses `HTTP_PROXY`, `HTTPS_PROXY` or `ALL_PROXY`, so it cannot connect on a machine that reaches the internet only through such a proxy. It still honors `SSL_CERT_FILE` and `SSL_CERT_DIR`. Notes in a `project_shared` tier nested inside a `project_local` tier need `mm index --force <file>` once before you can edit or delete them.
+
+  A script that answers `mm init` prompts in order must expect the embedding-reset question before the MCP registration. A project-scoped search from a directory that no longer exists is refused while any project is registered.
 
 Since 0.6.5 the database uses schema version 3. The first newer process to open it migrates it; an earlier binary then stops with `This database has schema version 3, but this memtomem binary only supports up to 2` and exit code 1, without touching the data. Any client that launches its own server pinned to an earlier `memtomem==` version, such as an MCP entry, has to move too.
 

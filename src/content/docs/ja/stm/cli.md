@@ -3,7 +3,7 @@ title: STM の CLI リファレンス
 description: memtomem-stm の mms コマンド一覧。初期設定と登録、関連メモリの提示、フック、診断、プロジェクトとホストの管理、失敗時の --json 出力を確認できます。
 ---
 
-`mms` コマンドは、`memtomem-stm` v0.8.0 パッケージと一緒にインストールされます。以下はトップレベルのコマンド一覧です。インストール済みのバージョンの正確なオプションは `mms <command> --help` で、実行中のバージョンは `mms --version`（または `mms version`）で確認してください。
+`mms` コマンドは、`memtomem-stm` v0.8.5 パッケージと一緒にインストールされます。以下はトップレベルのコマンド一覧です。インストール済みのバージョンの正確なオプションは `mms <command> --help` で、実行中のバージョンは `mms --version`（または `mms version`）で確認してください。
 
 STM への取り込みは元に戻せます。上流サーバーを STM プロキシの背後に移しても、元の登録は保存されます。期待した結果にならなければ、`mms eject` でホストの元の MCP クライアント設定に戻せます。
 
@@ -30,7 +30,7 @@ mms doctor
 | `--client auto\|claude\|codex\|json\|skip` | 現在のクライアント登録の方法を選ぶ |
 | `--mcp claude\|json\|skip` | 以前の登録方法の、互換用の書き方 |
 | `--resume` | プロキシの設定がすでにある場合に、クライアントの登録を続ける |
-| `--demo` | 付属の、常に同じ結果を返す読み取り専用サーバーを設定する |
+| `--demo` | 付属の、常に同じ結果を返す読み取り専用サーバーを設定する。0.8.4 以降は、`demo_issue_thread` に [`mms try`](#mms-try) と同じ設定を適用し、最後にクライアントで試すリクエストを表示する |
 | `--freshness live\|balanced\|reuse` | キャッシュした応答の鮮度を指定するプリセット（デフォルト `balanced`） |
 | `--allow-project-configs` | プロジェクトローカルの MCP 設定を検出することを承認する |
 | `--replace-registration` | 選んだクライアントの既存の登録を置き換える |
@@ -51,24 +51,32 @@ mms doctor
 mms try
 ```
 
-STM に付属する issue のスレッド（5 つの段階のコメントと最終的な決定からなる架空のデータ）を使い、ローカルの MCP セッションを 2 つ実行します。
+STM に付属する issue のスレッド（5 つの段階のコメントと最終的な決定からなる架空のデータ）を使い、ローカルの MCP セッションを実行します。
 
 1. 付属のデモサーバーの `demo_issue_thread` ツールを直接呼び出します。
 2. 同じツールを STM 経由で呼び出します。selective 圧縮、2,000 文字の上限を使い、応答キャッシュと関連メモリの提示は無効にします。最初の応答に最終的な決定とその根拠が含まれていない場合は、エージェントと同じように、`stm_proxy_select_chunks` で `Final decision` セクションを取得します。
 3. 直接の応答と STM の応答の両方に決定とその根拠が含まれていることを確認し、文字数を表示します。
+4. 関連メモリの提示を有効にして、STM 経由でスレッドをもう一度読みます。LTM サーバーの代わりに付属のサンプルサーバーを使い、STM が追加したサンプルのメモリを表示します。この実行は文字数の比較に含まれません（0.8.4）。
 
-memtomem-stm 0.8.0 での実行例です。
+memtomem-stm 0.8.5 での実行例です。
 
 ```text
-What was the final decision, and what evidence supported it?
+What was the final decision?
+Trial settings: selective compression with a configured budget of 2,000 characters
 Direct MCP: 10,036 text characters
 STM: 1,494 text characters including follow-up responses
 Follow-up calls: 1
 Ship the SQLite cache with a one-hour TTL. The replay returned identical results on all 120 read-only requests.
+In a separate run, STM added this bundled example memory to the issue response:
+Earlier decision: cache TTLs above one hour served stale issue data in the March incident, so one hour is the ceiling.
+New setup? See this in your client: mms init --demo --client auto
 Try your own MCP: mms add --import
+Defaults for a server you add: auto compression with a configured budget of 16,000 characters, unless your config sets another.
 ```
 
-どちらのサーバーもローカルの stdio サブプロセスとして動作するため、比較にはネットワーク、LTM、クライアントの登録は必要ありません。比較用のプロキシの設定と、サブプロセスのユーザー状態（SQLite ストアとローカルの鍵）は、一時的なホームディレクトリに置かれ、コマンドの終了時に削除されます。サブプロセスには、このディレクトリが `HOME` として渡され、MCP SDK のデフォルトのシステム変数も渡されますが、手元の `MEMTOMEM_STM_*` の設定は渡されません。実行は 30 秒で停止します。失敗すると終了コード 1 で終わり、`Error: Local comparison failed (<reason>).` と表示されます。理由には、メッセージではなく例外の種類またはコードだけが示されます。自分のサーバーを STM 経由にするには、[`mms add --import`](#bulk-import-from-mcp-clients) に進んでください。
+最後の行は、自分で追加するサーバーのデフォルト（`auto` 圧縮、16,000 文字の上限）を示します。付属のスレッドはこの上限に収まるため、デフォルトのままでは圧縮されません。
+
+すべてのサーバーがローカルの stdio サブプロセスとして動作するため、ネットワーク、自分の LTM、クライアントの登録は必要ありません。比較用のプロキシの設定と、サブプロセスのユーザー状態（SQLite ストアとローカルの鍵）は、一時的なホームディレクトリに置かれ、コマンドの終了時に削除されます。サブプロセスには、このディレクトリが `HOME` として渡され、MCP SDK のデフォルトのシステム変数も渡されますが、手元の `MEMTOMEM_STM_*` の設定は渡されません。実行は 30 秒で停止します。最後の応答にメモリのブロックがない場合も失敗します。失敗すると終了コード 1 で終わり、`Error: Local comparison failed (<reason>).` と表示されます。理由には、メッセージではなく例外の種類またはコードだけが示されます。自分のサーバーを STM 経由にするには、[`mms add --import`](#bulk-import-from-mcp-clients) に進んでください。
 
 ### `mms register`
 
@@ -83,6 +91,10 @@ mms register --client skip           # print manual registration hints
 ```
 
 すべてのオプションは、`--config`、`--client auto|claude|codex|json|skip`、互換用の `--mcp claude|json|skip`（両方を渡すとエラー）、`--replace-registration`、`--json` です。繰り返し実行しても安全で、置き換えを指定しない限り、選んだクライアントの既存の登録は維持されます。
+
+0.8.5 以降は、`mms` という名前で登録されたサーバーも STM の登録とみなします。この登録は維持され、`--replace-registration` を指定しても変更せずに終了コード 1 で終わります。そのサーバーが STM でない場合は、`mms register --client skip` で手動の登録手順を確認してください。
+
+既存の登録の確認に 15 秒以内に応答がない場合、古い登録を削除できない場合、`claude mcp add` がタイムアウトした場合も、2 つ目の登録を追加せずに終了コード 1 で終わります。`.mcp.json` に登録するのは、`claude` CLI がない場合か、`claude mcp add` がエラーを返した場合だけです。
 
 `mms register` または `mms init` が書き込む登録には、関連メモリの提示の設定が 2 通りの形で含まれます。古いリリースが読み取る通常の変数 `MEMTOMEM_STM_SURFACING__USE_DAEMON`、`MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`、`MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT` と、この 3 つをまとめた JSON オブジェクトの `MEMTOMEM_STM_SERVER_FLAGS` です。サーバーは、同じフィールドを設定するほかの環境変数の書き方よりも、この JSON オブジェクトを優先します。そのため、通常の変数だけを編集しても何も変わりません。`MEMTOMEM_STM_SERVER_FLAGS` の中の値も編集するか（この 3 つの変数だけをすべて含み、値が文字列の JSON オブジェクトである必要があります）、`--replace-registration` を付けて登録をやり直し、管理されたデフォルト値を書き込んでください。`MEMTOMEM_STM_SERVER_FLAGS` の形式または値が無効な場合、サーバーは起動時に終了コード 1 で停止し、変数名を示す行を表示します。0.8.0 より前に書き込まれた登録には、通常の変数だけが含まれます。
 
@@ -131,7 +143,7 @@ mms add --from-clients --prune       # also remove the direct registration from 
 
 対話形式でサーバーを 1 つだけ取り込む場合は、先にプレビュー（`Preview: add <name> as <prefix>__… in <config>.`）を表示し、ターミナルでは `Save this upstream to STM?` と尋ねます（デフォルトは yes）。スクリプトからの実行を含め、`--json` なしで 1 つのサーバーを保存すると、次の手順が表示されます。`mms register --client claude|codex --config <config>` とクライアントの再起動、読み取り専用の `<prefix>__` ツールを 1 回呼び出すようクライアントに依頼するプロンプト、サーバーの MCP 呼び出し回数が増えたことを確認する `mms stats --week --source mcp --config <config>` です。元に戻すコマンドは、`--prune` を指定するか確認画面で削除を承認して、クライアントへの直接登録を削除したかどうかで変わります。削除していなければ `mms remove --config <config> -- <name>`、1 つでも削除していれば `mms eject --dry-run …`、続けて `mms eject … -- <name>` です。`remove` は、削除した登録を復元しません。取り込めるサーバーが見つからない場合は、Codex 専用の手順を案内します。`mms import --from codex` で Codex の stdio の定義をプレビューし、`--apply` でレジストリに追加し、プロジェクトに目印がまだなければ `mms project init` を実行し、`mms project enable` で選択して `mms project route` をプレビューします。
 
-`NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` とは同時に使えません。`--prune` には `--from-clients` / `--import` が必要です。
+`NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` / `--header` / `--transport` / `--compression` / `--max-chars` とは同時に使えません。`--prune` には `--from-clients` / `--import` が必要です。
 
 <a id="host-discovery"></a>
 #### ホストの検出
@@ -263,9 +275,11 @@ mms surfacing filesystem on          # re-enable
 }
 ```
 
-`mms hook install --host claude --apply` は、`--host claude` とデーモン、タイムアウト、クエリテキストの明示的なフラグを付けた同等のハンドラーを、Claude Code のユーザー設定（`$CLAUDE_CONFIG_DIR/settings.json`、なければ `~/.claude/settings.json`）に書き込みます。プロジェクトやローカルの設定には書き込みません。インストールとアンインストールが管理するのは、install が書き込むハンドラーだけです。具体的には、`hooks.PostToolUse[i].hooks[j]` にある `command` ハンドラーで、`args` キーがなく、`shell` がないか `"bash"` で、コマンドの行が `memtomem-stm hook --host claude` と完全に一致するものです。単独でも、`uv run --directory <absolute dir>` の後でもよく、その後ろには何もないか、install が書き込む順序で設定の語が続くものに限ります。install はこのハンドラーをその場で更新し、デーモン、タイムアウト、クエリテキストの設定を維持します。環境変数の接頭部分や、管理対象外のハンドラーから設定を読み取ることはありません。管理対象のハンドラーがほかにもあれば、更新するハンドラーに統合します。引き継ぐ設定に違いがある場合は、`--apply` の有無に関係なく拒否し、0 以外の終了コードで終わります。設定は変更せず、ハンドラーの場所と設定名をエラーに示しますが、値は示しません。設定の違いは `--daemon` / `--no-daemon` と `--surfacing-timeout` で解消でき、`--inherit-runtime-env` を使うと、設定の語のない 1 つのハンドラーに統合されます。それ以外の場合は、1 つを残して手動で削除してください。`mms hook --host claude` や `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook` のように、STM のフックに見えるだけのハンドラーは、どちらのコマンドも変更せず、テキストではなく場所だけを表示します。install はその隣に自身のハンドラーを追加するため、古いハンドラーが不要なら手動で削除してください。`inf` や `nan` のような、フックが守れない期限は拒否します。すべてのホストの正確な照合ルールは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#install--uninstall--per-host-registration)にあります。既存の登録に `--host claude` を追加するには、手動で編集してください。
+`mms hook install --host claude --apply` は、`--host claude` とデーモン、タイムアウト、クエリテキストの明示的なフラグを付けた同等のハンドラーを、Claude Code のユーザー設定（`$CLAUDE_CONFIG_DIR/settings.json`、なければ `~/.claude/settings.json`）に書き込みます。プロジェクトやローカルの設定には書き込みません。インストールとアンインストールが管理するのは、install が書き込むハンドラーだけです。具体的には、`hooks.PostToolUse[i].hooks[j]` にある `command` ハンドラーで、`args` キーがなく、`shell` がないか `"bash"` で、コマンドの行が `memtomem-stm hook --host claude` と完全に一致するものです。単独でも、`uv run --directory <absolute dir>` の後でもよく、その後ろには何もないか、install が書き込む順序で設定の語が続くものに限ります。install はこのハンドラーをその場で更新し、デーモン、タイムアウト、クエリテキストの設定を維持します。環境変数の接頭部分や、管理対象外のハンドラーから設定を読み取ることはありません。管理対象のハンドラーがほかにもあれば、更新するハンドラーに統合します。引き継ぐ設定に違いがある場合は、`--apply` の有無に関係なく拒否し、0 以外の終了コードで終わります。設定は変更せず、ハンドラーの場所と設定名をエラーに示しますが、値は示しません。設定の違いは `--daemon` / `--no-daemon` と `--surfacing-timeout` で解消でき、`--inherit-runtime-env` を使うと、設定の語のない 1 つのハンドラーに統合されます。それ以外の場合は、1 つを残して手動で削除してください。`mms hook --host claude` や `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook` のように、STM のフックに見えるだけのハンドラーは、どちらのコマンドも変更せず、テキストではなく場所だけを表示します。install はその隣に自身のハンドラーを追加するため、古いハンドラーが不要なら手動で削除してください。`inf` や `nan` のような、フックが守れない期限は拒否します。すべてのホストの正確な照合ルールは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#install--uninstall--per-host-registration)にあります。既存の登録に `--host claude` を追加するには、手動で編集してください。
 
 フックは常に終了コード 0 で終わります。関連メモリの提示や圧縮に失敗した場合や、デーモンに障害が発生した場合は、ホストのツールの出力をそのまま渡します。
+
+Claude Code は長い Bash 出力をファイルに保存し、モデルにはプレビューを渡します。0.8.2 以降、フックはこのような出力を変更せず、`mms stats` では `host_persisted` として数えます。
 
 | オプション | 説明 |
 |---|---|
@@ -295,7 +309,9 @@ mms daemon run                       # foreground long-lived server loop
 
 デーモンは現在の設定で LTM への MCP セッションを 1 つ開き、次の呼び出しに備えて接続を維持します。フックのコマンドにデーモン用のフラグがない場合に、従来どおり毎回プロセス内で処理するには、`MEMTOMEM_STM_HOOK__USE_DAEMON=0` を設定します（コマンドに明示的な `--use-daemon` または `--no-daemon` がある場合は、そちらが優先されます。`mms hook install` は、`--inherit-runtime-env` を指定しない限りこれを書き込みます）。デーモンが使えないときに、プロセス内の処理に切り替えるには `MEMTOMEM_STM_HOOK__FALLBACK=cold` を設定します。デーモンの応答が `busy` または `expired` の場合は、どちらの設定でも、その呼び出しの提示をスキップします。設定のフィンガープリントが異なるデーモンは、別の STM プロセスが使っている可能性があります。たとえば、MCP から起動したサーバーとシェルやフックとで `MEMTOMEM_STM_*` の値が異なる場合です。`--all` で停止する前に、`mms daemon status` で確認してください。
 
-フックとデーモンの間のプロトコルのバージョンは、デーモンのフィンガープリントに含まれ、0.7.0 以降は v9 です。リリースのアップグレードに関する注意にプロトコルの変更が記載されている場合は、アップグレードの**前に**、STM を実行する MCP ホストを終了し、古いビルドで `mms daemon stop` を実行してください。新しいビルドは、古いビルドが起動したデーモンに接続できません。また、保留中の SQLite ストアを共有するプロセスは、同じバージョンで動作している必要があります。0.7.9 へのアップグレードではプロトコル v9 のままですが、フィンガープリントに `<data_dir>/stm-discovery.key` の鍵を使うようになります。そのため、以前のビルドが起動したデーモンは `foreign` として表示され、`mms daemon stop` や `restart` では操作できず、フックはその隣に新しいデーモンを起動します。macOS/Linux では `mms daemon stop --all` で停止し、Windows では一覧に表示されたプロセスを終了してください。その後、古い `stm-daemon-*.json` と `.lock` のファイルは削除できますが、`stm-discovery.key` は残してください。プロトコルのバージョンが変わらない場合でも、アップグレード後は MCP ホストを終了し、古いデーモンを停止して、動作中のプロセスに新しいコードと `-P` の起動フラグを反映させます（macOS/Linux では `mms daemon stop --all`。Windows では `--all` を付けても停止信号が送られないため、タスクマネージャーから古いデーモンのプロセスを終了します。`mms daemon` は設定を読み込むため、OTLP の `endpoint` が無効な場合は先に修正してください）。全手順は、上流リポジトリの[アップグレード手順書](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/guides/operations.md#upgrading)にあります。`idle_timeout_seconds=0` に固定したデーモンは、アイドル状態でも停止しないため、`mms daemon stop --all` で停止してください。Windows ではこのコマンドで終了できないため、代わりにタスクマネージャーからプロセスを終了します。
+フックとデーモンの間のプロトコルのバージョンは、デーモンのフィンガープリントに含まれ、0.7.0 以降は v9 です。リリースのアップグレードに関する注意にプロトコルの変更が記載されている場合は、アップグレードの**前に**、STM を実行する MCP ホストを終了し、古いビルドで `mms daemon stop` を実行してください。新しいビルドは、古いビルドが起動したデーモンに接続できません。また、保留中の SQLite ストアを共有するプロセスは、同じバージョンで動作している必要があります。0.7.9 へのアップグレードではプロトコル v9 のままですが、フィンガープリントに `<data_dir>/stm-discovery.key` の鍵を使うようになります。そのため、以前のビルドが起動したデーモンは `foreign` として表示され、`mms daemon stop` や `restart` では操作できず、フックはその隣に新しいデーモンを起動します。macOS/Linux では `mms daemon stop --all` で停止し、Windows では一覧に表示されたプロセスを終了してください。その後、古い `stm-daemon-*.json` と `.lock` のファイルは削除できますが、`stm-discovery.key` は残してください。プロトコルのバージョンが変わらない場合でも、アップグレード後は MCP ホストを終了し、古いデーモンを停止して、動作中のプロセスに新しいコードと `-P` の起動フラグを反映させます（macOS/Linux では `mms daemon stop --all`。Windows では `--all` を付けても停止信号が送られないため、タスクマネージャーから古いデーモンのプロセスを終了します。`mms daemon` は設定を読み込むため、OTLP の `endpoint` が無効な場合は先に修正してください）。全手順は、上流リポジトリの[アップグレード手順書](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/guides/operations.md#upgrading)にあります。`idle_timeout_seconds=0` に固定したデーモンは、アイドル状態でも停止しないため、`mms daemon stop --all` で停止してください。Windows ではこのコマンドで終了できないため、代わりにタスクマネージャーからプロセスを終了します。
+
+0.8.4 では、新しい設定 `surfacing.block_style` が含まれるため、フィンガープリントが再び変わります。0.8.3 以前が起動したデーモンには接続できなくなるので、MCP ホストを再起動し、同じ方法で古いデーモンを停止してください。デフォルトの設定では、アップグレード後の最初の対象となるフック呼び出しが新しいデーモンを起動し、その呼び出し自体は関連メモリを返しません。
 
 `start`、`stop`、`status`、`restart` では `--hook-command claude` を使えます。登録済みのフックのコマンドのオプション（`--surfacing-timeout-seconds`、`--[no-]persist-query-text` など）は、フックが組み立てる設定に影響し、そのうち 2 つはデーモンのフィンガープリントに含まれます。そのため、シェルから `mms daemon` だけを実行すると、フックが使うデーモンとは別のデーモンを操作することがあります（デフォルトのインストールでは `--no-persist-query-text` が書き込まれます）。このオプションを付けると、`mms hook install --host claude` が Claude Code のユーザー設定に書き込んだ STM のフックのコマンドのオプションを、フックと同じように適用します。`start` が起動するデーモンにも、それらが渡されます。操作の対象は、`mms doctor` がフックのデーモンの経路で確認するデーモンです。`status` は、そのコマンドに `--use-daemon` / `--no-daemon` がある場合、それに基づいてフックがデーモンを使うかどうかを報告します。このオプションを使った実行のメッセージが `stop --all` を勧めることはありません。それは、フック自身のものを含め、`data_dir` の下で接続を受け付けているすべてのデーモンを対象とするためです。設定に install が管理する STM のフックのコマンドがない場合、2 つ以上ある場合、フックを実行する可能性があるが読み取れないコマンドがある場合、設定を読み取れない場合は、何もせずに終了コード 1 で終わります。フックのコマンドを読み取らない Windows では、常に同じ結果になります。それ以外の設定はシェルの環境から取得するため、Claude Code が異なる環境、作業ディレクトリ、STM のバージョンで実行するフックは、別のデーモンを使うことがあります。
 
@@ -347,7 +363,9 @@ mms doctor --measure-ltm             # five read-only searches through an alread
 
 起動時に拒否される環境変数があると、`config schema` の確認が FAIL になり、`doctor` は終了コード 1 で終わります。自動提示の判定ログに集計対象の記録がある場合は、参考情報として `surfacing opportunities` も表示されます。アップグレード後のプロセスが `stm_feedback.db` を開くまで、`doctor` は新しいテーブルがないと報告します。エラーの表示は [`mms health`](#mms-health) と同じです。WARN の行には、STM の外にある Codex の MCP 登録（`codex_extra_servers`）と、STM を通らない Claude Code プラグインのサーバー（`plugin_bypass`）も表示されます。これらの一覧は `MMS_NO_HOST_PROBE=1` で省略できます。0.7.10 以降、`hook registration` 行（`--json` では `"id": "hook_registration"`）は、Claude Code のユーザー設定にある `PostToolUse` ハンドラーを読み取ります。STM のフックのコマンドに `--host claude` がない場合、フックを実行しない場合、通常の語だけで構成されていないため確認できない場合（引用符、`$HOME` または `~`、別のランチャー。Windows では、シェル形式のすべてのコマンド）に、コマンドのテキストではなく場所を示して WARN を表示します。設定ファイルを読み取れない場合は、理由を示す WARN になります。この行が表示されるのは、STM のフックと思われるハンドラーがファイルにある場合と、ファイルを読み取れない場合だけです。そのため、以前は通っていた構成でも WARN が表示されることがありますが、終了コードは変わりません。`next:` 行の案内に従って手動で編集してください。`mms hook install --apply` は使いません。install が置き換えるのは自身が書き込む形式のハンドラーだけで、`mms hook` や `NAME=value mms hook` など、ほかの STM のフックの行は、追加するハンドラーの隣にそのまま残ります。PASS は、この行が認識したコマンドだけを対象とするため、ラッパースクリプト経由で実行するフックは見落とすことがあります。プロジェクト、ローカル、管理対象の Claude Code 設定は読み取りません。
 
-0.8.0 以降、Claude Code のユーザー設定に、`mms hook install` が管理するハンドラーがちょうど 1 つあり、STM のフックを実行する可能性のあるものがほかにない場合、doctor はそのコマンドのフラグを適用して、フックと同じ設定を再現します。`ltm server` 行は、その設定で使われる経路を確認し、新しい `env overrides` 行は、設定を再現できるかどうかを報告します。案内には `mms daemon start --hook-command claude` が示されることがあります。それ以外の場合、doctor は自身の環境だけを読み取り、その理由を表示します。ホストではなく自身の環境を読み取るため、結果がフックと異なることがあります。`--config` を指定した場合、独立したデーモンに関する案内では、そのファイルを使ってデーモンのコマンドを実行する方法が示されます（Windows では、`MEMTOMEM_STM_PROXY__CONFIG_PATH` を自分で設定します）。各行の条件は、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#doctor)にあります。
+0.8.4 以降の `doctor` は、`mms` という名前で登録された STM も見つけます。クライアントの CLI が応答しない場合は、登録の有無を判断できないと表示します。確認した stdio サーバーが失敗した場合、stderr は最後の 20 行までしか表示しません。共有デーモンを使う場合は、見つからない LTM コマンドの名前も示します。
+
+0.8.0 以降、Claude Code のユーザー設定に、`mms hook install` が管理するハンドラーがちょうど 1 つあり、STM のフックを実行する可能性のあるものがほかにない場合、doctor はそのコマンドのフラグを適用して、フックと同じ設定を再現します。`ltm server` 行は、その設定で使われる経路を確認し、新しい `env overrides` 行は、設定を再現できるかどうかを報告します。案内には `mms daemon start --hook-command claude` が示されることがあります。それ以外の場合、doctor は自身の環境だけを読み取り、その理由を表示します。ホストではなく自身の環境を読み取るため、結果がフックと異なることがあります。`--config` を指定した場合、独立したデーモンに関する案内では、そのファイルを使ってデーモンのコマンドを実行する方法が示されます（Windows では、`MEMTOMEM_STM_PROXY__CONFIG_PATH` を自分で設定します）。各行の条件は、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#doctor)にあります。
 
 ### `mms config validate`
 
@@ -374,11 +392,11 @@ CLI が確認できるのは、ディスクに保存されたメトリクスだ�
   - `--json` の概要には、`initial_response_calls`、`unclassified_mcp_calls`、`measurement` の説明が追加されます。
   - `Context query supplied on N of M observed live MCP responses` という行は、残っている実際の MCP の行のうち、クエリの出所が記録されたもの（M）の中で、エージェントの `_context_query` 引数があったもの（N）を数えます。M が 0 の場合、`--source hook` の場合、`--all-time` の場合は表示されません（`--json`: `compression.context_query`）。
   - 実験的な [structured 配信](/ja/stm/compression/#structured-chunk-delivery)を使った呼び出しは、別の `Structured delivery:` 行で数えられ（呼び出し数、シリアライズ後の基本の文字数、測定した MCP のバイト数。`--json`: `compression.structured_delivery`）、削減率には含まれません。
-- **`--all-time`**: 圧縮、progressive 配信、関連メモリの提示のブロックを、全期間の合計に切り替えます。関連メモリの提示の障害は、7 日間の範囲のままです。`--json` では、各ブロックの範囲が `compression_scope`、`progressive_scope`、`surfacing_scope`（`retained` または `all_time`）に示されます。progressive と関連メモリの提示の全期間の合計は、残っている行と、0.8.0 以降のプロセスが作成する集計を組み合わせたものです。それより前に削除された行は含まれず、集計がないか確認に失敗したブロックでは、全期間の合計を報告しません。フックのステータスの件数は、集計を信頼できない場合、残っている行の値に戻ります（テキスト出力には `(retained rows)` と表示されます）。条件は[上流リポジトリの CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)にあります。圧縮の全期間の合計は、残っている行と、削除されたすべての行の日別の集計（日、出所、サーバー、ツールごと）を残す `proxy_metrics_daily` テーブルを合わせたものです。このテーブルは、0.7.7 以降でメトリクスを書き込むプロセス（MCP サーバー、`mms hook`、`mms tune`）が、メトリクスのデータベースを初めて開いたときに作成されます。それより前に削除された行は復元できず、**Incomplete before** 行に時期と件数が表示されます。0.7.10 以降の書き込みプロセスが初めてデータベースを開くと、`proxy_metrics` に `hook_compression_status` 列も追加され、削除された行のフックのステータスを残す、削除の対象にならない 2 つ目のテーブル `proxy_metrics_hook_status_daily` が作成されます。同じファイルを共有する古い STM が書き込む行は、`not recorded` と表示されます。
-- **`--week`**: 報告を、現在の UTC の日付とその前の 6 日間の、ツールごとの概要に置き換えます。プロキシした MCP ツールごとに、呼び出し回数、最初のテキストで節約した文字数、キャッシュで省略した上流の呼び出し回数、続きの `read_more` / `select_chunks` の回数を表示し、その後に `mms hook` のツールごとの記録を表示します。`--tool` と `--source` で絞り込めますが、`--all-time` と組み合わせると使い方のエラーになります。節約した文字数は最初の応答だけを対象とし、集計方法が対応している呼び出しだけを数えるため、呼び出し回数より少ない呼び出しの値になることがあります。STM が計算できない値は `n/a`（`--json` では `null`）と表示され、0 という意味ではありません。MCP の利用がない場合は、記録を作る方法として、読み取り専用の呼び出しを STM 経由で行って再実行するよう案内し、上流サーバーが設定されていなければ、先に `mms add --import` を案内します。`--json` では、独自の文書（`start_utc`、`through_utc`、`mcp`、`hook`、`available`、`errors` と、設定の状態、絞り込みの条件）を出力します。各フィールドと、`n/a` になる条件は、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)にあります。
-- **キャッシュ**: `Proxy / Cache` ブロックは、応答キャッシュの検索（ヒット、ミス、保存対象外）、保存できる検索でのヒット率、キャッシュから返した文字数を、日別の `proxy_cache_daily` テーブルから報告します。このテーブルは削除されず、0.7.11 以降の書き込みプロセスが作成した時点から数えます。`proxy.enabled`、`proxy.cache.enabled`、`proxy.metrics.enabled` のいずれかが false の場合は `Not collecting` と表示します。キャッシュの対象はプロキシしたツールだけなので、`--source hook` ではこのブロックを省略します。`--json` では `cache` です。
-- **圧縮の履歴のリセット**: 消去するのは圧縮の履歴だけで、キャッシュ、progressive 配信、関連メモリの提示の履歴は残ります（それらのテーブルは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)を参照）。1 つのトランザクションの中で、`proxy_metrics` を先にして、両方のテーブルの行を削除します: `BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`。逆の順序にすると、削除する行から日別のテーブルが再び作られます。トランザクションを使うのは、2 つの文の間に別のプロセスが書き込むのを防ぐためです。`proxy_metrics_daily` の行を削除すると、3 つ目のトリガーによって、同じ日、サーバー、ツールのフックのステータスの行も削除されます。そのため、このトリガーがあれば、同じ文で `proxy_metrics_hook_status_daily` もリセットされます。書き込むトリガーがある間は、どちらの日別テーブルにも `DROP` を実行しないでください。削除処理が `no such table` で毎回失敗し、それを引き起こした書き込みも取り消され、起動時の照合も失敗します。
-- **出所ごとの行**: プロキシした MCP ツールと `mms hook` の両方の行がある場合、圧縮のブロックの合計の下に、それぞれの削減率を示す `mcp` 行と `hook` 行が表示されます。すべての行が structured 配信の場合など、テキストの文字数がない出所には、代わりに `no text ratio` と表示されます。`--json` では `compression_by_source` に入り、`--source` を指定した場合は `null` です。0.7.10 以降、`mms hook` は、行の `server` にホストを `builtin:<host>`（`builtin:claude`、`builtin:codex` など）として記録します。アップグレード前に書き込まれた行は `builtin` のままなので、1 つのツールに両方が表示されることがあり、`server = 'builtin'` というクエリは新しいフックの行に一致しません。追加の情報がある場合、`hook` 行はホストごとに分かれます。出力を置き換えられないホスト（Codex、Cursor、Kimi）には `measured only` と表示し、ホストのない行は `(host not recorded)` にまとめます。出力を置き換えられる各ホストには、圧縮の段階の判定ごとに行数を示す `status:` 行が付きます（例: `compressed`、`below_threshold`、`--host claude` のない登録での `replacement_not_requested`）。`--json` では `hook_by_host` と `hook_status` が追加されます。ツールごとの表のサーバー列の幅は 14 文字です。
+- **`--all-time`**: 圧縮、progressive 配信、関連メモリの提示のブロックを、全期間の合計に切り替えます。関連メモリの提示の障害は、7 日間の範囲のままです。`--json` では、各ブロックの範囲が `compression_scope`、`progressive_scope`、`surfacing_scope`（`retained` または `all_time`）に示されます。progressive と関連メモリの提示の全期間の合計は、残っている行と、0.8.0 以降のプロセスが作成する集計を組み合わせたものです。それより前に削除された行は含まれず、集計がないか確認に失敗したブロックでは、全期間の合計を報告しません。フックのステータスの件数は、集計を信頼できない場合、残っている行の値に戻ります（テキスト出力には `(retained rows)` と表示されます）。条件は[上流リポジトリの CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats)にあります。圧縮の全期間の合計は、残っている行と、削除されたすべての行の日別の集計（日、出所、サーバー、ツールごと）を残す `proxy_metrics_daily` テーブルを合わせたものです。このテーブルは、0.7.7 以降でメトリクスを書き込むプロセス（MCP サーバー、`mms hook`、`mms tune`）が、メトリクスのデータベースを初めて開いたときに作成されます。それより前に削除された行は復元できず、**Incomplete before** 行に時期と件数が表示されます。0.7.10 以降の書き込みプロセスが初めてデータベースを開くと、`proxy_metrics` に `hook_compression_status` 列も追加され、削除された行のフックのステータスを残す、削除の対象にならない 2 つ目のテーブル `proxy_metrics_hook_status_daily` が作成されます。同じファイルを共有する古い STM が書き込む行は、`not recorded` と表示されます。
+- **`--week`**: 報告を、現在の UTC の日付とその前の 6 日間の、ツールごとの概要に置き換えます。プロキシした MCP ツールごとに、呼び出し回数、最初のテキストで節約した文字数、キャッシュで省略した上流の呼び出し回数、続きの `read_more` / `select_chunks` の回数を表示し、その後に `mms hook` のツールごとの記録を表示します。`--tool` と `--source` で絞り込めますが、`--all-time` と組み合わせると使い方のエラーになります。節約した文字数は最初の応答だけを対象とし、集計方法が対応している呼び出しだけを数えるため、呼び出し回数より少ない呼び出しの値になることがあります。STM が計算できない値は `n/a`（`--json` では `null`）と表示され、0 という意味ではありません。MCP の利用がない場合は、記録を作る方法として、読み取り専用の呼び出しを STM 経由で行って再実行するよう案内し、上流サーバーが設定されていなければ、先に `mms add --import` を案内します。`--json` では、独自の文書（`start_utc`、`through_utc`、`mcp`、`hook`、`available`、`errors` と、設定の状態、絞り込みの条件）を出力します。各フィールドと、`n/a` になる条件は、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats)にあります。
+- **キャッシュ**: `Proxy / Cache` ブロックは、応答キャッシュの検索（ヒット、ミス、保存対象外）、保存できる検索でのヒット率、キャッシュから返した文字数を、日別の `proxy_cache_daily` テーブルから報告します。このテーブルは削除されず、0.7.11 以降の書き込みプロセスが作成した時点から数えます。`proxy.enabled`、`proxy.cache.enabled`、`proxy.metrics.enabled` のいずれかが false の場合は `Not collecting` と表示します。キャッシュの対象はプロキシしたツールだけなので、`--source hook` ではこのブロックを省略します。`--json` では `cache` です。保存できる検索が 1 件もない場合、ヒット率は `n/a (no storable lookups)` になります。
+- **圧縮の履歴のリセット**: 消去するのは圧縮の履歴だけで、キャッシュ、progressive 配信、関連メモリの提示の履歴は残ります（それらのテーブルは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats)を参照）。1 つのトランザクションの中で、`proxy_metrics` を先にして、両方のテーブルの行を削除します: `BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`。逆の順序にすると、削除する行から日別のテーブルが再び作られます。トランザクションを使うのは、2 つの文の間に別のプロセスが書き込むのを防ぐためです。`proxy_metrics_daily` の行を削除すると、3 つ目のトリガーによって、同じ日、サーバー、ツールのフックのステータスの行も削除されます。そのため、このトリガーがあれば、同じ文で `proxy_metrics_hook_status_daily` もリセットされます。書き込むトリガーがある間は、どちらの日別テーブルにも `DROP` を実行しないでください。削除処理が `no such table` で毎回失敗し、それを引き起こした書き込みも取り消され、起動時の照合も失敗します。
+- **出所ごとの行**: プロキシした MCP ツールと `mms hook` の両方の行がある場合、圧縮のブロックの合計の下に、それぞれの削減率を示す `mcp` 行と `hook` 行が表示されます。すべての行が structured 配信の場合など、テキストの文字数がない出所には、代わりに `no text ratio` と表示されます。`--json` では `compression_by_source` に入り、`--source` を指定した場合は `null` です。0.7.10 以降、`mms hook` は、行の `server` にホストを `builtin:<host>`（`builtin:claude`、`builtin:codex` など）として記録します。アップグレード前に書き込まれた行は `builtin` のままなので、1 つのツールに両方が表示されることがあり、`server = 'builtin'` というクエリは新しいフックの行に一致しません。追加の情報がある場合、`hook` 行はホストごとに分かれます。出力を置き換えられないホスト（Codex、Cursor、Kimi）には `measured only` と表示し、ホストのない行は `(host not recorded)` にまとめます。出力を置き換えられる各ホストには、圧縮の段階の判定ごとに行数を示す `status:` 行が付きます（例: `compressed`、`below_threshold`、`--host claude` のない登録での `replacement_not_requested`）。0.8.5 以降は、各件数の後ろに、その呼び出しの元の文字数が `(N chars)` として表示されます。`--json` では `hook_by_host` と `hook_status` が追加されます。ツールごとの表のサーバー列の幅は 14 文字です。
 - **progressive 配信**: ページに分けた応答について、生成した文字数とエージェントに届いた文字数を比べます。記録されたすべての読み取りを数えるため、繰り返し読み取ると比率が 100% を超えることがあります。`--tool` では絞り込めますが、`--source` では絞り込めません。`--all-time` を指定しない限り、残っている最も古い行までを対象とし、`--json` では `progressive` として表示されます。
 - **設定の状態**: 通常の報告の `Config :` 行と、どちらの `--json` の文書にもある `config_status` は、`ok`、`missing`、`invalid`、または `MEMTOMEM_STM_PROXY` ブロックが拒否された場合の `env_rejected` になります（[`config_env_rejected`](#--json-failure-documents) を参照）。
 - **無効な設定ファイル**: この場合、`mms stats` は、組み込みのデフォルト値ではなく、サーバーが環境から組み立てる設定を読み取ります。環境変数で場所を変更したデータベースがあれば、それを読み取り、`Enabled` / `Servers` 行（`--json` では `enabled` / `servers`）には環境の値が表示されます。
@@ -386,7 +404,8 @@ CLI が確認できるのは、ディスクに保存されたメトリクスだ�
 - **関連メモリの提示:**
   - 実際に表示したイベントだけを、提示として数えます。
   - 効果測定のためにメモリを提示しなかった呼び出しは `withheld (holdout)` 行に、自動提示の判定ログは `opportunities` 行に表示されます。集計対象の記録がない行は表示されません。
-- **ツールごとの行**: 表と `by_tool` は、両方の出所を通してサーバーとツールごとに行をまとめるため、フックのツールはホストのラベルごとに 1 回ずつ表示されます。
+- **関連メモリの提示で増えた文字数**: `surfacing added` 行は、提示した関連メモリが MCP の呼び出し、キャッシュのヒット、フックの呼び出しに追加した文字数を示します（0.8.4）。アップグレード前に記録された呼び出しには値がありません。`--json` では `mcp_surfacing`、`hook_surfacing`、`cache` の `surfacing` です。
+- **ツールごとの行**: 表と `by_tool` は、両方の出所を通してサーバーとツールごとに行をまとめるため、フックのツールはホストのラベルごとに 1 回ずつ表示されます。0.8.5 以降、削減がなかった MCP の行の下には、その呼び出しで記録された圧縮方式を示す `strategy:` 行が表示されます（`--json` では `mcp_strategies`）。
 - **ツールごとの `tuner_calls`**: 残っている行を対象とする `--json` では、ツールの `calls` が一致するすべての行を、`tuner_calls` が自動調整に使う行を数えます。メタデータによる処理の省略が記録された行は、自動調整のプロファイルから除外されるため、`tuner_calls` にも含まれません。`compression_strategy` 列のないデータベースでは、すべての行を数えます。全期間の `by_tool` のエントリには `tuner_calls` がありません。
 - **不明な値**: STM の定義にない評価や提示の判定は、`other` に数えます。
 - **`--json` のエラー**: ブロックの `error` フィールド（`compression`、`progressive`、`surfacing`、`cache`。`--week` では `errors` オブジェクト）にあるストアのエラーは、`DatabaseError (SQLITE_CORRUPT)` のような種類で示されます。
@@ -525,7 +544,7 @@ mms gateway explain server::tool [--config PATH] [--json]
 
 `mode` はデフォルトでプレビューを表示します。`--apply` はバンドルの取得元を有効にし、Toolgraph の問い合わせ用プロファイルを STM の公開設定に合わせて同時に更新します（変更は一括で適用されます）。`explain` は、バンドルによる判定結果を 1 件表示します。
 
-`status` と `explain` は、サーバーの起動時と同じく、ファイルに `MEMTOMEM_STM_*` の環境を適用します。ただし、ファイルのスキーマの検証に失敗した場合は、サーバーが環境とデフォルト値で起動できるときでも、`config_invalid` と報告します。`--json` の文書には、環境で設定された gateway のフィールドが示されます（`env_overrides`）。`mode` は、表示または書き込むフィールドを環境が上書きしている場合、stderr に警告を表示します。`--apply` の後は、サーバーがバンドルを使えなくなるような、バンドルのパスとプロファイルの問題も警告します。このような問題があると、`strict` では、プロキシを有効にしたサーバーは起動を拒否します。それぞれの結果と条件は、上流リポジトリの [gateway CLI リファレンス](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/reference/cli-gateway.md)にあります。
+`status` と `explain` は、サーバーの起動時と同じく、ファイルに `MEMTOMEM_STM_*` の環境を適用します。ただし、ファイルのスキーマの検証に失敗した場合は、サーバーが環境とデフォルト値で起動できるときでも、`config_invalid` と報告します。`--json` の文書には、環境で設定された gateway のフィールドが示されます（`env_overrides`）。`mode` は、表示または書き込むフィールドを環境が上書きしている場合、stderr に警告を表示します。`--apply` の後は、サーバーがバンドルを使えなくなるような、バンドルのパスとプロファイルの問題も警告します。このような問題があると、`strict` では、プロキシを有効にしたサーバーは起動を拒否します。それぞれの結果と条件は、上流リポジトリの [gateway CLI リファレンス](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/reference/cli-gateway.md)にあります。macOS と Linux では、別のユーザーがバンドルのファイルを置き換えられる場合にも `status` が警告します（`--json` では `provenance_warnings`、0.8.1）。
 
 ### `mms host`
 
@@ -565,10 +584,11 @@ mms host sync [--plan|--apply] [--json] [--yes] [--force] [--allow-project-confi
 | 設定の読み取り | `config_unreadable`, `config_invalid` | ファイルを読み取れない / UTF-8、JSON、JSON オブジェクトのいずれかではない、または検証に失敗した |
 | 設定の書き込み | `config_lock_timeout`, `config_lock_unavailable`, `config_write_failed` | 書き込みロックがタイムアウトした / ロックファイルを作成または開けない / 適用前のバックアップまたはアトミックな置き換えに失敗した（その書き込みではファイルは変わらないが、複数回保存するコマンドでは、それより前の保存がすでに適用されていることがある） |
 | 拒否された環境 | `config_env_rejected` | `MEMTOMEM_STM_PROXY` ブロックが、有効な JSON でない、オブジェクトでも `null` でもない、または入れ子が深すぎる場合は拒否され、サーバーは起動を拒否する。`--config` の有無に関係なく、プロキシの設定を書き込むコマンドも拒否し、`mms tune` はプレビューも拒否する。例外は上流リポジトリの CLI ドキュメントにある |
+| Claude Code の設定ファイル | `config_path_is_claude_config` | `--config` が `~/.claude.json` など Claude Code 自体の設定ファイルの場合、プロキシの設定を書き込むコマンドは拒否する（0.8.1）。別のパスを使う |
 | `~/.mms` の状態（`mms host`、`mms project`、`mms import`） | `mms_lock_timeout`, `mms_lock_unavailable`, `mms_state_write_failed`, `mms_schema_mismatch`, `mms_state_invalid` | 状態のロックがタイムアウトした、または使えない / 書き込みに失敗した / スキーマのバージョンが一致しない / 状態ファイルが壊れている |
 | メトリクスのストア（`mms tune`） | `store_invalid` | SQLite が、メトリクスまたはフィードバックのデータベースファイルを開けない、または読み取れない（`stores` に表示） |
 
-`add`、`gateway explain`、`project route`、`selection feedback` など、コマンドごとのコードは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md)を参照してください。
+`add`、`gateway explain`、`project route`、`selection feedback` など、コマンドごとのコードは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md)を参照してください。
 
 次の場合は、この形式を使いません。
 

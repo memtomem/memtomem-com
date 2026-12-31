@@ -22,7 +22,13 @@ import assert from 'node:assert/strict';
 // 0.7.13 stays out: the docs date handoff `list` to it and record runs on it
 // ("(0.7.13)", "From before 0.7.13", "ran on … memtomem 0.7.13"); stalePins()
 // rejects leftover 0.7.13 pins and tagged GitHub URLs.
-export const STALE_VERSIONS = ['0.3.10', '0.3.12', '0.1.38', '0.1.39', '0.1.40', '0.1.41', '0.1.2', '0.3.3', '0.5.0', '0.4.0', '0.6.4', '0.5.2', '0.5.6', '0.3.6', '0.6.7', '0.5.9', '0.3.9', '0.6.1', '0.5.14', '0.3.11', '0.5.18', '0.3.15', '0.5.23', '0.3.20', '0.5.25', '0.3.22', '0.5.28', '0.3.25', '0.5.31', '0.3.19', '0.5.36', '0.3.23', '0.3.32', '0.5.37', '0.3.24', '0.3.33', '0.5.44', '0.3.40', '0.3.27'];
+// 0.7.17 stays out: the docs date features to it ("Since 0.7.17", "From before
+// 0.7.17"). 0.8.0 stays out: it is the current Core release, and the STM docs
+// date features to STM 0.8.0. stalePins() rejects leftover Core 0.7.17 and STM
+// 0.8.0 pins and tagged GitHub URLs.
+// 0.3.33 was a superseded OpenCode plugin release; it is out because the Claude
+// Code automation plugin now ships that number.
+export const STALE_VERSIONS = ['0.3.10', '0.3.12', '0.1.38', '0.1.39', '0.1.40', '0.1.41', '0.1.2', '0.3.3', '0.5.0', '0.4.0', '0.6.4', '0.5.2', '0.5.6', '0.3.6', '0.6.7', '0.5.9', '0.3.9', '0.6.1', '0.5.14', '0.3.11', '0.5.18', '0.3.15', '0.5.23', '0.3.20', '0.5.25', '0.3.22', '0.5.28', '0.3.25', '0.5.31', '0.3.19', '0.5.36', '0.3.23', '0.3.32', '0.5.37', '0.3.24', '0.5.44', '0.3.40', '0.3.27', '0.5.55', '0.3.31', '0.3.47'];
 
 export function staleVersionPattern(version) {
   return new RegExp(`(?<![\\d.])${version.replace(/\./g, '\\.')}(?!\\d|\\.\\d)`);

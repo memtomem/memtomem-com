@@ -45,7 +45,7 @@ description: サンプルプロジェクトで実装方針を記録し、新し�
 <a id="try-the-sample"></a>
 ## サンプルを試す
 
-[サンプルプロジェクトと韓国語の手順を開く](https://github.com/memtomem/memtomem/tree/v0.7.17/examples/onboarding/retry-policy)
+[サンプルプロジェクトと韓国語の手順を開く](https://github.com/memtomem/memtomem/tree/v0.8.0/examples/onboarding/retry-policy)
 
 `demo.py` は独立した環境で、ストアが空であること、決定事項を保存できること、ADR を出典付きで検索できることを順に確認し、後片付けも検証します。API キーも埋め込みモデルも使わず、クライアントの登録も行わず、普段のメモリストアにも触れません。ただし、初めてパッケージをインストールするときはインターネット接続が必要です。
 
