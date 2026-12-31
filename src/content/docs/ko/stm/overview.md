@@ -82,7 +82,7 @@ STM은 모든 MCP 도구 호출을 다음 순서로 처리합니다.
 2. **COMPRESS** — 응답 크기 축소 (10가지 전략 중 자동 선택)
 3. **SURFACE** — 관련성 게이트와 결과 필터를 거쳐 LTM에서 찾은 기억을 응답에 추가
 
-오류가 아닌 응답 중 텍스트 블록이 둘 이상이고 그중 하나라도 `annotations`나 `_meta`를 포함한 응답은 블록별로 정제한 뒤 예산에 맞춰 자르며, COMPRESS와 SURFACE를 건너뜁니다. 실험 기능인 구조화 전달에서는 업스트림 `structuredContent`나 비텍스트 콘텐츠가 포함된 성공 응답도 같은 경로로 처리합니다([압축 전략](/ko/stm/compression/) 참고).
+오류가 아닌 응답 중 텍스트 블록이 둘 이상이고 `_meta`가 있는 블록이 있거나 블록마다 `annotations`가 다른 응답은 블록별로 정제한 뒤 예산에 맞춰 자르며, COMPRESS와 SURFACE를 건너뜁니다. 실험 기능인 구조화 전달에서는 업스트림 `structuredContent`나 비텍스트 콘텐츠가 포함된 성공 응답도 같은 경로로 처리합니다([압축 전략](/ko/stm/compression/) 참고).
 
 기본 제공 `mms` 실행 환경은 응답을 LTM에 다시 기록하지 않습니다. 활성 응답 파이프라인은 **CLEAN → COMPRESS → SURFACE**이며, SURFACE 단계는 MCP를 통해 LTM의 기억을 읽기만 합니다.
 
@@ -101,7 +101,7 @@ STM과 LTM은 **독립된 패키지**로, Python 패키지 의존성 없이 MCP 
 | | |
 |---|---|
 | **PyPI** | [`memtomem-stm`](https://pypi.org/project/memtomem-stm/) |
-| **최신 릴리스** | `0.8.0` |
+| **최신 릴리스** | `0.8.5` |
 | **CLI** | `mms` |
 | **라이선스** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem-stm](https://github.com/memtomem/memtomem-stm) |

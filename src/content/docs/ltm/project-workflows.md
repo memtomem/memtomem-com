@@ -64,7 +64,7 @@ All three workflows, including the read-only `brief`, need the following.
 
    If `mm` is missing from your `PATH`, use the setup workflow (0.7.16). Run `/memtomem:setup project` in Claude Code, `$memtomem-setup project` in Codex CLI, or `/memtomem-setup project` in OpenCode. In Kimi Code, use the `memtomem-setup` skill.
 
-The workflow previews the changes with `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17'`. This may download packages into the uvx cache. Review the project root, tier, configuration, and proposed changes.
+The workflow previews the changes with `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0'`. This may download packages into the uvx cache. Review the project root, tier, configuration, and proposed changes.
 
 If you confirm, the workflow repeats the dry run. It stops if the root, tier, scope, or configuration directory has changed. Otherwise it runs `mm mem init --scope project_local` through uvx. Only that command creates the tier or edits `.gitignore` and the configuration. The Antigravity CLI, Cursor, Hermes Agent, and OpenClaw packages still use their earlier setup procedures.
 3. The AI tool that takes over the work must use the same local memtomem store. Compare the database path `mem_status` reports in each tool.

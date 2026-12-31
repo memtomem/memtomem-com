@@ -7,7 +7,7 @@ memtomem-stm（STM）は、[pydantic-settings](https://docs.pydantic.dev/latest/
 
 優先順位（高い順）: CLI のフラグ → 環境変数 → 設定ファイル → 組み込みのデフォルト値。
 
-このページには `memtomem-stm` 0.8.0 の設定項目をすべて掲載しています。LTM の設定（接頭辞 `MEMTOMEM_`）は [LTM の環境変数](/ja/ltm/configuration/)にあります。
+このページには `memtomem-stm` 0.8.5 の設定項目をすべて掲載しています。LTM の設定（接頭辞 `MEMTOMEM_`）は [LTM の環境変数](/ja/ltm/configuration/)にあります。
 
 <a id="stm-memtomem-stm--prefix-memtomem_stm_"></a>
 ## STM (memtomem-stm) — 接頭辞 `MEMTOMEM_STM_`
@@ -16,7 +16,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 
 `~/.memtomem/stm_proxy.json` から読み込まれるのは `ProxyConfig` だけです。ルート、関連メモリの提示、メモリ候補の作成、フック、デーモン、Langfuse の設定は、環境変数またはデフォルト値だけで決まります。これらの設定を JSON ファイルに書いても反映されません。例外として、`proxy.consumer_model` は関連メモリの上限の計算にも使われます。
 
-0.8.0 以降、次の期限の値は有限の数でなければなりません。`inf` と `nan` は、ほかの無効な値と同じく検証に失敗します。対象は `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`、LLM による圧縮の `llm_timeout_seconds`、上流サーバーごとの `connect_timeout_seconds`、`call_timeout_seconds`、`overall_deadline_seconds` です。空の `MEMTOMEM_STM_PROXY__CONFIG_PATH` は未設定として扱われ、サーバーは CLI と同じくデフォルトのパスを使います。
+0.8.0 以降、次の期限の値は有限の数でなければなりません。`inf` と `nan` は、ほかの無効な値と同じく検証に失敗します。対象は `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`、`MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`、LLM による圧縮の `llm_timeout_seconds`、上流サーバーごとの `connect_timeout_seconds`、`call_timeout_seconds`、`overall_deadline_seconds` です。0.8.1 以降は、上流サーバーごとの `reconnect_delay_seconds`、`max_reconnect_delay_seconds`、`circuit_reset_seconds` と、`MEMTOMEM_STM_SURFACING__CIRCUIT_RESET_SECONDS` も有限の数でなければなりません。空の `MEMTOMEM_STM_PROXY__CONFIG_PATH` は未設定として扱われ、サーバーは CLI と同じくデフォルトのパスを使います。
 
 0.8.0 以降、`mms register` または `mms init` が書き込むクライアントの登録には `MEMTOMEM_STM_SERVER_FLAGS` も含まれ、サーバーはこれを `MEMTOMEM_STM_SURFACING__USE_DAEMON`、`MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`、`MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT` より優先して適用します。そのため、登録の中でこれらの変数だけを編集しても何も変わらず、形式や値が無効な場合は起動が停止します。[`mms register`](/ja/stm/cli/#mms-register) を参照してください。
 
@@ -69,7 +69,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | キャッシュから項目を削除し始める件数の上限 | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | MCP のツールの注釈をキャッシュにどう反映するか: `conservative`、`strict`、`ignore` | `"conservative"` |
 
-キャッシュのキースキーマ 8 は、`structuredContent` と `_meta` を含む標準の MCP のコンテンツエンベロープを保存し、データベースの `.key` ファイルを各行の鍵に使います。互換性のない古いスキーマでは、異なるエンベロープを混在させずに、前述のとおり、キャッシュを一度だけリセットします。
+応答キャッシュは、`structuredContent` と `_meta` を含む標準の MCP のコンテンツエンベロープを保存し、データベースの `.key` ファイルを各行の鍵に使います。古いキースキーマのキャッシュは、異なるバージョンを混在させずに、一度だけ空になります。0.8.5 へのアップグレードでも一度空になります。
 
 <a id="proxy--auto-index-stage-4"></a>
 ### プロキシ → 自動インデックス化（ステージ 4）
@@ -332,6 +332,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_NEGATIVE_THRESHOLD` | ローカルでの除外を適用するまでの、異なる否定的な提示イベントの数 | `3` |
 | `MEMTOMEM_STM_SURFACING__CONSUMER_MODEL` | 関連メモリの提示専用の、受け取るモデル。空の場合は `proxy.consumer_model` を引き継ぐ | `""` |
 | `MEMTOMEM_STM_SURFACING__RESULT_FORMAT` | LTM の応答モード: `compact` または `structured` | `"structured"` |
+| `MEMTOMEM_STM_SURFACING__BLOCK_STYLE` | メモリのブロックに、プレビュー以外の情報をどれだけ含めるか: `full` または [`compact`](/ja/stm/surfacing/#block-style)（0.8.4） | `"full"` |
 | `MEMTOMEM_STM_SURFACING__RERANK` | 関連メモリの検索で、Core に送る呼び出しごとのリランクの依頼: `false` はリランクを省略し、`true` は設定済みのリランカーの使用を依頼し、`none` は依頼を送らず Core の設定に任せる。呼び出しごとのリランクに対応する Core にだけ送る | `false` |
 | `MEMTOMEM_STM_SURFACING__SCALE_GATED_MIN_SCORE` | `score_scale` が RRF 以外の既知の尺度の場合、共通の `min_score`（自動調整した値を含む）は適用せず、自動調整も一時停止する。ツールごとの `min_score` は引き続き適用する。スコアの尺度は変換しない | `true` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_TRANSPORT` | LTM の MCP の接続方式: `stdio`、`sse`、`streamable_http` | `"stdio"` |
@@ -391,7 +392,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `truncate` | 代替処理としての切り詰め |
 | `none` | そのまま渡す |
 
-> 完全な一覧: 上流リポジトリの [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/configuration.md)
+> 完全な一覧: 上流リポジトリの [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/configuration.md)
 
 <a id="defaults-from-pinned-sources"></a>
 ## 固定したソースのデフォルト値
@@ -420,4 +421,4 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_CACHE_SIZE` | 埋め込みによる関連度のキャッシュの項目数の上限 | `256` |
 | `MEMTOMEM_STM_TEARDOWN_WATCHDOG_SECONDS` | 終了時のウォッチドッグの期限（秒） | `60` |
 
-キャッシュのキースキーマ 8 は、長さを前置したキーの区切り方と Unicode のシリアライズを使います。キャッシュした応答を上流の接続設定に結び付け、データベースの `.key` ファイルを各行の鍵に使います。古いキャッシュの行は初期化時に破棄されるため、0.7.9 にアップグレードした後、キャッシュは一度だけ空になります。これは LTM のメモリの削除とは別のものです。
+キャッシュのキーは、長さを前置したキーの区切り方と Unicode のシリアライズを使います。キャッシュした応答を上流の接続設定に結び付け、データベースの `.key` ファイルを各行の鍵に使います。古いキャッシュの行は初期化時に破棄されるため、0.7.9 にアップグレードした後、キャッシュは一度だけ空になります。これは LTM のメモリの削除とは別のものです。

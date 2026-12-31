@@ -65,7 +65,7 @@ description: STM 向模型提供 5 个工具。你还可以通过 stm_admin 执�
 
 ### `stm_surfacing_feedback`
 
-为附上的记忆评分，供自动调优器调整阈值。每条附上的记忆都有自己的 `memory_id`，因此可以逐条评分；标为 `not_relevant` 或 `already_known` 的记忆会在下一次记忆提示时失效，且只影响该条记忆。
+为附上的记忆评分，供自动调优器调整阈值。在默认的 `full` [记忆块样式](/zh-cn/stm/surfacing/#block-style)下，每条附上的记忆都有自己的 `memory_id`，因此可以逐条评分；标为 `not_relevant` 或 `already_known` 的记忆会在下一次记忆提示时失效，且只影响该条记忆。
 
 | 参数 | 类型 | 必需 | 说明 |
 |---|---|---|---|

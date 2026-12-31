@@ -67,7 +67,7 @@ uv tool install 'memtomem[all]' --refresh
 | `ollama` | Ollama 제공자 클라이언트 | `pip install "memtomem[ollama]"` |
 | `openai` | OpenAI 제공자 클라이언트 | `pip install "memtomem[openai]"` |
 | `korean` | kiwipiepy 한국어 형태소 분석 | `pip install "memtomem[korean]"` |
-| `code` | tree-sitter AST 청킹 (Python / JS / TS) | `pip install "memtomem[code]"` |
+| `code` | tree-sitter AST 청킹 (Python / JS / TS / Go / Rust / Java / C / C++ / C# / Kotlin / Swift / Ruby / Bash) | `pip install "memtomem[code]"` |
 | `web` | FastAPI + uvicorn 기반 Web UI | `pip install "memtomem[web]"` |
 | `langfuse` | Langfuse 관측성 트레이싱 | `pip install "memtomem[langfuse]"` |
 | `langgraph` | `MemtomemStore` 및 `MemtomemBaseStore` 어댑터 | `pip install "memtomem[langgraph]"` |
@@ -183,6 +183,6 @@ memtomem은 로컬 DB와 설정을 홈 디렉터리 아래에 보관합니다. �
 | MCP | FastMCP (stdio, SSE, Streamable HTTP) |
 | 프레임워크 | Pydantic v2, Click (CLI), FastAPI (Web UI) |
 | 데이터베이스 | SQLite (FTS5 전문 검색), sqlite-vec (벡터 검색) |
-| 코드 파싱 | tree-sitter (Python, JS, TS AST) |
+| 코드 파싱 | tree-sitter AST(`code` extra가 지원하는 언어) |
 | 한국어 | kiwipiepy 형태소 분석기 (선택) |
 | 관측성 | Langfuse (선택) |

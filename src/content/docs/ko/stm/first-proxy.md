@@ -24,7 +24,7 @@ mms --version
 mms try
 ```
 
-`mms try`는 내장된 도구 응답 하나를 직접 읽을 때와 STM을 거칠 때 에이전트에 전달되는 문자 수를 비교하고, 두 경로 모두 최종 결정과 근거를 담고 있는지 확인합니다. 로컬에서 실행되므로 네트워크, LTM, 클라이언트 등록이 필요하지 않으며 설정을 변경하지 않습니다. `mms --version`은 동작하지만 `try` 하위 명령이 없다면 `uv tool upgrade memtomem-stm`으로 업그레이드하세요. 출력 마지막 줄의 `mms add --import`는 3단계에서 `--validate`와 함께 실행하는 `mms add --from-clients`의 별칭입니다. 동작 방식과 출력 예시는 [CLI 레퍼런스](/ko/stm/cli/#mms-try)를 참고하세요.
+`mms try`는 내장된 도구 응답 하나를 직접 읽을 때와 STM을 거칠 때 에이전트에 전달되는 문자 수를 비교하고, 두 경로 모두 최종 결정과 근거를 담고 있는지 확인합니다. 로컬에서 실행되므로 네트워크, LTM, 클라이언트 등록이 필요하지 않으며 설정을 변경하지 않습니다. `mms --version`은 동작하지만 `try` 하위 명령이 없다면 `uv tool upgrade memtomem-stm`으로 업그레이드하세요. 출력 끝부분의 `mms add --import`는 3단계에서 `--validate`와 함께 실행하는 `mms add --from-clients`의 별칭입니다. 동작 방식과 출력 예시는 [CLI 레퍼런스](/ko/stm/cli/#mms-try)를 참고하세요.
 
 이어서 내장 데모를 STM 프록시에 등록합니다.
 
@@ -84,6 +84,12 @@ mms stats --source mcp
 - 클라이언트에 `memtomem-stm`과 `demo__demo_search`가 표시됨
 - 호출 결과에 정해진 privacy 데모 문장이 표시됨
 - `mms stats --source mcp`에 해당 MCP 호출이 기록됨
+
+클라이언트에서 압축을 확인하려면 더 긴 내장 스레드를 읽도록 요청하세요. STM 0.8.4 이상에서 새로 실행한 `mms init --demo`는 `mms try`와 같은 설정을 적용합니다. 클라이언트는 목차를 먼저 받고, 이어서 요청한 섹션을 받습니다.
+
+```text
+Use the demo__demo_issue_thread tool: what was the final decision?
+```
 
 ## 3. 실제 MCP 서버 추가
 

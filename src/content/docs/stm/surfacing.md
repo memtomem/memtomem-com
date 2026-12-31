@@ -40,12 +40,12 @@ STM needs a search query before it can ask LTM for memories. A per-tool query te
 |---|---|---|
 | 1 | Tool-specific query template | Pre-defined query patterns mapped to tool names. When a template is set, it is the only source |
 | 2 | `_context_query` argument | Explicit search query passed by the agent |
-| 3 | Call arguments, combined | Useful argument values combine into one query. Paths and search patterns can be split into words (`/src/auth/jwt_handler.py` → `src auth jwt handler py`), longer text contributes its first sentence, and keys such as `query` and `name` also accept short values. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the exact rules |
+| 3 | Call arguments, combined | Useful argument values combine into one query. Paths and search patterns can be split into words (`/src/auth/jwt_handler.py` → `src auth jwt handler py`), longer text contributes its first sentence, and keys such as `query` and `name` also accept short values. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works) lists the exact rules |
 | 4 | Tool name | Added to the argument tokens when they fall short of `min_query_tokens` (proxied calls only) |
 
 Since 0.7.7, Claude Code built-in tool calls that arrive through `mms hook` skip step 4. They build the query from the call's arguments (paths and shell commands) and skip surfacing when fewer than `min_query_tokens` remain — except queries made only of path-argument tokens (such as a bare `Read`), which require `max(1, min_query_tokens - 1)` tokens (`2` at the default `3`): a built-in `Read` of `tests/test_server_tools.py` (`server tools`) or `/etc/hosts` (`etc hosts`) surfaces, while `CHANGELOG.md` (`CHANGELOG`) does not.
 
-The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) lists the rules.
+The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works) lists the rules.
 
 `_context_query` is accepted by the proxy, but it is added to advertised upstream schemas only when `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true`. The default is `false`, so ordinary agents are not asked to synthesize this private hint.
 
@@ -94,7 +94,7 @@ For results stamped `rrf`, the top is `sum(rrf_weights) / (rrf_k + 1)`, computed
 
 Results without a `score_scale` stamp (compact format, older cores), or with a label STM does not recognize, keep the `[min_score, 1.0]` band. A result stamped with a known non-RRF scale, such as reranker logits, gets no bucket label, because no band is meaningful for it.
 
-Each memory also exposes its own `memory_id` (a backticked token), so the agent can rate a whole event or rate individual memories one at a time:
+With the default [block style](#block-style), each memory also exposes its own `memory_id` (a backticked token), so the agent can rate a whole event or rate individual memories one at a time:
 
 - Whole event: `stm_surfacing_feedback(surfacing_id=..., rating="helpful")`
 - Specific memories: `stm_surfacing_feedback(surfacing_id=..., ratings=[{"memory_id": ..., "rating": "not_relevant"}])`
@@ -115,6 +115,23 @@ Raises are capped at `min(auto_tune_score_ceiling, max(batch reference, min_scor
 Stored adjustments are not rewritten: a tool already tuned above the cap filters at the cap from its next search on, while `stm_admin(action="surfacing_stats")` keeps showing the stored value. This applies to the proxy, and to the daemon when `hook.record_feedback_events` is on.
 
 Rating an individual memory `not_relevant` or `already_known` invalidates exactly that memory on the next cache hit, excluding only those memories from injection rather than the whole event.
+
+## Block Style
+
+`MEMTOMEM_STM_SURFACING__BLOCK_STYLE` (0.8.4) sets how much a memory block carries besides the previews. The default `full` shows the list of ratings and a `memory_id` on each memory. `compact` is shorter:
+
+```
+_surfacing_id: 0123456789abcdef_
+> Rate: `stm_surfacing_feedback(surfacing_id='0123456789abcdef', rating='helpful')`
+
+- **notes/auth_notes.md** [strong]: OAuth2 implementation uses PKCE flow...
+```
+
+- One line with a copyable rating call replaces the list of ratings. Memories carry no id, so the agent rates the block as a whole.
+- Under [repository scoping](#scoping-by-repository-and-namespace), a memory from a namespace that was searched has no namespace badge. Other badges read `[ns:<namespace>]`.
+- A memory that starts with YAML frontmatter is previewed from its `description:` line and body.
+
+Because the setting is part of the daemon's fingerprint, set the same value in the hook, the daemon and every host that shares them.
 
 ## Scoping Surfacing per Upstream
 
@@ -181,6 +198,8 @@ export MEMTOMEM_STM_SURFACING__LTM_MCP_HEADERS='{"Authorization":"Bearer ..."}'
 ```
 
 LTM responses are consumed by the surfacing engine and bypass the proxy compression/cache pipeline.
+
+STM sends its trace ID to the LTM and to upstream servers in the request `_meta` as `com.memtomem/trace_id` (0.8.3; earlier releases sent a `_trace_id` argument).
 
 A `trace_id` is threaded through the surfacing and progressive-delivery path so follow-up reads correlate with the initial chunk in Langfuse (or any OpenTelemetry-style tracer).
 

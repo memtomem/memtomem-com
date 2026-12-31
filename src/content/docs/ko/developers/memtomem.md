@@ -3,14 +3,14 @@ title: memtomem Python · 빠른 시작
 description: 임시 폴더에 기록한 메모를 다시 열어 검색합니다.
 ---
 
-**memtomem 0.7.18 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [저장소 선택](/ko/developers/memtomem/stores/) · [Python API](/ko/developers/memtomem/api/)
+**memtomem 0.8.0 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.8.0/) · [저장소 선택](/ko/developers/memtomem/stores/) · [Python API](/ko/developers/memtomem/api/)
 
 ## 설치하기
 
-빈 폴더와 새 Python 가상 환경에서 실행하세요. 뒤의 그래프 예제를 위해 LangGraph도 설치합니다. 첫 예제만 실행한다면 기본 패키지 `memtomem==0.7.18`로 충분합니다.
+빈 폴더와 새 Python 가상 환경에서 실행하세요. 뒤의 그래프 예제를 위해 LangGraph도 설치합니다. 첫 예제만 실행한다면 기본 패키지 `memtomem==0.8.0`로 충분합니다.
 
 ```bash
-python -m pip install "memtomem[langgraph]==0.7.18" "langgraph==1.3.3"
+python -m pip install "memtomem[langgraph]==0.8.0" "langgraph==1.3.3"
 ```
 
 ## 메모를 저장하고 다시 찾기

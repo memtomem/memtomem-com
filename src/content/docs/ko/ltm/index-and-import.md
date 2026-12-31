@@ -50,7 +50,7 @@ mm index ./memtomem-demo-notes
 mm search "smoke suite 트래픽 전환"
 ```
 
-Markdown, Python, JavaScript, TypeScript, JSON, YAML, TOML 자료도 같은 `mm index` 흐름을 사용합니다. 지원 형식과 전체 인덱싱 옵션은 [LTM CLI 레퍼런스](/ko/ltm/cli/#mm-index-path)에 있습니다.
+JSON, YAML, TOML과 Python, JavaScript, TypeScript, Go, Rust, Java, C, C++, C#, Kotlin, Swift, Ruby, 셸 소스 코드에도 같은 `mm index` 흐름을 사용합니다. 기본 확장자는 [`indexing.supported_extensions`](/ko/ltm/configuration/)에 있습니다. 지원 형식과 전체 인덱싱 옵션은 [LTM CLI 레퍼런스](/ko/ltm/cli/#mm-index-path)에 있습니다.
 
 ## 경로 B: AI 도구 내장 기억 가져오기
 

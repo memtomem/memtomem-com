@@ -3,7 +3,7 @@ title: STM CLI Reference
 description: Look up mms commands for memtomem-stm setup, registration, surfacing hooks, diagnostics, projects, and hosts. See how --json reports errors.
 ---
 
-Installing `memtomem-stm` v0.8.0 also installs `mms`. This page lists all top-level commands. Run `mms <command> --help` to see which options your installation supports. Check the installed version with `mms --version` or `mms version`.
+Installing `memtomem-stm` v0.8.5 also installs `mms`. This page lists all top-level commands. Run `mms <command> --help` to see which options your installation supports. Check the installed version with `mms --version` or `mms version`.
 
 STM's import is reversible. Pulling an upstream behind the STM proxy preserves its original registration, so if the result isn't what you want, `mms eject` restores it to the original host MCP-client config.
 
@@ -31,7 +31,7 @@ With no selection flags, the wizard first looks for servers in existing MCP clie
 | `--client auto\|claude\|codex\|json\|skip` | Select current client registration flow |
 | `--mcp claude\|json\|skip` | Compatibility spelling for the older registration flow |
 | `--resume` | Continue client registration when the proxy config already exists |
-| `--demo` | Configure the bundled deterministic read-only server |
+| `--demo` | Configure the bundled deterministic read-only server. Since 0.8.4, it also gives `demo_issue_thread` the settings of [`mms try`](#mms-try) and ends with a request to try in your client |
 | `--freshness live\|balanced\|reuse` | Response-cache freshness preset (default `balanced`) |
 | `--allow-project-configs` | Acknowledge discovery of project-local MCP configs |
 | `--replace-registration` | Replace an existing selected-client registration |
@@ -52,26 +52,34 @@ See what STM does to a long tool response before you route your own servers thro
 mms try
 ```
 
-It runs two local MCP sessions against an issue thread bundled with STM (synthetic sample data: five phases of comments and a final decision):
+It runs local MCP sessions against an issue thread bundled with STM (synthetic sample data: five phases of comments and a final decision):
 
 1. It calls the bundled demo server's `demo_issue_thread` tool directly.
 2. It calls the same tool through STM, with selective compression, a 2,000-character limit, the response cache off, and memory surfacing off. When the first response does not contain the final decision and its evidence, it asks for the `Final decision` section with `stm_proxy_select_chunks`, as an agent would.
 3. It checks that both the direct response and the STM responses contain the decision and its evidence, then prints the character counts.
+4. It reads the thread through STM once more with surfacing on, against a bundled stand-in for the LTM server, and prints the example memory that STM added. This run is not part of the character counts (0.8.4).
 
-One run on memtomem-stm 0.8.0 printed:
+One run on memtomem-stm 0.8.5 printed:
 
 ```text
-What was the final decision, and what evidence supported it?
+What was the final decision?
+Trial settings: selective compression with a configured budget of 2,000 characters
 Direct MCP: 10,036 text characters
 STM: 1,494 text characters including follow-up responses
 Follow-up calls: 1
 Ship the SQLite cache with a one-hour TTL. The replay returned identical results on all 120 read-only requests.
+In a separate run, STM added this bundled example memory to the issue response:
+Earlier decision: cache TTLs above one hour served stale issue data in the March incident, so one hour is the ceiling.
+New setup? See this in your client: mms init --demo --client auto
 Try your own MCP: mms add --import
+Defaults for a server you add: auto compression with a configured budget of 16,000 characters, unless your config sets another.
 ```
 
-Both servers run as local stdio subprocesses, so the comparison needs no network, no LTM and no client registration. The comparison's proxy config and the subprocesses' user state (their SQLite stores and local key) live in a temporary home directory that is deleted when the command ends. The subprocesses get that directory as `HOME` and the MCP SDK's default system variables, not your `MEMTOMEM_STM_*` settings.
+The last line shows the defaults for a server you add: `auto` compression with a budget of 16,000 characters. The bundled thread fits that budget, so STM would not compress it under those defaults.
 
-The run stops after 30 seconds. A failure exits 1 with `Error: Local comparison failed (<reason>).`, where the reason is the exception's type or code, never its message. To route one of your own servers, continue with [`mms add --import`](#bulk-import-from-mcp-clients).
+All servers run as local stdio subprocesses, so the command needs no network, no LTM of your own and no client registration. The comparison's proxy config and the subprocesses' user state (their SQLite stores and local key) live in a temporary home directory that is deleted when the command ends. The subprocesses get that directory as `HOME` and the MCP SDK's default system variables, not your `MEMTOMEM_STM_*` settings.
+
+The run stops after 30 seconds. It also fails if the last response carries no memory block. A failure exits 1 with `Error: Local comparison failed (<reason>).`, where the reason is the exception's type or code, never its message. To route one of your own servers, continue with [`mms add --import`](#bulk-import-from-mcp-clients).
 
 ### `mms register`
 
@@ -86,6 +94,10 @@ mms register --client skip           # print manual registration hints
 ```
 
 The complete options are `--config`, `--client auto|claude|codex|json|skip`, compatibility `--mcp claude|json|skip` (passing both is an error), `--replace-registration`, and `--json`. It is safe to re-run; an existing selected-client registration is kept unless replacement is requested.
+
+Since 0.8.5, a server registered under the name `mms` also counts as a registration of STM. It is kept, and `--replace-registration` exits 1 instead of changing it. If that server is not STM, `mms register --client skip` prints the manual steps.
+
+The command also exits 1, without adding a second registration, when a lookup gets no answer within 15 seconds, when the old registration cannot be removed, or when `claude mcp add` times out. It falls back to `.mcp.json` only when the `claude` CLI is missing or `claude mcp add` returns an error.
 
 A registration that `mms register` or `mms init` writes carries its surfacing policy twice: as the plain variables `MEMTOMEM_STM_SURFACING__USE_DAEMON`, `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS` and `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`, which older releases read, and as `MEMTOMEM_STM_SERVER_FLAGS`, a JSON object of the three, which the server applies over other environment spellings of the same fields. The JSON object wins, so editing one plain variable alone changes nothing: edit the value inside `MEMTOMEM_STM_SERVER_FLAGS` too (it must stay a JSON object of exactly those three variables, all present and no others, with string values), or re-run the registration with `--replace-registration`, which writes the managed defaults again.
 
@@ -141,7 +153,7 @@ The undo line depends on whether the direct registration was actually pruned, by
 
 When no importable server is found, it points to the Codex-only route instead: preview a Codex stdio definition with `mms import --from codex`, add it to the registry with `--apply`, run `mms project init` if the project has no marker yet, then select it with `mms project enable` and preview `mms project route`.
 
-Incompatible with `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env`. `--prune` requires `--from-clients` / `--import`.
+Incompatible with `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` / `--header` / `--transport` / `--compression` / `--max-chars`. `--prune` requires `--from-clients` / `--import`.
 
 #### Host discovery
 
@@ -293,11 +305,13 @@ Install updates that handler in place and keeps its daemon, timeout and query-te
 
 `--daemon` / `--no-daemon` and `--surfacing-timeout` settle a difference in those settings, and `--inherit-runtime-env` folds them into one handler without setting words; otherwise remove all but one by hand. A handler that only looks like STM's hook, such as `mms hook --host claude` or `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook`, is left in place by both commands, which print its location, never its text; install adds its own handler beside it, so remove the old one by hand if it should not stay registered.
 
-Install refuses a deadline the hook could not keep, such as `inf` or `nan`. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#install--uninstall--per-host-registration) gives the exact matching rules for every host.
+Install refuses a deadline the hook could not keep, such as `inf` or `nan`. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#install--uninstall--per-host-registration) gives the exact matching rules for every host.
 
 To add `--host claude` to an existing registration, edit it by hand.
 
 The hook always exits 0. If surfacing, the daemon, or compression fails, the host tool output passes through unchanged.
+
+Claude Code saves long Bash output to a file and gives the model a preview. Since 0.8.2, the hook leaves such output unchanged and `mms stats` counts it as `host_persisted`.
 
 | Option | Description |
 |---|---|
@@ -333,7 +347,9 @@ The hook↔daemon protocol version is part of the daemon fingerprint; it is v9 s
 
 Upgrading to 0.7.9 keeps protocol v9 but keys the fingerprint with `<data_dir>/stm-discovery.key`, so a daemon an earlier build started is listed as `foreign`: `mms daemon stop` and `restart` no longer reach it and hooks start a new daemon beside it. Stop it with `mms daemon stop --all` on macOS/Linux, or end the listed process on Windows; afterwards the old `stm-daemon-*.json` and `.lock` files can be deleted, but keep `stm-discovery.key`.
 
-Even when the protocol version does not change, quit MCP hosts and stop old daemons after upgrading so running processes pick up the new code and `-P` launch flags (`mms daemon stop --all` on macOS/Linux; on Windows `--all` does not signal them, so end old daemon processes from Task Manager — and fix any invalid OTLP `endpoint` first since `mms daemon` loads the config). The upstream [Upgrading runbook](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/guides/operations.md#upgrading) has the full sequence.
+0.8.4 changes the fingerprint again, because it includes the new `surfacing.block_style` setting. A daemon that 0.8.3 or earlier started is no longer reached, so restart your MCP hosts and stop the old daemon the same way. With the default settings, the first eligible hook call after the upgrade starts a new daemon and returns no memories itself.
+
+Even when the protocol version does not change, quit MCP hosts and stop old daemons after upgrading so running processes pick up the new code and `-P` launch flags (`mms daemon stop --all` on macOS/Linux; on Windows `--all` does not signal them, so end old daemon processes from Task Manager — and fix any invalid OTLP `endpoint` first since `mms daemon` loads the config). The upstream [Upgrading runbook](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/guides/operations.md#upgrading) has the full sequence.
 
 A daemon pinned with `idle_timeout_seconds=0` never idles out: stop it with `mms daemon stop --all`. On Windows that command cannot terminate it, so end the process from Task Manager instead.
 
@@ -406,6 +422,8 @@ An environment variable that startup rejects FAILs the `config schema` check, so
 
 Errors are rendered as in [`mms health`](#mms-health). WARN rows also name Codex MCP registrations outside STM (`codex_extra_servers`) and Claude Code plugin servers that bypass STM (`plugin_bypass`); `MMS_NO_HOST_PROBE=1` skips those listings.
 
+Since 0.8.4, `doctor` also finds STM registered under the name `mms`. If a client CLI gives no answer, it says that the registration could not be determined. When a probed stdio server fails, the report shows at most the last 20 lines of its stderr. On the shared-daemon route, it names an LTM command that cannot be found.
+
 Since 0.7.10 a `hook registration` row (`"id": "hook_registration"` in `--json`) reads the `PostToolUse` handlers in Claude Code's user settings and WARNs, by location and never with command text, when an STM hook command lacks `--host claude`, does not run the hook, or cannot be checked because it is not made of plain words (quotes, `$HOME` or `~`, another launcher; on Windows, every shell-form command). An unreadable settings file is a WARN that names the reason.
 
 The row appears only when the file holds an STM-looking handler or cannot be read, so a setup that passed before can now report WARN; the exit code is unchanged. Its `next:` line is a hand edit, not `mms hook install --apply`: install replaces only a handler in the form it writes and leaves every other STM hook line, such as `mms hook` or `NAME=value mms hook`, in place beside the handler it adds.
@@ -414,7 +432,7 @@ A PASS covers the commands the row recognizes only, so a hook behind a wrapper s
 
 Since 0.8.0, when Claude Code's user settings hold exactly one handler that `mms hook install` owns and nothing else that may run STM's hook, doctor builds the hook's settings with that command's flags applied, as the hook does: the `ltm server` row then checks the route that build chooses, a new `env overrides` row reports whether the settings build, and the advice can name `mms daemon start --hook-command claude`. Otherwise doctor reads its own environment alone and says why. It reads its own environment, not the host's, so its result can differ from the hook's.
 
-With `--config`, its advice for the standalone daemon says how to run the daemon command with that file (on Windows, by setting `MEMTOMEM_STM_PROXY__CONFIG_PATH` yourself). The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#doctor) gives each row's conditions.
+With `--config`, its advice for the standalone daemon says how to run the daemon command with that file (on Windows, by setting `MEMTOMEM_STM_PROXY__CONFIG_PATH` yourself). The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#doctor) gives each row's conditions.
 
 ### `mms config validate`
 
@@ -445,23 +463,23 @@ The CLI sees disk-backed metrics only; process-local live counters remain availa
   - Calls that used the experimental [structured delivery](/stm/compression/#structured-chunk-delivery) are counted on a separate `Structured delivery:` line (calls, serialized base characters, measured MCP bytes; `--json`: `compression.structured_delivery`) and stay out of the saved ratio.
 - **`--all-time`:** switches the compression, progressive delivery and surfacing blocks to all-time totals; surfacing faults keep their 7-day window. `--json` names each block's scope in `compression_scope`, `progressive_scope` and `surfacing_scope` (`retained` or `all_time`).
 
-  All-time progressive delivery and surfacing totals combine retained rows with aggregates introduced in 0.8.0. Earlier purges are missing from these totals. If a block has no aggregate or the aggregate fails validation, the report omits its all-time total. The hook status counts fall back to retained rows when their rollup cannot be trusted (the text output then marks them `(retained rows)`); the [upstream CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats) gives the conditions.
+  All-time progressive delivery and surfacing totals combine retained rows with aggregates introduced in 0.8.0. Earlier purges are missing from these totals. If a block has no aggregate or the aggregate fails validation, the report omits its all-time total. The hook status counts fall back to retained rows when their rollup cannot be trusted (the text output then marks them `(retained rows)`); the [upstream CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats) gives the conditions.
 
   All-time compression totals include the retained rows plus a `proxy_metrics_daily` table that keeps daily aggregates (per day, source, server and tool) of every deleted row. The table is installed the first time a 0.7.7 or later metrics writer (the MCP server, `mms hook` or `mms tune`) opens the metrics database; rows trimmed before that cannot be recovered, and an **Incomplete before** line reports when and how many.
 
   The first time a 0.7.10 or later writer opens the database, it also adds a `hook_compression_status` column to `proxy_metrics` and a second never-pruned table, `proxy_metrics_hook_status_daily`, which keeps the hook status of trimmed rows; an older STM sharing the file keeps writing rows that read as `not recorded`.
 - **`--week`:** replaces the report with a per-tool summary of today and the previous six days in UTC. For each proxied MCP tool, it lists the call count, the initial text characters saved, upstream calls avoided by the cache, and `read_more` / `select_chunks` follow-ups, then `mms hook` observations per tool. `--tool` and `--source` filter it; combining it with `--all-time` is a usage error. Saved characters count initial responses only, and only from calls whose accounting supports it, so they can cover fewer calls than the call count. A figure STM cannot compute reads `n/a` (`null` in `--json`), which is not zero.
 
-  If there is no MCP activity, configure an upstream with `mms add --import` if needed. Make a read-only call through STM and run the report again. `--json` prints its own document (`start_utc`, `through_utc`, `mcp`, `hook`, `available`, `errors`, and the config status and filters). The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats) gives each field and when it is `n/a`.
-- **Cache:** The `Proxy / Cache` block reports response-cache lookups (hits, misses, and unstorable results), the hit rate for storable lookups, and the number of characters served from cache. The daily table `proxy_cache_daily` retains all data collected since a writer running 0.7.11 or later created it. It reports `Not collecting` when `proxy.enabled`, `proxy.cache.enabled` or `proxy.metrics.enabled` is false. `--source hook` omits the block, since only proxied tools are cached. `--json`: `cache`.
-- **Resetting the compression history:** This clears only compression history. Cache, progressive delivery, and surfacing history remain intact (see the upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats) for those tables). Delete the rows of both tables in one transaction, `proxy_metrics` first: `BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`. The other order refills the daily table from the rows being deleted, and the transaction keeps another process from writing between the two statements.
+  If there is no MCP activity, configure an upstream with `mms add --import` if needed. Make a read-only call through STM and run the report again. `--json` prints its own document (`start_utc`, `through_utc`, `mcp`, `hook`, `available`, `errors`, and the config status and filters). The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats) gives each field and when it is `n/a`.
+- **Cache:** The `Proxy / Cache` block reports response-cache lookups (hits, misses, and unstorable results), the hit rate for storable lookups, and the number of characters served from cache. The daily table `proxy_cache_daily` retains all data collected since a writer running 0.7.11 or later created it. It reports `Not collecting` when `proxy.enabled`, `proxy.cache.enabled` or `proxy.metrics.enabled` is false. `--source hook` omits the block, since only proxied tools are cached. `--json`: `cache`. When no recorded lookup could be stored, the hit rate reads `n/a (no storable lookups)`.
+- **Resetting the compression history:** This clears only compression history. Cache, progressive delivery, and surfacing history remain intact (see the upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats) for those tables). Delete the rows of both tables in one transaction, `proxy_metrics` first: `BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`. The other order refills the daily table from the rows being deleted, and the transaction keeps another process from writing between the two statements.
 
   Deleting a `proxy_metrics_daily` row also deletes the hook status rows of the same day, server and tool through a third trigger, so the same statements reset `proxy_metrics_hook_status_daily` while that trigger is in place. Do not `DROP` either daily table while a trigger still writes to it. Otherwise every trim fails with `no such table` and rolls back the write that triggered it, and startup reconciliation fails too.
 - **Per-source lines:** when rows from both proxied MCP tools and `mms hook` are present, the compression block prints an `mcp` line and a `hook` line under the aggregate, each with its own saved ratio; a source with no text characters, such as one whose rows are all structured deliveries, shows `no text ratio` instead. The `--json` output includes these lines in `compression_by_source`, which is `null` when `--source` is given.
 
   Since 0.7.10, `mms hook` records the host in the row's `server` as `builtin:<host>` (`builtin:claude`, `builtin:codex`, …); rows written before the upgrade stay under `builtin`, so one tool can show both, and a query on `server = 'builtin'` no longer matches new hook rows.
 
-  The report breaks down the `hook` line by host when host details are available. A host that cannot replace output (Codex, Cursor, Kimi) is marked `measured only`. Rows without a host are grouped as `(host not recorded)`, and each host that can replace output gets a `status:` line counting its rows by the compression stage's decision (for example `compressed`, `below_threshold`, or `replacement_not_requested` for a registration without `--host claude`). `--json` adds `hook_by_host` and `hook_status`. The per-tool table's server column is 14 characters wide.
+  The report breaks down the `hook` line by host when host details are available. A host that cannot replace output (Codex, Cursor, Kimi) is marked `measured only`. Rows without a host are grouped as `(host not recorded)`, and each host that can replace output gets a `status:` line counting its rows by the compression stage's decision (for example `compressed`, `below_threshold`, or `replacement_not_requested` for a registration without `--host claude`). Since 0.8.5, each count is followed by the original characters of its calls, as in `(N chars)`. `--json` adds `hook_by_host` and `hook_status`. The per-tool table's server column is 14 characters wide.
 - **Progressive delivery:** this block compares the characters produced for paged responses with the characters delivered to the agent. Every recorded read counts, so rereads can push the ratio above 100%. It is filtered by `--tool` but not by `--source`, ends with the oldest retained row unless `--all-time` is given, and appears in `--json` as `progressive`.
 - **Config status:** the `Config :` line of the ordinary report, and `config_status` in either `--json` document, read `ok`, `missing`, `invalid`, or `env_rejected` under a rejected `MEMTOMEM_STM_PROXY` block (see [`config_env_rejected`](#--json-failure-documents)).
 - **Invalid config file:** `mms stats` uses the server configuration derived from the environment. If an environment variable specifies a different database, the command reads that database. The `Enabled` and `Servers` lines (`enabled` and `servers` in `--json`) also reflect the environment.
@@ -469,7 +487,8 @@ The CLI sees disk-backed metrics only; process-local live counters remain availa
 - **Surfacing:**
   - Only shown events count as surfacings.
   - Withheld (holdout) calls appear on a separate `withheld (holdout)` line, and the opportunity log on an `opportunities` line. Each line appears only when there is something to count.
-- **Per-tool rows:** the table and `by_tool` group rows by server and tool across both sources, so a hook tool appears once per host label.
+- **Characters added by surfacing:** `surfacing added` lines show the characters that surfaced memories added to MCP calls, cache hits and hook calls (0.8.4). Calls recorded before the upgrade have no value. `--json`: `mcp_surfacing`, `hook_surfacing`, and `surfacing` in `cache`.
+- **Per-tool rows:** the table and `by_tool` group rows by server and tool across both sources, so a hook tool appears once per host label. Since 0.8.5, an MCP row that saved nothing is followed by a `strategy:` line with the strategies recorded for its calls (`--json`: `mcp_strategies`).
 - **Per-tool `tuner_calls`:** in retained-mode `--json`, a tool's `calls` counts every matching row and `tuner_calls` counts the rows the auto-tuner uses. Rows annotated as metadata bypass are dropped from the tuner's profiles, so they are left out of `tuner_calls`. A database without the `compression_strategy` column counts every row. All-time `by_tool` entries have no `tuner_calls`.
 - **Unknown values:** a rating or surfacing decision outside STM's own vocabulary is counted under `other`.
 - **`--json` errors:** a store error in a block's `error` field (`compression`, `progressive`, `surfacing`, `cache`; with `--week`, the `errors` object) reads as its type, e.g. `DatabaseError (SQLITE_CORRUPT)`.
@@ -611,9 +630,9 @@ mms gateway explain server::tool [--config PATH] [--json]
 
 `mode` previews by default. `--apply` enables the bundle source and atomically aligns the Toolgraph query profile with STM exposure; `explain` reports one bundle decision.
 
-`status` and `explain` apply the `MEMTOMEM_STM_*` environment over the file, as the server does at startup, but report a file that fails schema validation as `config_invalid` where the server can still start from the environment and defaults; their `--json` documents name the gateway fields the environment set (`env_overrides`). `mode` warns on stderr when the environment overrides a field it shows or writes, and after `--apply` it warns about bundle-path and profile problems that would keep a server from using the bundle: under `strict`, a server with the proxy enabled then refuses to start.
+`status` and `explain` apply the `MEMTOMEM_STM_*` environment over the file, as the server does at startup, but report a file that fails schema validation as `config_invalid` where the server can still start from the environment and defaults; their `--json` documents name the gateway fields the environment set (`env_overrides`). `mode` warns on stderr when the environment overrides a field it shows or writes, and after `--apply` it warns about bundle-path and profile problems that would keep a server from using the bundle: under `strict`, a server with the proxy enabled then refuses to start. On macOS and Linux, `status` also warns when another user could replace the bundle file (`provenance_warnings` in `--json`, 0.8.1).
 
-The upstream [gateway CLI reference](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/reference/cli-gateway.md) gives each result and its conditions.
+The upstream [gateway CLI reference](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/reference/cli-gateway.md) gives each result and its conditions.
 
 ### `mms host`
 
@@ -660,10 +679,11 @@ Many `--json` commands, such as `add`, `remove`, `prune`, `eject`, `list`, `stat
 | Config read | `config_unreadable`, `config_invalid` | The file cannot be read / it is not UTF-8, JSON, or a JSON object, or fails validation |
 | Config write | `config_lock_timeout`, `config_lock_unavailable`, `config_write_failed` | The write lock timed out / the lock file cannot be created or opened / the pre-apply backup or atomic replace failed (that write leaves the file as it was, but a command that saves more than once may already have applied an earlier save) |
 | Rejected environment | `config_env_rejected` | A bare `MEMTOMEM_STM_PROXY` block that is not valid JSON, is not an object or `null`, or is nested too deeply is rejected, and the server refuses to start under it. Commands that write the proxy config refuse too, with or without `--config`, and `mms tune` refuses its preview; the upstream CLI documentation lists the exceptions |
+| Claude Code config file | `config_path_is_claude_config` | A command that writes the proxy config refuses a `--config` path that is one of Claude Code's own config files, such as `~/.claude.json` (0.8.1). Use another path |
 | `~/.mms` state (`mms host`, `mms project`, `mms import`) | `mms_lock_timeout`, `mms_lock_unavailable`, `mms_state_write_failed`, `mms_schema_mismatch`, `mms_state_invalid` | The state lock timed out or is unavailable / a write failed / the schema version does not match / a state file is corrupt |
 | Metrics store (`mms tune`) | `store_invalid` | SQLite cannot open or read the metrics or feedback database file (listed in `stores`) |
 
-For the command-specific codes of `add`, `gateway explain`, `project route`, `selection feedback` and others, see the upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md).
+For the command-specific codes of `add`, `gateway explain`, `project route`, `selection feedback` and others, see the upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md).
 
 These cases do not use the envelope:
 

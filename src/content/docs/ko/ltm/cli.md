@@ -5,7 +5,7 @@ description: memtomem LTM 서버를 설정하고 운영하는 mm CLI 명령 전�
 
 `mm`은 `memtomem` 패키지와 함께 설치됩니다. 설정, 검색, 인덱싱, 세션 기록, 프로젝트 간 컨텍스트 동기화를 관리합니다. 전체 명령은 `mm --help`, 설치된 버전은 `mm --version` 또는 `mm version`으로 확인하세요.
 
-> 이 페이지는 memtomem v0.7.17을 기준으로 지원하는 명령을 기능별로 정리했습니다.
+> 이 페이지는 memtomem v0.8.0을 기준으로 지원하는 명령을 기능별로 정리했습니다.
 
 ## 전체 명령 인덱스
 
@@ -74,9 +74,13 @@ BM25 전용이거나 벡터가 없는 저장소에서는 비교 불가 상태가
 `seed-validation`은 검증용 컨텍스트 자료를 만드는 쓰기 작업이므로 도움말을 확인한 뒤 선택적으로 실행하세요.
 `settings-doctor --json`의 `status`는 `duplicates`, `malformed`, `incomplete`, `advisory`, `clean` 중 우선순위가 가장 높은 값입니다. `advisory`는 다른 기기에서 실행되지 않을 수 있는 훅(hook) 명령만 발견된 경우이고, `clean`은 모든 항목이 비어 있을 때만 표시됩니다. `duplicates`와 `malformed`는 종료 코드 1, 나머지는 0입니다. `advisory`도 종료 코드가 0이므로 `clean`만 통과로 처리하던 스크립트는 `advisory`도 허용하거나 발견 항목을 직접 확인해야 합니다. 검색 권한이 없는 디렉터리의 설정 파일은 `unreadable`로 표시하고 건너뛰며, 중복이나 잘못된 matcher가 없으면 `incomplete`를 보고합니다.
 
+0.8.0부터 `mm doctor`는 Claude의 사용자·로컬 설정, `./.mcp.json`, Kimi Code, Codex에 수동으로 등록한 memtomem 항목도 확인합니다. `MEMTOMEM_EXTRA_TOOLS`에 `mem_update_coverage`가 없는 항목이 있으면 추가할 내용과 함께 `mcp-update-coverage` 경고를 표시하므로 `--json`의 상태가 `"status": "warn"`이 될 수 있습니다. 종료 코드는 바뀌지 않습니다.
+
+memtomem Claude 플러그인을 로컬 디렉터리 마켓플레이스에서 설치했거나 `known_marketplaces.json`을 읽을 수 없으면 `mm doctor --mcp-client claude`는 종료 코드 `2`를 반환하고 `--reconcile`을 거부합니다. `mm init --mcp claude`도 종료 코드 `2`로 끝납니다.
+
 ## 설정
 
-`-y`는 v0.7.17에서 허용되지만 무시됩니다. 스크립트에는 명시적인 `--non-interactive`를 사용하세요. 임베딩 초기화 후 검색을 복구하는 방법은 [`mm init`](#mm-init)의 복구 절차 3단계를 참고하세요.
+`-y`는 v0.8.0에서 허용되지만 무시됩니다. 스크립트에는 명시적인 `--non-interactive`를 사용하세요. 임베딩 초기화 후 검색을 복구하는 방법은 [`mm init`](#mm-init)의 복구 절차 3단계를 참고하세요.
 
 ### `mm init`
 
@@ -100,14 +104,14 @@ mm init --fresh                      # 누적 설정 일괄 정리 후 마법사
 프리셋을 적용하면(프리셋 선택 화면, `--preset`, `--non-interactive` 모두) `~/.memtomem/config.json`의 `storage.sqlite_path`가 기본값 `~/.memtomem/memtomem.db`로 바뀝니다. 저장소를 다른 경로에 두었다면 같은 명령에 `--db-path <db-file>`을 함께 지정하세요. `mm init`은 설정을 저장한 뒤 그 경로에 데이터베이스가 있으면 새 설정과 임베딩이 일치하는지 검사합니다. 임베딩 설정이 일치하지 않으면 다음 순서로 복구합니다.
 
 1. 적용되는 설정을 확인합니다. 실행 시에는 `MEMTOMEM_STORAGE__SQLITE_PATH`, `MEMTOMEM_EMBEDDING__PROVIDER` 같은 환경 변수가 `~/.memtomem/config.json`보다 우선합니다. 아래 명령을 실행하기 전에 `mm config show`가 출력하는 `sqlite_path`가 `mm init`이 검사한 데이터베이스의 경로와 일치하는지, 임베딩의 `provider`·`model`·`dimension`이 `mm init`이 설정한 값과 일치하는지 확인하고, 다른 값으로 덮어쓰는 설정이 있으면 수정하세요.
-2. 벡터 인덱스(`chunks_vec`)를 새 설정에 맞게 초기화합니다. 대화형 마법사에서는 바로 초기화할지 묻습니다. 초기화하지 않았거나 `--non-interactive`로 실행했다면 `mm embedding-reset --mode apply-current`를 실행하고, 확인 메시지가 표시되면 `y`를 입력하세요(스크립트에서는 `--yes`로 확인을 생략합니다). 초기화는 청크 테이블을 유지하고 벡터만 삭제합니다. 마법사의 초기화는 저장된 임베딩 정책을 갱신하지 않으므로, 마법사로 초기화한 뒤에는 `mm embedding-reset`을 실행하고 불일치가 남아 있으면 `mm embedding-reset --mode apply-current`를 실행하세요.
-3. 검색을 복구합니다. 새 설정이 임베딩을 사용한다면 인덱싱했던 파일이나 디렉터리마다 `mm index --force <source-path>`를 실행합니다. 키워드 검색 전용인 Minimal 프리셋으로 초기화했다면 복구할 벡터가 없으므로 강제 재인덱싱이 필요하지 않습니다. 프리셋을 바꾸면서 토크나이저도 바뀌었다면 아래 설명대로 키워드 인덱스를 다시 만듭니다.
+2. 벡터 인덱스(`chunks_vec`)를 새 설정에 맞게 초기화합니다. 대화형 마법사는 설정을 저장한 직후, MCP 서버를 등록하기 전에 바로 초기화할지 물으며 삭제될 벡터 수를 보여 줍니다. 초기화하지 않았거나 `--non-interactive`로 실행했다면 `mm embedding-reset --mode apply-current`를 실행하고, 확인 메시지가 표시되면 `y`를 입력하세요(스크립트에서는 `--yes`로 확인을 생략합니다). 초기화는 청크 테이블을 유지하고 벡터만 삭제합니다. 0.8.0부터는 마법사의 초기화가 저장된 임베딩 정책도 갱신하므로 추가로 초기화할 필요가 없습니다. 0.7.18 이하의 마법사로 초기화했다면 `mm embedding-reset`을 실행하고, 불일치가 남아 있으면 `mm embedding-reset --mode apply-current`를 실행하세요.
+3. 검색을 복구합니다. 새 설정이 임베딩을 사용한다면 인덱싱했던 파일이나 디렉터리마다 `mm index --force <source-path>`를 실행합니다. 키워드 검색 전용인 Minimal 프리셋으로 초기화했다면 복구할 벡터가 없으므로 강제 재인덱싱이 필요하지 않습니다. 프리셋을 바꾸면서 토크나이저도 바뀌었다면 아래 설명대로 키워드 인덱스를 확인합니다.
 
-프리셋을 바꾸면 키워드 검색용 토크나이저(`search.tokenizer`)도 바뀔 수 있습니다. Korean-optimized 프리셋은 `kiwipiepy`를, Minimal과 English 프리셋은 `unicode61`을 사용합니다. `mm init`은 새 토크나이저를 설정에 저장하지만 키워드 인덱스(전문 검색 인덱스, FTS)는 다시 만들지 않으므로, 이전 토크나이저로 인덱싱한 행이 그대로 남아 키워드 검색에서 누락될 수 있습니다. 이 문제는 임베딩 불일치 여부와 관계없이 발생합니다. 기본 임베딩 설정의 English와 Korean-optimized는 같은 임베딩 모델을 사용하므로, 두 프리셋 사이를 전환하면 불일치가 보고되지 않아도 인덱스를 다시 만들어야 합니다.
+프리셋을 바꾸면 키워드 검색용 토크나이저(`search.tokenizer`)도 바뀔 수 있습니다. Korean-optimized 프리셋은 `kiwipiepy`를, Minimal과 English 프리셋은 `unicode61`을 사용합니다. 0.8.0부터 `mm init`은 토크나이저나 선택한 데이터베이스가 바뀌면 임베딩 불일치 여부와 관계없이 사용 중인 데이터베이스의 키워드 인덱스(전문 검색 인덱스, FTS)를 다시 만듭니다. 완료했다고 표시되면 별도 명령을 실행할 필요가 없습니다.
 
-토크나이저가 바뀌었다면 `mm config show`가 사용 중인 데이터베이스의 `sqlite_path`와 새 `search.tokenizer`를 출력하는지 확인하고, 다른 값으로 덮어쓰는 설정이 있으면 바로잡습니다. 그런 다음 `mm config set search.tokenizer <tokenizer>`에 새 토크나이저를 지정해 실행합니다(`kiwipiepy`는 `korean` extra를 설치한 상태에서 실행). 이 명령은 값이 이미 같더라도 해당 데이터베이스에 저장된 모든 청크로 키워드 인덱스를 다시 만들고, 인덱스를 만든 토크나이저를 출력합니다.
+`mm init`이 인덱스를 다시 만들지 못했거나 다른 토크나이저로 대체했다고 알리는 경우, 또는 0.7.18 이하에서 토크나이저를 바꾼 경우에는 직접 다시 만듭니다. 먼저 `mm config show`가 사용 중인 데이터베이스의 `sqlite_path`와 새 `search.tokenizer`를 출력하는지 확인하고, 다른 값으로 덮어쓰는 설정이 있으면 바로잡습니다. 그런 다음 `mm config set search.tokenizer <tokenizer>`에 새 토크나이저를 지정해 실행합니다(`kiwipiepy`는 `korean` extra를 설치한 상태에서 실행). 이 명령은 값이 이미 같더라도 해당 데이터베이스에 저장된 모든 청크로 키워드 인덱스를 다시 만들고, 인덱스를 만든 토크나이저를 출력합니다.
 
-`mm init`이 불일치를 보고했다면 2단계를 마친 뒤 실행하세요. 초기화 전에 실행하면 Minimal로 만든 저장소를 Korean-optimized로 전환한 경우 키워드 인덱스를 다시 만들지 못할 수 있습니다. 3단계의 강제 재인덱싱은 다시 인덱싱한 소스의 청크만 다시 토큰화합니다. 이미 실행 중인 memtomem 서버는 새 토크나이저로 검색하도록 다시 시작합니다.
+`mm init`이 임베딩 불일치를 보고했다면 2단계를 마친 뒤 실행하세요. Minimal로 만든 저장소를 임베딩을 사용하는 프리셋으로 전환하면, 초기화하기 전에는 저장소를 열 수 없어 키워드 인덱스를 다시 만들지 못합니다. 이 경우 `mm init`이 두 명령을 실행 순서대로 보여 줍니다. 3단계의 강제 재인덱싱은 다시 인덱싱한 소스의 청크만 다시 토큰화합니다. 이미 실행 중인 memtomem 서버는 새 토크나이저로 검색하도록 다시 시작합니다.
 
 `--fresh`는 마법사가 다루지 않는 표준 설정을 기본값으로 되돌립니다. 사용자 정의 키·자격 증명·엔드포인트·직접 관리하는 목록은 보존하며, 실제로 키를 제거할 때만 기존 설정을 백업합니다.
 
@@ -115,7 +119,7 @@ mm init --fresh                      # 누적 설정 일괄 정리 후 마법사
 
 MCP 서버 실행 파일은 `memtomem-server`입니다. 일반적으로 직접 실행할 필요는 없습니다. Claude Desktop, Claude Code, Cursor 같은 MCP 클라이언트가 설정에 따라 자동으로 실행합니다. 클라이언트별 등록 방법은 [AI 클라이언트 연결](/ko/guides/connect-ai-client/)을 참고하세요.
 
-MCP 클라이언트에 표시할 도구 범위는 `env`의 `MEMTOMEM_TOOL_MODE`(`core` / `standard` / `full`)로 정합니다. 기본 `core`는 핵심 도구 8개와 `mem_do`를 합쳐 9개를 표시합니다. `full`은 현재 도구 95개를 표시하며 제거된 별칭을 포함하지 않습니다. 자세한 목록은 [MCP 도구](/ko/ltm/mcp-tools/)를 참고하세요.
+MCP 클라이언트에 표시할 도구 범위는 `env`의 `MEMTOMEM_TOOL_MODE`(`core` / `standard` / `full`)로 정합니다. 기본 `core`는 핵심 도구 8개와 `mem_do`를 합쳐 9개를 표시합니다. `full`은 현재 도구 96개를 표시하며 제거된 별칭을 포함하지 않습니다. 자세한 목록은 [MCP 도구](/ko/ltm/mcp-tools/)를 참고하세요.
 
 v0.1.25부터 MCP 연결만으로는 `~/.memtomem/memtomem.db`를 만들지 않습니다. DB는 도구를 처음 호출할 때 엽니다. 서버 pid/flock 파일은 `$XDG_RUNTIME_DIR/memtomem/server.pid`에 두며, 플랫폼에 따라 `$TMPDIR/memtomem-$UID/`를 사용합니다. 도구를 호출하지 않으면 홈 디렉터리에 파일을 남기지 않습니다.
 
@@ -133,7 +137,7 @@ mm daemon stop main           # SIGTERM을 보내고 --grace초(기본값 5) 뒤
 mm daemon stop                # 실행 중인 모든 데몬
 ```
 
-0.7.17부터 `mm daemon stop`은 `mm web stop`, `mm upgrade`와 마찬가지로 pid 파일에 기록된 시작 토큰을 OS가 여전히 보고할 때만 데몬에 신호를 보냅니다. 0.7.16 이하에서 시작한 데몬에는 토큰이 없으므로 신호를 보내지 않습니다([업그레이드 후 확인 사항](#mm-upgrade) 참고). 데몬을 중지하거나 데몬이 비정상 종료되면 연결된 모든 세션이 끝납니다. 각 세션의 `memtomem-server`는 상태 1로 종료하며, 클라이언트가 새 서버를 자동으로 시작할지 아니면 다시 연결하거나 재시작해야 할지는 클라이언트에 따라 다릅니다. `mm doctor`에는 `shared-daemons` 검사가 추가됩니다. 연결되지 않는 이유, 일치해야 하는 항목, 제한 사항은 업스트림 [shared daemon 가이드](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/shared-daemon.md)를 참고하세요.
+0.7.17부터 `mm daemon stop`은 `mm web stop`, `mm upgrade`와 마찬가지로 pid 파일에 기록된 시작 토큰을 OS가 여전히 보고할 때만 데몬에 신호를 보냅니다. 0.7.16 이하에서 시작한 데몬에는 토큰이 없으므로 신호를 보내지 않습니다([업그레이드 후 확인 사항](#mm-upgrade) 참고). 데몬을 중지하거나 데몬이 비정상 종료되면 연결된 모든 세션이 끝납니다. 각 세션의 `memtomem-server`는 상태 1로 종료하며, 클라이언트가 새 서버를 자동으로 시작할지 아니면 다시 연결하거나 재시작해야 할지는 클라이언트에 따라 다릅니다. `mm doctor`에는 `shared-daemons` 검사가 추가됩니다. 연결되지 않는 이유, 일치해야 하는 항목, 제한 사항은 업스트림 [shared daemon 가이드](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/shared-daemon.md)를 참고하세요.
 
 ### `mm config show / set / unset`
 
@@ -184,8 +188,8 @@ mm collection disconnect slack        # 로컬 자격 증명만 삭제
 ```
 
 - 검색할 때마다 검색어가 해당 제공자로 전송되며, 제공자가 정한 순서대로 원본 URL과 함께 최대 10개를 반환합니다. 로컬 인덱싱, 검색 기록, 리랭킹, 캐시, 웹훅을 거치지 않지만 클라이언트·셸·프록시는 각자 기록을 남길 수 있습니다.
-- Notion 검색은 워크스페이스 안으로 제한합니다. 도구 구성상 워크스페이스 밖까지 검색할 수 있는 연결은 검색어를 보내기 전에 거부하지만(`unsupported_scope`), 워크스페이스 필터가 작동하지 않으면 Notion AI 검색이 워크스페이스에 연결된 소스까지 닿을 수 있습니다. memtomem이 Notion의 응답에서 이를 감지하면 연결을 차단하며, 이 차단이 항상 동작한다고 보장되지는 않습니다. 상황별 처리 방식은 [Core 레퍼런스](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/reference/data-config-cli.md#live-search-collections)에 정리되어 있습니다.
-- 실패한 검색은 0이 아닌 종료 코드로 끝나며 `not_connected`, `reauth_required`, `permission_denied`, `rate_limited` 같은 오류 코드를 알려 줍니다. 기계가 읽을 결과가 필요하면 `--json`을 지정합니다.
+- Notion 검색은 워크스페이스 안으로 제한합니다. 도구 구성상 워크스페이스 밖까지 검색할 수 있는 연결은 검색어를 보내기 전에 거부하지만(`unsupported_scope`), 워크스페이스 필터가 작동하지 않으면 Notion AI 검색이 워크스페이스에 연결된 소스까지 닿을 수 있습니다. memtomem이 Notion의 응답에서 이를 감지하면 연결을 차단하며, 이 차단이 항상 동작한다고 보장되지는 않습니다. Notion 밖의 결과가 한 번 반환되면 다시 연결할 때까지 이후 검색도 `unsupported_scope`로 거부합니다. 0.8.0부터는 CLI와 MCP 프로세스 전체에서 Notion 검색을 한 번에 하나씩 실행합니다. 이전 버전으로 시작한 서버는 이 순서를 따르지 않으므로 다시 시작하세요. 상황별 처리 방식은 [Core 레퍼런스](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/reference/data-config-cli.md#live-search-collections)에 정리되어 있습니다.
+- 실패한 검색은 0이 아닌 종료 코드로 끝나며 `not_connected`, `reauth_required`, `permission_denied`, `rate_limited` 같은 오류 코드를 알려 줍니다. 기계가 읽을 결과가 필요하면 `--json`을 지정합니다. `busy`는 다른 검색이나 자격 증명 변경이 진행 중이라는 뜻이므로 잠시 뒤 다시 시도합니다. `runtime_unavailable`은 런타임 디렉터리를 사용할 수 없다는 뜻이며, Windows의 `credential_conflict`는 다른 사용자 이름이 자격 증명 항목을 소유하고 있다는 뜻입니다.
 - `disconnect`는 로컬 자격 증명만 삭제하므로 제공자 설정에서 권한을 따로 철회합니다. `mm uninstall`도 이 자격 증명을 삭제하지 않습니다.
 - MCP에서는 로컬 stdio 연결의 `mem_do` 액션으로 같은 검색을 실행합니다. [실시간 검색 컬렉션](/ko/ltm/mcp-tools/#live-search-collections)을 참고하세요.
 
@@ -271,6 +275,10 @@ mm add "postmortem 요약" --file postmortems/2026-04-auth.md
 
 0.7.17부터는 파일이 이미 인덱서가 읽는 크기를 넘었거나 추가한 뒤 넘게 되면 추가를 거부합니다(`source_too_large`). 그대로 추가하면 항목이 디스크에는 있지만 검색되지 않으므로, 파일을 나눈 뒤 각각 인덱싱합니다. 같은 제한이 `mem_add`, `mem_batch_add`, `mm agent share`, `mm review approve`, Web UI에도 적용되며, 뒤의 항목을 코드 펜스로 묶게 되거나 이미 한도를 넘었거나 한도를 넘게 될 파일을 다시 쓰는 편집·삭제(`mem_edit`, `mem_delete`, `dedup_remove`)도 같은 방식으로 거부합니다.
 
+0.7.18부터는 하드 링크가 두 개 이상인 파일에도 쓰지 않습니다(`source_hard_linked`). 이름 하나만 남기고 나머지를 삭제한 뒤 남긴 이름으로 다시 시도하세요. 읽기, 인덱싱, 검색에는 영향이 없습니다.
+
+항목이 자체 `## ` 제목으로 시작하면 0.8.0부터 `> created:`와 `> tags:` 줄을 그 제목 아래에 씁니다. 이미 저장된 항목은 바꾸지 않습니다.
+
 ### `mm index <path>`
 
 디스크에 있는 기존 파일을 처음 인덱싱하는 명령입니다. 해시로 변경된 부분만 찾아 갱신하므로 같은 경로에 다시 실행해도 안전합니다.
@@ -284,6 +292,8 @@ mm index README.md                   # 단일 파일 인덱싱
 `indexing.memory_dirs`에 등록된 경로는 `memtomem-server`와 웹 UI가 실행되는 동안 파일 감시기가 확인합니다. 단, 시작할 때 임베딩을 사용할 수 없으면 감시기를 시작하지 않습니다. 감시기는 시작한 뒤의 변경만 다시 인덱싱하며, 시작할 때 이미 있던 파일은 기본적으로 인덱싱하지 않습니다.
 
 이런 파일은 `mm index <dir>` 또는 `mem_index(path="<dir>")`로 처음 한 번 인덱싱하거나, `MEMTOMEM_INDEXING__STARTUP_BACKFILL=true`를 설정해 시작할 때 있는 경로를 스캔하게 합니다. 시작할 때마다 이미 인덱싱된 파일도 한 번 확인하여, 이후 심볼릭 링크로 바뀐 파일의 청크를 검색에서 숨깁니다. 0.7.16부터는 시작한 뒤에 생기거나 삭제 후 다시 만들어진 경로를 직접 인덱싱하지 않아도 감시하고 스캔합니다.
+
+다른 프로세스가 파일을 잠갔거나 임베딩 서비스가 일시적인 오류를 반환해 변경을 바로 인덱싱하지 못하면 감시기가 다시 시도합니다. 0.8.0부터는 서버를 종료할 때까지 처리하지 못한 변경도 기록해 두고 다음에 시작할 때 다시 시도합니다.
 
 watchdog 7.0(신규 설치 기본 버전) 환경에서는 Linux 네이티브 백엔드와 polling 백엔드(macOS 기본값)에서 파일 권한이나 소유자만 변경되어도 내용 수정과 동일하게 인덱서에 이벤트가 전달됩니다. 따라서 인덱싱된 기억 파일에 `chmod 000`을 실행하면 그 파일은 검색에서 제외됩니다. 감시기를 시작할 수 없으면(예: 네이티브 FSEvents 스트림을 열 수 없는 경우) 서버는 실시간 파일 이벤트 없이 도구 호출에 계속 응답합니다. 시작할 때 인덱싱된 파일을 확인하는 작업은 그대로 실행하며, `mem_status`에 오류 내용과 해결 방법을 담은 `watcher_unavailable` 경고를 표시합니다. `indexing.watcher_backend`를 `"polling"`으로 설정하거나 다른 `memtomem-server` 세션을 닫은 뒤 서버를 다시 시작합니다. `mm status`는 감시기를 실행하지 않으므로 이 경고를 표시하지 않습니다.
 
@@ -455,7 +465,7 @@ mm status --json                     # 기계 판독용 — 스크립트 / `jq` 
 
 `search.tokenizer`가 `kiwipiepy`인데 `kiwipiepy` 패키지를 찾을 수 없거나 프로세스가 이미 `unicode61`로 대체한 경우, `mm status`와 `mem_status`는 `tokenizer_fallback` 경고를 표시합니다. 이 상태에서 인덱싱한 행은 다른 방식으로 토큰화되므로 한국어 키워드 검색에서 누락될 수 있습니다. memtomem을 실행하는 모든 환경에 `korean` extra를 설치하고 서버를 다시 시작한 뒤 키워드 인덱스를 다시 만드세요.
 
-0.7.17부터는 실행 중인 서버의 백엔드가 아직 `search.tokenizer`와 다른 토크나이저를 쓰는 경우(설정 변경이 그 서버에 반영되지 않은 경우) `mem_status`가 대신 `tokenizer_switch_pending` 경고로 두 값을 함께 보여 주며, 현재 백엔드의 Kiwi 대체 상태도 이 경고 안에 포함합니다. 이때는 해당 서버에 설정을 다시 적용합니다. `mm status`는 설정을 기준으로 백엔드를 만들므로 이 경고를 표시하지 않습니다. 원격 임베딩·리랭커·LLM 엔드포인트가 설정된 경우에는 자격 증명을 제거한 활성 원격 엔드포인트 주소도 함께 표시합니다(0.7.6).
+0.7.17부터는 실행 중인 서버의 백엔드가 아직 `search.tokenizer`와 다른 토크나이저를 쓰는 경우(설정 변경이 그 서버에 반영되지 않은 경우) `mem_status`가 대신 `tokenizer_switch_pending` 경고로 두 값을 함께 보여 주며, 현재 백엔드의 Kiwi 대체 상태도 이 경고 안에 포함합니다. 이때는 해당 서버에 설정을 다시 적용합니다. `mm status`는 설정을 기준으로 백엔드를 만들므로 이 경고를 표시하지 않습니다. 원격 임베딩·리랭커·LLM 엔드포인트가 설정된 경우에는 자격 증명을 제거한 활성 원격 엔드포인트 주소도 함께 표시합니다(0.7.6). 0.8.0부터 `User sources`의 첫 행은 항상 새 기억을 저장하는 디렉터리입니다.
 
 ### `mm sync-doctor`
 
@@ -611,7 +621,7 @@ Windows에서는 `mm upgrade`가 프로세스를 중지하지 않습니다. 서�
 
 ```bash
 mm upgrade                           # 최신 버전으로 재설치 (extras 자동 감지)
-mm upgrade --version 0.7.17          # 특정 버전 고정
+mm upgrade --version 0.8.0          # 특정 버전 고정
 mm upgrade --extras all              # 설치할 extras 명시 (기본은 현재 설치에서 자동 감지)
 mm upgrade --dry-run                 # 계획만 출력, 실제 변경 없음
 ```
@@ -633,11 +643,13 @@ mm upgrade --dry-run                 # 계획만 출력, 실제 변경 없음
 - **0.7.9 이전에서 업그레이드한 경우:** Context Gateway 쓰기 도구 9개(`mem_context_init`, `generate`, `sync`, `pull`, `memory_migrate`, `artifact_migrate`, `artifact_transfer`, `version`, `promote`)가 MCP에서 제거되었으므로 `mm context`(`init`, `generate`, `sync`, `pull`, `memory-migrate`, `migrate`, `copy` / `move`, `version`)로 실행합니다. 관리 디렉터리·등록된 프로젝트 계층·`~/.memtomem/uploads` 밖에서 경로를 지정해 인덱싱한 청크는 ID 기반 편집·삭제 시 `source_unmanaged`로 거부되고, 프로젝트 범위 `mm pinned` / `mem_pinned_*` 쓰기·삭제는 `.memtomem`·계층 디렉터리·`pinned` 또는 그 하위 디렉터리가 심볼릭 링크·정션이면 거부하며, `mm web`은 교차 출처 브라우저의 `/api/*` 요청을 읽기·쓰기 모두 `403`으로 거부합니다(필요 시 `--trusted-origin <hostname>` 지정). 또한 기존 환경은 의존성을 다시 해석할 때까지 `opentelemetry-api` 1.45.1이 남을 수 있으므로 설치 방식에 맞게 갱신해(`mm upgrade` / `uv tool upgrade memtomem`, 캐시된 `uvx` 실행은 `uv cache clean opentelemetry-api && uv cache prune`, 가상 환경은 `pip install -U opentelemetry-api`) `1.45.2` 이상인지 확인하고, 기존 가상 환경의 `filelock`은 `pip install -U filelock`으로 올리며, macOS·Linux의 기존 `~/.memtomem/cache/fastembed` 디렉터리는 `chmod 700 ~/.memtomem/cache/fastembed`로 권한을 잠그세요.
 - **0.7.10 이전에서 업그레이드한 경우:** `mem_export`는 파일 이름만 받아 `~/.memtomem/exports/`에 씁니다([자주 쓰는 액션](/ko/ltm/mcp-tools/#자주-쓰는-액션) 참고). 경로를 넘기는 클라이언트, 프롬프트, 워크플로는 `Export refused: output_file must be a file name, not a path` 오류를 받습니다. `mem_config`로는 더 이상 `session_trace.*`를 변경할 수 없으므로 `mm config set`이나 Web UI를 사용하세요. `mm context`, `mm mem init`, Web UI의 동기화는 심볼릭 링크나 정션인 프로젝트 항목을 거부합니다([Context Gateway](/ko/ltm/context-gateway/) 참고). 쓰기 차단 규칙이 6개 늘었고 제목, 태그, JSON 이스케이프된 텍스트도 검사하므로, 이전에 통과하던 쓰기·인덱싱·동기화가 거부될 수 있습니다. 이미 저장된 내용은 다시 검사하지 않으므로, 계층마다 한 번씩 저장된 기억 청크는 `mm mem rescan --scope <tier>`로, Context Gateway 아티팩트는 `mm context rescan --scope <tier>`로 점검하세요(각 명령은 담당 저장소만 검사). memtomem은 이제 `opentelemetry-api>=1.45.2`를 요구하므로, OpenTelemetry를 더 낮은 버전으로 고정한 환경(API를 정확히 1.45.1로 요구하는 `opentelemetry-sdk==1.45.1` 포함)은 그 고정을 바꾸기 전까지 의존성을 해석하지 못합니다. 특정 릴리스를 고정한 MCP 항목(`memtomem[...]==<version>`)은 고정 버전을 바꾸기 전까지 그 릴리스를 계속 실행하며, 플러그인이나 `mm` CLI를 업데이트해도 바뀌지 않습니다.
 - **0.7.11 이전에서 업그레이드한 경우:** 기존 `dedup_scan` 예약 작업은 저장소 전체를 순서대로 검사하기 시작합니다([`mm schedule`](#mm-schedule-add--list--run-now--delete) 참고). 0.7.11 이상의 프로세스가 저장소를 처음 열면 `schedules` 테이블에 `job_state` 열을 추가하며, 이전 버전의 memtomem도 이 데이터베이스를 계속 사용할 수 있습니다. polling watcher(macOS 기본값)에서는 memtomem 밖에서 수정한 내용이 쓰기 후 약 5~6초가 아니라 약 10~15초 뒤에 인덱스에 반영됩니다. 이전 간격을 유지하려면 `indexing.watcher_poll_interval_ms`를 `1000`으로 설정하고 서버를 다시 시작합니다. 설치된 패키지의 `memtomem/server/` 디렉터리 안에 둔 `.env`는 더 이상 읽지 않으므로 `memtomem/`이나 그 상위 디렉터리로 옮깁니다.
-- **0.7.13 이전에서 업그레이드한 경우:** `uvx`로 extra를 지정한 요구 사항(`memtomem[all]==…`, `memtomem[onnx]==…`)을 실행하면서 Python을 지정하지 않은 MCP 항목은, uv가 3.12보다 오래된 Python을 선택하면 서버가 시작되기 전에 멈출 수 있습니다(`No solution found`). 고정 버전을 바꿀 때 `uvx` 바로 뒤에 `--python 3.12`도 추가합니다. JSON이나 TOML의 `args` 배열에서는 `"--python", "3.12"`를 맨 앞에, OpenCode의 `command` 배열에서는 `"uvx"` 바로 뒤에 둡니다. uv가 Python을 내려받지 않도록 설정되어 있으면 이런 항목에는 컴퓨터에 설치된 Python 3.12가 필요합니다. 수동 등록을 함께 사용하는 Claude 플러그인 사용자는, 플러그인이 이제 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`로 서버를 실행하므로 `mm doctor --claude-mcp`를 실행한 뒤 수동 항목을 플러그인과 맞추거나 제거합니다([Claude Code](/ko/guides/connect-ai-client/#claude-code) 참고).
+- **0.7.13 이전에서 업그레이드한 경우:** `uvx`로 extra를 지정한 요구 사항(`memtomem[all]==…`, `memtomem[onnx]==…`)을 실행하면서 Python을 지정하지 않은 MCP 항목은, uv가 3.12보다 오래된 Python을 선택하면 서버가 시작되기 전에 멈출 수 있습니다(`No solution found`). 고정 버전을 바꿀 때 `uvx` 바로 뒤에 `--python 3.12`도 추가합니다. JSON이나 TOML의 `args` 배열에서는 `"--python", "3.12"`를 맨 앞에, OpenCode의 `command` 배열에서는 `"uvx"` 바로 뒤에 둡니다. uv가 Python을 내려받지 않도록 설정되어 있으면 이런 항목에는 컴퓨터에 설치된 Python 3.12가 필요합니다. 수동 등록을 함께 사용하는 Claude 플러그인 사용자는, 플러그인이 이제 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server`로 서버를 실행하므로 `mm doctor --claude-mcp`를 실행한 뒤 수동 항목을 플러그인과 맞추거나 제거합니다([Claude Code](/ko/guides/connect-ai-client/#claude-code) 참고).
 - **0.7.14 이전에서 업그레이드한 경우:** Web UI의 OpenAPI 스키마 주소가 `/api/openapi.json`으로 바뀌었으며, 다른 `/api/*` 경로와 같은 Host·Origin 검사를 거칩니다. `/openapi.json`은 이제 404를 반환하므로 이 주소를 읽던 클라이언트 생성기나 스크립트를 수정합니다. `/api/docs`는 그대로입니다.
 - **0.7.15 이전에서 업그레이드한 경우:** `update` 워크플로의 이름이 별칭 없이 `harvest`로 바뀌었습니다. `/memtomem:harvest`(Claude Code), `$memtomem-harvest`(Codex CLI), `/memtomem-harvest`(OpenCode, Cursor), `memtomem-harvest` 스킬(Kimi Code, Antigravity CLI)로 실행합니다. 직접 복사한 스킬 묶음은 삭제하기 전까지 이전 `memtomem-update` 폴더가 새 폴더 옆에 남습니다. 예를 들어 `~/.kimi-code/skills/memtomem-update/`나 Cursor·Antigravity CLI용으로 프로젝트에 복사한 사본이 그렇습니다. 이미 저장한 항목은 그대로 찾을 수 있습니다. `memory-update-item` 태그, `update-item:` 키, `mem_update_coverage` 도구는 이름이 바뀌지 않았습니다. 또한 쓰기와 `namespace.default_namespace`는 NUL 문자가 들어간 네임스페이스를 거부하며, 대상에 NUL 문자가 들어간 저장된 정책은 실행되지 않습니다. 기존 행은 변환하지 않습니다.
 - **0.7.16 이전에서 업그레이드한 경우:** MCP `mem_add`·`mem_batch_add`의 `file=`는 해석된 경로와 표기가 같은 경로만 받습니다. 경로 중간의 심볼릭 링크, 정션, `..`이나 macOS `/tmp`·심볼릭 링크로 된 홈 디렉터리 같은 별칭은 거부하므로 대상 디렉터리를 직접 적습니다. `mm add --file`은 자체 경로 검사를 그대로 사용합니다.
 - **0.7.17 이전에서 업그레이드한 경우:** 업그레이드하기 전에 memtomem 서버, 공유 데몬, `mm web`을 모두 중지합니다. 0.7.17의 `mm upgrade`, `mm daemon stop`, `mm web stop`은 pid 파일에 기록된 시작 토큰을 OS가 여전히 보고할 때만 신호를 보내는데, 0.7.16 이하에서 시작한 프로세스는 토큰을 기록하지 않았으므로 신호를 보내지 않고 거부합니다. 이미 CLI를 교체했다면 OS 도구로 중지하거나, 0.7.17 이상을 실행하는 실행기로 다시 시작해(MCP 항목의 고정 버전을 먼저 옮김) 토큰을 기록할 수 있게 합니다. OS가 토큰을 보고하지 않는 환경에서는 OS 도구를 사용합니다.
+- **0.7.18 이전에서 업그레이드한 경우:** `indexing.supported_extensions`를 저장한 적이 없으면 다음 스캔부터 코드 확장자 17개를 추가로 인덱싱하고 임베딩합니다. 내보낸 자격 증명이 들어 있기 쉬운 `.sh` 스크립트도 포함됩니다. 이전 범위를 유지하려면 업그레이드하기 전에 `~/.memtomem/config.json`의 `indexing` 섹션에 `"supported_extensions": [".md",".json",".yaml",".yml",".toml",".py",".js",".ts",".tsx",".jsx"]`를 추가하세요(`mm config set`은 0.7.18부터 이 목록을 지원). 0.7.17에서 직접 정한 목록을 저장했다면, 이후 다른 설정을 저장하면서 `indexing` 값이 빠졌을 수 있으므로 `indexing.memory_dirs`에 디렉터리가 모두 있는지 확인합니다. `file:` URI로 쓴 `storage.sqlite_path`는 거부하므로 절대 경로로 바꿉니다. 하드 링크가 여러 개인 기억 파일은 이름이 하나만 남을 때까지 추가·편집·삭제를 거부합니다. `mem_dedup_remove`는 `mm index <file>`로 인덱스 기록을 갱신하기 전까지 해당 소스를 거부합니다. `read_only_memory_dirs`의 같은 경로에 쓰는 memtomem 프로세스가 여러 개라면 모두 함께 업그레이드하세요.
+- **0.8.0 이전에서 업그레이드한 경우:** 보안 수정은 0.8.x에만 제공됩니다. 특정 릴리스를 고정한 MCP 항목과 플러그인은 업데이트하기 전까지 그 버전을 계속 실행합니다. Claude Code 자동화 플러그인은 `PATH`의 `mm`이 함께 배포된 버전과 정확히 같을 때만 훅을 실행하므로 둘을 함께 업그레이드합니다. `langchain-memtomem` 0.2.2 이하는 0.8.0과 함께 설치할 수 없으므로 0.2.3으로 올립니다. `mem_fetch`는 이제 `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`를 사용하지 않아, 이런 프록시로만 인터넷에 접속하는 컴퓨터에서는 연결하지 못합니다. `SSL_CERT_FILE`과 `SSL_CERT_DIR`은 계속 적용합니다. `project_local` 계층 안에 있는 `project_shared` 계층의 노트는 `mm index --force <file>`을 한 번 실행한 뒤에 편집하거나 삭제할 수 있습니다. `mm init`의 질문에 순서대로 답하는 스크립트는 임베딩 초기화 질문이 MCP 등록보다 먼저 나온다는 점을 반영해야 합니다. 등록된 프로젝트가 있으면, 이미 삭제된 디렉터리에서 실행한 프로젝트 범위 검색은 거부합니다.
 
 0.6.5부터 데이터베이스 스키마 버전은 3입니다. 새 버전이 DB를 처음 열 때 변환하며, 이후 이전 버전 실행 파일은 데이터를 변경하지 않고 `This database has schema version 3, but this memtomem binary only supports up to 2` 오류와 종료 코드 1로 중단됩니다. 이전 `memtomem==` 버전을 고정한 MCP 항목처럼 서버를 직접 실행하는 클라이언트도 함께 업그레이드해야 합니다.
 

@@ -5,12 +5,12 @@ description: 用于管理 memtomem LTM 服务器的 mm CLI 命令。
 
 `mm` 命令随 `memtomem` 软件包一同安装，可用来配置服务、搜索记忆、建立索引、跟踪会话和跨项目同步上下文。运行 `mm --help` 可查看完整命令列表，运行 `mm --version` 可查看已安装的版本（`mm version` 子命令也可以）。
 
-> 本页针对 memtomem v0.7.17。命令按功能分组，但这是一份完整的参考，可以从上到下浏览。
+> 本页针对 memtomem v0.8.0。命令按功能分组，但这是一份完整的参考，可以从上到下浏览。
 
 <a id="complete-command-index"></a>
 ## 完整命令索引
 
-这里完整保留当前的顶层命令。详细的任务流程见下文；要查看已安装的 0.7.17 程序接受的选项类型，请使用 `mm <command> --help`。
+这里完整保留当前的顶层命令。详细的任务流程见下文；要查看已安装的 0.8.0 程序接受的选项类型，请使用 `mm <command> --help`。
 
 | 分组 | 命令 |
 |---|---|
@@ -67,10 +67,14 @@ mm context settings-doctor --json
 
 `doctor` 诊断运行时配置，并列出机器上的 memtomem 服务器进程。使用 `--mcp-client claude`、`agy` 或 `codex` 时，它会检查手动注册的 MCP 服务器是否会和该客户端的 memtomem 插件一起启动，导致服务器重复运行（`--claude-mcp` 仍是 Claude 检查的别名）。在该模式下，通过时以 `0` 退出，有重复风险时为 `1`，检查不完整时为 `2`。`--reconcile keep-manual` 保留手动注册和插件的技能，并停用插件随附的服务器；`--reconcile keep-plugin` 则移除手动添加的条目。这两种方式默认都只预览更改。即使修复方案有效，预览也可能以 `1` 退出。`--apply` 执行编辑：它会在原文件旁以 `<filename>.mm-backup-*` 保存权限为私有的备份（备份可能含有凭据），以原子方式替换该文件，然后再次运行检查。应用对 Claude 的编辑之前，请关闭所有 Claude 会话；更新或重新安装插件可能会恢复其随附的服务器，因此之后请重新运行检查。格式错误或被遮盖的配置、多个手动注册以及受管策略，会报告为需要人工审核，绝不会自动编辑。`agent debug-resolve` 说明搜索范围。`review evidence` 把候选与已索引的记忆比较，但绝不批准候选。仅使用 BM25 或稠密向量尚未索引的存储，可能会报告证据不可用。`seed-validation` 会写入用于校验的上下文构件；选择运行之前，请先查看其帮助。`settings-doctor --json` 报告级别最高的 `status`，可能为 `duplicates`、`malformed`、`incomplete`、`advisory`、`clean`。`advisory` 表示仅有的发现是可能无法在另一台机器上运行的钩子命令；`clean` 表示所有检查项都为空。`duplicates` 和 `malformed` 以 1 退出，其余以 0 退出，因此只在 `clean` 时通过的脚本，也应接受 `advisory`，或读取具体发现。如果 memtomem 无法搜索设置文件所在的目录，就会跳过该文件并列为 `unreadable`；此时若没有重复项，也没有格式错误的匹配器，状态则为 `incomplete`。
 
+自 0.8.0 起，`mm doctor` 还会读取 Claude 用户和本地设置、`./.mcp.json`、Kimi Code 和 Codex 中手动注册的 memtomem 条目。如果某个条目的 `MEMTOMEM_EXTRA_TOOLS` 没有列出 `mem_update_coverage`，它会给出 `mcp-update-coverage` 警告和应添加的内容，因此 `--json` 可能报告 `"status": "warn"`。退出码不变。
+
+如果 memtomem 的 Claude 插件来自本地目录 marketplace，或无法读取 `known_marketplaces.json`，`mm doctor --mcp-client claude` 会以 `2` 退出，并拒绝 `--reconcile`。`mm init --mcp claude` 也会以 `2` 退出。
+
 <a id="setup"></a>
 ## 设置
 
-在 v0.7.17 中，`-y` 会被接受但不起作用。脚本必须显式传入 `--non-interactive`。要在重置嵌入后恢复搜索，请按照 [`mm init`](#mm-init) 下恢复列表的第 3 步操作。
+在 v0.8.0 中，`-y` 会被接受但不起作用。脚本必须显式传入 `--non-interactive`。要在重置嵌入后恢复搜索，请按照 [`mm init`](#mm-init) 下恢复列表的第 3 步操作。
 
 ### `mm init`
 
@@ -90,10 +94,12 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 应用预设时（无论来自选择界面、`--preset` 还是 `--non-interactive`），`~/.memtomem/config.json` 中的 `storage.sqlite_path` 都会设回默认的 `~/.memtomem/memtomem.db`。如果存储在其他位置，请在同一条命令中传入 `--db-path <db-file>`。写入配置后，如果该路径存在数据库，`mm init` 会检查它与新设置的嵌入是否不匹配。不匹配时，请按以下顺序恢复：
 
 1. 检查实际生效的设置。`MEMTOMEM_STORAGE__SQLITE_PATH` 和 `MEMTOMEM_EMBEDDING__PROVIDER` 等环境变量会在运行时覆盖 `~/.memtomem/config.json`。运行下面的命令之前，请确认 `mm config show` 打印的是 `mm init` 所检查数据库的 `sqlite_path`，以及 `mm init` 所设的嵌入 `provider`、`model` 和 `dimension`，并更正任何不同的覆盖值。
-2. 完成向量索引（`chunks_vec`）到新设置的重置。交互式向导会提议当场重置。如果你拒绝了，或以 `--non-interactive` 运行，请运行 `mm embedding-reset --mode apply-current` 并确认（在脚本中，`--yes` 会跳过确认）。重置会保留分块表，并删除向量。向导的重置不会更新已存的嵌入策略，因此之后请运行 `mm embedding-reset`；如果仍报告不匹配，请运行 `mm embedding-reset --mode apply-current`。
-3. 恢复搜索。如果新设置使用嵌入，请对每个曾经索引的文件或目录运行 `mm index --force <source-path>`。重置为仅关键词的 Minimal 预设后，没有需要恢复的向量，因此不需要强制重新索引。如果更改预设时也更换了分词器，请按下文所述重建关键词索引。
+2. 完成向量索引（`chunks_vec`）到新设置的重置。交互式向导会在保存配置之后、注册 MCP 服务器之前提议当场重置，并显示将删除多少个已存向量。如果你拒绝了，或以 `--non-interactive` 运行，请运行 `mm embedding-reset --mode apply-current` 并确认（在脚本中，`--yes` 会跳过确认）。重置会保留分块表，并删除向量。自 0.8.0 起，向导的重置也会更新已存的嵌入策略，之后无需再次重置。如果是用 0.7.18 或更早版本的向导重置的，请运行 `mm embedding-reset`；如果仍报告不匹配，请运行 `mm embedding-reset --mode apply-current`。
+3. 恢复搜索。如果新设置使用嵌入，请对每个曾经索引的文件或目录运行 `mm index --force <source-path>`。重置为仅关键词的 Minimal 预设后，没有需要恢复的向量，因此不需要强制重新索引。如果更改预设时也更换了分词器，请按下文所述检查关键词索引。
 
-更改预设还可能更换关键词搜索的分词器（`search.tokenizer`）：Korean-optimized 使用 `kiwipiepy`，Minimal 和 English 使用 `unicode61`。`mm init` 会保存新的分词器，但不会重建关键词（全文）索引，因此用旧分词器索引的行仍会保留，关键词搜索可能会漏掉它们。无论嵌入是否不匹配，都会出现这种情况：采用默认嵌入设置时，English 和 Korean-optimized 使用相同的嵌入模型，因此在两者之间切换可能不会报告不匹配，但仍需要重建。每次更换分词器后，请确认 `mm config show` 打印的是你的数据库的 `sqlite_path` 和新的 `search.tokenizer`，并更正任何不同的覆盖值。然后以新的分词器运行 `mm config set search.tokenizer <tokenizer>`（使用 `kiwipiepy` 时，需要已安装 `korean` 附加组件）。即使该值已经设置好，它也会用所有已存分块重建该数据库的关键词索引，并指明所用的分词器。如果 `mm init` 报告了不匹配，请在第 2 步之后运行：在重置之前，把 Minimal 存储切换到 Korean-optimized 时，重建可能会失败。第 3 步的强制重新索引，只会对所重新索引来源的分块重新分词。请重启已在运行的 memtomem 服务器，让它们使用新的分词器搜索。
+更改预设还可能更换关键词搜索的分词器（`search.tokenizer`）：Korean-optimized 使用 `kiwipiepy`，Minimal 和 English 使用 `unicode61`。自 0.8.0 起，只要分词器或所选数据库发生变化，无论嵌入是否不匹配，`mm init` 都会重建当前数据库的关键词（全文）索引。如果它报告重建已完成，就不需要另外运行命令。
+
+如果 `mm init` 提示重建失败或已回退到其他分词器，或者分词器是用 0.7.18 或更早版本更换的，请手动重建。先确认 `mm config show` 打印的是你的数据库的 `sqlite_path` 和新的 `search.tokenizer`，并更正任何不同的覆盖值。然后以新的分词器运行 `mm config set search.tokenizer <tokenizer>`（使用 `kiwipiepy` 时，需要已安装 `korean` 附加组件）。即使该值已经设置好，它也会用所有已存分块重建该数据库的关键词索引，并指明所用的分词器。如果 `mm init` 报告了嵌入不匹配，请在第 2 步之后运行：把 Minimal 存储切换到使用嵌入的预设后，重置之前无法打开该存储来重建，此时 `mm init` 会按顺序打印这两条命令。第 3 步的强制重新索引，只会对所重新索引来源的分块重新分词。请重启已在运行的 memtomem 服务器，让它们使用新的分词器搜索。
 
 `--fresh` 会把向导未涉及的规范设置重置为内置默认值。它会保留自定义键、凭据、端点和用户维护的列表；只有在确实删除了键时，才会写入备份。
 
@@ -102,7 +108,7 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 
 memtomem 的 MCP 服务器以 `memtomem-server` 控制台脚本的形式提供。通常不需要手动启动，你的 MCP 客户端（Claude Desktop、Claude Code、Cursor 等）会根据其配置文件自动启动它。各客户端的注册步骤见[连接 AI 客户端](/zh-cn/guides/connect-ai-client/)。
 
-要筛选服务器公开的工具，请在客户端的 MCP 配置中设置 `MEMTOMEM_TOOL_MODE`（`core` / `standard` / `full`）。默认为 `core`（8 个 Core 工具 + `mem_do` 路由工具，共 9 个）；`full` 公开当前的 95 个工具，不包含已弃用的别名。各模式和工具目录见 [MCP 工具](/zh-cn/ltm/mcp-tools/)页面。
+要筛选服务器公开的工具，请在客户端的 MCP 配置中设置 `MEMTOMEM_TOOL_MODE`（`core` / `standard` / `full`）。默认为 `core`（8 个 Core 工具 + `mem_do` 路由工具，共 9 个）；`full` 公开当前的 96 个工具，不包含已弃用的别名。各模式和工具目录见 [MCP 工具](/zh-cn/ltm/mcp-tools/)页面。
 
 自 v0.1.25 起，仅进行 MCP 握手不再创建 `~/.memtomem/memtomem.db`：数据库在首次工具调用时打开，服务器的 pid/flock 文件移到了 `$XDG_RUNTIME_DIR/memtomem/server.pid`（在没有该目录的平台上为 `$TMPDIR/memtomem-$UID/`）。已连接但从未调用工具的客户端不会改动主目录。
 
@@ -120,7 +126,7 @@ mm daemon stop main           # SIGTERM, then SIGKILL if still running after --g
 mm daemon stop                # every running daemon
 ```
 
-自 0.7.17 起，`mm daemon stop`（与 `mm web stop` 和 `mm upgrade` 一样）只有在操作系统仍报告 pid 文件所记录的启动标记时，才向守护进程发送信号；由 0.7.16 或更早版本启动的守护进程没有记录标记，会被拒绝且不发送信号（见[升级检查](#mm-upgrade)）。停止守护进程，或守护进程崩溃，会结束连接到它的所有会话：各会话的 `memtomem-server` 以状态 1 退出，客户端会启动新的服务器还是需要重新连接或重启，取决于客户端。`mm doctor` 增加了 `shared-daemons` 检查。加入原因、需要一致的内容和各项限制，见上游的[共享守护进程指南](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/shared-daemon.md)。
+自 0.7.17 起，`mm daemon stop`（与 `mm web stop` 和 `mm upgrade` 一样）只有在操作系统仍报告 pid 文件所记录的启动标记时，才向守护进程发送信号；由 0.7.16 或更早版本启动的守护进程没有记录标记，会被拒绝且不发送信号（见[升级检查](#mm-upgrade)）。停止守护进程，或守护进程崩溃，会结束连接到它的所有会话：各会话的 `memtomem-server` 以状态 1 退出，客户端会启动新的服务器还是需要重新连接或重启，取决于客户端。`mm doctor` 增加了 `shared-daemons` 检查。加入原因、需要一致的内容和各项限制，见上游的[共享守护进程指南](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/shared-daemon.md)。
 
 ### `mm config show / set / unset`
 
@@ -168,8 +174,8 @@ mm collection disconnect slack        # removes the local credential only
 ```
 
 - 每次搜索都会把查询发送给该提供商，并按提供商的顺序返回最多十条匹配，附上原始 URL。它不经过本地索引、搜索历史、重排序、缓存和 webhook；客户端、shell 和任何代理仍会保留各自的历史。
-- Notion 搜索限定在你的工作区内。如果连接的工具会搜索工作区之外，memtomem 会在发送查询之前拒绝该连接（`unsupported_scope`）；但如果工作区过滤失效，Notion AI 搜索仍可能触及连接到你工作区的来源。memtomem 从 Notion 的回答中检测到这种情况时，会阻止该连接，但这只是尽力而为。[Core 参考](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/reference/data-config-cli.md#live-search-collections)列出了每种情况。
-- 搜索失败时以非零退出，并给出 `not_connected`、`reauth_required`、`permission_denied` 或 `rate_limited` 等错误代码；传入 `--json` 可以得到机器可读的结果。
+- Notion 搜索限定在你的工作区内。如果连接的工具会搜索工作区之外，memtomem 会在发送查询之前拒绝该连接（`unsupported_scope`）；但如果工作区过滤失效，Notion AI 搜索仍可能触及连接到你工作区的来源。memtomem 从 Notion 的回答中检测到这种情况时，会阻止该连接，但这只是尽力而为。一旦有回答来自 Notion 之外，在你重新连接之前，后续搜索也会返回 `unsupported_scope`。自 0.8.0 起，你的 CLI 和 MCP 进程中的 Notion 搜索会逐个运行；请重启由旧版本启动的服务器，让它们也遵循这一顺序。[Core 参考](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/reference/data-config-cli.md#live-search-collections)列出了每种情况。
+- 搜索失败时以非零退出，并给出 `not_connected`、`reauth_required`、`permission_denied` 或 `rate_limited` 等错误代码；传入 `--json` 可以得到机器可读的结果。`busy` 表示另一次搜索或凭据更改仍在进行，请稍后重试。`runtime_unavailable` 表示 memtomem 无法使用其运行时目录。在 Windows 上，`credential_conflict` 表示该凭据条目属于另一个用户名。
 - `disconnect` 移除本地凭据；请在提供商的设置中撤销授权。`mm uninstall` 不会移除这些凭据。
 - 在 MCP 中，同样的搜索是本地 stdio 连接上的 `mem_do` 操作，见[实时搜索集合](/zh-cn/ltm/mcp-tools/#live-search-collections)。
 
@@ -250,6 +256,10 @@ mm add "postmortem summary" --file postmortems/2026-04-auth.md
 
 自 0.7.15 起，如果条目会留下未闭合的代码围栏，写入也会被拒绝，因为它会把之后的条目并入同一个代码块；如果 `.memtomem` 或层目录是符号链接或目录联接，项目层的写入会被拒绝。自 0.7.17 起，如果文件已经超过索引器读取的大小，或追加后会超过，追加会被拒绝（`source_too_large`）：条目会留在磁盘上却无法搜索，因此请拆分文件并为各部分建立索引。同样的限制适用于 `mem_add`、`mem_batch_add`、`mm agent share`、`mm review approve` 和 Web UI；如果编辑或删除（`mem_edit`、`mem_delete`、`dedup_remove`）会把之后的条目并入围栏，或会改写已超过或将超过限制的文件，也会以同样方式拒绝。
 
+自 0.7.18 起，如果文件有多个硬链接名称，写入会被拒绝（`source_hard_linked`）。请只保留一个名称，删除其他名称，然后用保留的名称重试。读取、索引和搜索不受影响。
+
+如果条目正文以自己的 `## ` 标题开头，0.8.0 及更高版本会把 `> created:` 和 `> tags:` 行写在该标题下方。已写入的条目不会更改。
+
 ### `mm index <path>`
 
 一次性命令，用磁盘上已有的文件**初始化**索引。可以放心重新运行：分块带有内容哈希，没有变化的文件会跳过。
@@ -261,6 +271,8 @@ mm index README.md                   # index a single file
 ```
 
 `indexing.memory_dirs` 中列出的路径由文件监视器监视；长期运行的 `memtomem-server`（和 Web UI）会启动它，除非启动时嵌入出现故障。监视器会重新索引它启动之后的更改。启动时已存在的文件默认不会索引：请用 `mm index <dir>`（或 `mem_index(path="<dir>")`）索引一次，或设置 `MEMTOMEM_INDEXING__STARTUP_BACKFILL=true`，在启动时扫描当时存在的根目录。每次启动还会检查一次已索引的文件，并隐藏后来被符号链接替换的文件的分块。自 0.7.16 起，启动之后出现，或被删除后重新创建的根目录，会自动发现并扫描，无需手动索引。
+
+如果暂时无法索引某项更改（例如另一个进程持有该文件的锁，或嵌入服务返回临时错误），监视器会重试。自 0.8.0 起，服务器停止时仍在等待的更改会被记录下来，并在下次启动时重试。
 
 使用 watchdog 7.0（全新安装时解析到的版本）时，在 Linux 原生后端和轮询后端（macOS 的默认方式）上，即使只修改文件权限或所有者，索引器也会收到变更通知。因此，对已索引的笔记执行 `chmod 000` 后，笔记会被隔离，不再出现在搜索结果中。如果监视器无法启动（例如原生 FSEvents 流打开失败），服务器仍能响应工具调用，但收不到实时文件事件：对已索引文件的启动检查仍会运行，`mem_status` 会显示 `watcher_unavailable` 警告，并附上错误和解决方法：把 `indexing.watcher_backend` 设为 `"polling"`（或关闭其他 `memtomem-server` 会话），然后重启服务器。`mm status` 不运行监视器，因此不会显示该警告。
 
@@ -428,7 +440,7 @@ mm status --json                     # machine-readable, for scripts / `jq` pipe
 
 在 v0.1.25 中加入；`--json` / `--format json` 在 v0.3.4 中加入。连接 MCP 客户端之前，可以用它以一行命令检查数据库是否能打开，以及其中有多少条目。
 
-当 `search.tokenizer` 为 `kiwipiepy`，但找不到 `kiwipiepy` 软件包，或进程已回退到 `unicode61` 时，`mm status` 和 `mem_status` 都会列出 `tokenizer_fallback` 警告。回退期间索引的行采用了不同的分词方式，因此韩文关键词搜索可能会漏掉它们。请在运行 memtomem 的所有位置安装 `korean` 附加组件，重启其服务器，然后重建关键词索引。自 0.7.17 起，如果运行中的服务器后端所用的分词器仍与 `search.tokenizer` 不同（更改尚未在该服务器中生效），`mem_status` 会改为报告 `tokenizer_switch_pending` 并指明两个值，当前后端的任何 Kiwi 回退也包含在其中；请再次把该设置应用到该服务器。`mm status` 根据配置构建其后端，因此不会显示该警告。配置了远程嵌入、重排序或 LLM 端点时，两者还会报告当前的远程端点，并去除其中的凭据（0.7.6）。
+当 `search.tokenizer` 为 `kiwipiepy`，但找不到 `kiwipiepy` 软件包，或进程已回退到 `unicode61` 时，`mm status` 和 `mem_status` 都会列出 `tokenizer_fallback` 警告。回退期间索引的行采用了不同的分词方式，因此韩文关键词搜索可能会漏掉它们。请在运行 memtomem 的所有位置安装 `korean` 附加组件，重启其服务器，然后重建关键词索引。自 0.7.17 起，如果运行中的服务器后端所用的分词器仍与 `search.tokenizer` 不同（更改尚未在该服务器中生效），`mem_status` 会改为报告 `tokenizer_switch_pending` 并指明两个值，当前后端的任何 Kiwi 回退也包含在其中；请再次把该设置应用到该服务器。`mm status` 根据配置构建其后端，因此不会显示该警告。配置了远程嵌入、重排序或 LLM 端点时，两者还会报告当前的远程端点，并去除其中的凭据（0.7.6）。 自 0.8.0 起，`User sources` 下的第一行始终是写入新记忆的目录。
 
 ### `mm sync-doctor`
 
@@ -563,7 +575,7 @@ mm reset -y                          # skip prompt
 
 ```bash
 mm upgrade                           # reinstall to the latest version (extras auto-detected)
-mm upgrade --version 0.7.17          # pin a specific version
+mm upgrade --version 0.8.0          # pin a specific version
 mm upgrade --extras all              # name the extras to install (default: auto-detect)
 mm upgrade --dry-run                 # print the plan, change nothing
 ```
@@ -585,11 +597,13 @@ mm upgrade --dry-run                 # print the plan, change nothing
 - **从 0.7.9 之前的版本升级**：九个 Context Gateway 写入工具（`mem_context_init`、`generate`、`sync`、`pull`、`memory_migrate`、`artifact_migrate`、`artifact_transfer`、`version`、`promote`）已从 MCP 中移除，请用 `mm context` 运行（`init`、`generate`、`sync`、`pull`、`memory-migrate`、`migrate`、`copy` / `move`、`version`）。对于以显式路径索引、且不在受管理的记忆根目录、已注册的项目层和 `~/.memtomem/uploads` 之内的分块，按 ID 的 `edit` 和 `delete` 会以 `source_unmanaged` 拒绝；如果 `.memtomem`、层目录、`pinned` 或其下的目录是符号链接或目录联接，项目范围的 `mm pinned` / `mem_pinned_*` 写入和删除会被拒绝；`mm web` 会拒绝浏览器跨源的 `/api/*` 请求（读取和写入都返回 `403`；需要时请传入 `--trusted-origin <hostname>`）。已有环境在重新解析依赖之前，还会保留 `opentelemetry-api` 1.45.1（请运行 `mm upgrade` / `uv tool upgrade memtomem`；对于缓存的 `uvx` 启动，运行 `uv cache clean opentelemetry-api && uv cache prune`；在虚拟环境中运行 `pip install -U opentelemetry-api`，并确认版本为 `1.45.2` 或更高）；在运行 `pip install -U filelock` 之前会保留较旧的 `filelock`；在 macOS/Linux 上，已有的 `~/.memtomem/cache/fastembed` 目录在运行 `chmod 700 ~/.memtomem/cache/fastembed` 之前会保留原来的权限。
 - **从 0.7.10 之前的版本升级**：`mem_export` 只接受文件名，并写入 `~/.memtomem/exports/`（见[常用操作](/zh-cn/ltm/mcp-tools/#common-actions)）；传入路径的客户端、提示词或工作流会得到 `Export refused: output_file must be a file name, not a path`。`mem_config` 不再更改 `session_trace.*`，请使用 `mm config set` 或 Web UI。`mm context`、`mm mem init` 和 Web UI 的同步会拒绝属于符号链接或目录联接的项目条目（见 [Context Gateway](/zh-cn/ltm/context-gateway/)）。写入防护新增六条规则，并且还会读取标题、标签和经 JSON 转义的文本，因此以前能通过的写入、索引或同步可能会被拒绝；较早保存的内容不会重新扫描：请用 `mm mem rescan --scope <tier>` 审计已存的记忆分块，用 `mm context rescan --scope <tier>` 审计 Context Gateway 构件，每一层各运行一次（每条命令只涵盖自己的存储）。memtomem 现在要求 `opentelemetry-api>=1.45.2`，因此把 OpenTelemetry 固定为更低版本的环境（包括 `opentelemetry-sdk==1.45.1`，它要求 API 恰好为 1.45.1）在更改该固定版本之前无法再解析依赖。固定为确切发布版的 MCP 条目（`memtomem[...]==<version>`）在你更改固定版本之前，会继续提供该发布版；更新插件或 `mm` CLI 不会改动它。
 - **从 0.7.11 之前的版本升级**：已有的 `dedup_scan` 计划会开始遍历存储（见 [`mm schedule`](#mm-schedule-add--list--run-now--delete)），首个打开存储的 0.7.11 或更高版本的进程会在其 `schedules` 表中添加 `job_state` 列；较早的 memtomem 可以继续使用该数据库。在轮询监视器（macOS 的默认方式）下，在 memtomem 之外进行的编辑，会在写入后约 10 至 15 秒进入索引，而不是 5 至 6 秒；要保持原来的间隔，请把 `indexing.watcher_poll_interval_ms` 设为 `1000` 并重启服务器。放在已安装软件包的 `memtomem/server/` 目录中的 `.env` 不再读取，请把它移到 `memtomem/` 或其上级目录。
-- **从 0.7.13 之前的版本升级**：如果 MCP 条目以带附加组件的需求（`memtomem[all]==…`、`memtomem[onnx]==…`）运行 `uvx`，且没有指定 Python，当 uv 选择早于 3.12 的 Python 时，可能会在服务器启动之前停止（`No solution found`）。更改其固定版本时，请同时在 `uvx` 之后紧接着加入 `--python 3.12`（在 JSON 或 TOML 的 `args` 数组中，把 `"--python", "3.12"` 放在最前面；在 OpenCode 的 `command` 数组中，紧接在 `"uvx"` 之后）。如果 uv 配置为绝不下载 Python，则该条目要求机器上已有 Python 3.12。同时保留手动注册的 Claude 插件用户：插件现在启动 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17' memtomem-server`，因此请运行 `mm doctor --claude-mcp`，让手动添加的条目与其一致，或移除该条目（见 [Claude Code](/zh-cn/guides/connect-ai-client/#claude-code)）。
+- **从 0.7.13 之前的版本升级**：如果 MCP 条目以带附加组件的需求（`memtomem[all]==…`、`memtomem[onnx]==…`）运行 `uvx`，且没有指定 Python，当 uv 选择早于 3.12 的 Python 时，可能会在服务器启动之前停止（`No solution found`）。更改其固定版本时，请同时在 `uvx` 之后紧接着加入 `--python 3.12`（在 JSON 或 TOML 的 `args` 数组中，把 `"--python", "3.12"` 放在最前面；在 OpenCode 的 `command` 数组中，紧接在 `"uvx"` 之后）。如果 uv 配置为绝不下载 Python，则该条目要求机器上已有 Python 3.12。同时保留手动注册的 Claude 插件用户：插件现在启动 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server`，因此请运行 `mm doctor --claude-mcp`，让手动添加的条目与其一致，或移除该条目（见 [Claude Code](/zh-cn/guides/connect-ai-client/#claude-code)）。
 - **从 0.7.14 之前的版本升级**：Web UI 在 `/api/openapi.json` 提供其 OpenAPI 结构，并与 `/api/*` 的其余部分应用相同的 Host 和 Origin 检查；`/openapi.json` 现在返回 404，因此请更改读取它的客户端生成器或脚本。`/api/docs` 没有变化。
 - **从 0.7.15 之前的版本升级**：`update` 工作流改名为 `harvest`，没有别名：请运行 `/memtomem:harvest`（Claude Code）、`$memtomem-harvest`（Codex CLI）、`/memtomem-harvest`（OpenCode、Cursor）或 `memtomem-harvest` 技能（Kimi Code、Antigravity CLI）。手动复制的技能集会在新文件夹旁保留旧的 `memtomem-update` 文件夹，直到你将其删除，例如 `~/.kimi-code/skills/memtomem-update/`，或为 Cursor 或 Antigravity CLI 制作的项目级副本。它已保存的条目仍能匹配：`memory-update-item` 标签、`update-item:` 键和 `mem_update_coverage` 工具的名称不变。写入和 `namespace.default_namespace` 还会拒绝包含 NUL 字符的命名空间，目标中含有该字符的已存策略会拒绝运行；已有的行不会迁移。
 - **从 0.7.16 之前的版本升级**：带有 `file=` 的 MCP `mem_add` 或 `mem_batch_add`，会拒绝与其解析结果不同的路径：路径中任何位置有符号链接、目录联接或 `..`，或 macOS 的 `/tmp`、链接形式的主目录等别名。请直接写出目标目录。`mm add --file` 保留自己的路径检查。
 - **从 0.7.17 之前的版本升级**：升级之前，请停止所有 memtomem 服务器、共享守护进程和 `mm web`。0.7.17 的 `mm upgrade`、`mm daemon stop` 和 `mm web stop`，只有在进程的 pid 文件记录了启动标记，且操作系统仍为该 pid 报告此标记时，才会发送信号；由 0.7.16 或更早版本启动的进程没有写入标记，因此会被拒绝，不发送信号。如果 CLI 已经替换，请用操作系统工具停止这些进程，或用运行 0.7.17 或更高版本的启动方式重启它们（请先更改 MCP 条目的固定版本），让它们能够记录标记；操作系统不报告标记时，请使用操作系统工具。
+- **从 0.7.18 之前的版本升级**：如果从未保存过 `indexing.supported_extensions` 列表，下次扫描会多索引并嵌入 17 种代码扩展名，其中包括常含有导出凭据的 `.sh` 脚本。要保留以前的范围，请在升级之前，在 `~/.memtomem/config.json` 的 `indexing` 部分加入 `"supported_extensions": [".md",".json",".yaml",".yml",".toml",".py",".js",".ts",".tsx",".jsx"]`（`mm config set` 从 0.7.18 起才支持此列表）。如果用 0.7.17 保存过自定义列表，请检查 `indexing.memory_dirs` 是否仍包含所有目录：之后保存其他设置时，`indexing` 的值可能已丢失。以 `file:` URI 书写的 `storage.sqlite_path` 会被拒绝，请改用绝对路径。有多个硬链接的记忆文件在只剩一个名称之前，会拒绝追加、编辑和删除。在用普通的 `mm index <file>` 更新来源的索引回执之前，`mem_dedup_remove` 会拒绝该来源。如果有多个 memtomem 进程写入 `read_only_memory_dirs` 中的同一根目录，请一起升级。
+- **从 0.8.0 之前的版本升级**：只有 0.8.x 会获得安全修复。固定到某个确切版本的 MCP 条目和插件，在你更新之前会继续启动该版本。Claude Code 自动化插件只有在 `PATH` 中的 `mm` 与其发布时对应的版本完全一致时才运行钩子，因此请同时升级两者。`langchain-memtomem` 0.2.2 及更早版本无法与 0.8.0 一起安装，请升级到 0.2.3。`mem_fetch` 不再使用 `HTTP_PROXY`、`HTTPS_PROXY` 或 `ALL_PROXY`，因此在只能通过此类代理上网的机器上无法连接；`SSL_CERT_FILE` 和 `SSL_CERT_DIR` 仍然有效。如果 `project_shared` 层嵌套在 `project_local` 层之内，其中的笔记需要先运行一次 `mm index --force <file>`，才能编辑或删除。按顺序回答 `mm init` 提示的脚本，需要注意嵌入重置的提问现在出现在 MCP 注册之前。只要注册了任何项目，在已不存在的目录中运行项目范围的搜索就会被拒绝。
 
 自 0.6.5 起，数据库使用结构版本 3。首个打开它的新版进程会进行迁移；此后，较早的程序会以 `This database has schema version 3, but this memtomem binary only supports up to 2` 和退出代码 1 停止，不会改动数据。任何启动自己的服务器、且固定为较早 `memtomem==` 版本的客户端（例如 MCP 条目），也都需要升级。
 

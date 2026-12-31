@@ -3,15 +3,15 @@ title: memtomem Python · クイックスタート
 description: ノートを保存し、ストアを開き直してから検索します。
 ---
 
-**memtomem 0.7.18 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [ストアを選ぶ](/ja/developers/memtomem/stores/) · [Python API](/ja/developers/memtomem/api/)
+**memtomem 0.8.0 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.8.0/) · [ストアを選ぶ](/ja/developers/memtomem/stores/) · [Python API](/ja/developers/memtomem/api/)
 
 <a id="install"></a>
 ## インストール
 
-空のディレクトリと新しい仮想環境を使います。ここでは、後の手順で使う LangGraph もインストールします。最初のサンプルだけなら `memtomem==0.7.18` で十分です。
+空のディレクトリと新しい仮想環境を使います。ここでは、後の手順で使う LangGraph もインストールします。最初のサンプルだけなら `memtomem==0.8.0` で十分です。
 
 ```bash
-python -m pip install "memtomem[langgraph]==0.7.18" "langgraph==1.3.3"
+python -m pip install "memtomem[langgraph]==0.8.0" "langgraph==1.3.3"
 ```
 
 <a id="write-and-reopen-a-note"></a>

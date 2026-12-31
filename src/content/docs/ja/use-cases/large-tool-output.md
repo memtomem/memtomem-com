@@ -54,7 +54,7 @@ memtomem-stm（STM）は、MCP サーバーとエージェントの間に入る�
    mms add docs --command uv --args "run --no-project --with mcp==2.3.0 python '/ABSOLUTE/PATH/docs_fixture.py'" --prefix docs --compression selective --validate
    ```
 
-   自分のサーバーを使う場合は、サンプルのように長い Markdown ページをテキストとして返す必要があります。テキストブロックが 2 つ以上あり、そのいずれかに `annotations` または `_meta` が付いている応答では、圧縮と関連メモリの提示が行われません。Python MCP SDK は、`str` を返すツールの `structuredContent` に、デフォルトで本文のコピーを追加します（そのため、上では `structured_output=False` を指定しています）。デフォルトの配信形式では、このコピーが目次と一緒にエージェントに届きます。
+   自分のサーバーを使う場合は、サンプルのように長い Markdown ページをテキストとして返す必要があります。テキストブロックが 2 つ以上あり、`_meta` が付いたブロックがある場合や、ブロックごとに `annotations` が異なる場合は、圧縮と関連メモリの提示が行われません。Python MCP SDK は、`str` を返すツールの `structuredContent` に、デフォルトで本文のコピーを追加します（そのため、上では `structured_output=False` を指定しています）。STM 0.8.1 より前は、このコピーが目次と一緒にそのままエージェントに届いていましたが、[以降のバージョンでは SDK のデフォルトのコピーも圧縮します](/ja/stm/compression/)。
 
    STM は起動時に、新しく追加した上流サーバーに接続します。追加した後は AI クライアントを再起動してください。
 
@@ -117,7 +117,7 @@ memtomem-stm（STM）は、MCP サーバーとエージェントの間に入る�
 | `stm_proxy_select_chunks` で受け取ったロールバックのセクション | 2,350 |
 
 - `ROLLBACK_GATE_TERN58` は、最初の MCP の結果全体には含まれず、セクションを選んだ応答にだけ含まれていました。関連メモリのブロックにあるチャンク ID は、保存した決定事項と一致しました。
-- 以前の検証では、Python MCP SDK（`mcp` 2.3.0）のデフォルトのままのサーバーが、本文のコピーを `structuredContent` にも入れました。STM が目次に変換したのはテキストブロックだけで、このコピーはそのまま渡されました。
+- 以前の検証では、Python MCP SDK（`mcp` 2.3.0）のデフォルトのままのサーバーが、本文のコピーを `structuredContent` にも入れました。STM が目次に変換したのはテキストブロックだけで、このコピーはそのまま渡されました。STM 0.8.1 以降は、このコピーも圧縮します。
 - 同じストアを Minimal プリセット（キーワード検索のみ）にすると、STM は関連メモリの提示をスキップしました（`no_results_score`）。
 - 以前の検証で、応答の短いステータスツールを追加して 2 回呼び出したところ、2 回目はキャッシュから返され、目次の応答はキャッシュされませんでした（`stm_admin` `proxy_stats`: `Cache hits: 1`、`Unstorable: 1`）。
 

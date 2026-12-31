@@ -63,7 +63,7 @@ description: Git プロジェクトの作業を handoff で引き継ぎ、brief 
 
    このコマンドは、階層のディレクトリを作成し、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層を `~/.memtomem/config.json` に登録します。0.7.17 以降は、ディレクトリが Git の無視対象だと確認できない場合、登録する前に停止します（[`mm mem init`](/ja/ltm/cli/#mm-mem-init--rescan--rescan-files)）。実行内容を先に確認するには、`--dry-run --json` を付けてください。
 
-   `PATH` に `mm` がない場合は、setup ワークフローで代わりに実行できます（0.7.16）。Claude Code では `/memtomem:setup project`、Codex CLI では `$memtomem-setup project`、OpenCode では `/memtomem-setup project`、Kimi Code では `memtomem-setup` スキルを使います。まず `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17'` を通してドライランを行い（uvx が先にパッケージを自身のキャッシュにインストールすることがあります）、プロジェクトのルート、階層、設定を表示し、実際のコマンドで何が変わる可能性があるかを説明します。yes と答えた場合にだけ、もう一度ドライランで確認します。ルート、階層、スコープ、設定ディレクトリのいずれかが変わっていれば停止し、変わっていなければ同じ方法で `mm mem init --scope project_local` を実行します。setup 自体が階層を作成したり、`.gitignore` や設定を編集したりすることはありません。Antigravity CLI、Cursor、Hermes Agent、OpenClaw のパッケージは、従来の setup のままです。
+   `PATH` に `mm` がない場合は、setup ワークフローで代わりに実行できます（0.7.16）。Claude Code では `/memtomem:setup project`、Codex CLI では `$memtomem-setup project`、OpenCode では `/memtomem-setup project`、Kimi Code では `memtomem-setup` スキルを使います。まず `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0'` を通してドライランを行い（uvx が先にパッケージを自身のキャッシュにインストールすることがあります）、プロジェクトのルート、階層、設定を表示し、実際のコマンドで何が変わる可能性があるかを説明します。yes と答えた場合にだけ、もう一度ドライランで確認します。ルート、階層、スコープ、設定ディレクトリのいずれかが変わっていれば停止し、変わっていなければ同じ方法で `mm mem init --scope project_local` を実行します。setup 自体が階層を作成したり、`.gitignore` や設定を編集したりすることはありません。Antigravity CLI、Cursor、Hermes Agent、OpenClaw のパッケージは、従来の setup のままです。
 3. 作業を引き継ぐ AI ツールは、同じローカルの memtomem ストアを使う必要があります。各ツールの `mem_status` に表示されるデータベースのパスを比較してください。
 
 プロジェクトの記録は `shared:<project-slug>` 名前空間に保存されます。`<project-slug>` は、リポジトリのディレクトリ名から作られます。

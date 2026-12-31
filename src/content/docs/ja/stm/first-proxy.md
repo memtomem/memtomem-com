@@ -26,7 +26,7 @@ mms --version
 mms try
 ```
 
-`mms try` は、付属のツール応答 1 件を直接読み取る場合と STM を経由する場合で、エージェントに届く文字数を比較し、どちらの経路にも最終的な決定とその根拠が含まれていることを確認します。ローカルで動作し、ネットワーク、LTM、クライアントの登録は不要で、設定も変更しません。`mms --version` は動作するのに `try` サブコマンドがない場合は、`uv tool upgrade memtomem-stm` でアップグレードしてください。最後の行に表示される `mms add --import` は `mms add --from-clients` の別名で、手順 3 では `--validate` を付けて実行します。仕組みと出力例は [CLI リファレンス](/ja/stm/cli/#mms-try)を参照してください。
+`mms try` は、付属のツール応答 1 件を直接読み取る場合と STM を経由する場合で、エージェントに届く文字数を比較し、どちらの経路にも最終的な決定とその根拠が含まれていることを確認します。ローカルで動作し、ネットワーク、LTM、クライアントの登録は不要で、設定も変更しません。`mms --version` は動作するのに `try` サブコマンドがない場合は、`uv tool upgrade memtomem-stm` でアップグレードしてください。出力の終わり近くに表示される `mms add --import` は `mms add --from-clients` の別名で、手順 3 では `--validate` を付けて実行します。仕組みと出力例は [CLI リファレンス](/ja/stm/cli/#mms-try)を参照してください。
 
 続いて、付属のデモを STM プロキシに登録します。
 
@@ -87,6 +87,12 @@ mms stats --source mcp
 - クライアントに `memtomem-stm` と `demo__demo_search` が表示される
 - 呼び出しが、プライバシーに関する決まった結果を返す
 - `mms stats --source mcp` に、その MCP 呼び出しが含まれる
+
+クライアントで圧縮を確認するには、付属の長いスレッドを読むよう依頼してください。STM 0.8.4 以降で新しく実行した `mms init --demo` は、`mms try` と同じ設定を適用します。クライアントはまず目次を受け取り、続いて要求したセクションを受け取ります。
+
+```text
+Use the demo__demo_issue_thread tool: what was the final decision?
+```
 
 <a id="3-add-a-real-mcp-server"></a>
 ## 3. 実際の MCP サーバーを追加する
