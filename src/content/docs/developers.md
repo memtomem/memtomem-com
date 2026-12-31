@@ -5,7 +5,7 @@ description: Install the memtomem or s1ops Python SDK, run an example, and explo
 
 Use **memtomem** to save and retrieve information across sessions. Use **s1ops** to evaluate model predictions and route uncertain cases for review. You can run both examples without a model API key.
 
-## memtomem · 0.7.18
+## memtomem · 0.8.0
 
 Reopen a Markdown memory and load per-user preferences in a LangGraph workflow.
 

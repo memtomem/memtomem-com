@@ -40,10 +40,10 @@ STM が LTM にメモリを問い合わせるには、検索クエリが必要�
 |---|---|---|
 | 1 | ツールごとのクエリのテンプレート | ツール名に対応付けて事前に定義したクエリの形式。テンプレートを設定すると、これだけを使う |
 | 2 | `_context_query` 引数 | エージェントが渡す明示的な検索クエリ |
-| 3 | 呼び出しの引数の組み合わせ | 役立つ引数の値を組み合わせて 1 つのクエリにする。パスや検索パターンは単語に分割されることがあり（`/src/auth/jwt_handler.py` → `src auth jwt handler py`）、長いテキストからは最初の文を使い、`query` や `name` などのキーでは短い値も使う。正確なルールは[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)にある |
+| 3 | 呼び出しの引数の組み合わせ | 役立つ引数の値を組み合わせて 1 つのクエリにする。パスや検索パターンは単語に分割されることがあり（`/src/auth/jwt_handler.py` → `src auth jwt handler py`）、長いテキストからは最初の文を使い、`query` や `name` などのキーでは短い値も使う。正確なルールは[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)にある |
 | 4 | ツール名 | 引数のトークンが `min_query_tokens` に満たない場合に追加する（プロキシ経由の呼び出しのみ） |
 
-0.7.7 以降、`mms hook` 経由で届く Claude Code の組み込みツールの呼び出しでは、手順 4 を省略します。呼び出しの引数（パスとシェルコマンド）からクエリを作り、`min_query_tokens` に満たない場合は提示をスキップします。ただし、`Read` だけの呼び出しなど、パスの引数のトークンだけで構成されるクエリに必要なトークン数は `max(1, min_query_tokens - 1)` です（デフォルトの `3` では `2`）。組み込みの `Read` で `tests/test_server_tools.py`（`server tools`）や `/etc/hosts`（`etc hosts`）を読み取ると提示の対象になりますが、`CHANGELOG.md`（`CHANGELOG`）は対象になりません。ルールの一覧は[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)にあります。
+0.7.7 以降、`mms hook` 経由で届く Claude Code の組み込みツールの呼び出しでは、手順 4 を省略します。呼び出しの引数（パスとシェルコマンド）からクエリを作り、`min_query_tokens` に満たない場合は提示をスキップします。ただし、`Read` だけの呼び出しなど、パスの引数のトークンだけで構成されるクエリに必要なトークン数は `max(1, min_query_tokens - 1)` です（デフォルトの `3` では `2`）。組み込みの `Read` で `tests/test_server_tools.py`（`server tools`）や `/etc/hosts`（`etc hosts`）を読み取ると提示の対象になりますが、`CHANGELOG.md`（`CHANGELOG`）は対象になりません。ルールの一覧は[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)にあります。
 
 プロキシは `_context_query` を受け付けますが、公開する上流ツールのスキーマにこれを追加するのは、`MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true` の場合だけです。デフォルトは `false` なので、通常のエージェントがこの内部向けのヒントを作るよう求められることはありません。
 
@@ -88,7 +88,7 @@ STM は、エージェントのコンテキストウィンドウの大きさに�
 <a id="feedback-loop"></a>
 ## フィードバックによる調整
 
-提示したブロックの各メモリには、プロバイダーによって異なる生のスコアの代わりに、関連度の区分（`[weak]` / `[related]` / `[strong]`）が表示されます。区分は、`[min_score, top]` の範囲を 3 等分したものです。`rrf` と記録された結果では、上限は `sum(rrf_weights) / (rrf_k + 1)` で、検索を行った Core セッションの `runtime_profile` から計算します。プロファイルがない、無効である、2 系統（BM25 + 密ベクトル）の統合でない、または古いデーモンが記録を省略した場合は、基準値の `2/61`（約 0.033）を使います。`score_scale` の記録がない結果（compact 形式や古い Core）、または STM が認識しない尺度の結果では、`[min_score, 1.0]` の範囲を使います。リランカーのロジットなど、RRF 以外の既知の尺度が記録された結果には、意味のある範囲がないため、区分を表示しません。各メモリには固有の `memory_id`（バッククォートで囲んだトークン）も付くため、エージェントはイベント全体を評価することも、メモリを 1 件ずつ評価することもできます。
+提示したブロックの各メモリには、プロバイダーによって異なる生のスコアの代わりに、関連度の区分（`[weak]` / `[related]` / `[strong]`）が表示されます。区分は、`[min_score, top]` の範囲を 3 等分したものです。`rrf` と記録された結果では、上限は `sum(rrf_weights) / (rrf_k + 1)` で、検索を行った Core セッションの `runtime_profile` から計算します。プロファイルがない、無効である、2 系統（BM25 + 密ベクトル）の統合でない、または古いデーモンが記録を省略した場合は、基準値の `2/61`（約 0.033）を使います。`score_scale` の記録がない結果（compact 形式や古い Core）、または STM が認識しない尺度の結果では、`[min_score, 1.0]` の範囲を使います。リランカーのロジットなど、RRF 以外の既知の尺度が記録された結果には、意味のある範囲がないため、区分を表示しません。デフォルトの[ブロックの形式](#block-style)では、各メモリに固有の `memory_id`（バッククォートで囲んだトークン）も付くため、エージェントはイベント全体を評価することも、メモリを 1 件ずつ評価することもできます。
 
 - イベント全体: `stm_surfacing_feedback(surfacing_id=..., rating="helpful")`
 - 特定のメモリ: `stm_surfacing_feedback(surfacing_id=..., ratings=[{"memory_id": ..., "rating": "not_relevant"}])`
@@ -109,6 +109,24 @@ STM は、エージェントのコンテキストウィンドウの大きさに�
 保存済みの調整値は書き換えません。すでに上限を超えて調整されているツールは、次の検索から上限の値で絞り込みますが、`stm_admin(action="surfacing_stats")` には保存された値が引き続き表示されます。この動作はプロキシに適用され、`hook.record_feedback_events` が有効な場合はデーモンにも適用されます。
 
 個別のメモリを `not_relevant` または `already_known` と評価すると、次にキャッシュが使われるときに、そのメモリだけが無効になります。イベント全体ではなく、評価したメモリだけが挿入から除外されます。
+
+<a id="block-style"></a>
+## ブロックの形式
+
+`MEMTOMEM_STM_SURFACING__BLOCK_STYLE`（0.8.4）は、メモリのブロックにプレビュー以外の情報をどれだけ含めるかを設定します。デフォルトの `full` は、評価の一覧とメモリごとの `memory_id` を表示します。`compact` はより短い形式です。
+
+```
+_surfacing_id: 0123456789abcdef_
+> Rate: `stm_surfacing_feedback(surfacing_id='0123456789abcdef', rating='helpful')`
+
+- **notes/auth_notes.md** [strong]: OAuth2 implementation uses PKCE flow...
+```
+
+- 評価の一覧の代わりに、コピーして使える評価の呼び出しを 1 行で表示します。メモリに ID が付かないため、エージェントはブロック全体を評価します。
+- [リポジトリの範囲](#scoping-by-repository-and-namespace)で検索した場合、検索対象の名前空間のメモリには名前空間のラベルを付けません。そのほかのラベルは `[ns:<namespace>]` と表示します。
+- YAML frontmatter で始まるメモリは、`description:` の行と本文をプレビューに使います。
+
+この設定はデーモンのフィンガープリントに含まれるため、フック、デーモン、それらを共有するすべてのホストで同じ値にしてください。
 
 <a id="scoping-surfacing-per-upstream"></a>
 ## 上流サーバーごとの設定
@@ -175,6 +193,8 @@ export MEMTOMEM_STM_SURFACING__LTM_MCP_HEADERS='{"Authorization":"Bearer ..."}'
 ```
 
 LTM の応答は自動提示のエンジンが使い、プロキシの圧縮 / キャッシュのパイプラインは通りません。
+
+STM は、リクエストの `_meta` にある `com.memtomem/trace_id` で、トレース ID を LTM と上流サーバーに渡します（0.8.3 以降。以前のバージョンでは `_trace_id` 引数）。
 
 `trace_id` は、自動提示と progressive 配信の経路全体に引き継がれます。そのため、Langfuse（または OpenTelemetry 形式のトレーサー）で、続きの読み取りを最初のチャンクと関連付けられます。
 

@@ -59,7 +59,7 @@ memtomem はローカルファーストの MCP サーバーとして動作しま
 | | |
 |---|---|
 | **PyPI** | [`memtomem`](https://pypi.org/project/memtomem/) |
-| **最新リリース** | `0.7.17` |
+| **最新リリース** | `0.8.0` |
 | **CLI** | `mm` |
 | **ライセンス** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem](https://github.com/memtomem/memtomem) |

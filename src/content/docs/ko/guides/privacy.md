@@ -51,7 +51,7 @@ Notion의 워크스페이스 필터가 작동하지 않으면 검색어가 워�
 - **리랭킹** — 리랭킹을 활성화하면 기본 제공자는 로컬 ONNX(fastembed)이므로 외부 API가 필요 없습니다.
 - **ONNX Runtime 원격 측정(telemetry)** — Linux와 macOS용 공식 ONNX Runtime 1.29 이상은 기본적으로 Microsoft에 텔레메트리를 전송합니다. `memtomem` 0.6.8부터는 패키지를 가져올(import) 때 `ORT_DISABLE_TELEMETRY=1`을 설정하므로 서버, `mm` CLI, Web UI 모두 이 전송이 꺼진 상태로 실행됩니다. 환경에 이미 값이 설정되어 있으면 그대로 유지하므로, 전송을 허용하려면 `ORT_DISABLE_TELEMETRY=0`을 직접 지정하세요.
 
-  memtomem 0.7.17을 고정한 Claude Code, Codex, OpenCode, [Antigravity CLI](/ko/guides/connect-ai-client/#antigravity-cli-플러그인), [Cursor](/ko/guides/connect-ai-client/#cursor-플러그인) 플러그인과 0.7.17 커밋으로 설치한 [Hermes 플러그인](/ko/guides/connect-ai-client/#hermes-agent)도 서버 실행 환경에 같은 값을 전달하며, 현재 Hermes 카탈로그가 고정한 커밋도 마찬가지입니다. 0.6.8 이전 서버는 패키지를 가져올 때 이 값을 설정하지 않으므로, 그런 릴리스를 실행하는 수동 항목은 이 변수를 직접 지정하지 않는 한 텔레메트리가 켜진 채로 실행됩니다.
+  memtomem 0.8.0을 고정한 Claude Code, Codex, OpenCode, [Antigravity CLI](/ko/guides/connect-ai-client/#antigravity-cli-플러그인), [Cursor](/ko/guides/connect-ai-client/#cursor-플러그인) 플러그인과 0.8.0 커밋으로 설치한 [Hermes 플러그인](/ko/guides/connect-ai-client/#hermes-agent)도 서버 실행 환경에 같은 값을 전달하며, 현재 Hermes 카탈로그가 고정한 커밋도 마찬가지입니다. 0.6.8 이전 서버는 패키지를 가져올 때 이 값을 설정하지 않으므로, 그런 릴리스를 실행하는 수동 항목은 이 변수를 직접 지정하지 않는 한 텔레메트리가 켜진 채로 실행됩니다.
 
   단, `memtomem`보다 먼저 `onnxruntime`을 초기화한 프로그램에는 적용되지 않습니다. Windows의 ONNX Runtime은 이 변수를 읽지 않으며, 추적 세션이 수집 중일 때만 Windows가 기록하는 ETW 이벤트를 내보냅니다.
 - **STM 프록시** — 기본 클라이언트 전송 방식은 `stdio`입니다. 응답 캐시·지표·피드백은 `~/.memtomem/` 아래 로컬 SQLite 파일에 저장되며, 연결한 업스트림 MCP 서버나 원격 LTM 전송 경로는 각자 설정된 네트워크 경계를 따릅니다.

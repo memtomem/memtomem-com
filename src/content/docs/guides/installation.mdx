@@ -72,7 +72,7 @@ For a smaller installation, select only the extras you need from the `[all]` bun
 | `ollama` | Ollama provider client | `pip install "memtomem[ollama]"` |
 | `openai` | OpenAI provider client | `pip install "memtomem[openai]"` |
 | `korean` | kiwipiepy Korean morphological analysis | `pip install "memtomem[korean]"` |
-| `code` | tree-sitter AST chunking (Python / JS / TS) | `pip install "memtomem[code]"` |
+| `code` | tree-sitter AST chunking (Python / JS / TS / Go / Rust / Java / C / C++ / C# / Kotlin / Swift / Ruby / Bash) | `pip install "memtomem[code]"` |
 | `web` | FastAPI + uvicorn Web UI | `pip install "memtomem[web]"` |
 | `langfuse` | Langfuse observability tracing | `pip install "memtomem[langfuse]"` |
 | `langgraph` | `MemtomemStore` and `MemtomemBaseStore` adapters | `pip install "memtomem[langgraph]"` |
@@ -185,6 +185,6 @@ Override the config directory with the `MEMTOMEM_*` env vars (see [Configuration
 | MCP | FastMCP (stdio, SSE, Streamable HTTP) |
 | Framework | Pydantic v2, Click (CLI), FastAPI (Web UI) |
 | Database | SQLite (FTS5 full-text search), sqlite-vec (vector search) |
-| Code parsing | tree-sitter (Python, JS, TS AST) |
+| Code parsing | tree-sitter AST for the languages of the `code` extra |
 | Korean | kiwipiepy morphological analyzer (optional) |
 | Observability | Langfuse (optional) |

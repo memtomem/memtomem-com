@@ -64,7 +64,7 @@ description: 모델이 사용하는 STM 도구 5개와 선택 사항인 기억 �
 
 ### `stm_surfacing_feedback`
 
-응답에 추가된 기억을 고유한 `memory_id`별로 평가하면 자동 튜너가 그 결과를 바탕으로 임계값을 조정할 수 있습니다. `not_relevant` 또는 `already_known`으로 표시하면 다음 서피싱 호출에서 해당 기억만 무효화됩니다.
+응답에 추가된 기억을 평가하면 자동 튜너가 그 결과를 바탕으로 임계값을 조정할 수 있습니다. 기본 `full` [블록 형식](/ko/stm/surfacing/#block-style)에서는 기억마다 `memory_id`가 있어 하나씩 평가할 수 있습니다. `not_relevant` 또는 `already_known`으로 표시하면 다음 서피싱 호출에서 해당 기억만 무효화됩니다.
 
 | 파라미터 | 타입 | 필수 | 설명 |
 |---|---|---|---|

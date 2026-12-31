@@ -1,13 +1,13 @@
 {
   "core": {
-    "version": "0.7.17",
+    "version": "0.8.0",
     "python": ">=3.12",
     "tools": {
       "core": 9,
       "standard": 39,
-      "fullCurrent": 95,
+      "fullCurrent": 96,
       "deprecatedAliases": 0,
-      "actions": 92
+      "actions": 93
     },
     "toolNames": [
       "mem_activity",
@@ -42,6 +42,7 @@
       "mem_do",
       "mem_edit",
       "mem_embedding_reset",
+      "mem_entity_graph",
       "mem_entity_scan",
       "mem_entity_search",
       "mem_eval",
@@ -108,7 +109,7 @@
     ]
   },
   "stm": {
-    "version": "0.8.0",
+    "version": "0.8.5",
     "python": ">=3.12",
     "tools": {
       "modelFacing": 5,
@@ -116,21 +117,21 @@
     }
   },
   "claudePlugin": {
-    "version": "0.5.55",
-    "bundledCore": "0.7.17",
-    "requirement": "memtomem[onnx]==0.7.17"
+    "version": "0.5.57",
+    "bundledCore": "0.8.0",
+    "requirement": "memtomem[onnx]==0.8.0"
   },
   "claudeAutomationPlugin": {
-    "version": "0.3.31",
-    "bundledCore": "0.7.17"
+    "version": "0.3.33",
+    "bundledCore": "0.8.0"
   },
   "opencode": {
-    "version": "0.3.47",
-    "bundledCore": "0.7.17"
+    "version": "0.3.49",
+    "bundledCore": "0.8.0"
   },
   "sourceSnapshots": {
-    "coreMain": "21cf401a7001dab869057cc0badbab2b2d2b1050",
-    "stmMain": "a5219be91f6305f87c22008e018e5aa6cbc0bf68"
+    "coreMain": "921fe660d50f6a4bcfaabd8861ce5d717be28b14",
+    "stmMain": "cb3ef025bc3b04df58c4b09858e734df7aa9c090"
   },
   "configuration": {
     "coreEnvironment": {
@@ -138,8 +139,8 @@
       "sha256": "6c212fb20b713a93ccc4366dcef35b700d45d86278ecf3b550eb3c6b310dd2b6"
     },
     "stmEnvironment": {
-      "count": 187,
-      "sha256": "57dc51d1fcb7fa3343922e1f78f1ca54db08fcdfdb39e6c87d9afb520e751512"
+      "count": 188,
+      "sha256": "fb9505e1cde344c636e3dfd68ef0f645dd4670ef697505097f11d63c145094de"
     }
   },
   "guides": {
@@ -189,12 +190,17 @@
       "commandId": "stm-try-cmd",
       "command": "mms try",
       "output": [
-        "What was the final decision, and what evidence supported it?",
+        "What was the final decision?",
+        "Trial settings: selective compression with a configured budget of 2,000 characters",
         "Direct MCP: 10,036 text characters",
         "STM: 1,494 text characters including follow-up responses",
         "Follow-up calls: 1",
         "Ship the SQLite cache with a one-hour TTL. The replay returned identical results on all 120 read-only requests.",
-        "Try your own MCP: mms add --import"
+        "In a separate run, STM added this bundled example memory to the issue response:",
+        "Earlier decision: cache TTLs above one hour served stale issue data in the March incident, so one hour is the ceiling.",
+        "New setup? See this in your client: mms init --demo --client auto",
+        "Try your own MCP: mms add --import",
+        "Defaults for a server you add: auto compression with a configured budget of 16,000 characters, unless your config sets another."
       ],
       "installCommand": "uv tool install memtomem-stm",
       "guideRoute": {
@@ -676,5 +682,5 @@
     "--week",
     "--yes"
   ],
-  "reviewedOn": "2026-12-11"
+  "reviewedOn": "2026-12-31"
 }

@@ -54,7 +54,7 @@ memtomem-stm（STM）是位于 MCP 服务器和智能体之间的代理。对于
    mms add docs --command uv --args "run --no-project --with mcp==2.3.0 python '/ABSOLUTE/PATH/docs_fixture.py'" --prefix docs --compression selective --validate
    ```
 
-   如果改用你自己的服务器，它必须像示例一样以文本形式返回较长的 Markdown 页面。响应包含多个文本块，且其中任何一个带有 `annotations` 或 `_meta` 时，会跳过压缩和记忆提示。Python MCP SDK 默认会为返回 `str` 的工具在 `structuredContent` 中附上正文副本（上文的 `structured_output=False` 就是为了避免这一点）；在默认的传递格式下，该副本仍会与 TOC 一起到达智能体。
+   如果改用你自己的服务器，它必须像示例一样以文本形式返回较长的 Markdown 页面。响应包含多个文本块，且有块带有 `_meta` 或各块的 `annotations` 不同时，会跳过压缩和记忆提示。Python MCP SDK 默认会为返回 `str` 的工具在 `structuredContent` 中附上正文副本（上文的 `structured_output=False` 就是为了避免这一点）。在 STM 0.8.1 之前，该副本会与 TOC 一起原样到达智能体；[之后的版本也会压缩 SDK 的默认副本](/zh-cn/stm/compression/)。
 
    STM 在启动时连接新添加的上游服务器，因此添加之后请重启 AI 客户端。
 
@@ -117,7 +117,7 @@ memtomem-stm（STM）是位于 MCP 服务器和智能体之间的代理。对于
 | 用 `stm_proxy_select_chunks` 取得的回滚章节 | 2,350 |
 
 - `ROLLBACK_GATE_TERN58` 没有出现在第一个完整的 MCP 结果中，只出现在选择响应中。附上的记忆块中的分块 ID 与已保存的决定一致。
-- 在更早的运行中，保持 Python MCP SDK（`mcp` 2.3.0）默认设置的服务器还会在 `structuredContent` 中放入正文副本；STM 只把文本块转换成了 TOC，并原样传递了该副本。
+- 在更早的运行中，保持 Python MCP SDK（`mcp` 2.3.0）默认设置的服务器还会在 `structuredContent` 中放入正文副本；STM 只把文本块转换成了 TOC，并原样传递了该副本。STM 0.8.1 及更高版本也会压缩该副本。
 - 同一存储改用 Minimal 预设（仅关键词搜索）时，STM 跳过了记忆提示（`no_results_score`）。
 - 在更早的一次运行中，另外加入了一个简短的状态工具，第二次调用由缓存提供，而 TOC 响应没有缓存（`stm_admin` 的 `proxy_stats`：`Cache hits: 1`、`Unstorable: 1`）。
 

@@ -45,7 +45,7 @@ description: 在示例项目中保存一项技术决策，打开新会话，让�
 <a id="try-the-sample"></a>
 ## 试用示例
 
-[打开示例项目和韩文说明](https://github.com/memtomem/memtomem/tree/v0.7.17/examples/onboarding/retry-policy)
+[打开示例项目和韩文说明](https://github.com/memtomem/memtomem/tree/v0.8.0/examples/onboarding/retry-policy)
 
 `demo.py` 在隔离环境中运行，依次检查存储是否为空、决定能否保存、检索 ADR 时能否返回来源，以及清理是否成功。它不使用 API 密钥或嵌入模型，不注册客户端，也不会改动你平时使用的记忆存储。首次安装软件包仍需要联网。
 

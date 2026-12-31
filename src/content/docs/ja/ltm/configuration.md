@@ -7,7 +7,7 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 
 優先順位（高い順）: CLI のフラグ → 環境変数 → 設定ファイル → 組み込みのデフォルト値。
 
-このページには `memtomem` 0.7.17 のすべての設定項目を掲載しています。STM の設定（接頭辞 `MEMTOMEM_STM_`）は [STM の環境変数](/ja/stm/configuration/)を参照してください。
+このページには `memtomem` 0.8.0 のすべての設定項目を掲載しています。STM の設定（接頭辞 `MEMTOMEM_STM_`）は [STM の環境変数](/ja/stm/configuration/)を参照してください。
 
 <a id="ltm-memtomem--prefix-memtomem_"></a>
 ## LTM (memtomem) — 接頭辞 `MEMTOMEM_`
@@ -18,7 +18,7 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 | 変数 | 説明 | デフォルト |
 |---|---|---|
 | `MEMTOMEM_STORAGE__BACKEND` | ストレージのバックエンド | `"sqlite"` |
-| `MEMTOMEM_STORAGE__SQLITE_PATH` | SQLite データベースファイルのパス | `"~/.memtomem/memtomem.db"` |
+| `MEMTOMEM_STORAGE__SQLITE_PATH` | SQLite データベースファイルのパス。0.7.18 以降、`file:` URI は拒否される | `"~/.memtomem/memtomem.db"` |
 | `MEMTOMEM_STORAGE__COLLECTION_NAME` | 論理コレクション名 | `"memories"` |
 
 <a id="embedding"></a>
@@ -50,9 +50,9 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 |---|---|---|
 | `MEMTOMEM_INDEXING__MEMORY_DIRS` | 常時動作する `memtomem-server` のファイル監視が、変更に応じて再インデックス化するディレクトリ（JSON リスト）。監視の開始時にすでにあるファイルは、デフォルトではインデックス化されない。`mm index <dir>` で一度取り込むか、`MEMTOMEM_INDEXING__STARTUP_BACKFILL` を有効にする。後から現れた、または再作成されたルートは検出され、スキャンされる（0.7.16）。AI エージェントのメモリの登録を選ぶと、`mm init` が設定する | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | `.memtomem/memories` または `.memtomem/memories.local` にあるプロジェクト階層のメモリのルート | `[]` |
-| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem がインデックス化と検索にのみ使う読み取り専用のルート。書き込み可能なルートと重複できない | `[]` |
+| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem がインデックス化と検索にのみ使う読み取り専用のルート。書き込み可能なルートと重複できない。0.7.18 以降は `.lock` ファイルを作成しないため、読み取り専用のマウントでも使える | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | ほかのツールが自動的にファイルを削除し、インデックス化したチャンクだけが残るディレクトリ（Claude Code の計画、Codex のメモリ）。インデックスのルートにも含まれ、ファイルがなくなったソースは、保留にならず検索可能なままになり、削除の候補にもならない。これ自体はインデックスのルートではなく、別の理由（`redaction_blocked`、`scan_unavailable`）で保留中のソースは保留のまま（JSON リスト、APPEND 統合） | `[]` |
-| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | インデックス化するファイルの拡張子（JSON リスト） | `[".js",".json",".jsx",".md",".py",".toml",".ts",".tsx",".yaml",".yml"]` |
+| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | インデックス化し、Web UI のアップロードで受け付けるファイルの拡張子（JSON リスト。大文字と小文字は区別しない）。`.lock`、`.tmp`、`.bak` は使えない。0.7.18 でコードの拡張子 17 種類がデフォルトに追加された | `[".c",".cjs",".cpp",".cs",".cts",".go",".h",".hpp",".java",".js",".json",".jsx",".kt",".md",".mjs",".mts",".py",".pyi",".rb",".rs",".sh",".swift",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | チャンクごとの最大トークン数 | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | 短いチャンクを統合するしきい値 | `128` |
 | `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 非推奨の 1 回限りの移行用フラグ。既存の設定では、検出したプロバイダーのディレクトリを明示的な `memory_dirs` に変換して保存し、このフィールドを `false` に変更する。新規インストールでは移行を行わない。新しく設定する場合は `mm init --include-provider ...` を使う | `true` |
@@ -212,7 +212,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 
 | 変数 | 説明 | デフォルト |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core`（`mem_do` を含む 9 個）/ `standard`（39 個）/ `full`（現在の 95 個のツール。非推奨の別名は含まない） | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core`（`mem_do` を含む 9 個）/ `standard`（39 個）/ `full`（現在の 96 個のツール。非推奨の別名は含まない） | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | `MEMTOMEM_TOOL_MODE` に加えて個別に公開する、登録済みのツール名。コンマ区切り（例: `mem_update_coverage`）。サーバーの起動時に読み込む。不明な名前はログに記録して無視する | `""` |
 
 ### Web UI
@@ -323,8 +323,8 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 
 | 変数 | 説明 | デフォルト |
 |---|---|---|
-| `MEMTOMEM_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` |
-| `MEMTOMEM_LOG_FORMAT` | ログの形式 | — |
+| `MEMTOMEM_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR`。MCP サーバーに適用され、0.8.0 以降は `mm web` にも適用される | `INFO` |
+| `MEMTOMEM_LOG_FORMAT` | ログの形式（`text` または `json`）。MCP サーバーに適用され、0.8.0 以降は `mm web` にも適用される | — |
 
 <a id="hooks--context-gateway"></a>
 ### フック / Context Gateway
@@ -365,7 +365,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 | `ollama` | いいえ | 無料 | Ollama が必要。`ollama pull nomic-embed-text` |
 | `openai` | いいえ | 有料 | API キーが必要 |
 
-> 完全な一覧: 上流リポジトリの [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/configuration.md)
+> 完全な一覧: 上流リポジトリの [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md)
 
 <a id="defaults-from-pinned-sources"></a>
 ## 固定したソースのデフォルト値

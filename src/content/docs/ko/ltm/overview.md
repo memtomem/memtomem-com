@@ -55,7 +55,7 @@ SQLite 저장과 ONNX 임베딩은 로컬에서 처리하므로 별도의 GPU나
 | | |
 |---|---|
 | **PyPI** | [`memtomem`](https://pypi.org/project/memtomem/) |
-| **최신 릴리스** | `0.7.17` |
+| **최신 릴리스** | `0.8.0` |
 | **CLI** | `mm` |
 | **라이선스** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem](https://github.com/memtomem/memtomem) |

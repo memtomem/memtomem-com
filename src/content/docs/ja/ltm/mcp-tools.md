@@ -14,7 +14,7 @@ memtomem は LTM の機能を MCP ツールとして公開します。初めて�
 |---|---|---|
 | `core`（デフォルト） | `mem_do` を含む合計 9 個 | 一般的なエージェント向け |
 | `standard` | `mem_do` を含む 39 個 | よく使う管理ツールを直接表示したい場合 |
-| `full` | 現在の 95 個のツール | デバッグやドキュメントの作成を行う場合、または大きなツール一覧を適切に扱えるクライアントを使う場合 |
+| `full` | 現在の 96 個のツール | デバッグやドキュメントの作成を行う場合、または大きなツール一覧を適切に扱えるクライアントを使う場合 |
 
 次の例は、MCP だけを手動で接続する場合のものです。クライアントのプラグインがすでに memtomem を提供している場合は、追加する前に [AI クライアントを接続](/ja/guides/connect-ai-client/)で、そのクライアントでの共存ルールを確認してください。
 
@@ -67,7 +67,7 @@ mem_do(action="version")
 
 MCP クライアントから `mem_do(action="help")` を使うと、インストール済みのバージョンのアクション一覧を確認できます。help に指定できるのは、`category`（使い方の注意を含む分類全体）または `action`（1 つのアクションのパラメーター）だけで、それ以外のキーは拒否されます。
 
-v0.7.17 のレジストリには、現在 95 個のツールと 92 個の `mem_do` アクションがあります。0.7.16 で `collection_list` と `collection_search` のアクション、0.7.15 で `mem_decision_record`、0.7.11 で `mem_dedup_remove` が追加されました。0.7.9 では、Context Gateway の 9 つの書き込みツールが MCP から削除されました（代わりに `mm context` で実行します。読み取り専用の `context_detect`、`context_diff`、`context_compose` は残っています）。0.7.8 で `hermes_mirror_apply` アクション、0.7.2 で `mem_update_coverage`（[カバレッジの更新](#update-coverage)）、0.7.1 で `mem_project_bind`（[プロジェクトへの関連付け](#project-binding)）が追加されました。Pinned Context には `mem_pinned_list/get/set/delete` と `mem_context_compose`、レビューを先に行うメモリ候補の作成には `mem_formation_scan` と `mem_candidate_propose/list/review/recover/evidence` があります。full モードには、Quality Lab で同じ条件の処理を再現する `mem_quality_replay` も含まれます。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` のいずれにも含まれない明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します（0.7.9）。
+v0.8.0 のレジストリには、現在 96 個のツールと 93 個の `mem_do` アクションがあります。0.8.0 で `mem_entity_graph` が追加されました（[エンティティグラフ](#entity-graph)）。0.7.16 で `collection_list` と `collection_search` のアクション、0.7.15 で `mem_decision_record`、0.7.11 で `mem_dedup_remove` が追加されました。0.7.9 では、Context Gateway の 9 つの書き込みツールが MCP から削除されました（代わりに `mm context` で実行します。読み取り専用の `context_detect`、`context_diff`、`context_compose` は残っています）。0.7.8 で `hermes_mirror_apply` アクション、0.7.2 で `mem_update_coverage`（[カバレッジの更新](#update-coverage)）、0.7.1 で `mem_project_bind`（[プロジェクトへの関連付け](#project-binding)）が追加されました。Pinned Context には `mem_pinned_list/get/set/delete` と `mem_context_compose`、レビューを先に行うメモリ候補の作成には `mem_formation_scan` と `mem_candidate_propose/list/review/recover/evidence` があります。full モードには、Quality Lab で同じ条件の処理を再現する `mem_quality_replay` も含まれます。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` のいずれにも含まれない明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します（0.7.9）。
 
 `mem_do(action="version")` は、サーバーのバージョン、対応機能の一覧、秘密情報を含まない `runtime_profile` を返します。プロファイルには、実際に使われている埋め込み / リランクの実行環境と、足りない任意の依存関係が示されます。
 
@@ -99,10 +99,28 @@ v0.7.17 のレジストリには、現在 95 個のツールと 92 個の `mem_d
 | `analytics` | `quality_replay`, `activity`, `timeline`, `eval`, `reflect` |
 | `decisions` | `decision_record`（0.7.15）: 1 つの決定（エージェントが示した選択肢、推奨とその理由、ユーザーの選択）を、このプロジェクトの `project_local` 階層の `shared:<project>` に記録する |
 | `collections` | `collection_list`、`collection_search`（0.7.16。[下の説明](#live-search-collections)を参照） |
+| `entity` | `entity_scan`、`entity_search`、`entity_graph`（0.8.0。[下の説明](#entity-graph)を参照） |
 
 最初の列は、`mem_do(action="help", params={"category": "coverage"})` のように、`mem_do` の help に指定する分類名です。
 
 0.7.10 以降、`export`（`mem_export`）の `output_file` にはパスではなくファイル名だけを指定し、`~/.memtomem/exports/` に書き込みます。結果には完全なパスが示されます。名前に使えるのは、ASCII の英数字、`.`、`_`、`-` です（最大 64 文字。先頭のハイフン、末尾のドット、Windows のデバイス名は不可）。たとえば `backup.json` です。`~/backup.json` のようなパスは拒否され、何もエクスポートされません。`exports` ディレクトリがシンボリックリンクまたはジャンクションの場合も同じです。`import` には引き続きパスを指定します。Web UI のエクスポートとインポートは変わりません。
+
+<a id="entity-graph"></a>
+## エンティティグラフ
+
+`mem_entity_graph`（0.8.0）は、あるエンティティが何とつながっているか、または 2 つのエンティティがどうつながっているかを示します。同じチャンクに両方が出てくるエンティティ同士をつなぎ、つながりごとに根拠となるチャンクを示します。
+
+```text
+mem_do(action="entity_graph", params={"entity": "Redis"})
+mem_do(action="entity_graph", params={"entity": "Redis", "connect_to": "Postgres"})
+mem_do(action="entity_graph", params={"entity": "Redis", "neighbor_types": ["decision"], "as_of": "2026-Q3"})
+```
+
+- `entity` には正確な値を指定します。大文字と小文字は区別しません。同じ値が複数の種類（`person`、`date`、`decision`、`action_item`、`technology`、`concept`）で保存されている場合は、`entity_type` も指定します。
+- `connect_to` を省略すると、つながりの強い順に隣接するエンティティを表示します。件数は `limit`（デフォルト 15、最大 100）で指定し、`neighbor_types` で種類を絞り込みます。
+- `connect_to` を指定すると、2 つのエンティティを結ぶ経路のうち、見つかった最短のものを返します。長さの上限は `max_hops`（デフォルト 3、最大 4）です。
+- `namespace`、`scope`、`as_of` は検索と同じ規則に従います。`valid_to` で期限切れにしたノートは、`as_of` が有効期間に含まれる場合を除いて対象外です。
+- 呼び出すたびにエンティティのインデックスから計算するため、再構築は不要です。エンティティの抽出が完了していないと表示された場合は、`mem_do(action="entity_scan")` を実行してください。
 
 <a id="live-search-collections"></a>
 ## ライブ検索コレクション
@@ -142,7 +160,7 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 ```
 
 - `dedup_merge` は、インデックスの行だけを削除します。ファイルにはテキストが残るため、次のインデックス化で元に戻ります。`"dry_run": false` を指定しない場合は、統合結果のプレビューだけが表示されます。
-- `dedup_remove`（0.7.11）は、`remove_id` に対応する行をファイルから削除し、ファイルを再インデックス化します。ファイルが存在するチャンクに対する `mem_delete` と同じ動作です。組の両方のファイルが存在する必要があります。ソースファイルがないチャンクを削除するには、`mem_delete(chunk_id=...)` を使います。0.7.14 以降、これはそのインデックスの行だけを削除し、同じファイルのほかのチャンクには触れません。その他の拒否条件（`project_shared` の確認、memtomem が管理していないソース、読み取り専用に設定されたソース）は変わりません。`dedup_remove` は書き込む前に、両方のチャンクを確認します。それぞれのファイルと保存済みの行が、そのファイルの最後のインデックス記録と一致し、2 つが別々のファイルにあり、どちらのファイルにも別のハードリンク名がないことが条件です。拒否された場合は、該当するチャンクと理由が表示され、何も削除されません。確認に必要な記録は、通常の `mm index <file>` で書き込まれます。`mm index --force`、メモリの書き込み時の再インデックス化、`indexing.enrich_chunk_context` または `indexing.auto_summarize` を有効にしたインデックス化では書き込まれません。この確認は、2 つの内容が同じ意味かどうかを判断しないため、先に両方を読んでください。`remove_id` が `project_shared` のチャンクの場合は、呼び出しに `"confirm_project_shared": true` も必要です。
+- `dedup_remove`（0.7.11）は、`remove_id` に対応する行をファイルから削除し、ファイルを再インデックス化します。ファイルが存在するチャンクに対する `mem_delete` と同じ動作です。組の両方のファイルが存在する必要があります。ソースファイルがないチャンクを削除するには、`mem_delete(chunk_id=...)` を使います。0.7.14 以降、これはそのインデックスの行だけを削除し、同じファイルのほかのチャンクには触れません。その他の拒否条件（`project_shared` の確認、memtomem が管理していないソース、読み取り専用に設定されたソース）は変わりません。`dedup_remove` は書き込む前に、両方のチャンクを確認します。それぞれのファイルと保存済みの行が、そのファイルの最後のインデックス記録と一致し、2 つが別々のファイルにあり、どちらのファイルにも別のハードリンク名がないことが条件です。0.7.17 以前からアップグレードした場合は、`mm index <file>` を一度実行して記録を更新してください。拒否された場合は、該当するチャンクと理由が表示され、何も削除されません。確認に必要な記録は、通常の `mm index <file>` で書き込まれます。`mm index --force`、メモリの書き込み時の再インデックス化、`indexing.enrich_chunk_context` または `indexing.auto_summarize` を有効にしたインデックス化では書き込まれません。この確認は、2 つの内容が同じ意味かどうかを判断しないため、先に両方を読んでください。`remove_id` が `project_shared` のチャンクの場合は、呼び出しに `"confirm_project_shared": true` も必要です。
 
 <a id="project-binding"></a>
 ## プロジェクトへの関連付け
@@ -178,7 +196,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - プロジェクトのコンテキストが必要です。階層を登録したプロジェクトの中でサーバーを起動するか、[`mem_project_bind`](#project-binding) で関連付けてください。
 - カバレッジは SQLite データベースにだけ保存されます。JSON のエクスポートには含まれず、インポートで追加も削除もされません。そのため、そのプロジェクトのカバレッジがないストアにバンドルを復元すると、それらのコミットはもう一度レビューされます。
 - このツールは読み取り専用ではないと示されているため、キャッシュを行うプロキシが以前の応答を再利用することはありません。
-- Core 0.7.17 と一緒にリリースされたプラグインの `harvest` ワークフロー（0.7.15 より前は `update`）は、`incremental`、`full`、`backfill` モードで、`mem_do` ではなくツール名を直接使ってこれを呼び出します。[レビュー済みの範囲](/ja/ltm/project-workflows/#review-coverage)を参照してください。
+- Core 0.8.0 と一緒にリリースされたプラグインの `harvest` ワークフロー（0.7.15 より前は `update`）は、`incremental`、`full`、`backfill` モードで、`mem_do` ではなくツール名を直接使ってこれを呼び出します。[レビュー済みの範囲](/ja/ltm/project-workflows/#review-coverage)を参照してください。
 
 <a id="when-to-change-modes"></a>
 ## モードを変更する場面
@@ -228,7 +246,7 @@ MCP クライアントが `mem_do` 経由よりもツールの直接の呼び出
 <a id="full-mode-tool-names"></a>
 ## full モードのツール名
 
-full モードの現在の 95 個の名前です。core モードでデフォルトで公開される 9 個のツールとは異なります。
+full モードの現在の 96 個の名前です。core モードでデフォルトで公開される 9 個のツールとは異なります。
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -263,6 +281,7 @@ full モードの現在の 95 個の名前です。core モードでデフォル
 - `mem_do`
 - `mem_edit`
 - `mem_embedding_reset`
+- `mem_entity_graph`
 - `mem_entity_scan`
 - `mem_entity_search`
 - `mem_eval`

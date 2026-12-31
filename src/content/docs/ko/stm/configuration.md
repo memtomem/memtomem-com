@@ -7,7 +7,7 @@ description: memtomem-stm(STM)의 모든 환경 변수와 기본값을 정리합
 
 동일한 항목이 여러 곳에 지정되면 **CLI 옵션 > 환경 변수 > 설정 파일 > 내장 기본값** 순으로 우선 적용됩니다.
 
-이 레퍼런스는 `memtomem-stm` 0.8.0이 지원하는 전체 설정을 빠짐없이 다룹니다. 주요 항목만 추린 요약본이 아니라 업스트림의 공개 옵션을 모두 수록했으며, LTM 설정(접두사 `MEMTOMEM_`)은 [LTM 환경 변수](/ko/ltm/configuration/)에서 확인할 수 있습니다.
+이 레퍼런스는 `memtomem-stm` 0.8.5이 지원하는 전체 설정을 빠짐없이 다룹니다. 주요 항목만 추린 요약본이 아니라 업스트림의 공개 옵션을 모두 수록했으며, LTM 설정(접두사 `MEMTOMEM_`)은 [LTM 환경 변수](/ko/ltm/configuration/)에서 확인할 수 있습니다.
 
 ## STM (memtomem-stm) — 접두사 `MEMTOMEM_STM_`
 
@@ -15,7 +15,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 
 `~/.memtomem/stm_proxy.json`은 `ProxyConfig` 스키마만 읽습니다. 최상위 필드와 **서피싱**(관련 기억 자동 제시), 기억 형성, 훅, 데몬, Langfuse 설정은 환경 변수나 기본값으로만 지정할 수 있으며 JSON 파일에 넣어도 반영되지 않습니다(유일한 예외로 `proxy.consumer_model`은 서피싱 예산 계산에도 전달됩니다).
 
-0.8.0부터 다음 제한 시간은 유한한 수여야 하며, `inf`와 `nan`은 다른 잘못된 값과 마찬가지로 검증에 실패합니다: `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`, LLM 압축기의 `llm_timeout_seconds`, 업스트림별 `connect_timeout_seconds`, `call_timeout_seconds`, `overall_deadline_seconds`. 빈 `MEMTOMEM_STM_PROXY__CONFIG_PATH`는 지정하지 않은 것으로 처리하므로, 서버도 CLI와 마찬가지로 기본 경로를 사용합니다.
+0.8.0부터 다음 제한 시간은 유한한 수여야 하며, `inf`와 `nan`은 다른 잘못된 값과 마찬가지로 검증에 실패합니다: `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`, LLM 압축기의 `llm_timeout_seconds`, 업스트림별 `connect_timeout_seconds`, `call_timeout_seconds`, `overall_deadline_seconds`. 0.8.1부터는 업스트림별 `reconnect_delay_seconds`, `max_reconnect_delay_seconds`, `circuit_reset_seconds`와 `MEMTOMEM_STM_SURFACING__CIRCUIT_RESET_SECONDS`에도 같은 규칙을 적용합니다. 빈 `MEMTOMEM_STM_PROXY__CONFIG_PATH`는 지정하지 않은 것으로 처리하므로, 서버도 CLI와 마찬가지로 기본 경로를 사용합니다.
 
 0.8.0부터 `mms register`나 `mms init`이 작성하는 클라이언트 등록에는 `MEMTOMEM_STM_SERVER_FLAGS`도 들어갑니다. 서버는 이 값을 `MEMTOMEM_STM_SURFACING__USE_DAEMON`, `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`보다 우선 적용하므로, 등록에서 이 변수 중 하나만 수정하면 아무것도 바뀌지 않으며, 형식이 잘못되었거나 유효하지 않은 값이 있으면 서버가 시작하지 않습니다. [`mms register`](/ko/stm/cli/#mms-register)를 참고하세요.
 
@@ -71,7 +71,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | 캐시 엔트리 상한 | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | MCP 도구 주석을 반영하는 캐시 정책: `conservative`, `strict`, `ignore` | `"conservative"` |
 
-캐시 키 스키마 8은 `structuredContent`와 `_meta`를 포함한 표준 MCP 응답 형식을 저장하며, 각 행의 키를 DB의 `.key` 파일로 만듭니다. 호환되지 않는 이전 스키마를 발견하면 서로 다른 형식의 응답을 섞지 않고, 캐시를 한 번 초기화합니다.
+응답 캐시는 `structuredContent`와 `_meta`를 포함한 표준 MCP 응답 형식을 저장하며, 각 행의 키를 DB의 `.key` 파일로 만듭니다. 이전 키 스키마의 캐시는 서로 다른 버전을 섞지 않고 한 번 비웁니다. 0.8.5로 업그레이드할 때도 한 번 비웁니다.
 
 <a id="proxy--auto-index-stage-4"></a>
 
@@ -342,6 +342,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_NEGATIVE_THRESHOLD` | 기억을 제외하기 전에 필요한 서로 다른 부정적 평가 수 | `3` |
 | `MEMTOMEM_STM_SURFACING__CONSUMER_MODEL` | 관련 기억 제시 전용 수신 모델. 빈 값이면 `proxy.consumer_model` 상속 | `""` |
 | `MEMTOMEM_STM_SURFACING__RESULT_FORMAT` | LTM 응답 모드: `compact` 또는 `structured` | `"structured"` |
+| `MEMTOMEM_STM_SURFACING__BLOCK_STYLE` | 기억 블록에 미리보기 외의 정보를 얼마나 넣을지 지정: `full` 또는 [`compact`](/ko/stm/surfacing/#block-style)(0.8.4) | `"full"` |
 | `MEMTOMEM_STM_SURFACING__RERANK` | 서피싱 검색 시 Core에 전달할 호출별 리랭킹 요청. `false`는 리랭킹 단계 생략, `true`는 Core에 설정된 리랭커 사용, `none`은 별도 요청 없이 Core 자체 설정을 따름. 호출별 리랭킹 지원을 알리는 Core에만 전달 | `false` |
 | `MEMTOMEM_STM_SURFACING__SCALE_GATED_MIN_SCORE` | `score_scale`이 RRF가 아닌 알려진 척도인 결과 묶음에는 전역 또는 자동 조정된 `min_score`를 적용하지 않고 자동 조정도 멈춤. 도구별 `min_score`는 계속 적용하며, 점수 자체는 변환하지 않음 | `true` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_TRANSPORT` | LTM MCP 연결 방식: `stdio`, `sse`, `streamable_http` | `"stdio"` |
@@ -400,7 +401,7 @@ STM 프록시나 지원되는 클라이언트 훅을 거친 호출에만 관련 
 | `truncate` | 다른 전략을 쓸 수 없을 때 길이 제한에 맞춰 자름 |
 | `none` | 압축하지 않고 그대로 전달 |
 
-> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/configuration.md)를 참고하세요.
+> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/configuration.md)를 참고하세요.
 
 <a id="고정-소스-기준-기본값"></a>
 
@@ -429,4 +430,4 @@ STM 프록시나 지원되는 클라이언트 훅을 거친 호출에만 관련 
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_CACHE_SIZE` | 임베딩 관련성 캐시 항목 상한 | `256` |
 | `MEMTOMEM_STM_TEARDOWN_WATCHDOG_SECONDS` | 종료 감시 제한 시간(초) | `60` |
 
-캐시 키 스키마 8은 길이 접두사를 붙인 키 구성과 유니코드 직렬화를 사용하고, 캐시한 응답을 업스트림 연결 설정에 묶으며, 각 행의 키를 DB의 `.key` 파일로 만듭니다. 이전 캐시 행은 처음 초기화할 때 삭제되므로 0.7.9로 업그레이드한 뒤 캐시는 한 번 비어 있는 상태로 시작하며, 이는 LTM 기억 삭제와는 별개입니다.
+캐시 키는 길이 접두사를 붙인 키 구성과 유니코드 직렬화를 사용하고, 캐시한 응답을 업스트림 연결 설정에 묶으며, 각 행의 키를 DB의 `.key` 파일로 만듭니다. 이전 캐시 행은 처음 초기화할 때 삭제되므로 0.7.9로 업그레이드한 뒤 캐시는 한 번 비어 있는 상태로 시작하며, 이는 LTM 기억 삭제와는 별개입니다.

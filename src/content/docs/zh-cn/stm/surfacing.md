@@ -40,10 +40,10 @@ STM 需要先有搜索查询，才能向 LTM 请求记忆。设置了按工具�
 |---|---|---|
 | 1 | 针对工具的查询模板 | 与工具名称对应的预定义查询模式。设置了模板时，它是唯一的来源 |
 | 2 | `_context_query` 参数 | 智能体传入的显式搜索查询 |
-| 3 | 合并后的调用参数 | 把有用的参数值合并成一个查询。路径和搜索模式可以拆分成词（`/src/auth/jwt_handler.py` → `src auth jwt handler py`），较长的文本取其第一句，`query` 和 `name` 等键也接受较短的值。确切规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works) |
+| 3 | 合并后的调用参数 | 把有用的参数值合并成一个查询。路径和搜索模式可以拆分成词（`/src/auth/jwt_handler.py` → `src auth jwt handler py`），较长的文本取其第一句，`query` 和 `name` 等键也接受较短的值。确切规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works) |
 | 4 | 工具名称 | 参数词元少于 `min_query_tokens` 时加入（仅限经代理的调用） |
 
-自 0.7.7 起，通过 `mms hook` 到达的 Claude Code 内置工具调用会跳过第 4 步。它们根据调用参数（路径和 shell 命令）构成查询，剩余词元少于 `min_query_tokens` 时跳过记忆提示。例外是只由路径参数词元构成的查询（例如单独的 `Read`），只需 `max(1, min_query_tokens - 1)` 个词元（默认 `3` 时为 `2`）：用内置 `Read` 读取 `tests/test_server_tools.py`（`server tools`）或 `/etc/hosts`（`etc hosts`）会进行记忆提示，读取 `CHANGELOG.md`（`CHANGELOG`）则不会。规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/surfacing.md#how-context-extraction-works)。
+自 0.7.7 起，通过 `mms hook` 到达的 Claude Code 内置工具调用会跳过第 4 步。它们根据调用参数（路径和 shell 命令）构成查询，剩余词元少于 `min_query_tokens` 时跳过记忆提示。例外是只由路径参数词元构成的查询（例如单独的 `Read`），只需 `max(1, min_query_tokens - 1)` 个词元（默认 `3` 时为 `2`）：用内置 `Read` 读取 `tests/test_server_tools.py`（`server tools`）或 `/etc/hosts`（`etc hosts`）会进行记忆提示，读取 `CHANGELOG.md`（`CHANGELOG`）则不会。规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)。
 
 代理接受 `_context_query`，但只有在 `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true` 时，才会把它加入公开的上游工具结构。默认为 `false`，因此不会要求普通智能体生成这个私有提示。
 
@@ -88,7 +88,7 @@ STM 会根据智能体的上下文窗口大小自动调整以下默认值：
 <a id="feedback-loop"></a>
 ## 反馈循环
 
-提示区会标出每条记忆的相关性等级（`[weak]` / `[related]` / `[strong]`）。各提供商的原始分数不可直接比较，因此系统将 `[min_score, top]` 区间等分为三档。对于标记为 `rrf` 的结果，上限为 `sum(rrf_weights) / (rrf_k + 1)`，根据处理该次搜索的 Core 会话的 `runtime_profile` 计算。如果该配置信息缺失、无效或不是双分支（BM25 + 稠密）融合，或旧的守护进程没有提供该标记，则回退到 `2/61` 基准（约 0.033）。没有 `score_scale` 标记的结果（compact 格式、较旧的 Core），或标签无法被 STM 识别的结果，沿用 `[min_score, 1.0]` 区间。标记为已知非 RRF 尺度（例如重排序器 logits）的结果没有等级标签，因为这些分数不适用上述区间。每条记忆还带有自己的 `memory_id`（反引号中的标识），智能体可以为整个事件评分，也可以逐条评分：
+提示区会标出每条记忆的相关性等级（`[weak]` / `[related]` / `[strong]`）。各提供商的原始分数不可直接比较，因此系统将 `[min_score, top]` 区间等分为三档。对于标记为 `rrf` 的结果，上限为 `sum(rrf_weights) / (rrf_k + 1)`，根据处理该次搜索的 Core 会话的 `runtime_profile` 计算。如果该配置信息缺失、无效或不是双分支（BM25 + 稠密）融合，或旧的守护进程没有提供该标记，则回退到 `2/61` 基准（约 0.033）。没有 `score_scale` 标记的结果（compact 格式、较旧的 Core），或标签无法被 STM 识别的结果，沿用 `[min_score, 1.0]` 区间。标记为已知非 RRF 尺度（例如重排序器 logits）的结果没有等级标签，因为这些分数不适用上述区间。在默认的[记忆块样式](#block-style)下，每条记忆还带有自己的 `memory_id`（反引号中的标识），智能体可以为整个事件评分，也可以逐条评分：
 
 - 整个事件：`stm_surfacing_feedback(surfacing_id=..., rating="helpful")`
 - 特定记忆：`stm_surfacing_feedback(surfacing_id=..., ratings=[{"memory_id": ..., "rating": "not_relevant"}])`
@@ -109,6 +109,24 @@ STM 会根据智能体的上下文窗口大小自动调整以下默认值：
 已保存的调整值不会改写：如果某个工具先前已调到上限之上，从下一次搜索起按上限过滤，而 `stm_admin(action="surfacing_stats")` 仍显示保存的值。这适用于代理；`hook.record_feedback_events` 开启时也适用于守护进程。
 
 把单条记忆评为 `not_relevant` 或 `already_known`，会在下一次缓存命中时只让该条记忆失效，即只把这些记忆排除在注入之外，而不是排除整个事件。
+
+<a id="block-style"></a>
+## 记忆块样式
+
+`MEMTOMEM_STM_SURFACING__BLOCK_STYLE`（0.8.4）设置记忆块除预览外还包含多少信息。默认的 `full` 会显示评分列表和每条记忆的 `memory_id`。`compact` 更短：
+
+```
+_surfacing_id: 0123456789abcdef_
+> Rate: `stm_surfacing_feedback(surfacing_id='0123456789abcdef', rating='helpful')`
+
+- **notes/auth_notes.md** [strong]: OAuth2 implementation uses PKCE flow...
+```
+
+- 用一行可复制的评分调用代替评分列表。记忆不带 ID，因此智能体为整个块评分。
+- [按仓库限定搜索范围](#scoping-by-repository-and-namespace)时，来自已搜索命名空间的记忆不带命名空间标记。其他标记写作 `[ns:<namespace>]`。
+- 以 YAML frontmatter 开头的记忆，从其 `description:` 行和正文生成预览。
+
+该设置是守护进程指纹的一部分，因此请在钩子、守护进程以及共用它们的所有宿主中设置相同的值。
 
 <a id="scoping-surfacing-per-upstream"></a>
 ## 按上游限定记忆提示
@@ -175,6 +193,8 @@ export MEMTOMEM_STM_SURFACING__LTM_MCP_HEADERS='{"Authorization":"Bearer ..."}'
 ```
 
 LTM 响应由记忆提示引擎直接使用，不经过代理的压缩和缓存流程。
+
+STM 通过请求 `_meta` 中的 `com.memtomem/trace_id` 把追踪 ID 发送给 LTM 和上游服务器（自 0.8.3 起；更早的版本通过 `_trace_id` 参数发送）。
 
 记忆提示和 progressive 传递路径中贯穿同一个 `trace_id`，因此可以在 Langfuse（或任何 OpenTelemetry 风格的追踪工具）中把后续读取与初始分块关联起来。
 

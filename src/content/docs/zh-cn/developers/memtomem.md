@@ -3,15 +3,15 @@ title: memtomem Python · 快速上手
 description: 保存笔记，重新打开存储，检查能否搜到刚才的内容。
 ---
 
-**memtomem 0.7.18 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [选择存储](/zh-cn/developers/memtomem/stores/) · [Python API](/zh-cn/developers/memtomem/api/)
+**memtomem 0.8.0 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.8.0/) · [选择存储](/zh-cn/developers/memtomem/stores/) · [Python API](/zh-cn/developers/memtomem/api/)
 
 <a id="install"></a>
 ## 安装
 
-请使用空目录和全新的虚拟环境。下面的命令会一并安装后续课程要用的 LangGraph；只运行第一个示例的话，安装 `memtomem==0.7.18` 即可。
+请使用空目录和全新的虚拟环境。下面的命令会一并安装后续课程要用的 LangGraph；只运行第一个示例的话，安装 `memtomem==0.8.0` 即可。
 
 ```bash
-python -m pip install "memtomem[langgraph]==0.7.18" "langgraph==1.3.3"
+python -m pip install "memtomem[langgraph]==0.8.0" "langgraph==1.3.3"
 ```
 
 <a id="write-and-reopen-a-note"></a>

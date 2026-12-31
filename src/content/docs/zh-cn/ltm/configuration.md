@@ -7,7 +7,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 解析顺序（优先级从高到低）：CLI 参数 → 环境变量 → 配置文件 → 内置默认值。
 
-本页内容覆盖 `memtomem` 0.7.17 的全部配置项。STM 设置（前缀 `MEMTOMEM_STM_`）见 [STM 环境变量](/zh-cn/stm/configuration/)。
+本页内容覆盖 `memtomem` 0.8.0 的全部配置项。STM 设置（前缀 `MEMTOMEM_STM_`）见 [STM 环境变量](/zh-cn/stm/configuration/)。
 
 <a id="ltm-memtomem--prefix-memtomem_"></a>
 ## LTM（memtomem） — 前缀 `MEMTOMEM_`
@@ -18,7 +18,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | 变量 | 说明 | 默认值 |
 |---|---|---|
 | `MEMTOMEM_STORAGE__BACKEND` | 存储后端 | `"sqlite"` |
-| `MEMTOMEM_STORAGE__SQLITE_PATH` | SQLite 数据库文件路径 | `"~/.memtomem/memtomem.db"` |
+| `MEMTOMEM_STORAGE__SQLITE_PATH` | SQLite 数据库文件路径。自 0.7.18 起拒绝 `file:` URI | `"~/.memtomem/memtomem.db"` |
 | `MEMTOMEM_STORAGE__COLLECTION_NAME` | 逻辑集合名称 | `"memories"` |
 
 <a id="embedding"></a>
@@ -50,9 +50,9 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 |---|---|---|
 | `MEMTOMEM_INDEXING__MEMORY_DIRS` | 由长期运行的 `memtomem-server` 文件监视器在变化时重新索引的目录（JSON 列表）。监视器启动时已存在的文件默认不会索引，请先用 `mm index <dir>` 索引一次，或开启 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`；之后出现或重新创建的根目录会被发现并扫描（0.7.16）。选择纳入 AI 智能体记忆时，由 `mm init` 填写。 | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | 位于 `.memtomem/memories` 或 `.memtomem/memories.local` 下的项目层记忆根目录 | `[]` |
-| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem 会索引和搜索、但绝不改写的根目录。不能与可写的根目录重叠。 | `[]` |
+| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem 会索引和搜索、但绝不改写的根目录。不能与可写的根目录重叠。自 0.7.18 起不在其中创建 `.lock` 文件，因此可用于只读挂载。 | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 指定其他工具可能自动清理的目录，例如保存 Claude Code 计划或 Codex 记忆的目录。文件被清理后，已索引的分块可能是唯一的副本。缺失的来源如果位于这类目录，同时也位于某个索引根目录之下，则仍可搜索而不会被隔离，也不会提供清除选项。此设置不会将这些目录添加为索引根目录；因其他原因（`redaction_blocked`、`scan_unavailable`）被隔离的来源仍保持隔离。（JSON 列表，APPEND 合并） | `[]` |
-| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 要索引的文件扩展名（JSON 列表） | `[".js",".json",".jsx",".md",".py",".toml",".ts",".tsx",".yaml",".yml"]` |
+| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 要索引、并允许在 Web UI 上传的文件扩展名（JSON 列表，不区分大小写）。不能使用 `.lock`、`.tmp` 和 `.bak`。0.7.18 在默认值中加入了 17 种代码扩展名 | `[".c",".cjs",".cpp",".cs",".cts",".go",".h",".hpp",".java",".js",".json",".jsx",".kt",".md",".mjs",".mts",".py",".pyi",".rb",".rs",".sh",".swift",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | 每个分块的最大 token 数 | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | 合并短分块的阈值 | `128` |
 | `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 已弃用的一次性迁移触发器。已有配置会把检测到的提供商目录转换为显式的 `memory_dirs` 并保存，再把该字段改为 `false`；新安装会跳过迁移。新配置请使用 `mm init --include-provider ...`。 | `true` |
@@ -212,7 +212,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core`（9 个名称，包括 `mem_do`）/ `standard`（39）/ `full`（当前的 95 个工具，没有已弃用的别名） | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core`（9 个名称，包括 `mem_do`）/ `standard`（39）/ `full`（当前的 96 个工具，没有已弃用的别名） | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | 在 `MEMTOMEM_TOOL_MODE` 之外单独公开的已注册工具名称，以逗号分隔，例如 `mem_update_coverage`。在服务器启动时读取；未知名称会记录到日志并忽略 | `""` |
 
 ### Web UI
@@ -323,8 +323,8 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `MEMTOMEM_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` |
-| `MEMTOMEM_LOG_FORMAT` | 日志格式 | — |
+| `MEMTOMEM_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR`。适用于 MCP 服务器，自 0.8.0 起也适用于 `mm web` | `INFO` |
+| `MEMTOMEM_LOG_FORMAT` | 日志格式：`text` 或 `json`。适用于 MCP 服务器，自 0.8.0 起也适用于 `mm web` | — |
 
 <a id="hooks--context-gateway"></a>
 ### 钩子 / Context Gateway
@@ -365,7 +365,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `ollama` | 不需要 | 免费 | 需要 Ollama。`ollama pull nomic-embed-text` |
 | `openai` | 不需要 | 付费 | 需要 API 密钥 |
 
-> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/configuration.md)。
+> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md)。
 
 <a id="defaults-from-pinned-sources"></a>
 ## 取自固定版本源代码的默认值

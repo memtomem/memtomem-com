@@ -7,7 +7,7 @@ memtomem-stm (STM) uses [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 Resolution order (highest priority first): CLI flags → environment variables → config file → built-in defaults.
 
-This public reference tracks the complete `memtomem-stm` 0.8.0 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. LTM settings (prefix `MEMTOMEM_`) are listed in [LTM Environment Variables](/ltm/configuration/).
+This public reference tracks the complete `memtomem-stm` 0.8.5 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. LTM settings (prefix `MEMTOMEM_`) are listed in [LTM Environment Variables](/ltm/configuration/).
 
 ## STM (memtomem-stm) — prefix `MEMTOMEM_STM_`
 
@@ -15,7 +15,7 @@ STM settings are organized into root fields plus `PROXY__*`, `SURFACING__*`, `FO
 
 `~/.memtomem/stm_proxy.json` loads `ProxyConfig` only. Root, surfacing, formation, hook, daemon, and Langfuse settings are environment/default-only; placing those blocks in the JSON file has no effect. `proxy.consumer_model` propagation into surfacing budget resolution is the documented exception.
 
-Since 0.8.0 these deadlines must be finite numbers; `inf` and `nan` fail validation like any other invalid value: `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`, the LLM compressor's `llm_timeout_seconds`, and the per-upstream `connect_timeout_seconds`, `call_timeout_seconds` and `overall_deadline_seconds`. An empty `MEMTOMEM_STM_PROXY__CONFIG_PATH` reads as unset, so the server uses the default path, as the CLI does.
+Since 0.8.0 these deadlines must be finite numbers; `inf` and `nan` fail validation like any other invalid value: `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__LOCK_TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__TOOLGRAPH__TIMEOUT_SECONDS`, `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_TIMEOUT`, the LLM compressor's `llm_timeout_seconds`, and the per-upstream `connect_timeout_seconds`, `call_timeout_seconds` and `overall_deadline_seconds`. Since 0.8.1, the same applies to the per-upstream `reconnect_delay_seconds`, `max_reconnect_delay_seconds` and `circuit_reset_seconds`, and to `MEMTOMEM_STM_SURFACING__CIRCUIT_RESET_SECONDS`. An empty `MEMTOMEM_STM_PROXY__CONFIG_PATH` reads as unset, so the server uses the default path, as the CLI does.
 
 Since 0.8.0, `mms register` and `mms init` include `MEMTOMEM_STM_SERVER_FLAGS` in client registrations. These flags take precedence over `MEMTOMEM_STM_SURFACING__USE_DAEMON`, `MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS`, and `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`. Editing any one of those variables alone has no effect. A malformed or invalid value prevents startup. See [`mms register`](/stm/cli/#mms-register).
 
@@ -65,7 +65,7 @@ Since 0.8.0, `mms register` and `mms init` include `MEMTOMEM_STM_SERVER_FLAGS` i
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | Cache eviction ceiling | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | How MCP tool annotations affect caching: `conservative`, `strict`, or `ignore` | `"conservative"` |
 
-Cache key schema 8 stores the canonical MCP content envelope, including `structuredContent` and `_meta`, and keys each row under the database's `.key` file. On an incompatible older schema, STM performs its documented one-time cache reset rather than serving a mixed envelope.
+The response cache stores the canonical MCP content envelope, including `structuredContent` and `_meta`, and keys each row under the database's `.key` file. A cache with an older key schema is emptied once instead of mixing versions; upgrading to 0.8.5 does this.
 
 ### Proxy → Auto-Index (Stage 4)
 
@@ -320,6 +320,7 @@ Each `tool_overrides.<tool>` accepts `compression`, `max_result_chars`, `max_res
 | `MEMTOMEM_STM_SURFACING__FEEDBACK_DEMOTION_NEGATIVE_THRESHOLD` | Distinct negative surfacing events before local demotion applies | `3` |
 | `MEMTOMEM_STM_SURFACING__CONSUMER_MODEL` | Surfacing-specific consumer model; empty inherits `proxy.consumer_model` | `""` |
 | `MEMTOMEM_STM_SURFACING__RESULT_FORMAT` | LTM response mode: `compact` or `structured` | `"structured"` |
+| `MEMTOMEM_STM_SURFACING__BLOCK_STYLE` | How much a memory block carries besides the memory previews: `full` or [`compact`](/stm/surfacing/#block-style) (0.8.4) | `"full"` |
 | `MEMTOMEM_STM_SURFACING__RERANK` | Per-call rerank request sent to the core for surfacing searches: `false` skips the rerank stage, `true` asks for the configured reranker, `none` sends no request and leaves it to core configuration. Sent only to cores that advertise per-call rerank | `false` |
 | `MEMTOMEM_STM_SURFACING__SCALE_GATED_MIN_SCORE` | Skip the global or auto-tuned `min_score` for batches whose `score_scale` is a recognized non-RRF scale, and pause auto-tuning for them. A per-tool `min_score` still applies; scores are not rescaled | `true` |
 | `MEMTOMEM_STM_SURFACING__LTM_MCP_TRANSPORT` | LTM MCP transport: `stdio`, `sse`, or `streamable_http` | `"stdio"` |
@@ -376,7 +377,7 @@ Setting `MEMTOMEM_STM_LANGFUSE__ENABLED=true` without the `[langfuse]` extra ins
 | `truncate` | Fallback truncation |
 | `none` | Pass-through |
 
-> Full list: [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/configuration.md) in the upstream repo.
+> Full list: [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/configuration.md) in the upstream repo.
 
 ## Defaults from pinned sources
 
@@ -403,4 +404,4 @@ Defaults above are schema declarations before initialization presets. OTLP and L
 | `MEMTOMEM_STM_PROXY__RELEVANCE_SCORER__EMBEDDING_CACHE_SIZE` | Embedding relevance cache entry limit | `256` |
 | `MEMTOMEM_STM_TEARDOWN_WATCHDOG_SECONDS` | Shutdown watchdog deadline in seconds | `60` |
 
-Cache key schema 8 uses length-prefixed key framing and Unicode serialization, binds a cached reply to the upstream's connection settings, and keys each row under the database's `.key` file. Older cache rows are discarded on initialization, so the cache starts empty once after upgrading to 0.7.9; this is separate from deleting LTM memories.
+The cache key uses length-prefixed key framing and Unicode serialization, binds a cached reply to the upstream's connection settings, and keys each row under the database's `.key` file. Older cache rows are discarded on initialization, so the cache starts empty once after upgrading to 0.7.9; this is separate from deleting LTM memories.

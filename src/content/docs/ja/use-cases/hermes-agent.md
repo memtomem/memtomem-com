@@ -57,7 +57,7 @@ Hermes は独自のメモリ（`MEMORY.md`、`USER.md`）を持っています�
 
 4. 目印を含む結果の `Source:` 行が、最初の `memory_dirs` ディレクトリの下にある `hermes-mirror/<profile hash>/memory.md` であることを確認します。デフォルトの表形式では、長いパスの先頭が省略されます。反映とインデックス化は非同期で行われるため、見つからない場合は少し待ってからもう一度検索してください。
 
-このファイルは、memtomem が Hermes の記録から生成したコピーです。原本は Hermes 側にあり、このファイルを編集しても次の書き込みで上書きされます。ミラーリングの制限、無効にする方法、削除する方法は、[パッケージの README](https://github.com/memtomem/memtomem/blob/v0.7.17/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory) を参照してください。
+このファイルは、memtomem が Hermes の記録から生成したコピーです。原本は Hermes 側にあり、このファイルを編集しても次の書き込みで上書きされます。ミラーリングの制限、無効にする方法、削除する方法は、[パッケージの README](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory) を参照してください。
 
 <a id="what-counts-as-success"></a>
 ## 成功の条件

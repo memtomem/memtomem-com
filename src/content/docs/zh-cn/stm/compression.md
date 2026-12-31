@@ -9,6 +9,10 @@ description: 介绍 10 种压缩策略、自动选择策略的规则，以及如
 
 **例外：带注解的多文本块响应**。成功（非 `isError`）的响应包含多个文本块，且其中任何一个带有元数据（`annotations` 或 `_meta`）时，STM 会保留各块的边界，而不是把整个响应当作一个字符串压缩。每个文本块单独清理，原始文本以 `max_upstream_chars` 为上限，清理后的文本截短到该工具的字符预算（`max_result_chars`；设置了 token 预算时为 `max_result_tokens`），且不应用保留下限。块元数据、非文本内容、`structuredContent` 和 `_meta` 都会保留，响应不经压缩、记忆提示或缓存直接返回（指标中的策略为 `none→metadata_bypass`）。要接收更多内容，请提高该工具的预算；如果 `max_upstream_chars` 的限制更低，也要一并提高。在[结构化传递](#structured-chunk-delivery)下，带有上游 `structuredContent` 或非文本内容的成功响应也走同一条路径。
 
+自 0.8.1 起，在 `legacy` 传递下，如果响应只有文本块、所有块的 `annotations` 相同，且没有 `_meta` 和 `structuredContent`，则不适用此例外。STM 会合并这些块，并照常进行压缩、记忆提示和缓存。
+
+对于返回 `str` 的工具，Python MCP SDK 会把文本复制到 `structuredContent.result`。自 0.8.1 起，`legacy` 传递也会把压缩后的文本放入该副本，因此完整正文不会再次到达智能体。这类响应不会缓存。如果工具的输出 schema 不是 SDK 的默认形式，或压缩后的文本并没有更短，则保留上游文本；全部条件见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#the-sdks-text-copy-in-structuredcontent)。要让某个工具的文本保持不变，请为它设置 `compression: none`。
+
 memtomem-stm 会按内容类型自动压缩 MCP 工具响应，以节省 token。它共提供 10 种策略：8 种针对内容类型的压缩器，加上 `auto` 选择器和 `none` 直通，在保留智能体所需信息的同时缩减响应。如果不确定选哪种，请保持 `auto`，它会从即时响应类策略中为每个响应选择合适的压缩器。STM 各页面描述的是默认的 `legacy` 传递方式；实验性的结构化格式见[结构化分块传递](#structured-chunk-delivery)。
 
 <a id="compression-strategies"></a>
@@ -20,7 +24,7 @@ memtomem-stm 会按内容类型自动压缩 MCP 工具响应，以节省 token�
 | **hybrid** | Markdown | 保留结构 + 缩略次要章节 |
 | **selective** | 大型结构化数据 | 分两步：先返回 TOC，再按需取得选中的章节 |
 | **progressive** | 大型内容 | 按游标依次传递所保留的来源 |
-| **extract_fields** | JSON 字典 | 保留顶层结构和有代表性的嵌套值 |
+| **extract_fields** | JSON 字典 | 保留顶层结构和有代表性的嵌套值（自 0.8.4 起，省略的字符串显示为 `"..."`） |
 | **schema_pruning** | JSON 数组 | 保留结构的递归采样 |
 | **skeleton** | API 文档 | 保留标题和各节开头的内容行 |
 | **llm_summary** | 复杂文本 | 由 LLM 生成摘要（OpenAI/Anthropic/Ollama），有超时限制（默认 60s） |
@@ -74,7 +78,7 @@ memtomem-stm 会按内容类型自动压缩 MCP 工具响应，以节省 token�
 
 progressive 传递中每个响应的后续读取率和覆盖率，以及主存储失败时降级为直通的情况，由 `stm_admin(action="progressive_stats")` 报告（见 [MCP 工具](/zh-cn/stm/mcp-tools/)）。[`mms stats`](/zh-cn/stm/cli/#mms-stats) 从磁盘读取同样的遥测，并增加 **Progressive delivery** 部分，比较产生的字符数与实际传递的字符数（`--json`：`progressive`）。
 
-响应缓存使用键结构版本 8，并保留规范的 MCP 外层结构，包括 `content`、`structuredContent` 和 `_meta`。不兼容的旧缓存会重置一次，而不会混用不同版本的外层结构。上游结果如果只是引用了 STM 的 progressive 页脚（`\n---\n[progressive: chars=`），仍会缓存，除非其中还带有 `stm_proxy_read_more(key="…")` 调用。
+响应缓存保留规范的 MCP 外层结构，包括 `content`、`structuredContent` 和 `_meta`。使用旧键结构的缓存会清空一次，而不会混用不同版本；升级到 0.8.5 时也会清空一次。上游结果如果只是引用了 STM 的 progressive 页脚（`\n---\n[progressive: chars=`），仍会缓存，除非其中还带有 `stm_proxy_read_more(key="…")` 调用。
 
 <a id="structured-chunk-delivery"></a>
 ## 结构化分块传递
@@ -92,7 +96,7 @@ progressive 传递中每个响应的后续读取率和覆盖率，以及主存�
 - **记忆提示**：记忆位于 `stm.supplements.surfacing` 而不是响应文本中，因此包括 `prepend` 在内的所有 `injection_mode` 都可以使用。
 - **缓存与统计**：响应缓存的键包含传递格式。`mms stats` 在单独的 `Structured delivery:` 行报告结构化调用（`--json`：`compression.structured_delivery`），计算 legacy 模式的节省比例和调优器的保留率时，都会排除这些调用。
 
-外层结构的字段和错误代码见上游的[结构化分块传递参考](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/compression.md#structured-chunk-delivery)。
+外层结构的字段和错误代码见上游的[结构化分块传递参考](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#structured-chunk-delivery)。
 
 <a id="fallback-ladder"></a>
 ## 回退层级
@@ -108,6 +112,8 @@ progressive → hybrid → truncate
 - **最小值的舍入**：最小值向上取整到整个字符，并传给纯文本截断。截断只在达到或超过该值的位置选择句子或单词边界，否则在预算处截断。这适用于 `truncate` 策略、未配置 LLM 的 `llm_summary`、schema-pruning 和 skeleton 的纯文本回退、存储错误时的降级，以及最后的截断层级。
   - 以前，截断后的纯文本哪怕只比下限少几个字符，也会改用 progressive 传递。现在会调整截断位置，一次返回满足最低保留要求的文本。
   - 仍然达不到下限的结果（例如结构性截断）与以前一样进入回退。
+- **扁平 JSON 对象**：自 0.8.5 起，对于有两个或更多键的扁平 JSON 对象，只要键和较短的值能放入预算，`truncate` 就会保留所有键，只截短较长的字符串。否则仍按位置截断文本。
+- **内容相同的 JSON**：自 0.8.5 起，如果低于下限的结果与原响应是相同的 JSON（例如只去掉了缩进或 `\uXXXX` 转义），则原样发送，不使用回退策略。
 - **显式的 `retention_floor`**：工具的 `retention_floor` 覆盖服务器的设置，服务器的设置覆盖全局层级；`null` 表示继承，显式设为 `0` 表示该级别不使用下限。即使 `min_result_retention: 0`，显式的 `retention_floor` 也会生效（但不适用于上文带注解的多文本块例外）。例如，设为 `1.0` 的工具会完整保留内容，而不会截短到字符预算。
 
 `llm_summary` 策略有自己的**超时保护**：在服务器或工具的 `llm` 配置块中，通过 `llm_timeout_seconds` 设置超时时间（默认 `60` 秒）。即使 LLM 端点响应缓慢或无响应，代理也不会一直等待；超时后 STM 回退到 `truncate`，智能体仍会收到长度受限的响应。如果摘要为空或只有空白，压缩器会回退到截断后的原文；该结果达到保留下限时记录为 `llm_summary→llm_empty_fallback`，否则与其他结果一样由保留保护替换（例如 `llm_summary→progressive_fallback`）。由于端点已经应答，空摘要不计为熔断器失败。Anthropic 响应会读取所有文本块，而不只是第一个。
@@ -127,4 +133,4 @@ progressive → hybrid → truncate
 
 progressive 传递保留的是应用上游限制并清理后的来源，而不是原始响应不限大小的逐字节副本。待选内容默认保存在内存中，SQLite 持久化需要自行启用。使用 `pending_store: "sqlite"` 时，如果本应保存的 `selective`、`hybrid` 或 `progressive` 响应匹配 STM 的凭据模式，则不会写入 `pending_selections.db`：它会在不缓存的情况下，以考虑边界的截断结果（SELECTIVE/HYBRID，`truncate_on_sensitive`）或清理后的完整响应（PROGRESSIVE，`passthrough_on_sensitive`）返回。电子邮件地址不会触发此行为。条目按各自的 TTL 过期；`progressive.ttl_seconds: 0` 会立即过期，只传递第一个分块并附上过期说明。过期的 ID 会返回错误，不会自动重新从上游获取。重复原来的只读调用是另一项显式操作；不要仅仅为了取回内容而重放写入操作。
 
-缓存键结构版本 8 使用带长度前缀的键分帧和 Unicode 序列化，并把缓存的回复与上游的连接设置（URL、标头、传输方式、命令）绑定，因此编辑这些设置后不会再重放旧连接的回复；每一行的键都是用数据库旁的密钥文件计算的 HMAC（密钥文件路径为数据库路径加 `.key`，默认为 `proxy_cache.db.key`）。初始化时会丢弃旧的缓存行（保留指标和反馈），因此升级到 0.7.9 后，响应缓存和工具图查询缓存会清空一次；请重启正在运行的代理，避免旧版本的进程继续写入没有密钥的行。这不会删除 LTM 中的记忆。
+缓存键使用带长度前缀的键分帧和 Unicode 序列化，并把缓存的回复与上游的连接设置（URL、标头、传输方式、命令）绑定，因此编辑这些设置后不会再重放旧连接的回复；每一行的键都是用数据库旁的密钥文件计算的 HMAC（密钥文件路径为数据库路径加 `.key`，默认为 `proxy_cache.db.key`）。初始化时会丢弃旧的缓存行（保留指标和反馈），因此升级到 0.7.9 后，响应缓存和工具图查询缓存会清空一次；请重启正在运行的代理，避免旧版本的进程继续写入没有密钥的行。这不会删除 LTM 中的记忆。

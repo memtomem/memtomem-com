@@ -47,7 +47,7 @@ mm index ./memtomem-demo-notes
 mm search "smoke suite traffic cutover"
 ```
 
-Use the same `mm index` flow for Markdown, Python, JavaScript, TypeScript, JSON, YAML, or TOML sources. The full supported formats and indexing flags remain in the [LTM CLI Reference](/ltm/cli/#mm-index-path).
+Use the same `mm index` flow for JSON, YAML, TOML, and source code in Python, JavaScript, TypeScript, Go, Rust, Java, C, C++, C#, Kotlin, Swift, Ruby, or shell. The default extensions are listed under [`indexing.supported_extensions`](/ltm/configuration/). The full supported formats and indexing flags remain in the [LTM CLI Reference](/ltm/cli/#mm-index-path).
 
 ## Path B: Import Built-In AI Memory
 

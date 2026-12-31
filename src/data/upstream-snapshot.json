@@ -216,7 +216,7 @@
         "promote"
       ]
     },
-    "commit": "21cf401a7001dab869057cc0badbab2b2d2b1050",
+    "commit": "921fe660d50f6a4bcfaabd8861ce5d717be28b14",
     "environment": {
       "MEMTOMEM_ACCESS__ENABLED": false,
       "MEMTOMEM_ACCESS__MAX_BOOST": 1.5,
@@ -296,11 +296,28 @@
       "MEMTOMEM_INDEXING__SUMMARY_MAX_INPUT_CHARS": 3000,
       "MEMTOMEM_INDEXING__SUMMARY_MAX_TOKENS": 256,
       "MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS": [
+        ".c",
+        ".cjs",
+        ".cpp",
+        ".cs",
+        ".cts",
+        ".go",
+        ".h",
+        ".hpp",
+        ".java",
         ".js",
         ".json",
         ".jsx",
+        ".kt",
         ".md",
+        ".mjs",
+        ".mts",
         ".py",
+        ".pyi",
+        ".rb",
+        ".rs",
+        ".sh",
+        ".swift",
         ".toml",
         ".ts",
         ".tsx",
@@ -1104,6 +1121,7 @@
       "mem_delete",
       "mem_edit",
       "mem_embedding_reset",
+      "mem_entity_graph",
       "mem_entity_scan",
       "mem_entity_search",
       "mem_eval",
@@ -1198,6 +1216,7 @@
       "mem_do",
       "mem_edit",
       "mem_embedding_reset",
+      "mem_entity_graph",
       "mem_entity_scan",
       "mem_entity_search",
       "mem_eval",
@@ -1327,7 +1346,7 @@
         "replay"
       ]
     },
-    "commit": "a5219be91f6305f87c22008e018e5aa6cbc0bf68",
+    "commit": "cb3ef025bc3b04df58c4b09858e734df7aa9c090",
     "environment": {
       "MEMTOMEM_STM_ADVERTISE_OBSERVABILITY_TOOLS": false,
       "MEMTOMEM_STM_ALWAYS_LOAD_FEEDBACK_TOOL": false,
@@ -1461,6 +1480,7 @@
       "MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_CEILING": 0.05,
       "MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_FLOOR": 0.005,
       "MEMTOMEM_STM_SURFACING__AUTO_TUNE_SCORE_INCREMENT": 0.002,
+      "MEMTOMEM_STM_SURFACING__BLOCK_STYLE": "full",
       "MEMTOMEM_STM_SURFACING__CACHE_TTL_SECONDS": 60.0,
       "MEMTOMEM_STM_SURFACING__CIRCUIT_MAX_FAILURES": 3,
       "MEMTOMEM_STM_SURFACING__CIRCUIT_RESET_SECONDS": 60.0,
@@ -1769,6 +1789,7 @@
     "tools": [
       "demo_issue_thread",
       "demo_search",
+      "mem_search",
       "stm_compression_feedback",
       "stm_proxy_describe_tool",
       "stm_proxy_read_more",

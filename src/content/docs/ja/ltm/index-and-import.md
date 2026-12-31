@@ -49,7 +49,7 @@ mm index ./memtomem-demo-notes
 mm search "smoke suite traffic cutover"
 ```
 
-Markdown、Python、JavaScript、TypeScript、JSON、YAML、TOML のソースにも、同じ `mm index` の手順を使います。対応形式とインデックス用フラグの一覧は、[LTM CLI リファレンス](/ja/ltm/cli/#mm-index-path)にあります。
+JSON、YAML、TOML と、Python、JavaScript、TypeScript、Go、Rust、Java、C、C++、C#、Kotlin、Swift、Ruby、シェルのソースコードにも、同じ `mm index` の手順を使います。デフォルトの拡張子は [`indexing.supported_extensions`](/ja/ltm/configuration/) にあります。対応形式とインデックス用フラグの一覧は、[LTM CLI リファレンス](/ja/ltm/cli/#mm-index-path)にあります。
 
 <a id="path-b-import-built-in-ai-memory"></a>
 ## 方法 B: AI の組み込みメモリを取り込む

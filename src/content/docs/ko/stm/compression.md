@@ -9,6 +9,10 @@ STM은 중계하는 MCP 도구 응답을 에이전트에 전달하기 전에 압
 
 **예외 — 메타데이터가 포함된 다중 블록 응답:** 오류(`isError`)가 아닌 응답 중 텍스트 블록이 둘 이상이고 그중 하나라도 메타데이터(`annotations` 또는 `_meta`)를 포함한 응답은 단일 문자열로 합쳐 압축하지 않고 블록 경계를 보존합니다. 각 텍스트 블록을 개별적으로 정제(clean)하고 원문 크기를 `max_upstream_chars`로 제한한 뒤, 정제된 텍스트를 도구의 문자 예산(`max_result_chars`, 토큰 예산이 설정된 경우 `max_result_tokens`)에 맞춰 자릅니다(이 경로에는 보존 하한 `retention_floor`가 적용되지 않습니다). 블록 메타데이터, 비텍스트 콘텐츠, `structuredContent`, `_meta`는 그대로 유지되며 압축·**서피싱**(관련 기억 자동 제시)·캐시를 거치지 않고 반환됩니다(지표 전략 표기: `none→metadata_bypass`). 더 많은 분량을 받으려면 도구 예산을 늘리고, `max_upstream_chars`가 그보다 작다면 함께 상향하세요. 실험 기능인 [구조화 전달](#structured-chunk-delivery)에서는 업스트림 `structuredContent`나 비텍스트 콘텐츠가 포함된 성공 응답도 모두 이 경로로 처리합니다.
 
+0.8.1부터 `legacy` 전달에서는, 텍스트 블록만 있고 모든 블록의 `annotations`가 같으며 `_meta`와 `structuredContent`가 없는 응답에 이 예외를 적용하지 않습니다. STM은 이런 응답의 블록을 하나로 합쳐 평소처럼 압축, 관련 기억 제시, 캐시를 적용합니다.
+
+Python MCP SDK는 `str`을 반환하는 도구의 텍스트를 `structuredContent.result`에도 복사합니다. 0.8.1부터 `legacy` 전달은 이 사본에도 압축한 텍스트를 넣으므로 전체 본문이 에이전트에 다시 전달되지 않습니다. 이런 응답은 캐시하지 않습니다. 도구의 출력 스키마가 SDK 기본값과 다르거나 압축한 텍스트가 더 짧지 않으면 원래 텍스트를 유지합니다. 전체 조건은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#the-sdks-text-copy-in-structuredcontent)에 있습니다. 텍스트를 바꾸지 않으려면 해당 도구에 `compression: none`을 지정하세요.
+
 `memtomem-stm`은 콘텐츠 형식별 축소 전략 8가지와 자동 선택(`auto`), 무압축 원본 전달(`none`)까지 총 10가지 전략을 제공합니다. 기본값인 `auto`를 사용하면 호출마다 바로 응답할 수 있는 전략 중에서 알맞은 방식을 선택합니다. 이 문서는 기본값인 `legacy` 전달 형식을 기준으로 설명하며, 실험 기능인 구조화 형식은 [구조화 청크 전달](#structured-chunk-delivery)에서 다룹니다.
 
 ## 압축 전략
@@ -19,7 +23,7 @@ STM은 중계하는 MCP 도구 응답을 에이전트에 전달하기 전에 압
 | **hybrid** | Markdown | 구조 보존 + 불필요 섹션 축약 |
 | **selective** | 대형 구조화 데이터 | 목차를 먼저 받고 후속 호출에서 필요한 섹션을 선택 |
 | **progressive** | 대형 콘텐츠 | 커서를 사용해 원문을 빠짐없이 순차 전달 |
-| **extract_fields** | JSON 딕셔너리 | 최상위 구조와 대표적인 중첩(nested) 값을 보존 |
+| **extract_fields** | JSON 딕셔너리 | 최상위 구조와 대표적인 중첩(nested) 값을 보존(0.8.4부터 생략한 문자열은 `"..."`로 표시) |
 | **schema_pruning** | JSON 배열 | 스키마(구조)를 보존하며 재귀적으로 표본 추출 |
 | **skeleton** | API 문서 | 헤딩과 섹션 첫 줄 중심으로 구조 보존 |
 | **llm_summary** | 복잡한 텍스트 | LLM 기반 요약(OpenAI/Anthropic/Ollama). 제한 시간 기본 60초 |
@@ -75,7 +79,7 @@ legacy 전달에서는 모든 `progressive` 청크가 표준 푸터 `\n---\n[pro
 
 `progressive` 전달의 후속 요청률과 전체 내용 확인 비율은 `stm_admin(action="progressive_stats")`에서 확인할 수 있습니다. 기본 저장소 오류로 압축 없이 원문을 전달한 횟수도 함께 표시합니다([MCP 도구](/ko/stm/mcp-tools/) 참고). [`mms stats`](/ko/stm/cli/#mms-stats)는 같은 기록을 디스크에서 읽어, 만든 문자 수와 전달한 문자 수를 비교하는 **Progressive delivery** 항목을 표시합니다(`--json`: `progressive`).
 
-응답 캐시는 키 스키마 8을 사용하며 `content`, `structuredContent`, `_meta`를 포함한 표준 MCP 응답 형식을 보존합니다. 호환되지 않는 이전 캐시를 발견하면 서로 다른 형식을 섞지 않고 한 번 초기화합니다. 업스트림 응답이 STM의 progressive 푸터(`\n---\n[progressive: chars=`)를 인용하더라도 `stm_proxy_read_more(key="…")` 호출까지 함께 담고 있지 않으면 캐시합니다.
+응답 캐시는 `content`, `structuredContent`, `_meta`를 포함한 표준 MCP 응답 형식을 보존합니다. 이전 키 스키마의 캐시는 서로 다른 버전을 섞지 않고 한 번 비웁니다. 0.8.5로 업그레이드할 때도 한 번 비웁니다. 업스트림 응답이 STM의 progressive 푸터(`\n---\n[progressive: chars=`)를 인용하더라도 `stm_proxy_read_more(key="…")` 호출까지 함께 담고 있지 않으면 캐시합니다.
 
 <a id="structured-chunk-delivery"></a>
 
@@ -94,7 +98,7 @@ legacy 전달에서는 모든 `progressive` 청크가 표준 푸터 `\n---\n[pro
 - **관련 기억 추가:** 기억은 응답 텍스트가 아닌 `stm.supplements.surfacing`으로 전달되므로 `prepend`를 포함한 모든 `injection_mode`가 동작합니다.
 - **캐시와 통계:** 응답 캐시 키에는 전달 형식이 포함됩니다. `mms stats`는 구조화 호출을 별도의 `Structured delivery:` 줄(`--json`: `compression.structured_delivery`)로 보고하여 legacy 절감 비율과 분리하며, 튜너의 보존 비율 계산에서도 제외합니다.
 
-봉투 필드와 오류 코드는 upstream [구조화 청크 전달 레퍼런스](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/compression.md#structured-chunk-delivery)에서 확인하세요.
+봉투 필드와 오류 코드는 upstream [구조화 청크 전달 레퍼런스](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#structured-chunk-delivery)에서 확인하세요.
 
 <a id="폴백-래더"></a>
 
@@ -111,6 +115,8 @@ progressive → hybrid → truncate
 - **최소 분량 계산** — 최소 글자 수를 계산할 때 소수점 이하는 올림합니다. 일반 텍스트는 최소 글자 수와 분량 한도 사이에서 문장이나 단어가 끝나는 곳을 찾아 자릅니다. 적절한 위치가 없으면 한도에 맞춰 자릅니다. 이 규칙은 `truncate` 전략과 마지막 `truncate` 단계에 적용됩니다. LLM을 설정하지 않은 `llm_summary`에도 적용되며, schema-pruning이나 skeleton 대신 일반 텍스트를 처리하거나 저장소 오류로 다른 방법을 쓸 때도 마찬가지입니다.
   - 이전에는 하한에 몇 글자 모자란 결과가 progressive 전달로 바뀌었습니다. 이제는 하한 이상의 절삭 결과 하나로 전달합니다.
   - 구조적 절삭처럼 여전히 하한에 못 미치는 결과는 이전처럼 대체 단계로 넘어갑니다.
+- **중첩이 없는 JSON 객체:** 0.8.5부터 `truncate`는 키가 둘 이상인 평면 JSON 객체에서 모든 키를 유지하고 긴 문자열만 자릅니다. 키와 짧은 값이 예산에 들어가지 않으면 이전처럼 앞에서부터 자릅니다.
+- **내용이 같은 JSON:** 0.8.5부터 결과가 하한보다 짧더라도 원래 응답과 같은 JSON이면 그대로 보냅니다. 들여쓰기나 `\uXXXX` 이스케이프만 없어진 경우가 이에 해당하며 대체 전략을 적용하지 않습니다.
 - **명시적 `retention_floor`:** 도구의 `retention_floor`는 서버 값보다, 서버 값은 전역 비율보다 우선합니다. `null`이면 상위 값을 상속하고, 명시적 `0`이면 그 수준에서 하한을 끕니다. 명시적 `retention_floor`는 전역 `min_result_retention`이 `0`이어도 적용됩니다(위의 메타데이터 블록 예외에는 적용되지 않습니다). 예를 들어 `1.0`으로 지정한 도구는 문자 예산으로 자르지 않고 응답 전체를 보존합니다.
 
 `llm_summary` 전략에는 별도의 **시간 제한**이 있습니다. 서버·도구별 `llm` 블록의 `llm_timeout_seconds` 필드로 지정하며 기본값은 `60`초입니다. LLM 응답이 지연되거나 중단되어도 프록시 전체가 멈추지 않습니다. 제한 시간을 넘기면 STM은 `truncate`를 대신 사용해 정해진 길이 안에서 응답합니다.
@@ -134,4 +140,4 @@ LLM이 빈 요약이나 공백만 반환하면 압축기는 잘라 낸 원문으
 
 TTL이 지나 만료된 ID는 오류를 반환하며 업스트림을 자동으로 재호출하지 않습니다. 원래 읽기 전용 호출을 다시 실행하는 것은 별도의 명시적 동작이므로, 콘텐츠 복구를 위해 상태 변경(쓰기) 호출을 반복하지 마세요.
 
-캐시 키 스키마 8은 키에 길이 접두사를 붙이고 유니코드로 직렬화합니다. 캐시한 응답은 업스트림 연결 설정(URL, 헤더, 전송 방식, 실행 명령)과 함께 관리합니다. 연결 설정이 바뀌면 이전 응답을 재사용하지 않습니다. 데이터베이스 옆의 키 파일(DB 경로 뒤에 `.key`, 기본값 `proxy_cache.db.key`)로 각 행의 키를 HMAC으로 만듭니다. 구버전 캐시 행은 처음 초기화할 때 삭제되지만 지표와 피드백 데이터는 유지됩니다. 따라서 0.7.9로 업그레이드한 뒤 응답 캐시와 tool-graph 조회 캐시는 한 번 비어 있는 상태로 시작합니다. 이전 릴리스의 프로세스가 키 없는 행을 계속 쓰지 않도록 실행 중인 프록시를 다시 시작하세요. 이는 LTM 기억 삭제와는 무관합니다.
+캐시 키에는 길이 접두사를 붙이고 유니코드로 직렬화합니다. 캐시한 응답은 업스트림 연결 설정(URL, 헤더, 전송 방식, 실행 명령)과 함께 관리합니다. 연결 설정이 바뀌면 이전 응답을 재사용하지 않습니다. 데이터베이스 옆의 키 파일(DB 경로 뒤에 `.key`, 기본값 `proxy_cache.db.key`)로 각 행의 키를 HMAC으로 만듭니다. 구버전 캐시 행은 처음 초기화할 때 삭제되지만 지표와 피드백 데이터는 유지됩니다. 따라서 0.7.9로 업그레이드한 뒤 응답 캐시와 tool-graph 조회 캐시는 한 번 비어 있는 상태로 시작합니다. 이전 릴리스의 프로세스가 키 없는 행을 계속 쓰지 않도록 실행 중인 프록시를 다시 시작하세요. 이는 LTM 기억 삭제와는 무관합니다.

@@ -62,7 +62,7 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 
    이 명령은 계층 디렉터리를 만들고, 프로젝트의 `.gitignore`에 memtomem 블록이 없으면 추가하고, `~/.memtomem/config.json`에 계층을 등록합니다. 0.7.17부터는 Git이 해당 디렉터리를 무시 대상으로 보고하지 않으면 등록하기 전에 멈춥니다([`mm mem init`](/ko/ltm/cli/#mm-mem-init--rescan--rescan-files) 참고). 실행 결과를 먼저 보려면 `--dry-run --json`을 붙입니다.
 
-   `PATH`에 `mm`이 없으면 설정 워크플로가 대신 실행할 수 있습니다(0.7.16). Claude Code에서는 `/memtomem:setup project`, Codex CLI에서는 `$memtomem-setup project`, OpenCode에서는 `/memtomem-setup project`, Kimi Code에서는 `memtomem-setup` 스킬을 사용합니다. 먼저 `uvx --python 3.12 --from 'memtomem[onnx]==0.7.17'`로 미리 보기(dry run)를 실행하고(uvx가 자체 캐시에 패키지를 먼저 설치할 수 있습니다), 프로젝트 루트·계층·설정 파일과 실제 명령이 바꿀 수 있는 내용을 보여 줍니다.
+   `PATH`에 `mm`이 없으면 설정 워크플로가 대신 실행할 수 있습니다(0.7.16). Claude Code에서는 `/memtomem:setup project`, Codex CLI에서는 `$memtomem-setup project`, OpenCode에서는 `/memtomem-setup project`, Kimi Code에서는 `memtomem-setup` 스킬을 사용합니다. 먼저 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0'`로 미리 보기(dry run)를 실행하고(uvx가 자체 캐시에 패키지를 먼저 설치할 수 있습니다), 프로젝트 루트·계층·설정 파일과 실제 명령이 바꿀 수 있는 내용을 보여 줍니다.
 
 사용자가 실행을 승인해야만 미리 보기를 한 번 더 실행해 루트·계층·범위·설정 디렉터리가 바뀌지 않았는지 확인한 뒤, 같은 방식으로 `mm mem init --scope project_local`을 실행합니다. 워크플로가 직접 계층을 만들거나 `.gitignore`·설정을 고치지는 않습니다. Antigravity CLI, Cursor, Hermes Agent, OpenClaw 패키지는 이전 설정 방식을 유지합니다.
 3. 작업을 넘겨받을 AI 도구도 같은 로컬 memtomem 저장소를 사용해야 합니다. 각 도구에서 `mem_status`가 보고하는 데이터베이스 경로를 비교하세요.

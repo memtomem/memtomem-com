@@ -153,7 +153,7 @@ for (const [name, locale, change, expected] of [
     /en: #try-stm needs one <code> equal to uv tool install memtomem-stm; found 0/],
   ['an altered STM trial output line', 'ko',
     (t) => { const code = one(t, '#try-stm pre code'); setText(code, code.children[0].value.replace('1,494', '1,400')); },
-    /ko: #try-stm <pre> differs from guides\.landingStmTrial\.output at line 3: found "STM: 1,400 text/],
+    /ko: #try-stm <pre> differs from guides\.landingStmTrial\.output at line 4: found "STM: 1,400 text/],
   ['an STM trial link to the other locale', 'en',
     (t) => { one(t, '#try-stm a[href]').properties.href = '/ko/stm/first-proxy/'; },
     /en: #try-stm needs exactly one link, to \/stm\/first-proxy\/; found \/ko\/stm\/first-proxy\//],

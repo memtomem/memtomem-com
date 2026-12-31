@@ -3,7 +3,7 @@ title: STM CLI 参考
 description: memtomem-stm 的 mms 命令参考，包括安装与注册、记忆提示与钩子、诊断、项目和宿主管理，以及命令失败时的 --json 输出。
 ---
 
-`mms` 命令随 `memtomem-stm` v0.8.0 软件包一同安装。下文列出了全部顶层命令。运行 `mms <command> --help` 可查看已安装版本支持的选项，运行 `mms --version`（或 `mms version`）可查看运行时版本。
+`mms` 命令随 `memtomem-stm` v0.8.5 软件包一同安装。下文列出了全部顶层命令。运行 `mms <command> --help` 可查看已安装版本支持的选项，运行 `mms --version`（或 `mms version`）可查看运行时版本。
 
 STM 的导入可以撤销。把上游置于 STM 代理之后时，会保留其原始注册，因此如果结果不符合预期，`mms eject` 会把它恢复到原来的宿主 MCP 客户端配置。
 
@@ -30,7 +30,7 @@ mms doctor
 | `--client auto\|claude\|codex\|json\|skip` | 选择当前的客户端注册流程 |
 | `--mcp claude\|json\|skip` | 旧注册流程的兼容写法 |
 | `--resume` | 代理配置已存在时，继续进行客户端注册 |
-| `--demo` | 配置随附的、结果确定的只读服务器 |
+| `--demo` | 配置随附的、结果确定的只读服务器。自 0.8.4 起，还会为 `demo_issue_thread` 应用 [`mms try`](#mms-try) 的设置，并在最后给出可在客户端中尝试的请求 |
 | `--freshness live\|balanced\|reuse` | 响应缓存的新鲜度预设（默认 `balanced`） |
 | `--allow-project-configs` | 确认允许查找项目本地的 MCP 配置 |
 | `--replace-registration` | 替换所选客户端的已有注册 |
@@ -51,24 +51,32 @@ mms doctor
 mms try
 ```
 
-它针对 STM 随附的一个 issue 讨论串（模拟数据：五个阶段的评论和一项最终决定），运行两个本地 MCP 会话：
+它针对 STM 随附的一个 issue 讨论串（模拟数据：五个阶段的评论和一项最终决定），运行本地 MCP 会话：
 
 1. 直接调用随附演示服务器的 `demo_issue_thread` 工具。
 2. 通过 STM 调用同一个工具，使用 selective 压缩和 2,000 个字符的限制，并关闭响应缓存和记忆提示。如果首个响应不包含最终决定及其依据，它会像智能体那样，用 `stm_proxy_select_chunks` 请求 `Final decision` 章节。
 3. 检查直接响应和 STM 响应是否都包含该决定及其依据，然后打印字符数。
+4. 开启记忆提示，再次通过 STM 读取该讨论串。这次用随附的示例服务器代替 LTM 服务器，并打印 STM 添加的示例记忆。此次运行不计入字符数比较（0.8.4）。
 
-在 memtomem-stm 0.8.0 上运行一次的输出为：
+在 memtomem-stm 0.8.5 上运行一次的输出为：
 
 ```text
-What was the final decision, and what evidence supported it?
+What was the final decision?
+Trial settings: selective compression with a configured budget of 2,000 characters
 Direct MCP: 10,036 text characters
 STM: 1,494 text characters including follow-up responses
 Follow-up calls: 1
 Ship the SQLite cache with a one-hour TTL. The replay returned identical results on all 120 read-only requests.
+In a separate run, STM added this bundled example memory to the issue response:
+Earlier decision: cache TTLs above one hour served stale issue data in the March incident, so one hour is the ceiling.
+New setup? See this in your client: mms init --demo --client auto
 Try your own MCP: mms add --import
+Defaults for a server you add: auto compression with a configured budget of 16,000 characters, unless your config sets another.
 ```
 
-两个服务器都作为本地 stdio 子进程运行，因此这项比较不需要网络、LTM 或客户端注册。比较所用的代理配置和子进程的用户状态（SQLite 存储和本地密钥），位于命令结束时会删除的临时主目录中。子进程以该目录作为 `HOME`，并使用 MCP SDK 的默认系统变量，而不是你的 `MEMTOMEM_STM_*` 设置。运行在 30 秒后停止。失败时以 1 退出，并显示 `Error: Local comparison failed (<reason>).`，其中的原因是异常的类型或代码，绝不是其消息。要接入自己的服务器，请继续阅读 [`mms add --import`](#bulk-import-from-mcp-clients)。
+最后一行是你自行添加的服务器的默认设置：`auto` 压缩，预算为 16,000 个字符。随附的讨论串没有超出该预算，因此在默认设置下 STM 不会压缩它。
+
+所有服务器都作为本地 stdio 子进程运行，因此不需要网络、你自己的 LTM 或客户端注册。比较所用的代理配置和子进程的用户状态（SQLite 存储和本地密钥），位于命令结束时会删除的临时主目录中。子进程以该目录作为 `HOME`，并使用 MCP SDK 的默认系统变量，而不是你的 `MEMTOMEM_STM_*` 设置。运行在 30 秒后停止。如果最后的响应没有记忆块，也会失败。失败时以 1 退出，并显示 `Error: Local comparison failed (<reason>).`，其中的原因是异常的类型或代码，绝不是其消息。要接入自己的服务器，请继续阅读 [`mms add --import`](#bulk-import-from-mcp-clients)。
 
 ### `mms register`
 
@@ -83,6 +91,10 @@ mms register --client skip           # print manual registration hints
 ```
 
 完整选项为 `--config`、`--client auto|claude|codex|json|skip`、兼容写法 `--mcp claude|json|skip`（同时传入两者会报错）、`--replace-registration` 和 `--json`。可以放心重新运行；除非要求替换，否则会保留所选客户端的已有注册。
+
+自 0.8.5 起，以 `mms` 为名注册的服务器也算作 STM 的注册。它会被保留；指定 `--replace-registration` 时，命令以 1 退出，不更改它。如果该服务器不是 STM，请用 `mms register --client skip` 查看手动注册步骤。
+
+如果查询在 15 秒内没有得到答复、旧注册无法移除，或 `claude mcp add` 超时，命令也会以 1 退出，不会添加第二个注册。只有在缺少 `claude` CLI 或 `claude mcp add` 返回错误时，才会改为写入 `.mcp.json`。
 
 `mms register` 或 `mms init` 写入的注册会以两种形式携带记忆提示策略：一是较早发布版读取的普通变量 `MEMTOMEM_STM_SURFACING__USE_DAEMON`、`MEMTOMEM_STM_SURFACING__TIMEOUT_SECONDS` 和 `MEMTOMEM_STM_SURFACING__PERSIST_QUERY_TEXT`；二是 `MEMTOMEM_STM_SERVER_FLAGS`，即由这三项组成的 JSON 对象，服务器会用它覆盖同一字段的其他环境变量写法。以 JSON 对象为准，因此只编辑某个普通变量不会有任何变化：请同时编辑 `MEMTOMEM_STM_SERVER_FLAGS` 中的值（它必须仍是恰好包含这三个变量的 JSON 对象，三者齐全、没有其他内容，且值为字符串），或以 `--replace-registration` 重新注册，再次写入受管理的默认值。`MEMTOMEM_STM_SERVER_FLAGS` 格式错误或无效时，服务器会在启动时以 1 退出，并用一行指明该变量。0.8.0 之前写入的注册只有普通变量。
 
@@ -131,7 +143,7 @@ mms add --from-clients --prune       # also remove the direct registration from 
 
 在交互模式下只导入一个服务器时，命令会先显示预览（`Preview: add <name> as <prefix>__… in <config>.`），在终端中还会询问 `Save this upstream to STM?`（默认为是）。保存单个服务器时，只要没有指定 `--json`，即使从脚本运行也会打印后续步骤：运行 `mms register --client claude|codex --config <config>` 并重启客户端；一条提示词，让客户端进行一次只读的 `<prefix>__` 工具调用；以及运行 `mms stats --week --source mcp --config <config>`，确认该服务器的 MCP 调用数增加。撤销命令取决于直接注册是否确实被移除（通过 `--prune` 或接受提示）：没有移除时为 `mms remove --config <config> -- <name>`；移除了任一来源时，先运行 `mms eject --dry-run …`，再运行 `mms eject … -- <name>`，因为 `remove` 不会恢复被移除的注册。找不到可导入的服务器时，它会改为指向仅适用于 Codex 的方式：用 `mms import --from codex` 预览 Codex 的 stdio 定义，用 `--apply` 加入注册表；项目还没有标记时，运行 `mms project init`；然后用 `mms project enable` 选择它，并用 `mms project route` 预览。
 
-不能与 `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` 一起使用。`--prune` 需要 `--from-clients` / `--import`。
+不能与 `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` / `--header` / `--transport` / `--compression` / `--max-chars` 一起使用。`--prune` 需要 `--from-clients` / `--import`。
 
 <a id="host-discovery"></a>
 #### 查找宿主配置
@@ -263,9 +275,11 @@ mms surfacing filesystem on          # re-enable
 }
 ```
 
-`mms hook install --host claude --apply` 会把等价的处理程序写入 Claude Code 的用户设置（`$CLAUDE_CONFIG_DIR/settings.json`，否则为 `~/.claude/settings.json`），而不是项目或本地设置；其命令会传入 `--host claude` 以及显式的守护进程、超时和查询文本参数。install 和 uninstall 只管理由 install 写入的处理程序：位于 `hooks.PostToolUse[i].hooks[j]` 的 `command` 处理程序，没有 `args` 键，`shell` 只能是 `"bash"`，其命令行恰好为 `memtomem-stm hook --host claude`，可以单独出现，也可以位于 `uv run --directory <absolute dir>` 之后，其后没有内容，或只有按 install 写入顺序排列的设置词。install 会就地更新该处理程序，并保留其守护进程、超时和查询文本设置；它绝不从环境变量前缀或不归它管理的处理程序中读取设置。归它管理的其他处理程序会合并到所更新的处理程序；如果它们在 install 会沿用的某项设置上不同，则会拒绝：无论有没有 `--apply`，都以非零退出，配置保持原样，错误中指明处理程序的位置和设置名称，但绝不包含其值。`--daemon` / `--no-daemon` 和 `--surfacing-timeout` 可以确定这些设置的差异，`--inherit-runtime-env` 则把它们合并为一个没有设置词的处理程序；否则请手动移除，只保留一个。仅仅看起来像 STM 钩子的处理程序，例如 `mms hook --host claude` 或 `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook`，两条命令都会保留，并打印其位置，绝不打印其文本；install 会在旁边加入自己的处理程序，因此如果旧的不应继续注册，请手动移除。install 会拒绝钩子无法遵守的时限，例如 `inf` 或 `nan`。每种宿主的确切匹配规则见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#install--uninstall--per-host-registration)。要在已有注册中加入 `--host claude`，请手动编辑。
+`mms hook install --host claude --apply` 会把等价的处理程序写入 Claude Code 的用户设置（`$CLAUDE_CONFIG_DIR/settings.json`，否则为 `~/.claude/settings.json`），而不是项目或本地设置；其命令会传入 `--host claude` 以及显式的守护进程、超时和查询文本参数。install 和 uninstall 只管理由 install 写入的处理程序：位于 `hooks.PostToolUse[i].hooks[j]` 的 `command` 处理程序，没有 `args` 键，`shell` 只能是 `"bash"`，其命令行恰好为 `memtomem-stm hook --host claude`，可以单独出现，也可以位于 `uv run --directory <absolute dir>` 之后，其后没有内容，或只有按 install 写入顺序排列的设置词。install 会就地更新该处理程序，并保留其守护进程、超时和查询文本设置；它绝不从环境变量前缀或不归它管理的处理程序中读取设置。归它管理的其他处理程序会合并到所更新的处理程序；如果它们在 install 会沿用的某项设置上不同，则会拒绝：无论有没有 `--apply`，都以非零退出，配置保持原样，错误中指明处理程序的位置和设置名称，但绝不包含其值。`--daemon` / `--no-daemon` 和 `--surfacing-timeout` 可以确定这些设置的差异，`--inherit-runtime-env` 则把它们合并为一个没有设置词的处理程序；否则请手动移除，只保留一个。仅仅看起来像 STM 钩子的处理程序，例如 `mms hook --host claude` 或 `MEMTOMEM_STM_HOOK__COMPRESSION__ENABLED=1 mms hook`，两条命令都会保留，并打印其位置，绝不打印其文本；install 会在旁边加入自己的处理程序，因此如果旧的不应继续注册，请手动移除。install 会拒绝钩子无法遵守的时限，例如 `inf` 或 `nan`。每种宿主的确切匹配规则见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#install--uninstall--per-host-registration)。要在已有注册中加入 `--host claude`，请手动编辑。
 
 钩子始终以 0 退出。如果记忆提示、守护进程或压缩失败，宿主工具的输出会原样通过。
+
+Claude Code 会把较长的 Bash 输出保存到文件，并向模型提供预览。自 0.8.2 起，钩子不更改这类输出，`mms stats` 将其计为 `host_persisted`。
 
 | 选项 | 说明 |
 |---|---|
@@ -295,7 +309,9 @@ mms daemon run                       # foreground long-lived server loop
 
 守护进程为当前配置保持一个预热的 LTM MCP 会话。对于没有守护进程参数的钩子命令，设置 `MEMTOMEM_STM_HOOK__USE_DAEMON=0` 可以强制使用旧的冷启动进程内钩子路径（如果命令上有显式的 `--use-daemon` 或 `--no-daemon`，则由它决定；除非使用 `--inherit-runtime-env`，否则 `mms hook install` 会写入该参数）；如果希望在守护进程不可用时采用冷启动回退，请设置 `MEMTOMEM_STM_HOOK__FALLBACK=cold`。守护进程回复 `busy` 或 `expired` 时，两种设置都会让该次调用跳过记忆提示。配置指纹不同的守护进程，可能属于 `MEMTOMEM_STM_*` 环境不同的运行中 STM 进程（由 MCP 启动的服务器，与你的 shell 或钩子不同），因此在用 `--all` 停止之前，请先查看 `mms daemon status`。
 
-钩子↔守护进程的协议版本是守护进程指纹的一部分；自 0.7.0 起为 v9。如果某个发布版的升级说明提到协议有变化，请在升级**之前**退出运行 STM 的 MCP 宿主，并用旧版本运行 `mms daemon stop`：新版本无法访问旧版本启动的守护进程，并且共用待选 SQLite 存储的进程必须运行同一版本。升级到 0.7.9 时仍使用协议 v9，但指纹以 `<data_dir>/stm-discovery.key` 为密钥，因此由较早版本启动的守护进程会列为 `foreign`：`mms daemon stop` 和 `restart` 无法再访问它，钩子会在旁边启动新的守护进程。在 macOS/Linux 上请用 `mms daemon stop --all` 停止它，在 Windows 上请结束所列的进程；之后可以删除旧的 `stm-daemon-*.json` 和 `.lock` 文件，但请保留 `stm-discovery.key`。即使协议版本没有变化，升级后也请退出 MCP 宿主并停止旧的守护进程，让运行中的进程采用新代码和 `-P` 启动参数（在 macOS/Linux 上用 `mms daemon stop --all`；在 Windows 上 `--all` 不会向它们发送信号，因此请在任务管理器中结束旧的守护进程；由于 `mms daemon` 会载入配置，请先修正无效的 OTLP `endpoint`）。完整步骤见上游的[升级手册](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/guides/operations.md#upgrading)。以 `idle_timeout_seconds=0` 固定的守护进程绝不会因空闲而退出：请用 `mms daemon stop --all` 停止它。在 Windows 上该命令无法终止它，因此请在任务管理器中结束该进程。
+钩子↔守护进程的协议版本是守护进程指纹的一部分；自 0.7.0 起为 v9。如果某个发布版的升级说明提到协议有变化，请在升级**之前**退出运行 STM 的 MCP 宿主，并用旧版本运行 `mms daemon stop`：新版本无法访问旧版本启动的守护进程，并且共用待选 SQLite 存储的进程必须运行同一版本。升级到 0.7.9 时仍使用协议 v9，但指纹以 `<data_dir>/stm-discovery.key` 为密钥，因此由较早版本启动的守护进程会列为 `foreign`：`mms daemon stop` 和 `restart` 无法再访问它，钩子会在旁边启动新的守护进程。在 macOS/Linux 上请用 `mms daemon stop --all` 停止它，在 Windows 上请结束所列的进程；之后可以删除旧的 `stm-daemon-*.json` 和 `.lock` 文件，但请保留 `stm-discovery.key`。即使协议版本没有变化，升级后也请退出 MCP 宿主并停止旧的守护进程，让运行中的进程采用新代码和 `-P` 启动参数（在 macOS/Linux 上用 `mms daemon stop --all`；在 Windows 上 `--all` 不会向它们发送信号，因此请在任务管理器中结束旧的守护进程；由于 `mms daemon` 会载入配置，请先修正无效的 OTLP `endpoint`）。完整步骤见上游的[升级手册](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/guides/operations.md#upgrading)。以 `idle_timeout_seconds=0` 固定的守护进程绝不会因空闲而退出：请用 `mms daemon stop --all` 停止它。在 Windows 上该命令无法终止它，因此请在任务管理器中结束该进程。
+
+0.8.4 的指纹再次改变，因为它包含新的 `surfacing.block_style` 设置。由 0.8.3 或更早版本启动的守护进程将无法再访问，因此请重启 MCP 宿主，并用同样的方法停止旧的守护进程。在默认设置下，升级后首次符合条件的钩子调用会启动新的守护进程，该次调用本身不返回记忆。
 
 `start`、`stop`、`status` 和 `restart` 接受 `--hook-command claude`。已注册钩子命令的选项（`--surfacing-timeout-seconds`、`--[no-]persist-query-text`, …）决定它所构建的设置，其中两项会进入守护进程指纹，因此从 shell 中单独运行的 `mms daemon` 命令，所针对的守护进程可能与钩子的不同（默认安装写入 `--no-persist-query-text`）。使用该选项时，命令会像钩子一样，应用 `mms hook install --host claude` 写入 Claude Code 用户设置的 STM 钩子命令的选项，由 `start` 启动的守护进程也会收到这些选项。它针对的是 `mms doctor` 在钩子的守护进程路径上探测的守护进程；如果该命令带有 `--use-daemon` / `--no-daemon`，`status` 会据此报告钩子是否使用守护进程。这类运行的消息绝不会建议 `stop --all`，因为它针对 `data_dir` 下所有接受连接的守护进程，包括钩子自身的。以下情况会以 1 退出且不执行操作：设置中没有由 install 管理的 STM 钩子命令、有多个，或有一个可能运行钩子但无法读取；无法读取设置；以及在 Windows 上（始终如此，因为那里不读取钩子命令）。其余设置仍来自 shell 的环境，因此如果 Claude Code 以不同的环境、工作目录或 STM 版本运行钩子，它仍可能使用另一个守护进程。
 
@@ -347,7 +363,9 @@ mms doctor --measure-ltm             # five read-only searches through an alread
 
 如果存在启动时不接受的环境变量，`config schema` 检查结果为 FAIL，`doctor` 以 1 退出。记忆提示的机会日志中有可统计的记录时，还会显示仅供参考的 `surfacing opportunities` 检查。在升级后的进程打开 `stm_feedback.db` 之前，`doctor` 会把新表报告为缺失。错误的显示方式与 [`mms health`](#mms-health) 相同。WARN 行还会列出 STM 之外的 Codex MCP 注册（`codex_extra_servers`）和绕过 STM 的 Claude Code 插件服务器（`plugin_bypass`）；`MMS_NO_HOST_PROBE=1` 会跳过这些列表查询。自 0.7.10 起，`hook registration` 行（在 `--json` 中为 `"id": "hook_registration"`）会读取 Claude Code 用户设置中的 `PostToolUse` 处理程序；如果 STM 钩子命令缺少 `--host claude`、没有运行钩子，或因命令格式复杂而无法检查（引号、`$HOME` 或 `~`、其他启动程序；在 Windows 上为所有 shell 形式的命令），则报告 WARN，只给出位置，绝不包含命令文本。设置文件无法读取时，报告指明原因的 WARN。只有当文件含有类似 STM 的处理程序或无法读取时，才会出现该行，因此以前通过的设置现在可能会报告 WARN；退出代码不变。请按 `next:` 行的提示手动编辑配置，不要运行 `mms hook install --apply`：install 只替换符合自己写入形式的处理程序，并在加入的处理程序旁保留其他所有 STM 钩子行，例如 `mms hook` 或 `NAME=value mms hook`。PASS 只涵盖该行能识别的命令，因此可能会漏掉通过包装脚本调用的钩子。不读取项目、本地和受管的 Claude Code 设置。
 
-自 0.8.0 起，如果 Claude Code 的用户设置恰好含有一个由 `mms hook install` 管理的处理程序，且没有其他可能运行 STM 钩子的内容，doctor 会像钩子一样，应用该命令的参数来构建钩子的设置：此时 `ltm server` 行检查该构建所选的路径，新的 `env overrides` 行报告设置能否构建，建议中也可能给出 `mms daemon start --hook-command claude`。否则，doctor 只读取自己的环境，并说明原因。它读取的是自己的环境，而不是宿主的环境，因此结果可能与钩子不同。使用 `--config` 时，其关于独立守护进程的建议会说明如何以该文件运行守护进程命令（在 Windows 上，需要自行设置 `MEMTOMEM_STM_PROXY__CONFIG_PATH`）。各行的条件见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#doctor)。
+自 0.8.4 起，`doctor` 也能找到以 `mms` 为名注册的 STM。如果客户端 CLI 没有响应，它会说明无法确定注册情况。被探测的 stdio 服务器失败时，报告最多显示其 stderr 的最后 20 行。使用共享守护进程时，它还会指出找不到的 LTM 命令。
+
+自 0.8.0 起，如果 Claude Code 的用户设置恰好含有一个由 `mms hook install` 管理的处理程序，且没有其他可能运行 STM 钩子的内容，doctor 会像钩子一样，应用该命令的参数来构建钩子的设置：此时 `ltm server` 行检查该构建所选的路径，新的 `env overrides` 行报告设置能否构建，建议中也可能给出 `mms daemon start --hook-command claude`。否则，doctor 只读取自己的环境，并说明原因。它读取的是自己的环境，而不是宿主的环境，因此结果可能与钩子不同。使用 `--config` 时，其关于独立守护进程的建议会说明如何以该文件运行守护进程命令（在 Windows 上，需要自行设置 `MEMTOMEM_STM_PROXY__CONFIG_PATH`）。各行的条件见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#doctor)。
 
 ### `mms config validate`
 
@@ -374,11 +392,11 @@ CLI 只能看到保存在磁盘上的指标；进程内的实时计数器仍可�
   - `--json` 摘要增加 `initial_response_calls`、`unclassified_mcp_calls` 和 `measurement` 说明。
   - `Context query supplied on N of M observed live MCP responses` 行统计在保留的、记录了查询来源的实时 MCP 行中（M），有多少带有智能体提供的 `_context_query` 参数（N）。M 为零时、使用 `--source hook` 时以及使用 `--all-time` 时，不显示该行（`--json`：`compression.context_query`）。
   - 使用实验性[结构化传递](/zh-cn/stm/compression/#structured-chunk-delivery)的调用在单独的 `Structured delivery:` 行统计（调用数、序列化后的基础字符数、测得的 MCP 字节数；`--json`：`compression.structured_delivery`），不计入节省比例。
-- **`--all-time`**：显示压缩、分段传递（progressive）和记忆提示的历史累计值。记忆提示故障仍只统计最近 7 天。`--json` 在 `compression_scope`、`progressive_scope` 和 `surfacing_scope` 中给出各部分的范围（`retained` 或 `all_time`）。progressive 和记忆提示的全部时间总计，由保留的行与 0.8.0 或更高版本的进程所安装的汇总合并而成，因此不包括在此之前清除的行；汇总缺失或未通过检查的部分，不报告全部时间总计。钩子状态计数的汇总不可信时，会回退到保留的行（此时文本输出标为 `(retained rows)`）；条件见[上游 CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)。压缩的全部时间总计为保留的行加上 `proxy_metrics_daily` 表，该表保存每个已删除行的每日汇总（按日期、来源、服务器和工具）。该表在 0.7.7 或更高版本的指标写入方（MCP 服务器、`mms hook` 或 `mms tune`）首次打开指标数据库时安装；在此之前清理的行无法恢复，**Incomplete before** 行会报告时间和数量。0.7.10 或更高版本的写入方首次打开数据库时，还会在 `proxy_metrics` 中添加 `hook_compression_status` 列，以及第二个绝不清理的表 `proxy_metrics_hook_status_daily`，用于保留被清理行的钩子状态；共用该文件的较早 STM 仍会写入行，这些行读取为 `not recorded`。
-- **`--week`**：把报告替换为当前 UTC 日期及之前六天的按工具摘要：针对每个经代理的 MCP 工具，显示调用数、节省的初始文本字符数、缓存避免的上游调用数，以及 `read_more` / `select_chunks` 后续调用数，然后按工具显示 `mms hook` 的观测结果。可以用 `--tool` 和 `--source` 筛选；与 `--all-time` 一起使用属于用法错误。节省的字符数只统计初始响应，并且只来自其计算方式支持该统计的调用，因此涵盖的调用可能少于调用数。STM 无法计算的数值显示为 `n/a`（在 `--json` 中为 `null`），这并不等于零。没有 MCP 活动时，报告会说明如何产生活动：通过 STM 进行一次只读调用，然后重新运行；没有配置上游时，先运行 `mms add --import`。`--json` 打印自己的文档（`start_utc`、`through_utc`、`mcp`、`hook`、`available`、`errors`，以及配置状态和筛选条件）。各字段及其为 `n/a` 的情况见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)。
-- **缓存**：`Proxy / Cache` 部分根据绝不清理的每日表 `proxy_cache_daily`，报告响应缓存的查找次数（命中、未命中、不可存储）、可存储查找的命中率，以及由缓存提供的字符数；该表从 0.7.11 或更高版本的写入方创建它时开始计数。`proxy.enabled`、`proxy.cache.enabled` 或 `proxy.metrics.enabled` 为 false 时，报告 `Not collecting`。`--source hook` 会省略该部分，因为只有经代理的工具才会缓存。`--json`：`cache`。
-- **重置压缩历史**：这只清除压缩历史；缓存、progressive 传递和记忆提示保留各自的历史（这些表见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md#stats)）。请在一个事务中删除两个表的行，先删除 `proxy_metrics`：`BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`。如果顺序相反，正在删除的行会重新填入每日表；使用事务可以防止另一个进程在两条语句之间写入。删除 `proxy_metrics_daily` 的行时，第三个触发器还会删除同一日期、服务器和工具的钩子状态行，因此只要该触发器存在，同样的语句也会重置 `proxy_metrics_hook_status_daily`。只要还有向每日表写入的触发器，就不要 `DROP` 任何一个每日表：否则每次清理都会以 `no such table` 失败，并回滚触发它的写入，启动时的对账也会失败。
-- **按来源的行**：同时存在经代理的 MCP 工具和 `mms hook` 的行时，压缩部分会在汇总下打印 `mcp` 行和 `hook` 行，各有自己的节省比例；没有文本字符的来源（例如所有行都是结构化传递）改为显示 `no text ratio`。`--json` 以 `compression_by_source` 给出它们，指定 `--source` 时为 `null`。自 0.7.10 起，`mms hook` 在行的 `server` 中把宿主记录为 `builtin:<host>`（`builtin:claude`、`builtin:codex`, …）；升级之前写入的行仍为 `builtin`，因此同一工具可能两者都有，以 `server = 'builtin'` 进行的查询也不再匹配新的钩子行。按宿主拆分能提供更多信息时，`hook` 行会按宿主拆分：无法替换输出的宿主（Codex、Cursor、Kimi）标为 `measured only`，没有宿主的行归为 `(host not recorded)`，能够替换输出的每个宿主会有一行 `status:`，按压缩阶段的决定统计其行数（例如 `compressed`、`below_threshold`，或注册中没有 `--host claude` 时的 `replacement_not_requested`）。`--json` 增加 `hook_by_host` 和 `hook_status`。按工具的表中，server 列宽为 14 个字符。
+- **`--all-time`**：显示压缩、分段传递（progressive）和记忆提示的历史累计值。记忆提示故障仍只统计最近 7 天。`--json` 在 `compression_scope`、`progressive_scope` 和 `surfacing_scope` 中给出各部分的范围（`retained` 或 `all_time`）。progressive 和记忆提示的全部时间总计，由保留的行与 0.8.0 或更高版本的进程所安装的汇总合并而成，因此不包括在此之前清除的行；汇总缺失或未通过检查的部分，不报告全部时间总计。钩子状态计数的汇总不可信时，会回退到保留的行（此时文本输出标为 `(retained rows)`）；条件见[上游 CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats)。压缩的全部时间总计为保留的行加上 `proxy_metrics_daily` 表，该表保存每个已删除行的每日汇总（按日期、来源、服务器和工具）。该表在 0.7.7 或更高版本的指标写入方（MCP 服务器、`mms hook` 或 `mms tune`）首次打开指标数据库时安装；在此之前清理的行无法恢复，**Incomplete before** 行会报告时间和数量。0.7.10 或更高版本的写入方首次打开数据库时，还会在 `proxy_metrics` 中添加 `hook_compression_status` 列，以及第二个绝不清理的表 `proxy_metrics_hook_status_daily`，用于保留被清理行的钩子状态；共用该文件的较早 STM 仍会写入行，这些行读取为 `not recorded`。
+- **`--week`**：把报告替换为当前 UTC 日期及之前六天的按工具摘要：针对每个经代理的 MCP 工具，显示调用数、节省的初始文本字符数、缓存避免的上游调用数，以及 `read_more` / `select_chunks` 后续调用数，然后按工具显示 `mms hook` 的观测结果。可以用 `--tool` 和 `--source` 筛选；与 `--all-time` 一起使用属于用法错误。节省的字符数只统计初始响应，并且只来自其计算方式支持该统计的调用，因此涵盖的调用可能少于调用数。STM 无法计算的数值显示为 `n/a`（在 `--json` 中为 `null`），这并不等于零。没有 MCP 活动时，报告会说明如何产生活动：通过 STM 进行一次只读调用，然后重新运行；没有配置上游时，先运行 `mms add --import`。`--json` 打印自己的文档（`start_utc`、`through_utc`、`mcp`、`hook`、`available`、`errors`，以及配置状态和筛选条件）。各字段及其为 `n/a` 的情况见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats)。
+- **缓存**：`Proxy / Cache` 部分根据绝不清理的每日表 `proxy_cache_daily`，报告响应缓存的查找次数（命中、未命中、不可存储）、可存储查找的命中率，以及由缓存提供的字符数；该表从 0.7.11 或更高版本的写入方创建它时开始计数。`proxy.enabled`、`proxy.cache.enabled` 或 `proxy.metrics.enabled` 为 false 时，报告 `Not collecting`。`--source hook` 会省略该部分，因为只有经代理的工具才会缓存。`--json`：`cache`。 如果没有任何可存储的查找，命中率显示为 `n/a (no storable lookups)`。
+- **重置压缩历史**：这只清除压缩历史；缓存、progressive 传递和记忆提示保留各自的历史（这些表见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md#stats)）。请在一个事务中删除两个表的行，先删除 `proxy_metrics`：`BEGIN IMMEDIATE; DELETE FROM proxy_metrics; DELETE FROM proxy_metrics_daily; COMMIT;`。如果顺序相反，正在删除的行会重新填入每日表；使用事务可以防止另一个进程在两条语句之间写入。删除 `proxy_metrics_daily` 的行时，第三个触发器还会删除同一日期、服务器和工具的钩子状态行，因此只要该触发器存在，同样的语句也会重置 `proxy_metrics_hook_status_daily`。只要还有向每日表写入的触发器，就不要 `DROP` 任何一个每日表：否则每次清理都会以 `no such table` 失败，并回滚触发它的写入，启动时的对账也会失败。
+- **按来源的行**：同时存在经代理的 MCP 工具和 `mms hook` 的行时，压缩部分会在汇总下打印 `mcp` 行和 `hook` 行，各有自己的节省比例；没有文本字符的来源（例如所有行都是结构化传递）改为显示 `no text ratio`。`--json` 以 `compression_by_source` 给出它们，指定 `--source` 时为 `null`。自 0.7.10 起，`mms hook` 在行的 `server` 中把宿主记录为 `builtin:<host>`（`builtin:claude`、`builtin:codex`, …）；升级之前写入的行仍为 `builtin`，因此同一工具可能两者都有，以 `server = 'builtin'` 进行的查询也不再匹配新的钩子行。按宿主拆分能提供更多信息时，`hook` 行会按宿主拆分：无法替换输出的宿主（Codex、Cursor、Kimi）标为 `measured only`，没有宿主的行归为 `(host not recorded)`，能够替换输出的每个宿主会有一行 `status:`，按压缩阶段的决定统计其行数（例如 `compressed`、`below_threshold`，或注册中没有 `--host claude` 时的 `replacement_not_requested`）。自 0.8.5 起，每个计数后会以 `(N chars)` 显示这些调用的原始字符数。`--json` 增加 `hook_by_host` 和 `hook_status`。按工具的表中，server 列宽为 14 个字符。
 - **Progressive 传递**：该部分比较为分页响应产生的字符数与传递给智能体的字符数。每次记录的读取都会计入，因此重复读取可能让比例超过 100%。它会应用 `--tool` 筛选，但不应用 `--source`；除非指定 `--all-time`，否则以保留的最早一行结尾；在 `--json` 中为 `progressive`。
 - **配置状态**：普通报告的 `Config :` 行以及两种 `--json` 文档中的 `config_status`，值为 `ok`、`missing`、`invalid`，或在 `MEMTOMEM_STM_PROXY` 块被拒绝时为 `env_rejected`（见 [`config_env_rejected`](#--json-failure-documents)）。
 - **无效的配置文件**：此时 `mms stats` 读取的是服务器根据环境构建的配置，而不是内置默认值。它会读取由环境变量移动的数据库，`Enabled` / `Servers` 行（在 `--json` 中为 `enabled` / `servers`）报告环境中的值。
@@ -386,7 +404,8 @@ CLI 只能看到保存在磁盘上的指标；进程内的实时计数器仍可�
 - **记忆提示**：
   - 只统计实际显示过的记忆提示。
   - 分到对照组、未附加记忆的调用显示在单独的 `withheld (holdout)` 行，机会日志显示在 `opportunities` 行。没有记录可供统计时，相应的行会隐藏。
-- **按工具的行**：表和 `by_tool` 按服务器和工具对两个来源的行分组，因此钩子工具会针对每个宿主标签各出现一次。
+- **记忆提示增加的字符数**：`surfacing added` 行显示记忆提示为 MCP 调用、缓存命中和钩子调用增加的字符数（0.8.4）。升级之前记录的调用没有该值。`--json`：`mcp_surfacing`、`hook_surfacing`，以及 `cache` 中的 `surfacing`。
+- **按工具的行**：表和 `by_tool` 按服务器和工具对两个来源的行分组，因此钩子工具会针对每个宿主标签各出现一次。 自 0.8.5 起，没有节省字符的 MCP 行下方会有一行 `strategy:`，列出其调用所记录的策略（`--json`：`mcp_strategies`）。
 - **按工具的 `tuner_calls`**：在保留行模式的 `--json` 中，工具的 `calls` 统计所有匹配的行，`tuner_calls` 统计自动调优器使用的行。标记为元数据直通的行会从调优器的数据中剔除，因此不计入 `tuner_calls`。没有 `compression_strategy` 列的数据库会统计所有行。全部时间的 `by_tool` 条目没有 `tuner_calls`。
 - **未知的值**：STM 自身词汇之外的评分或记忆提示决定，计入 `other`。
 - **`--json` 错误**：各部分 `error` 字段中的存储错误（`compression`、`progressive`、`surfacing`、`cache`；使用 `--week` 时为 `errors` 对象）显示为其类型，例如 `DatabaseError (SQLITE_CORRUPT)`。
@@ -525,7 +544,7 @@ mms gateway explain server::tool [--config PATH] [--json]
 
 `mode` 默认只预览。`--apply` 启用策略包来源，并以原子方式让 Toolgraph 查询配置与 STM 的公开配置一致；`explain` 报告策略包中的一项决定。
 
-`status` 和 `explain` 与服务器启动时采用相同的优先级：`MEMTOMEM_STM_*` 环境变量会覆盖文件中的设置。如果文件未通过结构校验，即使服务器仍能凭环境变量和默认值启动，这两个命令也会报告 `config_invalid`。`--json` 输出会列出由环境变量设置的网关字段（`env_overrides`）。环境覆盖了 `mode` 所显示或写入的字段时，它会在 stderr 给出警告；`--apply` 之后，它会对可能让服务器无法使用策略包的包路径和配置问题给出警告：在 `strict` 下，启用了代理的服务器此时会拒绝启动。各结果及其条件见上游的[网关 CLI 参考](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/reference/cli-gateway.md)。
+`status` 和 `explain` 与服务器启动时采用相同的优先级：`MEMTOMEM_STM_*` 环境变量会覆盖文件中的设置。如果文件未通过结构校验，即使服务器仍能凭环境变量和默认值启动，这两个命令也会报告 `config_invalid`。`--json` 输出会列出由环境变量设置的网关字段（`env_overrides`）。环境覆盖了 `mode` 所显示或写入的字段时，它会在 stderr 给出警告；`--apply` 之后，它会对可能让服务器无法使用策略包的包路径和配置问题给出警告：在 `strict` 下，启用了代理的服务器此时会拒绝启动。各结果及其条件见上游的[网关 CLI 参考](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/reference/cli-gateway.md)。 在 macOS 和 Linux 上，如果其他用户可以替换策略包文件，`status` 也会给出警告（`--json` 中为 `provenance_warnings`，0.8.1）。
 
 ### `mms host`
 
@@ -565,10 +584,11 @@ mms host sync [--plan|--apply] [--json] [--yes] [--force] [--allow-project-confi
 | 读取配置 | `config_unreadable`、`config_invalid` | 无法读取文件 / 文件不是 UTF-8、JSON 或 JSON 对象，或未通过校验 |
 | 写入配置 | `config_lock_timeout`、`config_lock_unavailable`、`config_write_failed` | 写入锁超时 / 无法创建或打开锁文件 / 应用之前的备份或原子替换失败（该次写入会让文件保持原样，但多次保存的命令可能已经应用了较早的保存） |
 | 环境被拒绝 | `config_env_rejected` | 单独的 `MEMTOMEM_STM_PROXY` 块不是有效的 JSON、不是对象或 `null`，或嵌套过深时会被拒绝，服务器在该环境下拒绝启动。写入代理配置的命令无论有没有 `--config` 也会拒绝，`mms tune` 会拒绝预览；例外情况见上游 CLI 文档 |
+| Claude Code 配置文件 | `config_path_is_claude_config` | 如果 `--config` 是 Claude Code 自己的配置文件（例如 `~/.claude.json`），写入代理配置的命令会拒绝（0.8.1）。请使用其他路径 |
 | `~/.mms` 状态（`mms host`、`mms project`、`mms import`） | `mms_lock_timeout`、`mms_lock_unavailable`、`mms_state_write_failed`、`mms_schema_mismatch`、`mms_state_invalid` | 状态锁超时或不可用 / 写入失败 / 结构版本不一致 / 状态文件损坏 |
 | 指标存储（`mms tune`） | `store_invalid` | SQLite 无法打开或读取指标或反馈数据库文件（列在 `stores` 中） |
 
-`add`、`gateway explain`、`project route`、`selection feedback` 等命令专用的代码，见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.0/docs/cli.md)。
+`add`、`gateway explain`、`project route`、`selection feedback` 等命令专用的代码，见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md)。
 
 以下情况不使用该外层结构：
 

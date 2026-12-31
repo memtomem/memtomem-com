@@ -7,7 +7,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 
 값이 겹치면 CLI 옵션, 환경 변수, 설정 파일, 내장 기본값 순으로 앞의 값이 우선 적용됩니다.
 
-`memtomem` 0.7.17이 지원하는 모든 설정을 정리했습니다. STM 설정(접두사 `MEMTOMEM_STM_`)은 [STM 환경 변수](/ko/stm/configuration/)에 정리되어 있습니다.
+`memtomem` 0.8.0이 지원하는 모든 설정을 정리했습니다. STM 설정(접두사 `MEMTOMEM_STM_`)은 [STM 환경 변수](/ko/stm/configuration/)에 정리되어 있습니다.
 
 ## LTM (memtomem) — 접두사 `MEMTOMEM_`
 
@@ -18,7 +18,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 | 변수 | 설명 | 기본값 |
 |---|---|---|
 | `MEMTOMEM_STORAGE__BACKEND` | 저장 방식 | `"sqlite"` |
-| `MEMTOMEM_STORAGE__SQLITE_PATH` | SQLite 데이터베이스 파일 경로 | `"~/.memtomem/memtomem.db"` |
+| `MEMTOMEM_STORAGE__SQLITE_PATH` | SQLite 데이터베이스 파일 경로. 0.7.18부터 `file:` URI는 거부합니다 | `"~/.memtomem/memtomem.db"` |
 | `MEMTOMEM_STORAGE__COLLECTION_NAME` | 논리 컬렉션 이름 | `"memories"` |
 
 <a id="embedding"></a>
@@ -53,9 +53,9 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 |---|---|---|
 | `MEMTOMEM_INDEXING__MEMORY_DIRS` | 장기 실행 중인 `memtomem-server`가 파일 변경을 감지해 다시 인덱싱할 디렉터리(JSON 목록). 감시기가 시작될 때 이미 있던 파일은 기본적으로 인덱싱하지 않으므로 `mm index <dir>`로 최초 1회 인덱싱하거나 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`을 켜세요. 나중에 생기거나 다시 만들어진 경로는 감시와 스캔 대상이 됩니다(0.7.16). `mm init`에서 AI 에이전트 기억 등록을 선택하면 이 경로가 채워집니다. | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | `.memtomem/memories` 또는 `.memtomem/memories.local` 아래에 있는 프로젝트 계층 기억의 루트 | `[]` |
-| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | 인덱싱과 검색에는 사용하지만 memtomem이 절대 다시 쓰지 않는 루트. 쓰기 가능한 루트와 겹치지 않아야 합니다. | `[]` |
+| `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | 인덱싱과 검색에는 사용하지만 memtomem이 절대 다시 쓰지 않는 루트. 쓰기 가능한 루트와 겹치지 않아야 합니다. 0.7.18부터 `.lock` 파일을 만들지 않으므로 읽기 전용 마운트에서도 사용할 수 있습니다. | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 다른 도구가 파일을 스스로 지우는 디렉터리(Claude Code plan, Codex memories 등). 인덱싱된 청크가 유일한 사본이므로, 이 디렉터리 아래이면서 인덱스 루트 아래에 있는 원본 파일이 사라져도 보류(hold)되지 않고 계속 검색되며 삭제 대상으로도 제시되지 않습니다. 인덱스 루트 자체는 아니며, `redaction_blocked`나 `scan_unavailable`처럼 다른 이유로 보류된 출처는 그대로 보류됩니다. (JSON 목록, APPEND 병합) | `[]` |
-| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 인덱싱 대상 파일 확장자 (JSON 목록) | `[".js",".json",".jsx",".md",".py",".toml",".ts",".tsx",".yaml",".yml"]` |
+| `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 인덱싱하고 Web UI 업로드로 받을 파일 확장자(JSON 목록, 대소문자 구분 없음). `.lock`, `.tmp`, `.bak`은 사용할 수 없습니다. 0.7.18에서 코드 확장자 17개가 기본값에 추가되었습니다 | `[".c",".cjs",".cpp",".cs",".cts",".go",".h",".hpp",".java",".js",".json",".jsx",".kt",".md",".mjs",".mts",".py",".pyi",".rb",".rs",".sh",".swift",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | 청크당 최대 토큰 수 | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | 짧은 청크 병합 임계값 | `128` |
 | `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 폐기 예정인 일회성 이전 기능. 기존 설정의 제공자 디렉터리를 명시적인 `memory_dirs`로 바꿔 저장한 뒤 이 값을 `false`로 변경합니다. 새 설치에서는 실행하지 않으며 새 설정에는 `mm init --include-provider ...`를 사용합니다. | `true` |
@@ -227,7 +227,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core`(`mem_do` 라우터 포함 9개) / `standard`(`mem_do` 포함 39개) / `full`(현재 도구 95개, 폐기 예정 별칭 없음) | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core`(`mem_do` 라우터 포함 9개) / `standard`(`mem_do` 포함 39개) / `full`(현재 도구 96개, 폐기 예정 별칭 없음) | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | `MEMTOMEM_TOOL_MODE`와 별도로 개별 노출할 등록 도구 이름(쉼표 구분, 예: `mem_update_coverage`). 서버 시작 시 읽으며, 알 수 없는 이름은 로그에 기록하고 무시합니다 | `""` |
 
 ### Web UI
@@ -347,8 +347,8 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR` | `INFO` |
-| `MEMTOMEM_LOG_FORMAT` | 로그 형식 | — |
+| `MEMTOMEM_LOG_LEVEL` | `DEBUG` / `INFO` / `WARNING` / `ERROR`. MCP 서버에 적용되며 0.8.0부터 `mm web`에도 적용됩니다 | `INFO` |
+| `MEMTOMEM_LOG_FORMAT` | 로그 형식(`text` 또는 `json`). MCP 서버에 적용되며 0.8.0부터 `mm web`에도 적용됩니다 | — |
 
 <a id="hooks--context-gateway"></a>
 
@@ -389,7 +389,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | `ollama` | 불필요 | 무료 | Ollama 설치 필요. `ollama pull nomic-embed-text` |
 | `openai` | 불필요 | 유료 | API 키 필요 |
 
-> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.7.17/docs/guides/configuration.md)를 참고하세요.
+> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md)를 참고하세요.
 
 <a id="고정-소스-기준-기본값"></a>
 

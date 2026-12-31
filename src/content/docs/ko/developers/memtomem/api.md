@@ -3,7 +3,7 @@ title: memtomem Python API
 description: memtomem.integrations의 주요 어댑터와 메서드를 소개합니다. MemtomemBaseStore와 MemtomemHybridStore를 사용하려면 memtomem[langgraph]를 설치하세요.
 ---
 
-**memtomem 0.7.18** · [PyPI](https://pypi.org/project/memtomem/0.7.18/) · [빠른 시작](/ko/developers/memtomem/)
+**memtomem 0.8.0** · [PyPI](https://pypi.org/project/memtomem/0.8.0/) · [빠른 시작](/ko/developers/memtomem/)
 
 memtomem.integrations의 주요 어댑터와 메서드를 소개합니다. MemtomemBaseStore와 MemtomemHybridStore를 사용하려면 memtomem[langgraph]를 설치하세요.
 

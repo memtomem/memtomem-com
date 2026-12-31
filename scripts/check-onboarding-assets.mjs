@@ -29,6 +29,7 @@ export const UNPINNED_CORE_PATHS = [
   'packages/memtomem-cursor-plugin/README.md',
   'packages/langchain-memtomem/README.md',
   'packages/memtomem-hermes-plugin/README.md',
+  'docs/guides/korean-keyword-search.md',
   'docs/guides/shared-daemon.md',
   'docs/guides/reference/data-config-cli.md',
 ];
