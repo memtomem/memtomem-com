@@ -307,7 +307,7 @@ mcp_servers:
     args: []
 ```
 
-无论采用哪种方式，Hermes 只会把一小份允许列表中的环境变量，以及你在 Hermes 中配置的外部密钥源中的变量传给 MCP 服务器。在 shell 中导出的 `MEMTOMEM_*` 设置不会传到服务器。除非设置了 `PYTHON_DOTENV_DISABLED=1`，memtomem 会在启动时自行读取 `.env` 文件，并从其安装位置（而不是插件目录或启动目录）向上查找（通过 `uvx` 启动时通常是 `~/.env`）。插件的服务器条目设置了该变量，因此 `.env` 文件不会影响插件的服务器。没有该变量的手动添加的条目仍会读取该文件，但只应用其中的 `MEMTOMEM_*` 设置。插件条目还设置了 `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`，并要求 `huggingface-hub` 为 1.20 或更高版本，因此从 Hugging Face 下载模型时，既不使用 `hf auth login` 保存的令牌，也不使用 `HF_TOKEN`。对于受限或私有模型，请使用不带该变量的手动添加的条目，并在 `env:` 下设置 `HF_TOKEN`。如果数据库路径与 `mm status` 不同，请先检查这些差异。手动添加的条目可以在 `env:` 下设置所需的值。
+无论采用哪种方式，Hermes 只会把一小份允许列表中的环境变量，以及你在 Hermes 中配置的外部密钥源中的变量传给 MCP 服务器。在 shell 中导出的 `MEMTOMEM_*` 设置不会传到服务器。除非设置了 `PYTHON_DOTENV_DISABLED=1`，memtomem 会在启动时自行读取 `.env` 文件，并从其安装位置（而不是插件目录或启动目录）向上查找（通过 `uvx` 启动时通常是 `~/.env`）。插件的服务器条目设置了该变量，因此 `.env` 文件不会影响插件的服务器。没有该变量的手动添加的条目仍会读取该文件，但只应用其中的 `MEMTOMEM_*` 设置。插件条目还设置了 `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`，其 `onnx` 附加组件要求 `huggingface-hub` 为 1.20 或更高版本，因此从 Hugging Face 下载模型时，既不使用 `hf auth login` 保存的令牌，也不使用 `HF_TOKEN`。对于受限或私有模型，请使用不带该变量的手动添加的条目，并在 `env:` 下设置 `HF_TOKEN`。如果数据库路径与 `mm status` 不同，请先检查这些差异。手动添加的条目可以在 `env:` 下设置所需的值。
 
 Hermes 按名称解析 MCP 服务器。如果同时启用了插件，`config.yaml` 中的 `mcp_servers.memtomem` 条目优先，只运行一个服务器。删除该条目就会改用插件的服务器。`mcp_servers.memtomem-local` 等不同的名称不会去重，两个服务器都会运行。`hermes mcp list` 只显示 `config.yaml` 中的条目，不显示插件的服务器。
 
@@ -402,7 +402,7 @@ agy plugin install https://github.com/memtomem/memtomem/tree/v0.8.1/packages/mem
 
 插件会复制到 `~/.gemini/config/plugins/memtomem`。启动新的 `agy` 会话即可加载。更新时，请运行 `agy plugin uninstall memtomem` 后重新安装；你的记忆仍保留在 `~/.memtomem`。
 
-插件的服务器在**用户范围**启动。`agy` 在插件目录中启动它，因此没有项目上下文，传给索引操作的路径必须是绝对路径。自 0.7.4 起，六个技能（search、recall、remember 和三个项目工作流）会先把服务器绑定到你正在使用的仓库：它们通过 `mem_do` 调用 [`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，传入 `git rev-parse --show-toplevel` 打印的根目录，只有当工具返回同一个根目录时才继续。只有上级目录的层已注册时，服务器会返回上级目录，项目工作流会因此停止；返回其他任何结果时也会停止。仓库需要有已注册的层（`mm mem init --scope project_local`）。绑定持续到服务器进程重启为止，因此要在另一个仓库中工作，需要先重启。绑定后，search 和 recall 会同时读取用户范围的记忆和该仓库的项目记忆，remember 会把项目事实保存到该仓库的 `project_local` 层，把跨项目偏好保存到用户范围。没有已注册的层，或不在 Git 仓库中时，search 和 recall 只读取用户范围的记忆；remember 仍会把跨项目偏好和个人笔记保存到用户范围，但会拒绝项目事实，而不是保存到那里。index、status 和 setup 不进行绑定。`~/.memtomem/config.json` 中的存储路径必须是绝对路径或以 `~` 开头；相对路径会以插件目录为基准解析，从而打开另一个存储。
+插件的服务器在**用户范围**启动。`agy` 在插件目录中启动它，因此没有项目上下文，传给索引操作的路径必须是绝对路径。自 0.7.4 起，六个技能（search、recall、remember 和三个项目工作流）会先把服务器绑定到你正在使用的仓库：它们通过 `mem_do` 调用 [`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，传入 `git rev-parse --show-toplevel` 打印的根目录，只有当工具返回同一个根目录，或（自 0.8.1 起）报告当前根目录是所返回根目录的 linked worktree 时，才继续。只有上级目录的层已注册时，服务器会返回上级目录，项目工作流会因此停止；返回其他任何结果时也会停止。仓库需要有已注册的层（`mm mem init --scope project_local`）。绑定持续到服务器进程重启为止，因此要在另一个仓库中工作，需要先重启。绑定后，search 和 recall 会同时读取用户范围的记忆和该仓库的项目记忆，remember 会把项目事实保存到该仓库的 `project_local` 层，把跨项目偏好保存到用户范围。没有已注册的层，或不在 Git 仓库中时，search 和 recall 只读取用户范围的记忆；remember 仍会把跨项目偏好和个人笔记保存到用户范围，但会拒绝项目事实，而不是保存到那里。index、status 和 setup 不进行绑定。`~/.memtomem/config.json` 中的存储路径必须是绝对路径或以 `~` 开头；相对路径会以插件目录为基准解析，从而打开另一个存储。
 
 `agy` 把插件的服务器命名为 `memtomem_memtomem`，因此它不会取代手动注册的 `memtomem` 条目，两个服务器都会运行。要想只运行一个服务器，可以用 `agy mcp remove memtomem` 删除手动添加的配置；也可以保留手动添加的条目和插件的技能，先运行 `mm doctor --mcp-client agy --reconcile keep-manual`，再加上 `--apply`（`keep-plugin` 则改为删除手动添加的条目）。更新插件可能会恢复随附的服务器，因此重新安装后请再次检查。`agy mcp list` 只显示手动注册的条目，不显示插件的服务器；`agy plugin list` 会显示插件。删除任一配置前，请先比较 `mem_status` 报告的数据库路径。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-antigravity-plugin/README.md)。
 

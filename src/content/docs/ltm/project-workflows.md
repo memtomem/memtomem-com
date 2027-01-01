@@ -69,7 +69,7 @@ The workflow previews the changes with `uvx --python 3.12 --from 'memtomem[onnx]
 If you confirm, the workflow repeats the dry run. It stops if the root, tier, scope, or configuration directory has changed. Otherwise it runs `mm mem init --scope project_local` through uvx. Only that command creates the tier or edits `.gitignore` and the configuration. The Antigravity CLI, Cursor, Hermes Agent, and OpenClaw packages still use their earlier setup procedures.
 3. The AI tool that takes over the work must use the same local memtomem store. Compare the database path `mem_status` reports in each tool.
 
-Project records are stored in the `shared:<project-slug>` namespace, where `<project-slug>` is derived from the repository's directory name.
+Project records are stored in the `shared:<project-slug>` namespace, where `<project-slug>` is derived from the repository's directory name. Since 0.8.1, a linked Git worktree uses the project and memory of its main checkout when that checkout is registered, so run `mm mem init` there. A worktree with its own registered tier keeps its own project.
 
 ## Where they ship
 
@@ -252,9 +252,9 @@ It has four modes:
 
 ### Review coverage
 
-In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) twice. Before saving, it checks which of the commits it read were already reviewed. After all save attempts finish, it records the commits reviewed in this run, even if nothing was saved.
+In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) twice. In 0.8.1, `incremental` first checks which of the latest 10 commits were already reviewed and reads only the others, while `full` reads the commits before it checks. After all save attempts finish, it records the commits reviewed in this run, even if nothing was saved.
 
-If the workflow reads no commit message in full, it skips both calls and reviews only the session outcomes.
+If the workflow reads no commit message in full, it records nothing and reviews only the session outcomes.
 
 `backfill` needs the tool before it reads any commit message: it checks each 10-commit slice in turn and, in a slice with unreviewed commits, reads their messages. It stops at the first slice where at least one message could be read; when none could, it moves on to the next slice. When no slice has an unreviewed commit, or none of them can be read, it says so and records nothing. Otherwise it records exactly the commits of that slice whose messages it read.
 
@@ -266,8 +266,8 @@ The tool exists from memtomem 0.7.2, and a server exposes it as its own tool onl
 
 The Antigravity CLI (`agy`) starts the plugin's memtomem server in the plugin directory, so the server has no project context. The three Antigravity workflows therefore bind the server to the repository before any other memtomem call. Since 0.7.4 the search, recall and remember skills bind the same way.
 
-- They call [`mem_project_bind`](/ltm/mcp-tools/#project-binding) through `mem_do` with the root that `git rev-parse --show-toplevel` prints, and continue only when the tool names that same root.
-- When only a parent directory's tier is registered, the server returns that parent directory. That result, like any other result, stops the workflow. A missing tier stops it too, and the result message names the `mm mem init` command.
+- They call [`mem_project_bind`](/ltm/mcp-tools/#project-binding) through `mem_do` with the root that `git rev-parse --show-toplevel` prints, and continue only when the tool names that same root or, since 0.8.1, reports it as a linked worktree of the root it names.
+- When only a parent directory's tier is registered, the server returns that parent directory. Without a linked-worktree line for the current root, that result stops the workflow, as does any other result. A missing tier stops it too, and the result message names the `mm mem init` command.
 - A binding lasts until the server process restarts. To work in another repository, restart the server first.
 - Once bound, search and recall also read the repository's project memory, and remember saves a project fact to its `project_local` tier. Without a tier, search and recall read user scope only, and remember saves only cross-project preferences and personal notes, refusing a project fact.
 

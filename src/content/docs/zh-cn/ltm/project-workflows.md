@@ -66,7 +66,7 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
    如果 `PATH` 中没有 `mm`，可以由设置工作流代为运行（0.7.16）：Claude Code 中为 `/memtomem:setup project`，Codex CLI 中为 `$memtomem-setup project`，OpenCode 中为 `/memtomem-setup project`，Kimi Code 中为 `memtomem-setup` 技能。它通过 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'` 进行试运行（uvx 可能会先把软件包安装到自己的缓存中），显示项目根目录、层和配置，并说明实际命令可能更改什么。只有在你回答“是”之后，它才会再次试运行；如果根目录、层、范围或配置目录有变化就停止，否则以同样方式运行 `mm mem init --scope project_local`。它绝不会自行创建层，也不会自行编辑 `.gitignore` 或配置。Antigravity CLI、Cursor、Hermes Agent 和 OpenClaw 软件包仍使用原来的设置方式。
 3. 接手工作的 AI 工具必须使用同一个本地 memtomem 存储。请比较各工具中 `mem_status` 报告的数据库路径。
 
-项目记录保存在 `shared:<project-slug>` 命名空间中，其中 `<project-slug>` 由仓库的目录名派生。
+项目记录保存在 `shared:<project-slug>` 命名空间中，其中 `<project-slug>` 由仓库的目录名派生。自 0.8.1 起，如果主检出已注册，链接的 Git 工作树（linked worktree）会使用主检出的项目和记忆，因此请在主检出中运行 `mm mem init`。拥有自己已注册的层的工作树会保留自己的项目。
 
 <a id="where-they-ship"></a>
 ## 支持的 AI 工具
@@ -234,7 +234,7 @@ Claude Code 插件没有预先批准远程比较和 GitHub 查询所用的命令
 <a id="review-coverage"></a>
 ### 审视覆盖记录
 
-在 `incremental` 和 `full` 模式下，`harvest` 会调用 [`mem_update_coverage`](/zh-cn/ltm/mcp-tools/#update-coverage) 两次：第一次在首次保存之前，用来了解所读取的提交中哪些已由先前的运行审视；第二次在本次运行的所有保存都返回之后，用来记录这些提交，即使什么也没有保存。如果没有完整读取任何提交消息，则两次调用都不进行，只审视会话成果。
+在 `incremental` 和 `full` 模式下，`harvest` 会调用 [`mem_update_coverage`](/zh-cn/ltm/mcp-tools/#update-coverage) 两次。在 0.8.1 中，`incremental` 先检查最近 10 个提交中哪些已经审视过，只读取其余的提交；`full` 则先读取提交，再进行检查。第二次调用在本次运行的所有保存都返回之后，用来记录本次审视的提交，即使什么也没有保存。如果没有完整读取任何提交消息，则不做任何记录，只审视会话成果。
 
 `backfill` 在读取任何提交消息之前就需要这个工具：它依次检查每组 10 个提交，并在含有未审视提交的组中读取其消息。它会停在第一个至少能读取一条消息的组；如果一条都无法读取，则继续下一组。如果所有组都没有未审视的提交，或都无法读取，它会如实说明，不作任何记录。否则，它只记录该组中读取了消息的提交。
 
@@ -246,8 +246,8 @@ Claude Code 插件没有预先批准远程比较和 GitHub 查询所用的命令
 
 Antigravity CLI（`agy`）在插件目录中启动插件的 memtomem 服务器，因此服务器没有项目上下文。所以 Antigravity 的三个工作流会在任何其他 memtomem 调用之前，先把服务器绑定到仓库。自 0.7.4 起，search、recall 和 remember 技能也以同样方式绑定。
 
-- 它们通过 `mem_do` 调用 [`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，传入 `git rev-parse --show-toplevel` 打印的根目录，只有当工具返回同一个根目录时才继续。
-- 只有上级目录的层已注册时，服务器会返回该上级目录。这一结果与其他任何不符的结果一样，会让工作流停止。层不存在时也会停止，结果消息会给出 `mm mem init` 命令。
+- 它们通过 `mem_do` 调用 [`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，传入 `git rev-parse --show-toplevel` 打印的根目录，只有当工具返回同一个根目录，或（自 0.8.1 起）报告当前根目录是所返回根目录的 linked worktree 时，才继续。
+- 只有上级目录的层已注册时，服务器会返回该上级目录。如果结果没有表明当前根目录是 linked worktree，它会与其他任何不符的结果一样，让工作流停止。层不存在时也会停止，结果消息会给出 `mm mem init` 命令。
 - 绑定持续到服务器进程重启为止。要在另一个仓库中工作，请先重启服务器。
 - 绑定后，search 和 recall 还会读取该仓库的项目记忆，remember 会把项目事实保存到其 `project_local` 层。没有已注册的层时，search 和 recall 只读取用户范围，remember 只保存跨项目偏好和个人笔记，并拒绝项目事实。
 

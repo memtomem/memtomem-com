@@ -160,7 +160,7 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 ```
 
 - `dedup_merge` 只删除索引行。文件中仍保留文本，因此下一次索引会把它带回来。没有 `"dry_run": false` 时，它只预览合并。
-- `dedup_remove`（0.7.11）从文件中删除 `remove_id` 的各行并重新索引该文件，与 `mem_delete` 对源文件存在的分块的处理相同。两个成员的文件都必须存在；要删除源文件已不存在的分块，请使用 `mem_delete(chunk_id=...)`：自 0.7.14 起，它只删除该索引行，不影响该文件的其他分块，并保留其他拒绝条件（`project_shared` 确认，以及 memtomem 不管理或配置为只读的来源）。写入之前，`dedup_remove` 会检查两个成员：各自的文件和已存行必须仍与该文件的最近一次索引回执一致，两者必须位于不同文件，且两个文件都不能有其他硬链接名称。从 0.7.17 或更早版本升级后，请运行一次 `mm index <file>` 更新回执。拒绝时会指明成员和原因，不删除任何内容。普通的 `mm index <file>` 会写入该检查所需的回执；`mm index --force`、记忆写入时运行的重新索引，以及启用了 `indexing.enrich_chunk_context` 或 `indexing.auto_summarize` 的索引过程则不会。该检查不判断两者说的是不是同一件事，因此请先阅读两个成员。如果 `remove_id` 是 `project_shared` 分块，调用还需要 `"confirm_project_shared": true`。
+- `dedup_remove`（0.7.11）从文件中删除 `remove_id` 的各行并重新索引该文件，与 `mem_delete` 对源文件存在的分块的处理相同。两个成员的文件都必须存在；要删除源文件已不存在的分块，请使用 `mem_delete(chunk_id=...)`：自 0.7.14 起，它只删除该索引行，不影响该文件的其他分块，并保留其他拒绝条件（`project_shared` 确认，以及 memtomem 不管理或配置为只读的来源）。写入之前，`dedup_remove` 会检查两个成员：各自的文件和已存行必须仍与该文件的最近一次索引回执一致，两者必须位于不同文件，且两个文件都不能有其他硬链接名称。自 0.8.1 起，它还会拒绝内容或上下文不同的一对，以及每个文件保存一条的共享记忆。从 0.7.17 或更早版本升级后，请运行一次 `mm index <file>` 更新回执。拒绝时会指明成员和原因，不删除任何内容。普通的 `mm index <file>` 会写入该检查所需的回执；`mm index --force`、记忆写入时运行的重新索引，以及启用了 `indexing.enrich_chunk_context` 或 `indexing.auto_summarize` 的索引过程则不会。该检查不能证明两者的意思相同，因此请先阅读两个成员。如果 `remove_id` 是 `project_shared` 分块，调用还需要 `"confirm_project_shared": true`。
 
 <a id="project-binding"></a>
 ## 项目绑定
@@ -174,7 +174,7 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 绑定后，使用项目上下文的记忆工具都会采用该项目：搜索、召回、添加、按 ID 读取和编辑，以及固定上下文。`mem_list` 仍针对整个存储，Context Gateway 的 `context_*` 操作和健康监视程序仍使用工作目录。
 
 - 它只能在 stdio 服务器上使用，因为 streamable HTTP 的多个客户端共用一个上下文。
-- `project_root` 必须是已注册层（`mm mem init --scope project_local`）的项目之内的绝对路径，否则调用会被拒绝。
+- `project_root` 必须是已注册层（`mm mem init --scope project_local`）的项目之内的绝对路径，或（自 0.8.1 起）该项目的 linked worktree 之内的绝对路径，否则调用会被拒绝。
 - 每个 MCP 会话只能绑定一次，且不能更改。独立的 stdio 服务器只服务一个会话，因此要绑定另一个项目，需要重启。在[共享守护进程](/zh-cn/ltm/cli/#shared-daemon)上，每个客户端连接都是各有绑定的独立会话，因此新连接可以绑定另一个项目，无需停止守护进程。如果服务器的工作目录已位于另一个已注册的项目中，绑定会被拒绝。
 - 如果之后取消注册该层，读取范围仍限于已绑定的项目，系统会拒绝向该层添加内容，直到服务器重启才会重新检查固定上下文。在此之前，`mem_status` 会警告 `bound_project_unregistered`；请重启服务器，或用 `mm mem init` 重新注册该层。
 

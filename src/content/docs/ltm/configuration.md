@@ -51,7 +51,7 @@ This public reference tracks the complete `memtomem` 0.8.1 configuration surface
 | `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | File extensions to index and to accept as Web UI uploads (JSON list; case-insensitive). `.lock`, `.tmp` and `.bak` are not allowed. 0.7.18 added 17 code extensions to the default | `[".c",".cjs",".cpp",".cs",".cts",".go",".h",".hpp",".java",".js",".json",".jsx",".kt",".md",".mjs",".mts",".py",".pyi",".rb",".rs",".sh",".swift",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | Maximum tokens per chunk | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | Merge threshold for short chunks | `128` |
-| `MEMTOMEM_INDEXING__AUTO_DISCOVER` | Deprecated one-shot migration trigger. Existing configs convert detected provider directories into explicit `memory_dirs`, persist them, and flip this field to `false`; new installs skip the migration. Use `mm init --include-provider ...` for new configuration. | `true` |
+| `MEMTOMEM_INDEXING__AUTO_DISCOVER` | Deprecated one-shot migration trigger. Existing configs convert detected provider directories, except protected ones (`read_only_memory_dirs`), into explicit `memory_dirs`, persist them, and flip this field to `false`; new installs skip the migration. Use `mm init --include-provider ...` for new configuration. | `true` |
 | `MEMTOMEM_INDEXING__EXCLUDE_PATTERNS` | `.gitignore`-syntax patterns (JSON list) that stack on top of the built-in credential denylist (`oauth_creds.json`, `credentials*`, `id_rsa*`, `*.pem`, `*.key`, `.ssh/**`, ...). User `!negation` cannot override the built-in secret patterns. | `[]` |
 | `MEMTOMEM_INDEXING__INDEX_MASKING_MANIFEST_PATH` | Owner-reviewed masking manifest naming exact source paths, content SHA-256 values, and complete-block line spans. A changed source or an invalid manifest falls back to the normal privacy guard, and masked chunks are read-only. It does not enable automatic masking. | `""` |
 | `MEMTOMEM_INDEXING__TARGET_CHUNK_TOKENS` | Greedy semantic-pack target for short sibling sections. Set `0` to disable the pack pass. | `384` |
@@ -99,9 +99,9 @@ Cross-encoder reranking runs fully locally by default — no external API requir
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_RERANK__ENABLED` | Enable reranking of hybrid search results; runtime-mutable | `false` |
+| `MEMTOMEM_RERANK__ENABLED` | Enable reranking of hybrid search results. `mem_config` changes it in the running server; after `mm config set`, restart running MCP servers | `false` |
 | `MEMTOMEM_RERANK__PROVIDER` | `fastembed` (local ONNX) / `cohere` (external API) / `local` (sentence-transformers `CrossEncoder`, local). `local` needs `sentence-transformers` installed separately; no memtomem extra includes it. `MEMTOMEM_RERANK__MODEL` then takes a sentence-transformers model name (e.g. `cross-encoder/ms-marco-MiniLM-L-6-v2`). `fastembed` is usually preferable | `"fastembed"` |
-| `MEMTOMEM_RERANK__MODEL` | Model name; its form depends on the provider (a fastembed catalog ID, a Cohere Rerank model, or a sentence-transformers model name). With `fastembed`, for non-English content use `onnx-community/gte-multilingual-reranker-base` (341 MB; memtomem registers it with fastembed itself, so it needs no setup, and since 0.7.17 loads a pinned, checksum-verified revision; see [Model Downloads](/guides/privacy/#model-downloads)). `jinaai/jina-reranker-v2-base-multilingual` still works but is 1.1 GB and its model license (CC-BY-NC-4.0) does not allow commercial use. No `mm init` preset turns reranking on, so pair the model with `MEMTOMEM_RERANK__ENABLED=true` | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
+| `MEMTOMEM_RERANK__MODEL` | Model name; its form depends on the provider (a fastembed catalog ID, a Cohere Rerank model, or a sentence-transformers model name). With `fastembed`, for non-English content use `onnx-community/gte-multilingual-reranker-base` (341 MB; memtomem registers it with fastembed itself, so it needs no setup, and since 0.7.17 loads a pinned, checksum-verified revision; see [Model Downloads](/guides/privacy/#model-downloads)). `jinaai/jina-reranker-v2-base-multilingual` still works but is 1.1 GB and its model license (CC-BY-NC-4.0) does not allow commercial use. A known English-only model, including the default, is skipped for a query with words in another script (0.8.1). No `mm init` preset turns reranking on, so pair the model with `MEMTOMEM_RERANK__ENABLED=true` | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
 | `MEMTOMEM_RERANK__API_KEY` | Only required when `provider=cohere` | `""` |
 | `MEMTOMEM_RERANK__OVERSAMPLE` | Pool multiplier over `response_top_k`. Pool size is `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`. | `2` |
 | `MEMTOMEM_RERANK__MIN_POOL` | Floor — reranker never sees fewer candidates than this | `20` |
@@ -334,7 +334,7 @@ These process-level variables are not part of the layered `config.json` / `confi
 
 | Provider | GPU | Cost | Notes |
 |---|---|---|---|
-| `onnx` | No | Free | Built-in via fastembed. ~270 MB on first run |
+| `onnx` | No | Free | Built-in via fastembed. About 490 MB on first run with the default model |
 | `ollama` | No | Free | Requires Ollama. `ollama pull nomic-embed-text` |
 | `openai` | No | Paid | Requires API key |
 

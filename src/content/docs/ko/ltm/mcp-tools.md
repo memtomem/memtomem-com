@@ -163,7 +163,7 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 ```
 
 - `dedup_merge`는 인덱스 행만 삭제합니다. 파일에는 내용이 그대로 남아 있으므로 다음 인덱싱 때 다시 나타납니다. `"dry_run": false`를 지정하지 않으면 병합을 미리보기만 합니다.
-- `dedup_remove`(0.7.11)는 `remove_id`에 해당하는 줄을 파일에서 삭제한 뒤, 파일이 있는 청크에 `mem_delete`를 실행할 때와 같은 방식으로 파일을 다시 인덱싱합니다. 두 청크의 원본 파일이 모두 있어야 합니다. 원본 파일이 사라진 청크를 지우려면 `mem_delete(chunk_id=...)`를 사용합니다. 0.7.14부터 이 호출은 해당 인덱스 행만 제거하고 같은 파일의 다른 청크는 그대로 두며, 그 밖의 거부 조건(`project_shared` 확인, memtomem이 관리하지 않거나 읽기 전용으로 설정된 소스)도 그대로 적용합니다. `dedup_remove`는 쓰기 전에 두 청크를 모두 확인합니다. 각 청크의 파일과 저장된 행이 그 파일의 마지막 인덱스 기록(index receipt)과 일치해야 하고, 두 청크가 서로 다른 파일에 있어야 하며, 어느 파일에도 다른 하드 링크 이름이 없어야 합니다. 0.7.17 이하에서 업그레이드했다면 `mm index <file>`을 한 번 실행해 인덱스 기록을 갱신하세요. 조건을 충족하지 않으면 해당 청크와 이유를 표시하고 아무것도 삭제하지 않습니다. 확인에 필요한 인덱스 기록은 일반 `mm index <file>`이 작성합니다. `mm index --force`, 메모리 쓰기가 실행하는 재인덱싱, `indexing.enrich_chunk_context`나 `indexing.auto_summarize`를 켠 인덱싱은 이 기록을 작성하지 않습니다. 두 청크의 내용이 같은지는 판단하지 않으므로 삭제하기 전에 두 청크를 모두 읽어 봅니다. `remove_id`가 `project_shared` 청크이면 `"confirm_project_shared": true`도 지정해야 합니다.
+- `dedup_remove`(0.7.11)는 `remove_id`에 해당하는 줄을 파일에서 삭제한 뒤, 파일이 있는 청크에 `mem_delete`를 실행할 때와 같은 방식으로 파일을 다시 인덱싱합니다. 두 청크의 원본 파일이 모두 있어야 합니다. 원본 파일이 사라진 청크를 지우려면 `mem_delete(chunk_id=...)`를 사용합니다. 0.7.14부터 이 호출은 해당 인덱스 행만 제거하고 같은 파일의 다른 청크는 그대로 두며, 그 밖의 거부 조건(`project_shared` 확인, memtomem이 관리하지 않거나 읽기 전용으로 설정된 소스)도 그대로 적용합니다. `dedup_remove`는 쓰기 전에 두 청크를 모두 확인합니다. 각 청크의 파일과 저장된 행이 그 파일의 마지막 인덱스 기록(index receipt)과 일치해야 하고, 두 청크가 서로 다른 파일에 있어야 하며, 어느 파일에도 다른 하드 링크 이름이 없어야 합니다. 0.8.1부터는 내용이나 맥락이 다른 쌍과, 파일 하나에 하나씩 보관하는 공유 기억도 거부합니다. 0.7.17 이하에서 업그레이드했다면 `mm index <file>`을 한 번 실행해 인덱스 기록을 갱신하세요. 조건을 충족하지 않으면 해당 청크와 이유를 표시하고 아무것도 삭제하지 않습니다. 확인에 필요한 인덱스 기록은 일반 `mm index <file>`이 작성합니다. `mm index --force`, 메모리 쓰기가 실행하는 재인덱싱, `indexing.enrich_chunk_context`나 `indexing.auto_summarize`를 켠 인덱싱은 이 기록을 작성하지 않습니다. 두 청크의 의미가 같은지까지 보장하지는 않으므로 삭제하기 전에 두 청크를 모두 읽어 봅니다. `remove_id`가 `project_shared` 청크이면 `"confirm_project_shared": true`도 지정해야 합니다.
 
 <a id="project-binding"></a>
 
@@ -178,7 +178,7 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 바인딩한 뒤에는 프로젝트 컨텍스트를 사용하는 기억 도구가 해당 프로젝트를 기준으로 동작합니다. 검색, 회상, 추가, ID 기반 읽기·편집, Pinned Context가 여기에 해당합니다. `mem_list`는 계속 저장소 전체를 대상으로 하며, Context Gateway의 `context_*` 액션과 상태 점검(health watchdog)은 계속 작업 디렉터리를 사용합니다.
 
 - stdio 서버에서만 동작합니다. streamable HTTP에서는 여러 클라이언트가 컨텍스트 하나를 공유하기 때문입니다.
-- `project_root`는 계층이 등록된 프로젝트(`mm mem init --scope project_local`) 안의 절대 경로여야 하며, 그렇지 않으면 호출이 거부됩니다.
+- `project_root`는 계층이 등록된 프로젝트(`mm mem init --scope project_local`) 안의 절대 경로이거나, 0.8.1부터는 그 프로젝트의 linked worktree 안의 절대 경로여야 합니다. 그렇지 않으면 호출이 거부됩니다.
 - 바인딩은 MCP 세션마다 한 번만 설정되며 변경할 수 없습니다. 독립 실행되는 stdio 서버는 세션 하나만 처리하므로, 다른 프로젝트에 바인딩하려면 서버를 다시 시작해야 합니다. [공유 데몬](/ko/ltm/cli/#shared-daemon)에서는 클라이언트 연결마다 세션과 바인딩이 따로 있으므로, 데몬을 중지하지 않고 새 연결에서 다른 프로젝트에 바인딩할 수 있습니다. 서버의 작업 디렉터리가 이미 다른 등록된 프로젝트 안에 있으면 거부됩니다.
 - 나중에 계층 등록을 해제하면 기존 프로젝트에서 계속 읽을 수 있지만 그 계층에는 새 기억을 추가할 수 없습니다. Pinned Context는 서버를 다시 시작할 때까지 다시 확인하지 않습니다. 그동안 `mem_status`가 `bound_project_unregistered` 경고를 표시하므로 서버를 다시 시작하거나 `mm mem init`으로 계층을 다시 등록합니다.
 

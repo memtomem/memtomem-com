@@ -35,7 +35,7 @@ mm context diff --scope project_shared
 |---|---|
 | `detect` | Shows existing runtime files memtomem can see |
 | `init` | Creates canonical files under `.memtomem/` |
-| `sync` | Pushes Store files out to each runtime path; use `--runtime` to restrict fan-out |
+| `sync` | Regenerates instruction files such as `CLAUDE.md` from `.memtomem/context.md`. With `--include`, pushes the named kinds to each runtime path instead; use `--runtime` to restrict fan-out |
 | `diff` | Shows whether canonical and runtime copies still match |
 
 For the full command list — move/copy, multi-project, versions — see the [CLI Reference](/ltm/cli/).
@@ -87,7 +87,7 @@ mm context init --include agents --scope project_local
 mm context diff --include agents --scope project_local
 ```
 
-`project_local` canonical files are gitignored and do not sync to runtime paths. When the draft is ready, use `mm context move` to shift it to `project_shared`, then run `mm context sync --scope project_shared`.
+`project_local` canonical files are gitignored and do not sync to runtime paths. When the draft is ready, use `mm context move` to shift it to `project_shared`, then run `mm context sync --include agents --scope project_shared`.
 
 ### Pull Existing Runtime Files Into the Store
 

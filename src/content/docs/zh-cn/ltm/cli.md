@@ -80,7 +80,11 @@ mm context settings-doctor --json
 
 运行交互式设置向导，配置嵌入提供商、数据库路径、分词器、重排序器和默认命名空间。
 
-启动时，设置向导提供**预设选择**（Minimal / English (Recommended) / Korean-optimized），会应用一组精选的嵌入、分词器和命名空间默认值。按 Enter 会选择当前环境能够完成的选项：除非可以导入 `onnx` 附加组件，否则预设提示默认为 Minimal；`claude` CLI 不在 `PATH` 中时，MCP 注册提示默认为 Skip（0.7.8）。配置远程推理端点时，会提示记忆文本和查询将发送到该端点（0.7.6）。任何预设都不会开启重排序器：请用 `mm config set rerank.enabled true`，或在 Advanced 向导的重排序器步骤中添加。以预设重新运行 `mm init` 时，`config.json` 中已有的 `rerank` 部分保持不变。传入 `--preset <name> --non-interactive` 可以在没有提示的情况下运行，传入 `--advanced` 则强制运行完整的 10 步向导。
+启动时，设置向导提供**预设选择**（Minimal / English (Recommended) / Korean-optimized），会应用一组精选的嵌入、分词器和命名空间默认值。按 Enter 会选择当前环境能够完成的选项：除非可以导入 `onnx` 附加组件，否则预设提示默认为 Minimal；`claude` CLI 不在 `PATH` 中时，MCP 注册提示默认为 Skip（0.7.8）。配置远程推理端点时，会提示记忆文本和查询将发送到该端点（0.7.6）。任何预设都不会开启重排序器：请用 `mm config set rerank.enabled true`，或在 Advanced 向导的重排序器步骤中添加。自 0.8.1 起，`claude` CLI 位于 `PATH` 中时，连接步骤默认选择 Claude Code 插件；在脚本中可用 `--mcp plugin` 选择它。最后，向导会询问是否为找到的笔记建立索引；没有笔记时，则询问是否写入第一条笔记。`--non-interactive` 不会索引任何内容。
+
+如果无法下载语义搜索模型，`mm init` 会设置关键词搜索，并打印以后开启语义搜索的命令。如果存储中已有向量，它会停止，不更改任何设置（0.8.1）。
+
+以预设重新运行 `mm init` 时，`config.json` 中已有的 `rerank` 部分保持不变。自 0.8.1 起，ONNX 预设或 `--provider onnx` 也会保留你已配置的 ONNX 模型，除非用 `--model` 指定其他模型。传入 `--preset <name> --non-interactive` 可以在没有提示的情况下运行，传入 `--advanced` 则强制运行完整的 10 步向导。
 
 ```bash
 mm init                              # interactive setup with preset picker
@@ -97,11 +101,11 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 2. 完成向量索引（`chunks_vec`）到新设置的重置。交互式向导会在保存配置之后、注册 MCP 服务器之前提议当场重置，并显示将删除多少个已存向量。如果你拒绝了，或以 `--non-interactive` 运行，请运行 `mm embedding-reset --mode apply-current` 并确认（在脚本中，`--yes` 会跳过确认）。重置会保留分块表，并删除向量。自 0.8.0 起，向导的重置也会更新已存的嵌入策略，之后无需再次重置。如果是用 0.7.18 或更早版本的向导重置的，请运行 `mm embedding-reset`；如果仍报告不匹配，请运行 `mm embedding-reset --mode apply-current`。
 3. 恢复搜索。如果新设置使用嵌入，请对每个曾经索引的文件或目录运行 `mm index --force <source-path>`。重置为仅关键词的 Minimal 预设后，没有需要恢复的向量，因此不需要强制重新索引。如果更改预设时也更换了分词器，请按下文所述检查关键词索引。
 
-更改预设还可能更换关键词搜索的分词器（`search.tokenizer`）：Korean-optimized 使用 `kiwipiepy`，Minimal 和 English 使用 `unicode61`。自 0.8.0 起，只要分词器或所选数据库发生变化，无论嵌入是否不匹配，`mm init` 都会重建当前数据库的关键词（全文）索引。如果它报告重建已完成，就不需要另外运行命令。
+更改预设还可能更换关键词搜索的分词器（`search.tokenizer`）：Korean-optimized 使用 `kiwipiepy`，Minimal 和 English 使用 `unicode61`。自 0.8.0 起，只要分词器或所选数据库发生变化，无论嵌入是否不匹配，`mm init` 都会重建当前数据库的关键词（全文）索引。自 0.8.1 起，如果存储中的记录显示索引是由其他分词器写入的，它也会重建索引。如果它报告重建已完成，就不需要另外运行命令。
 
 如果 `mm init` 提示重建失败或已回退到其他分词器，或者分词器是用 0.7.18 或更早版本更换的，请手动重建。先确认 `mm config show` 打印的是你的数据库的 `sqlite_path` 和新的 `search.tokenizer`，并更正任何不同的覆盖值。然后以新的分词器运行 `mm config set search.tokenizer <tokenizer>`（使用 `kiwipiepy` 时，需要已安装 `korean` 附加组件）。即使该值已经设置好，它也会用所有已存分块重建该数据库的关键词索引，并指明所用的分词器。如果 `mm init` 报告了嵌入不匹配，请在第 2 步之后运行：把 Minimal 存储切换到使用嵌入的预设后，重置之前无法打开该存储来重建，此时 `mm init` 会按顺序打印这两条命令。第 3 步的强制重新索引，只会对所重新索引来源的分块重新分词。请重启已在运行的 memtomem 服务器，让它们使用新的分词器搜索。
 
-`--fresh` 会把向导未涉及的规范设置重置为内置默认值。它会保留自定义键、凭据、端点和用户维护的列表；只有在确实删除了键时，才会写入备份。
+`--fresh` 会把向导未涉及的规范设置重置为内置默认值。它会保留自定义键、凭据、端点和用户维护的列表。自 0.8.1 起，它还会保留写保护设置；如果没有指定其他模型，也会保留已配置的 ONNX 模型。只有在确实删除了键时，才会写入备份。
 
 ### `mm setup`
 
@@ -268,7 +272,7 @@ mm> quit
 
 ### `mm add`
 
-添加一条记忆并建立索引。没有 `--file` 时，内容会追加到 `~/.memtomem/memories/` 下当天的每日文件：默认命名空间为 `<today-UTC>.md`，其他命名空间为 `<today-UTC>--<slug>-<digest>.md`。
+添加一条记忆并建立索引。没有 `--file` 时，内容会追加到 `~/.memtomem/memories/` 下当天的每日文件：默认命名空间为 `<today-UTC>.md`，其他命名空间为 `<today-UTC>--<slug>-<digest>.md`。在用 [`--entry-files`](#mm-mem-init--rescan--rescan-files) 设置的仓库中，`project_shared` 写入会改为创建新文件。
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -324,7 +328,7 @@ mm mem rescan-files --json
 mm mem migrate-headers [--apply]     # preview by default
 ```
 
-`init` 需要能识别项目根目录的标记。所选记忆层的注册是原子操作。对于 `project_local`，如果项目的 `.gitignore` 中还没有 memtomem 配置块，系统会先补上，再创建记忆层目录。自 0.7.17 起，系统还会运行 `git check-ignore`，确认该目录已被 Git 忽略。若没有匹配的忽略规则，或无法完成检查（找不到 `git` 或 20 秒内未收到响应），注册就会中止。已创建的 `.gitignore` 内容块和层目录会保留，先前的注册也保持不变。先前已注册、但其层未被 Git 忽略的项目，下次运行时会被拒绝。`--dry-run`（0.7.16）报告项目根目录、层目录、配置文件、该层是否已注册、`.gitignore` 内容块的状态和首个拒绝原因，不写入任何内容；它不会询问 Git，因此可能在实际运行会停止的情况下报告已就绪。`--json` 需要 `--dry-run`。
+`init` 需要能识别项目根目录的标记。所选记忆层的注册是原子操作。对于 `project_local`，如果项目的 `.gitignore` 中还没有 memtomem 配置块，系统会先补上，再创建记忆层目录。自 0.7.17 起，系统还会运行 `git check-ignore`，确认该目录已被 Git 忽略。若没有匹配的忽略规则、该层中已有文件被 Git 跟踪，或无法完成检查（找不到 `git` 或 20 秒内未收到响应），注册就会中止。已创建的 `.gitignore` 内容块和层目录会保留，先前的注册也保持不变。先前已注册、但其层未被 Git 忽略的项目，下次运行时会被拒绝。`--dry-run`（0.7.16）报告项目根目录、层目录、配置文件、该层是否已注册、`.gitignore` 内容块的状态和首个拒绝原因，不写入任何内容；对于 `project_local`，它不会询问 Git，因此可能在实际运行会停止的情况下报告已就绪。`--json` 需要 `--dry-run`。
 
 `--entry-files`（0.8.1）会把仓库设置为每条共享记忆一个文件，这样不同分支上的更改可以无冲突地合并。请提交它对 `.memtomem/shared-memory.json`、`.gitignore` 和 `.gitattributes` 所做的更改。共享该仓库的每个人都应使用 0.8.1 或更高版本。见 [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md)。
 
@@ -339,7 +343,7 @@ mm mem migrate-headers [--apply]     # preview by default
 ```bash
 mm context detect                                   # runtime files memtomem can see
 mm context init --scope project_shared --confirm-project-shared   # seed the Store from runtime files
-mm context sync --scope project_shared              # push Store copies out to runtimes
+mm context sync --include agents,skills,commands --scope project_shared   # push Store copies out to runtimes
 mm context diff --scope project_shared              # compare Store and runtime copies
 mm context pull skills reviewer --from claude --diff   # preview one runtime artifact entering the Store
 
@@ -347,12 +351,14 @@ mm context copy skills my-skill --to-project ~/work/other-app   # transfer acros
 mm context move commands deploy --to project_shared --confirm-project-shared --apply
 
 mm context projects add ~/work/app-a                # register a project (also list / pause / resume / remove)
-mm context sync --all-projects                      # sync Project (shared) in every registered project
+mm context sync --include agents,skills,commands --all-projects   # the same in every registered project
 mm context status --all-projects                    # read-only: which projects drifted
 
 mm context export skills deploy-check --out deploy-check.json   # pack a bundle for another machine
 mm context import deploy-check.json --to user                    # land a bundle (preview)
 ```
+
+不带 `--include` 时，`mm context sync` 会根据 `.memtomem/context.md` 重新生成 `CLAUDE.md`、`AGENTS.md` 等指令文件，并替换其内容。自 0.8.1 起，带 `--include` 运行时不会改动这些文件。
 
 `pull`、`move`、`copy` 和 `import` 默认只预览；传入 `--apply` 才会写入。把 `pull`、`move` 或 `copy` 应用到 **Project (shared)** 时会要求确认；在非交互运行中，请传入 `--confirm-project-shared`，因为仅传入 `--yes` 会被拒绝。`mm context sync` 在把设置文件写到项目之外前，以及在 `--all-projects` 推送之前，也会询问；`--yes` 会跳过这些提示。
 
@@ -633,7 +639,7 @@ mm upgrade --dry-run                 # print the plan, change nothing
 - **从 0.7.0 之前的版本升级**：记忆文件以及 Context Gateway 智能体和命令文件中的 frontmatter 按 YAML 读取。重新索引后，没有加引号的 ` #` 后缀会视为注释，删除并给出警告；键的冒号之后需要空格；要使用字面的井号，请加引号。升级后请重新备份：导出现在写入 v4 包，只有 0.7.0 或更高版本才能完整恢复，因为较早的导入会忽略 v4 新增的范围、项目和有效期字段。
 - **从 0.7.1 之前的版本升级**：`namespace="!system"` 现在选择系统命名空间之外的所有命名空间，因此字面名称为 `!system` 的命名空间（在 0.7.0 中可能通过 `mm index --namespace`、命名空间规则或直接的 `mem_add` 产生）无法再用该名称选择。在 `mem_search`、`mem_recall`、`mm search` 和 `mm recall` 中，包含它的逗号列表（例如 `"!system,work"`）会被拒绝，请从已保存的过滤条件中去掉它。请用 `mem_do(action="ns_list")` 查找这样的命名空间，用 `mem_do(action="ns_rename", params={"old": "!system", "new": "<name>"})` 移动它，然后更改产生它的规则或参数。在 0.7.1 中，之后的重新索引可能会再次写入它；自 0.7.2 起，该名称会被拒绝或跳过（见下一项）。
 - **从 0.7.2 之前的版本升级**：写入时会拒绝搜索无法按名称找到的命名空间：包含 `,` 或 `*`、为 `!system`、只含空白，或智能体 ID 会被智能体工具拒绝的 `agent-runtime:` 名称（`agent-runtime:foo:bar`）。空字符串仍表示没有指定命名空间。`mem_add`、`mem_batch_add`、`mem_fetch`、`mem_index`、`mem_import`、Notion 和 Obsidian 导入工具、`mm index --namespace` 以及 Web 的添加和索引路由，会在写入之前拒绝这样的名称。该检查比 `mm add --namespace` 以及会话和 `mem_ns_*` 工具所用的检查更宽松，因此由规则生成的 `claude:-Users-me-project` 等名称仍可使用。索引器会跳过来自命名空间规则、文件夹名（`enable_auto_ns`）或 `default_namespace` 的这类名称，依次转到下一条规则、`enable_auto_ns`、`default_namespace`；`default_namespace` 未通过检查时，分块以无标签方式保存（`default`）。`mm config set`、`mem_config`、`mm init --namespace` 和 `mem_policy_add` 会拒绝这样的名称。`config.json` 或 `config.d` 片段中已有的值仍会载入，但 `namespace.rules` 作为整个列表写入，因此在通过这些方式编辑规则之前，请先修正这类条目。已保存的、以这类名称为目标的生命周期策略，运行时不会移动任何内容，并会报告错误。已保存在这类名称下的行，在普通或 `--force` 重新索引后仍保留该名称：请用 `mem_do(action="ns_rename", ...)` 移动（它会拒绝空的来源名称），或修正规则并运行 `mm index --reassign-namespaces`。
-- **从 0.7.3 之前的版本升级**：对于运行 [`harvest` 工作流](/zh-cn/ltm/project-workflows/#review-coverage)的客户端，手写的 MCP 注册或由较早的 `mm init --mcp` 写入的注册，需要在其 `env` 中设置 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`（OpenCode 为 `environment`）。没有它时，工作流在需要该工具时会在写入之前停止：在 `incremental` 或 `full` 模式下，是在完整读取至少一条提交消息之后；在 `backfill` 模式下，是在读取任何消息之前。`topic` 模式以及 `full` 工具模式的服务器（本来就公开该工具）不受影响。重新运行 `mm init --mcp kimi` 会以该变量重写 Kimi Code 条目；`mm init --mcp claude`（或 `json`）会保留已有的 Claude 注册不变，因此请自行添加（见[手动注册](/zh-cn/guides/connect-ai-client/#before-you-connect)）。同时保留手动注册的 Claude 插件用户：随 0.7.3 发布的插件启动的是该发布版，因此请运行 `mm doctor --claude-mcp`，让手动添加的条目的启动方式与插件一致，或移除该条目，然后重新加载并检查 `/mcp`。
+- **从 0.7.3 之前的版本升级**：对于运行 [`harvest` 工作流](/zh-cn/ltm/project-workflows/#review-coverage)的客户端，手写的 MCP 注册或由较早的 `mm init --mcp` 写入的注册，需要在其 `env` 中设置 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`（OpenCode 为 `environment`）。没有它时，工作流在需要该工具时会在写入之前停止：在 `incremental` 和 `backfill` 模式下，是在读取任何提交消息之前；在 `full` 模式下，是在完整读取至少一条提交消息之后。`topic` 模式以及 `full` 工具模式的服务器（本来就公开该工具）不受影响。重新运行 `mm init --mcp kimi` 会以该变量重写 Kimi Code 条目；`mm init --mcp claude`（或 `json`）会保留已有的 Claude 注册不变，因此请自行添加（见[手动注册](/zh-cn/guides/connect-ai-client/#before-you-connect)）。同时保留手动注册的 Claude 插件用户：随 0.7.3 发布的插件启动的是该发布版，因此请运行 `mm doctor --claude-mcp`，让手动添加的条目的启动方式与插件一致，或移除该条目，然后重新加载并检查 `/mcp`。
 - **从 0.7.4 之前的版本升级**：0.7.4 或更高版本首次打开 [`MemtomemBaseStore`](/zh-cn/use-cases/langgraph/#do-not-confuse-the-two-adapters) 的存储时，会把其记录文件移到 `<root>/records.v2/`。升级之前，请停止在该存储上运行较早 memtomem 的所有进程。这一移动不会自动撤销，较早的 memtomem 也不读取 `records.v2/`；要退回旧版本，请恢复升级之前所做的存储根目录副本。
 - **从 0.7.5 之前的版本升级**：如果所编辑的已索引文本不是分块的来源文本（例如 wikilink 已解析或章节已合并的文本），`mem_edit` 和 `PATCH /api/chunks/{id}` 会拒绝编辑。它们不会写入，而是返回 `edit_base_mismatch`，并附上分块的来源文本和 `base_hash`；请把编辑后的来源文本连同该 `base_hash` 一起发回。带有 `base_hash` 的编辑会原样替换来源文本，因此请保留其中想留下的每一行，包括标题和头部。`GET /api/chunks/{id}/source` 可以在编辑之前返回同样的来源文本和 `base_hash`，Web UI 的编辑器就使用它。没有 `base_hash` 时，对 `mem_add` 所写条目仅编辑正文，仍会像以前一样保留其标题和 `> created:` / `> tags:` 头部。对于没有标签、已索引文本中显示 `> created:` 行的条目，如果编辑会更改或移动该行，或新正文以 `>` 开头，也会以同样方式拒绝。
 - **从 0.7.5 之前的版本升级**：存储创建行时，分块的 `created_at` 取自其条目的 `> created:` 行，因此编辑条目或重建索引都会保留条目写入的日期。按日期范围召回（`mm recall --since` / `--until`，`mem_recall` 的 `since` / `until`）、从新到旧的排序、去重时对最早副本的选择，以及基于 `created_at` 的时效策略，都遵循该日期。时间衰减读取 `updated_at`，没有变化。没有 `base_hash` 的编辑，如果新内容以自己的 `## ` 标题开头，会替换整个条目并去掉头部，因此该条目的日期为编辑日期。日期只从位于章节开头的引用块中的 `> created:` 行读取，无法解析为 ISO 8601 时间的值会忽略。已保存的行保留其 `created_at`；没有该行的文本，与以前一样以索引运行的时间为日期。

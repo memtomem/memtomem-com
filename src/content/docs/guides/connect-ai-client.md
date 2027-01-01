@@ -331,7 +331,7 @@ Either way, Hermes passes MCP servers only a small allowlist of environment vari
 
 The plugin's server entry sets it, so a `.env` file does not configure the plugin's server. A manual entry without that variable still reads the file, and only its `MEMTOMEM_*` settings apply.
 
-The plugin's entry also sets `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` and holds `huggingface-hub` at 1.20 or later, so its Hugging Face model downloads use neither a saved `hf auth login` token nor `HF_TOKEN`. For a gated or private model, use a manual entry without that variable and with `HF_TOKEN` under `env:`.
+The plugin's entry also sets `HF_HUB_DISABLE_IMPLICIT_TOKEN=1` and its `onnx` extra requires `huggingface-hub` 1.20 or later, so its Hugging Face model downloads use neither a saved `hf auth login` token nor `HF_TOKEN`. For a gated or private model, use a manual entry without that variable and with `HF_TOKEN` under `env:`.
 
 If the database path differs from `mm status`, check these differences first. A manual entry can set the values it needs under `env:`.
 
@@ -434,7 +434,7 @@ The plugin is copied to `~/.gemini/config/plugins/memtomem`. Start a new `agy` s
 
 The plugin’s server starts at **user scope**. Because `agy` starts it in the plugin directory, the server has no project context. Use absolute paths for indexing. In `~/.memtomem/config.json`, use absolute storage paths or start them with `~`. Relative paths resolve against the plugin directory and open a different store.
 
-Since 0.7.4, search, recall, remember, and the three project workflows first try to bind the server to your repository. They call [`mem_project_bind`](/ltm/mcp-tools/#project-binding) through `mem_do` with the root returned by `git rev-parse --show-toplevel`. Project workflows continue only if the tool returns that exact root. If only a parent directory has a registered tier, the server returns the parent and the workflow stops.
+Since 0.7.4, search, recall, remember, and the three project workflows first try to bind the server to your repository. They call [`mem_project_bind`](/ltm/mcp-tools/#project-binding) through `mem_do` with the root returned by `git rev-parse --show-toplevel`. Project workflows continue only if the tool returns that exact root or, since 0.8.1, reports it as a linked worktree of the root it returns. If only a parent directory has a registered tier, the server returns the parent and the workflow stops.
 
 Register a tier with `mm mem init --scope project_local`. The binding lasts until the server restarts. Restart it before switching repositories. Once bound, search and recall include both user and project memories. The remember skill saves project facts to `project_local` and cross-project preferences to user scope.
 

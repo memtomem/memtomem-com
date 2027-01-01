@@ -99,7 +99,7 @@ MCP 서버 실행 파일은 `memtomem-server`입니다. 직접 실행할 필요�
 | English (Recommended) | 로컬 ONNX 임베딩(리랭커 없음) | 로컬 모델 최초 1회 다운로드 | 영어 위주 프로젝트 |
 | Korean-optimized | 다국어 임베딩 + 한국어 토크나이저(리랭커 없음) | 로컬 모델 최초 1회 다운로드 | 한국어·다국어 노트 |
 
-CLI 토큰은 각각 `--preset minimal`, `--preset english`, `--preset korean`입니다. 대화형 `mm init`에서 Enter 키 기본값은 `onnx`가 설치되어 있으면 **English**(`[2]`), 없으면 **Minimal**(`[1]`)이며, MCP 클라이언트 등록 단계에서는 `claude` CLI가 `PATH`에 있으면 **Claude Code**(`[1]`), 없으면 **Skip**(`[3]`)입니다.
+CLI 토큰은 각각 `--preset minimal`, `--preset english`, `--preset korean`입니다. 대화형 `mm init`에서 Enter 키 기본값은 `onnx`가 설치되어 있으면 **English**(`[2]`), 없으면 **Minimal**(`[1]`)이며, MCP 클라이언트 등록 단계에서는 `claude` CLI가 `PATH`에 있으면 **Claude Code plugin**(`[5]`), 없으면 **Skip**(`[3]`)입니다.
 
 원격 임베딩·LLM·리랭커 엔드포인트를 선택하면 기억 본문과 검색어가 해당 서비스로 전송된다는 안내가 표시됩니다. 원격 Ollama 또는 OpenAI 호환 제공자는 사용자가 명시적으로 선택할 때만 사용됩니다.
 

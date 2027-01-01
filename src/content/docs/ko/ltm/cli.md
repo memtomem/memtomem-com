@@ -90,7 +90,11 @@ memtomem Claude 플러그인을 로컬 디렉터리 마켓플레이스에서 설
 
 `onnx` 추가 패키지가 없으면 기본 프리셋은 Minimal이 되고 `claude` CLI가 `PATH`에 없으면 MCP 연결 기본값이 Skip이 됩니다(0.7.8). 원격 추론 엔드포인트를 선택하면 기억 본문과 검색어가 해당 엔드포인트로 전송된다는 안내가 표시됩니다(0.7.6). 어떤 프리셋도 리랭커를 켜지 않으므로, 리랭커가 필요하면 `mm config set rerank.enabled true`를 실행하거나 고급 마법사의 리랭커 단계에서 추가합니다.
 
-프리셋으로 `mm init`을 다시 실행해도 `config.json`에 이미 있는 `rerank` 섹션은 그대로 유지됩니다. 입력 없이 실행하려면 `--preset <name> --non-interactive`를 함께 지정하세요. `--advanced`는 프리셋 선택을 건너뛰고 10단계 전체 설정을 엽니다.
+0.8.1부터 연결 단계의 기본값은 `claude` CLI가 `PATH`에 있으면 Claude Code 플러그인이며, 스크립트에서는 `--mcp plugin`으로 지정합니다. 마지막 단계에서는 찾은 노트를 인덱싱할지 묻고, 노트가 없으면 첫 노트를 작성할지 묻습니다. `--non-interactive`에서는 아무것도 인덱싱하지 않습니다.
+
+의미 검색 모델을 내려받을 수 없으면 `mm init`은 키워드 검색으로 설정하고, 나중에 의미 검색을 켜는 명령을 출력합니다. 저장소에 이미 벡터가 있으면 설정을 변경하지 않고 중단합니다(0.8.1).
+
+프리셋으로 `mm init`을 다시 실행해도 `config.json`에 이미 있는 `rerank` 섹션은 그대로 유지됩니다. 0.8.1부터는 ONNX 프리셋이나 `--provider onnx`로 실행할 때도 `--model`로 다른 모델을 지정하지 않으면 이미 설정한 ONNX 모델을 유지합니다. 입력 없이 실행하려면 `--preset <name> --non-interactive`를 함께 지정하세요. `--advanced`는 프리셋 선택을 건너뛰고 10단계 전체 설정을 엽니다.
 
 ```bash
 mm init                              # 대화형 설정 + 프리셋 선택
@@ -107,13 +111,13 @@ mm init --fresh                      # 누적 설정 일괄 정리 후 마법사
 2. 벡터 인덱스(`chunks_vec`)를 새 설정에 맞게 초기화합니다. 대화형 마법사는 설정을 저장한 직후, MCP 서버를 등록하기 전에 바로 초기화할지 물으며 삭제될 벡터 수를 보여 줍니다. 초기화하지 않았거나 `--non-interactive`로 실행했다면 `mm embedding-reset --mode apply-current`를 실행하고, 확인 메시지가 표시되면 `y`를 입력하세요(스크립트에서는 `--yes`로 확인을 생략합니다). 초기화는 청크 테이블을 유지하고 벡터만 삭제합니다. 0.8.0부터는 마법사의 초기화가 저장된 임베딩 정책도 갱신하므로 추가로 초기화할 필요가 없습니다. 0.7.18 이하의 마법사로 초기화했다면 `mm embedding-reset`을 실행하고, 불일치가 남아 있으면 `mm embedding-reset --mode apply-current`를 실행하세요.
 3. 검색을 복구합니다. 새 설정이 임베딩을 사용한다면 인덱싱했던 파일이나 디렉터리마다 `mm index --force <source-path>`를 실행합니다. 키워드 검색 전용인 Minimal 프리셋으로 초기화했다면 복구할 벡터가 없으므로 강제 재인덱싱이 필요하지 않습니다. 프리셋을 바꾸면서 토크나이저도 바뀌었다면 아래 설명대로 키워드 인덱스를 확인합니다.
 
-프리셋을 바꾸면 키워드 검색용 토크나이저(`search.tokenizer`)도 바뀔 수 있습니다. Korean-optimized 프리셋은 `kiwipiepy`를, Minimal과 English 프리셋은 `unicode61`을 사용합니다. 0.8.0부터 `mm init`은 토크나이저나 선택한 데이터베이스가 바뀌면 임베딩 불일치 여부와 관계없이 사용 중인 데이터베이스의 키워드 인덱스(전문 검색 인덱스, FTS)를 다시 만듭니다. 완료했다고 표시되면 별도 명령을 실행할 필요가 없습니다.
+프리셋을 바꾸면 키워드 검색용 토크나이저(`search.tokenizer`)도 바뀔 수 있습니다. Korean-optimized 프리셋은 `kiwipiepy`를, Minimal과 English 프리셋은 `unicode61`을 사용합니다. 0.8.0부터 `mm init`은 토크나이저나 선택한 데이터베이스가 바뀌면 임베딩 불일치 여부와 관계없이 사용 중인 데이터베이스의 키워드 인덱스(전문 검색 인덱스, FTS)를 다시 만듭니다. 0.8.1부터는 다른 토크나이저로 인덱스를 만든 기록이 저장소에 있을 때도 다시 만듭니다. 완료했다고 표시되면 별도 명령을 실행할 필요가 없습니다.
 
 `mm init`이 인덱스를 다시 만들지 못했거나 다른 토크나이저로 대체했다고 알리는 경우, 또는 0.7.18 이하에서 토크나이저를 바꾼 경우에는 직접 다시 만듭니다. 먼저 `mm config show`가 사용 중인 데이터베이스의 `sqlite_path`와 새 `search.tokenizer`를 출력하는지 확인하고, 다른 값으로 덮어쓰는 설정이 있으면 바로잡습니다. 그런 다음 `mm config set search.tokenizer <tokenizer>`에 새 토크나이저를 지정해 실행합니다(`kiwipiepy`는 `korean` extra를 설치한 상태에서 실행). 이 명령은 값이 이미 같더라도 해당 데이터베이스에 저장된 모든 청크로 키워드 인덱스를 다시 만들고, 인덱스를 만든 토크나이저를 출력합니다.
 
 `mm init`이 임베딩 불일치를 보고했다면 2단계를 마친 뒤 실행하세요. Minimal로 만든 저장소를 임베딩을 사용하는 프리셋으로 전환하면, 초기화하기 전에는 저장소를 열 수 없어 키워드 인덱스를 다시 만들지 못합니다. 이 경우 `mm init`이 두 명령을 실행 순서대로 보여 줍니다. 3단계의 강제 재인덱싱은 다시 인덱싱한 소스의 청크만 다시 토큰화합니다. 이미 실행 중인 memtomem 서버는 새 토크나이저로 검색하도록 다시 시작합니다.
 
-`--fresh`는 마법사가 다루지 않는 표준 설정을 기본값으로 되돌립니다. 사용자 정의 키·자격 증명·엔드포인트·직접 관리하는 목록은 보존하며, 실제로 키를 제거할 때만 기존 설정을 백업합니다.
+`--fresh`는 마법사가 다루지 않는 표준 설정을 기본값으로 되돌립니다. 사용자 정의 키·자격 증명·엔드포인트·직접 관리하는 목록은 보존합니다. 0.8.1부터는 쓰기 보호 설정도 유지하며, 다른 모델을 지정하지 않으면 설정된 ONNX 모델도 유지합니다. 실제로 키를 제거할 때만 기존 설정을 백업합니다.
 
 ### `mm setup`
 
@@ -283,7 +287,7 @@ mm> quit
 
 ### `mm add`
 
-새 기억을 추가하고 인덱싱합니다. `--file`을 지정하지 않으면 `~/.memtomem/memories/` 아래의 UTC 기준 오늘 날짜 파일(데이 파일, day file)에 덧붙입니다. 기본 네임스페이스는 `YYYY-MM-DD.md`, 그 밖의 네임스페이스는 `YYYY-MM-DD--<slug>-<digest>.md`입니다.
+새 기억을 추가하고 인덱싱합니다. `--file`을 지정하지 않으면 `~/.memtomem/memories/` 아래의 UTC 기준 오늘 날짜 파일(데이 파일, day file)에 덧붙입니다. 기본 네임스페이스는 `YYYY-MM-DD.md`, 그 밖의 네임스페이스는 `YYYY-MM-DD--<slug>-<digest>.md`입니다. [`--entry-files`](#mm-mem-init--rescan--rescan-files)로 설정한 저장소의 `project_shared` 쓰기는 덧붙이지 않고 새 파일을 만듭니다.
 
 ```bash
 mm add "hallway-door PR에 tree-sitter AST 파서 적용"
@@ -345,9 +349,9 @@ mm mem rescan-files --json
 mm mem migrate-headers [--apply]     # 기본은 미리보기
 ```
 
-`init`은 실제 프로젝트 표시 파일이 있는지 확인하고 선택한 기억 계층을 한 번에 등록합니다. `project_local`에서는 프로젝트의 `.gitignore`에 memtomem 블록이 없으면 추가하고, 계층 디렉터리를 만든 뒤, 0.7.17부터 Git에 해당 디렉터리가 무시 대상인지 확인합니다(`git check-ignore`). Git이 무시 대상이라고 확인하지 않으면(어떤 규칙으로 무시되든 상관없습니다) 등록하기 전에 멈추며, 확인 자체를 할 수 없는 경우(`git`이 없거나 20초 안에 응답이 없는 경우)에도 멈춥니다. 이미 만든 `.gitignore` 블록과 계층 디렉터리는 그대로 남고, 이전 등록도 바뀌지 않습니다. 예전에 등록했지만 Git이 계층을 무시하지 않는 프로젝트는 다음 실행에서 거부됩니다.
+`init`은 실제 프로젝트 표시 파일이 있는지 확인하고 선택한 기억 계층을 한 번에 등록합니다. `project_local`에서는 프로젝트의 `.gitignore`에 memtomem 블록이 없으면 추가하고, 계층 디렉터리를 만든 뒤, 0.7.17부터 Git에 해당 디렉터리가 무시 대상인지 확인합니다(`git check-ignore`). Git이 무시 대상이라고 확인하지 않으면(어떤 규칙으로 무시되든 상관없지만, 계층의 파일을 Git이 이미 추적하고 있으면 안 됩니다) 등록하기 전에 멈추며, 확인 자체를 할 수 없는 경우(`git`이 없거나 20초 안에 응답이 없는 경우)에도 멈춥니다. 이미 만든 `.gitignore` 블록과 계층 디렉터리는 그대로 남고, 이전 등록도 바뀌지 않습니다. 예전에 등록했지만 Git이 계층을 무시하지 않는 프로젝트는 다음 실행에서 거부됩니다.
 
-`--dry-run`(0.7.16)은 프로젝트 루트, 계층 디렉터리, 설정 파일, 등록 여부, `.gitignore` 블록 상태, 첫 거부 사유를 보고하고 아무것도 쓰지 않습니다. Git의 무시 규칙은 확인하지 않으므로 실제 실행이 멈추는 경우에도 준비됨으로 보고할 수 있습니다. `--json`은 `--dry-run`과 함께만 사용할 수 있습니다.
+`--dry-run`(0.7.16)은 프로젝트 루트, 계층 디렉터리, 설정 파일, 등록 여부, `.gitignore` 블록 상태, 첫 거부 사유를 보고하고 아무것도 쓰지 않습니다. `project_local`에서는 Git의 무시 규칙을 확인하지 않으므로 실제 실행이 멈추는 경우에도 준비됨으로 보고할 수 있습니다. `--json`은 `--dry-run`과 함께만 사용할 수 있습니다.
 
 `--entry-files`(0.8.1)는 공유 기억마다 파일을 하나씩 두도록 저장소를 설정하여, 서로 다른 브랜치의 변경이 충돌 없이 병합되게 합니다. 이 명령이 변경한 `.memtomem/shared-memory.json`, `.gitignore`, `.gitattributes`를 커밋하세요. 저장소를 공유하는 모든 사람이 0.8.1 이상을 사용해야 합니다. 자세한 내용은 [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md)을 참고하세요.
 
@@ -362,7 +366,7 @@ mm mem migrate-headers [--apply]     # 기본은 미리보기
 ```bash
 mm context detect                                   # 감지된 AI 도구 파일 확인
 mm context init --scope project_shared --confirm-project-shared   # AI 도구 파일로 기준본 생성
-mm context sync --scope project_shared              # Store 기준본을 AI 도구로 Push
+mm context sync --include agents,skills,commands --scope project_shared   # Store 기준본을 AI 도구로 Push
 mm context diff --scope project_shared              # 기준본과 AI 도구 복사본 비교
 mm context pull skills reviewer --from claude --diff   # AI 도구 항목 하나를 Store로 가져오기(미리보기)
 
@@ -370,12 +374,14 @@ mm context copy skills my-skill --to-project ~/work/other-app   # 프로젝트·
 mm context move commands deploy --to project_shared --confirm-project-shared --apply
 
 mm context projects add ~/work/app-a                # 프로젝트 등록(list / pause / resume / remove)
-mm context sync --all-projects                      # 등록된 모든 프로젝트의 Project (shared) 계층 동기화
+mm context sync --include agents,skills,commands --all-projects   # 등록된 모든 프로젝트에 같은 작업 실행
 mm context status --all-projects                    # 읽기 전용: 동기화가 어긋난 프로젝트 확인
 
 mm context export skills deploy-check --out deploy-check.json   # 다른 컴퓨터로 옮길 묶음 생성
 mm context import deploy-check.json --to user                    # 묶음 반영(미리보기)
 ```
+
+`--include` 없이 실행한 `mm context sync`는 `.memtomem/context.md`로 `CLAUDE.md`, `AGENTS.md` 같은 지침 파일을 다시 생성하며 기존 내용을 교체합니다. 0.8.1부터 `--include`를 지정하면 이 파일들을 변경하지 않습니다.
 
 `pull`, `move`, `copy`, `import`는 기본적으로 미리보기만 실행하며 `--apply`를 지정해야 반영합니다. `pull`, `move`, `copy`를 **Project (shared)** 계층에 반영할 때는 확인을 요청합니다. 입력할 수 없는 환경에서는 `--confirm-project-shared`를 지정해야 하며 `--yes`만으로는 진행되지 않습니다. `mm context sync`는 프로젝트 밖의 설정 파일에 쓰기 전과 `--all-projects`로 일괄 Push하기 전에도 확인을 요청하며, `--yes`로 이 확인을 건너뛸 수 있습니다.
 
@@ -677,7 +683,7 @@ mm upgrade --dry-run                 # 계획만 출력, 실제 변경 없음
 - **0.7.0 이전에서 업그레이드한 경우:** 기억 파일과 Context Gateway의 agent·command 파일의 frontmatter를 YAML로 읽습니다. 다시 인덱싱하면 따옴표 없는 ` #` 뒤의 내용은 주석으로 처리되어 경고와 함께 제외되고, 키 뒤의 콜론 다음에는 공백이 있어야 합니다. `#` 문자를 값에 포함하려면 따옴표로 감쌉니다. 업그레이드한 뒤에는 백업을 다시 만드세요. 내보내기는 이제 bundle v4로 저장하며, 이전 버전의 가져오기는 v4가 추가한 범위·프로젝트·유효 기간 필드를 무시하므로 0.7.0 이상에서만 완전히 복원됩니다.
 - **0.7.1 이전에서 업그레이드한 경우:** `namespace="!system"`은 이제 시스템 네임스페이스를 제외한 모든 네임스페이스를 선택합니다. 따라서 이름이 문자 그대로 `!system`인 네임스페이스(0.7.0에서 `mm index --namespace`, 네임스페이스 규칙, 직접 호출한 `mem_add`로 생길 수 있음)는 이 이름으로 더 이상 선택할 수 없습니다. `mem_search`, `mem_recall`, `mm search`, `mm recall`에서 이 값을 포함한 쉼표 목록(예: `"!system,work"`)은 거부되므로 저장된 필터에서 제거합니다. 해당 네임스페이스는 `mem_do(action="ns_list")`로 찾고 `mem_do(action="ns_rename", params={"old": "!system", "new": "<name>"})`로 옮긴 뒤, 이 이름을 만든 규칙이나 플래그도 수정합니다. 0.7.1에서는 규칙을 수정하지 않고 두면 재인덱싱 시 같은 이름이 다시 생길 수 있고, 0.7.2부터는 이 이름을 거부하거나 건너뜁니다(다음 항목 참고).
 - **0.7.2 이전에서 업그레이드한 경우:** 검색 시 이름으로 조회할 수 없는 네임스페이스에는 더 이상 쓰지 않습니다. `,`나 `*`를 포함한 이름, `!system`, 공백만 있는 이름, 에이전트 도구가 거부하는 에이전트 ID가 포함된 `agent-runtime:` 이름(`agent-runtime:foo:bar`)이 이에 해당합니다. 빈 문자열은 지금도 네임스페이스를 지정하지 않은 것으로 처리됩니다. `mem_add`, `mem_batch_add`, `mem_fetch`, `mem_index`, `mem_import`, Notion·Obsidian 가져오기, `mm index --namespace`, 웹 추가·인덱싱 경로는 이런 이름을 쓰기 전에 거부합니다. 이 검사는 `mm add --namespace`, 세션 도구, `mem_ns_*` 도구의 검사보다 범위가 좁으므로 `claude:-Users-me-project`처럼 규칙이 만드는 이름은 계속 사용할 수 있습니다. 인덱서는 네임스페이스 규칙, 폴더 이름(`enable_auto_ns`), `default_namespace`에서 나온 이런 이름을 건너뛰고 다음 규칙, `enable_auto_ns`, `default_namespace` 순으로 넘어갑니다. 검사를 통과하지 못한 `default_namespace`는 청크를 네임스페이스 없이(`default`) 저장합니다. `mm config set`, `mem_config`, `mm init --namespace`, `mem_policy_add`도 이런 이름을 거부합니다. `config.json`이나 `config.d` 조각에 이미 있는 값은 그대로 로드되지만, `namespace.rules`는 목록 전체를 한 번에 저장하므로 이 경로로 규칙을 수정하려면 해당 항목을 먼저 고쳐야 합니다. 이런 대상으로 이미 저장된 라이프사이클 정책은 실행될 때 아무것도 옮기지 않고 오류를 보고합니다. 이미 이런 이름으로 저장된 행은 일반 재인덱싱이나 `--force` 재인덱싱 후에도 이름이 유지됩니다. `mem_do(action="ns_rename", ...)`로 옮기거나(원본 이름이 빈 문자열이면 거부), 규칙을 고친 뒤 `mm index --reassign-namespaces`를 실행합니다.
-- **0.7.3 이전에서 업그레이드한 경우:** [`harvest` 워크플로](/ko/ltm/project-workflows/#review-coverage)를 실행하는 클라이언트에 직접 작성했거나 이전 `mm init --mcp`가 작성한 MCP 등록에는 `env`(OpenCode는 `environment`)에 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`가 필요합니다. 없으면 도구가 필요한 시점에 워크플로가 아무것도 쓰지 않고 멈춥니다. `incremental`이나 `full` 모드에서는 커밋 메시지를 하나 이상 전부 읽은 뒤, `backfill` 모드에서는 메시지를 읽기 전입니다. `topic` 모드와 `full` 도구 모드로 실행한 서버(이 도구를 원래 노출함)는 영향을 받지 않습니다. `mm init --mcp kimi`를 다시 실행하면 Kimi Code 항목이 이 변수를 포함해 새로 작성됩니다. `mm init --mcp claude`(또는 `json`)는 기존 Claude 등록을 그대로 두므로 직접 추가해야 합니다([수동 등록 예시](/ko/guides/connect-ai-client/#연결-전-확인) 참고). 수동 등록을 함께 유지하는 Claude 플러그인 사용자는 `mm doctor --claude-mcp`를 실행한 뒤, 수동 항목의 실행 조합을 플러그인 버전과 맞추거나 수동 항목을 제거하고 플러그인을 다시 불러온 다음 `/mcp`로 확인합니다.
+- **0.7.3 이전에서 업그레이드한 경우:** [`harvest` 워크플로](/ko/ltm/project-workflows/#review-coverage)를 실행하는 클라이언트에 직접 작성했거나 이전 `mm init --mcp`가 작성한 MCP 등록에는 `env`(OpenCode는 `environment`)에 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`가 필요합니다. 없으면 도구가 필요한 시점에 워크플로가 아무것도 쓰지 않고 멈춥니다. `incremental`과 `backfill` 모드에서는 커밋 메시지를 읽기 전, `full` 모드에서는 메시지를 하나 이상 전부 읽은 뒤입니다. `topic` 모드와 `full` 도구 모드로 실행한 서버(이 도구를 원래 노출함)는 영향을 받지 않습니다. `mm init --mcp kimi`를 다시 실행하면 Kimi Code 항목이 이 변수를 포함해 새로 작성됩니다. `mm init --mcp claude`(또는 `json`)는 기존 Claude 등록을 그대로 두므로 직접 추가해야 합니다([수동 등록 예시](/ko/guides/connect-ai-client/#연결-전-확인) 참고). 수동 등록을 함께 유지하는 Claude 플러그인 사용자는 `mm doctor --claude-mcp`를 실행한 뒤, 수동 항목의 실행 조합을 플러그인 버전과 맞추거나 수동 항목을 제거하고 플러그인을 다시 불러온 다음 `/mcp`로 확인합니다.
 - **0.7.4 이전에서 업그레이드한 경우:** [`MemtomemBaseStore`](/ko/use-cases/langgraph/#두-어댑터를-구분하세요)는 0.7.4 이상이 저장소를 처음 열 때 레코드 파일을 `<root>/records.v2/`로 옮깁니다. 업그레이드하기 전에 같은 저장소를 사용하는 이전 버전 memtomem 프로세스를 모두 중지합니다. 이동은 자동으로 되돌리지 않으며 이전 버전은 `records.v2/`를 읽지 않습니다. 되돌리려면 업그레이드 전에 만든 저장소 루트 사본을 복원합니다.
 - **0.7.5 이전에서 업그레이드한 경우:** `mem_edit`와 `PATCH /api/chunks/{id}`는 청크의 원본이 아닌 인덱싱된 텍스트에 대한 편집을 거부합니다. wikilink가 해석된 텍스트나 병합된 섹션이 그 예입니다. 이때는 아무것도 쓰지 않고 청크의 원본 텍스트와 `base_hash`를 담아 `edit_base_mismatch`로 응답합니다. 원본 텍스트를 수정해 그 `base_hash`와 함께 다시 보냅니다. `base_hash`를 지정한 편집은 원본 텍스트를 그대로 교체하므로, 제목과 헤더를 포함해 유지할 줄을 모두 보내야 합니다. 편집 전에 `GET /api/chunks/{id}/source`로 같은 원본 텍스트와 `base_hash`를 받을 수 있으며, Web UI 편집기가 이 경로를 사용합니다. `base_hash` 없이 `mem_add`로 작성한 항목의 본문만 수정하는 경우에는 이전처럼 제목과 `> created:` / `> tags:` 헤더를 유지합니다. 태그 없이 작성해 인덱싱된 텍스트에 `> created:` 줄이 보이는 항목에서는, 그 줄을 바꾸거나 옮기는 편집과 새 본문이 `>`로 시작하는 편집도 같은 방식으로 거부합니다.
 - **0.7.5 이전에서 업그레이드한 경우:** 저장소가 행을 만들 때마다 청크의 `created_at`을 해당 항목의 `> created:` 줄에서 가져옵니다. 따라서 항목을 수정하거나 인덱스를 다시 만들어도 처음 작성한 날짜가 유지됩니다. 기간 지정 조회(`mm recall --since` / `--until`, `mem_recall`의 `since` / `until`), 최신순 정렬, 중복 정리에서 가장 오래된 사본을 고르는 기준, `created_at` 기준 라이프사이클 정책이 이 날짜를 따릅니다. 시간 감쇠는 `updated_at`을 읽으므로 바뀌지 않습니다. `base_hash` 없이 새 본문을 `## ` 제목으로 시작하면 항목 전체가 교체되면서 기존 헤더가 제거되므로, 그 항목은 수정한 시점으로 기록됩니다. 날짜는 섹션 첫머리의 인용 블록에 있는 `> created:` 줄에서만 읽으며, ISO 8601 시각으로 해석되지 않는 값은 무시합니다. 이미 저장된 행은 기존 `created_at`을 유지하고, 이런 줄이 없는 텍스트는 이전처럼 인덱싱을 실행한 시점으로 기록됩니다.

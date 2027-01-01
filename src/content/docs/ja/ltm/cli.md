@@ -80,7 +80,11 @@ v0.8.1 では、`-y` は受け付けられますが無視されます。スク�
 
 対話形式のセットアップウィザードを実行します。埋め込みプロバイダー、データベースのパス、トークナイザー、リランカー、デフォルトの名前空間を設定します。
 
-セットアップウィザードでは、最初に**プリセットの選択**（Minimal / English (Recommended) / Korean-optimized）が表示されます。プリセットは、埋め込み、トークナイザー、名前空間のデフォルト値をまとめて適用します。Enter を押すと、その環境で完了できるものが選ばれます。`onnx` extra を読み込めない場合、プリセットのデフォルトは Minimal になり、`PATH` に `claude` CLI がない場合、MCP 登録のデフォルトは Skip になります（0.7.8）。リモートの推論エンドポイントを設定すると、メモリのテキストとクエリがそのエンドポイントに送られるという注意が表示されます（0.7.6）。リランカーを有効にするプリセットはありません。`mm config set rerank.enabled true` またはウィザードの Advanced のリランカーの手順で追加してください。プリセットを指定して `mm init` をもう一度実行しても、`config.json` の既存の `rerank` セクションは変わりません。確認なしで実行するには `--preset <name> --non-interactive` を、10 段階のすべての手順を実行するには `--advanced` を渡します。
+セットアップウィザードでは、最初に**プリセットの選択**（Minimal / English (Recommended) / Korean-optimized）が表示されます。プリセットは、埋め込み、トークナイザー、名前空間のデフォルト値をまとめて適用します。Enter を押すと、その環境で完了できるものが選ばれます。`onnx` extra を読み込めない場合、プリセットのデフォルトは Minimal になり、`PATH` に `claude` CLI がない場合、MCP 登録のデフォルトは Skip になります（0.7.8）。リモートの推論エンドポイントを設定すると、メモリのテキストとクエリがそのエンドポイントに送られるという注意が表示されます（0.7.6）。リランカーを有効にするプリセットはありません。`mm config set rerank.enabled true` またはウィザードの Advanced のリランカーの手順で追加してください。0.8.1 以降、`claude` CLI が `PATH` にあれば、接続の手順のデフォルトは Claude Code プラグインです。スクリプトでは `--mcp plugin` で選びます。最後に、見つかったノートをインデックス化するかどうかを尋ね、ノートがない場合は最初のノートを書き込むかどうかを尋ねます。`--non-interactive` では何もインデックス化しません。
+
+セマンティック検索のモデルをダウンロードできない場合、`mm init` はキーワード検索を設定し、後でセマンティック検索を有効にするコマンドを表示します。ストアにすでにベクトルがある場合は、設定を変更せずに停止します（0.8.1）。
+
+プリセットを指定して `mm init` をもう一度実行しても、`config.json` の既存の `rerank` セクションは変わりません。0.8.1 以降は、ONNX のプリセットや `--provider onnx` を指定した場合も、`--model` で別のモデルを指定しない限り、設定済みの ONNX モデルが維持されます。確認なしで実行するには `--preset <name> --non-interactive` を、10 段階のすべての手順を実行するには `--advanced` を渡します。
 
 ```bash
 mm init                              # interactive setup with preset picker
@@ -97,11 +101,11 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 2. ベクトルインデックス（`chunks_vec`）を新しい設定に合わせてリセットします。対話形式のウィザードは、設定を保存した直後、MCP サーバーを登録する前に、その場でリセットするか尋ね、削除されるベクトルの数を表示します。断った場合や `--non-interactive` で実行した場合は、`mm embedding-reset --mode apply-current` を実行して確認に応じます（スクリプトでは `--yes` で確認を省略できます）。リセットしても chunks テーブルは残り、ベクトルが削除されます。0.8.0 以降は、ウィザードのリセットで保存済みの埋め込みの方針も更新されるため、その後のリセットは不要です。0.7.18 以前のウィザードでリセットした場合は、`mm embedding-reset` を実行し、まだ一致しないと報告されたら `mm embedding-reset --mode apply-current` を実行してください。
 3. 検索を復元します。新しい設定で埋め込みを使う場合は、インデックス化していたファイルまたはディレクトリごとに `mm index --force <source-path>` を実行します。キーワード検索だけの Minimal プリセットにリセットした場合は、復元するベクトルがないため、強制的な再インデックス化は不要です。プリセットの変更でトークナイザーも変わった場合は、下の説明に従ってキーワードインデックスを確認してください。
 
-プリセットを変更すると、キーワード検索のトークナイザー（`search.tokenizer`）も変わることがあります。Korean-optimized は `kiwipiepy`、Minimal と English は `unicode61` を使います。0.8.0 以降の `mm init` は、トークナイザーまたは選択したデータベースが変わると、埋め込みの不一致の有無に関係なく、使用中のデータベースのキーワード（全文検索）インデックスを再構築します。完了したと表示されれば、別のコマンドは不要です。
+プリセットを変更すると、キーワード検索のトークナイザー（`search.tokenizer`）も変わることがあります。Korean-optimized は `kiwipiepy`、Minimal と English は `unicode61` を使います。0.8.0 以降の `mm init` は、トークナイザーまたは選択したデータベースが変わると、埋め込みの不一致の有無に関係なく、使用中のデータベースのキーワード（全文検索）インデックスを再構築します。0.8.1 以降は、別のトークナイザーがインデックスを書き込んだという記録がストアにある場合も再構築します。完了したと表示されれば、別のコマンドは不要です。
 
 `mm init` が再構築の失敗や別のトークナイザーへの切り替えを知らせた場合、または 0.7.18 以前でトークナイザーを変更した場合は、手動で再構築します。まず、`mm config show` に、使っているデータベースの `sqlite_path` と新しい `search.tokenizer` が表示されることを確認し、異なる上書きがあれば修正してください。その後、新しいトークナイザーを指定して `mm config set search.tokenizer <tokenizer>` を実行します（`kiwipiepy` の場合は `korean` extra が必要です）。値がすでに設定されている場合でも、保存済みのすべてのチャンクからそのデータベースのキーワードインデックスを再構築し、使ったトークナイザーを表示します。`mm init` が埋め込みの不一致を報告した場合は、手順 2 の後に実行してください。Minimal のストアを、埋め込みを使うプリセットに切り替えた場合、リセットするまで再構築のためにストアを開けません。このとき `mm init` は、2 つのコマンドを実行順に表示します。手順 3 の強制的な再インデックス化では、対象にしたソースのチャンクだけが新しいトークナイザーで処理されます。新しいトークナイザーで検索するには、すでに動作している memtomem サーバーを再起動してください。
 
-`--fresh` は、ウィザードで変更していない標準の設定を、組み込みのデフォルト値に戻します。独自のキー、認証情報、エンドポイント、ユーザーが編集したリストは残ります。バックアップを作成するのは、実際にキーを削除する場合だけです。
+`--fresh` は、ウィザードで変更していない標準の設定を、組み込みのデフォルト値に戻します。独自のキー、認証情報、エンドポイント、ユーザーが編集したリストは残ります。0.8.1 以降は、書き込み保護の設定も残り、別のモデルを指定しなければ、設定済みの ONNX モデルも残ります。バックアップを作成するのは、実際にキーを削除する場合だけです。
 
 ### `mm setup`
 
@@ -268,7 +272,7 @@ mm> quit
 
 ### `mm add`
 
-メモリのエントリを追加し、インデックス化します。`--file` を指定しない場合、内容は `~/.memtomem/memories/` の今日のファイルに追加されます。デフォルトの名前空間では `<today-UTC>.md`、それ以外の名前空間では `<today-UTC>--<slug>-<digest>.md` です。
+メモリのエントリを追加し、インデックス化します。`--file` を指定しない場合、内容は `~/.memtomem/memories/` の今日のファイルに追加されます。デフォルトの名前空間では `<today-UTC>.md`、それ以外の名前空間では `<today-UTC>--<slug>-<digest>.md` です。[`--entry-files`](#mm-mem-init--rescan--rescan-files) で設定したリポジトリでは、`project_shared` への書き込みは追加ではなく、新しいファイルを作成します。
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -324,7 +328,7 @@ mm mem rescan-files --json
 mm mem migrate-headers [--apply]     # preview by default
 ```
 
-`init` には、プロジェクトのルートを特定できる目印が必要です。選んだメモリの階層をアトミックに登録します。`project_local` では、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層のディレクトリを作成します。0.7.17 以降は、作成後にディレクトリが Git の追跡対象から外れているか確認します（`git check-ignore`）。どの除外ルールにも該当しない場合は、登録する前に停止します。確認を実行できない場合（`git` がない、20 秒以内に応答がない）も停止します。作成した `.gitignore` のブロックと階層のディレクトリは残り、以前の登録はそのまま変わりません。以前に登録したプロジェクトの階層を Git が無視していない場合、次の実行は拒否されます。`--dry-run`（0.7.16）は、プロジェクトのルート、階層のディレクトリ、設定ファイル、階層が登録済みかどうか、`.gitignore` のブロックの状態、最初に見つかった拒否の理由を報告し、何も書き込みません。Git には確認しないため、実際の実行では停止する場合でも、準備ができていると報告することがあります。`--json` には `--dry-run` が必要です。
+`init` には、プロジェクトのルートを特定できる目印が必要です。選んだメモリの階層をアトミックに登録します。`project_local` では、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層のディレクトリを作成します。0.7.17 以降は、作成後にディレクトリが Git の追跡対象から外れているか確認します（`git check-ignore`）。どの除外ルールにも該当しない場合や、階層のファイルをすでに Git が追跡している場合は、登録する前に停止します。確認を実行できない場合（`git` がない、20 秒以内に応答がない）も停止します。作成した `.gitignore` のブロックと階層のディレクトリは残り、以前の登録はそのまま変わりません。以前に登録したプロジェクトの階層を Git が無視していない場合、次の実行は拒否されます。`--dry-run`（0.7.16）は、プロジェクトのルート、階層のディレクトリ、設定ファイル、階層が登録済みかどうか、`.gitignore` のブロックの状態、最初に見つかった拒否の理由を報告し、何も書き込みません。`project_local` では Git に確認しないため、実際の実行では停止する場合でも、準備ができていると報告することがあります。`--json` には `--dry-run` が必要です。
 
 `--entry-files`（0.8.1）は、共有メモリごとに 1 つのファイルを使うようにリポジトリを設定し、別々のブランチの変更が競合せずにマージされるようにします。このコマンドが変更した `.memtomem/shared-memory.json`、`.gitignore`、`.gitattributes` をコミットしてください。リポジトリを共有する全員が 0.8.1 以降を使う必要があります。[Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md) を参照してください。
 
@@ -339,7 +343,7 @@ mm mem migrate-headers [--apply]     # preview by default
 ```bash
 mm context detect                                   # runtime files memtomem can see
 mm context init --scope project_shared --confirm-project-shared   # seed the Store from runtime files
-mm context sync --scope project_shared              # push Store copies out to runtimes
+mm context sync --include agents,skills,commands --scope project_shared   # push Store copies out to runtimes
 mm context diff --scope project_shared              # compare Store and runtime copies
 mm context pull skills reviewer --from claude --diff   # preview one runtime artifact entering the Store
 
@@ -347,12 +351,14 @@ mm context copy skills my-skill --to-project ~/work/other-app   # transfer acros
 mm context move commands deploy --to project_shared --confirm-project-shared --apply
 
 mm context projects add ~/work/app-a                # register a project (also list / pause / resume / remove)
-mm context sync --all-projects                      # sync Project (shared) in every registered project
+mm context sync --include agents,skills,commands --all-projects   # the same in every registered project
 mm context status --all-projects                    # read-only: which projects drifted
 
 mm context export skills deploy-check --out deploy-check.json   # pack a bundle for another machine
 mm context import deploy-check.json --to user                    # land a bundle (preview)
 ```
+
+`--include` を指定しない `mm context sync` は、`.memtomem/context.md` から `CLAUDE.md` や `AGENTS.md` などの指示ファイルを再生成し、その内容を置き換えます。0.8.1 以降、`--include` を指定した実行ではこれらのファイルを変更しません。
 
 `pull`、`move`、`copy`、`import` は、デフォルトでプレビューを表示します。書き込むには `--apply` を渡します。**Project (shared)** に `pull`、`move`、`copy` を適用するときは、確認を求めます。対話形式でない実行では `--confirm-project-shared` を渡してください。`--yes` だけでは拒否されます。`mm context sync` も、プロジェクトの外の設定ファイルに書き込む前と、`--all-projects` の push の前に確認を求めます。`--yes` でこれらの確認を省略できます。
 
@@ -633,7 +639,7 @@ extras は、デフォルトで現在の uv-tool のインストールから自�
 - **0.7.0 より前から**: メモリファイルと、Context Gateway のエージェントとコマンドのファイルにある frontmatter は、YAML として読み取られます。再インデックス化の後は、引用符のない ` #` 以降がコメントとして扱われ、警告とともに取り除かれます。また、キーのコロンの後ろには空白が必要です。ハッシュ記号をそのまま使うには、引用符で囲んでください。アップグレード後に、バックアップを取り直してください。エクスポートではバンドル v4 が書き込まれ、完全に復元できるのは 0.7.0 以降だけです。それ以前のインポートは、v4 で追加されたスコープ、プロジェクト、有効期間のフィールドを無視します。
 - **0.7.1 より前から**: `namespace="!system"` は、システム用のものを除くすべての名前空間を選ぶようになりました。そのため、`!system` という名前そのものの名前空間（0.7.0 では、`mm index --namespace`、名前空間のルール、直接の `mem_add` で作成できました）は、その名前では選べなくなりました。`mem_search`、`mem_recall`、`mm search`、`mm recall` では、`"!system,work"` のように、これを含むコンマ区切りのリストが拒否されるため、保存したフィルターから取り除いてください。該当する名前空間を `mem_do(action="ns_list")` で探し、`mem_do(action="ns_rename", params={"old": "!system", "new": "<name>"})` で移動してから、その名前を作ったルールまたはフラグを変更してください。0.7.1 では、後の再インデックス化でもう一度書き込まれることがあります。0.7.2 以降は、この名前は拒否またはスキップされます（次の項目）。
 - **0.7.2 より前から**: 検索で名前を指定できない名前空間への書き込みは拒否されます。`,` または `*` を含む名前、`!system`、空白だけの名前、エージェント用のツールが拒否するエージェント ID を持つ `agent-runtime:` の名前（`agent-runtime:foo:bar`）が対象です。空の文字列は、引き続き、名前空間の指定がないことを意味します。`mem_add`、`mem_batch_add`、`mem_fetch`、`mem_index`、`mem_import`、Notion と Obsidian のインポーター、`mm index --namespace`、Web の追加とインデックス化のエンドポイントは、書き込む前にこれらの名前を拒否します。この確認は、`mm add --namespace` やセッションと `mem_ns_*` のツールが行う確認より範囲が狭いため、ルールが生成する `claude:-Users-me-project` などの名前は引き続き使えます。インデクサーは、名前空間のルール、フォルダ名（`enable_auto_ns`）、`default_namespace` から得たこれらの名前をスキップし、次のルール、`enable_auto_ns`、`default_namespace` の順に進みます。`default_namespace` も確認に通らなければ、チャンクはタグなし（`default`）で保存されます。`mm config set`、`mem_config`、`mm init --namespace`、`mem_policy_add` もこれらの名前を拒否します。すでに `config.json` または `config.d` の断片にある値は引き続き読み込まれますが、`namespace.rules` はリスト全体として書き込まれるため、これらの方法でルールを編集する前に、該当する項目を修正してください。すでに保存されたライフサイクルポリシーの移動先がこれらの名前の場合、何も移動せず、実行時にエラーを報告します。すでに保存された行の名前は、通常の再インデックス化でも `--force` でも変わりません。空の移動元の名前を拒否する `mem_do(action="ns_rename", ...)` で移動するか、ルールを修正して `mm index --reassign-namespaces` を実行してください。
-- **0.7.3 より前から**: [`harvest` ワークフロー](/ja/ltm/project-workflows/#review-coverage)を実行するクライアントの、手書きの MCP 登録、または以前の `mm init --mcp` が書き込んだ MCP 登録には、`env`（OpenCode では `environment`）に `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` が必要です。設定がないと、このツールが必要になるたびに、ワークフローは書き込む前に停止します。`incremental` と `full` モードでは、コミットメッセージを 1 つ以上全文読み取った後、`backfill` モードでは、コミットメッセージを読み取る前です。`topic` モードと、このツールを最初から公開する `full` ツールモードのサーバーには影響しません。`mm init --mcp kimi` をもう一度実行すると、この変数を含めて Kimi Code のエントリが書き換えられます。`mm init --mcp claude`（または `json`）は、既存の Claude の登録を変更しないため、自分で追加してください（[手動登録](/ja/guides/connect-ai-client/#before-you-connect)を参照）。手動登録も残している Claude プラグインの利用者は、0.7.3 とともにリリースされたプラグインがそのリリースを起動するため、`mm doctor --claude-mcp` を実行し、手動で登録したエントリの起動方法をプラグインに合わせるか、エントリを削除してから、再読み込みして `/mcp` を確認してください。
+- **0.7.3 より前から**: [`harvest` ワークフロー](/ja/ltm/project-workflows/#review-coverage)を実行するクライアントの、手書きの MCP 登録、または以前の `mm init --mcp` が書き込んだ MCP 登録には、`env`（OpenCode では `environment`）に `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` が必要です。設定がないと、このツールが必要になるたびに、ワークフローは書き込む前に停止します。`incremental` と `backfill` モードでは、コミットメッセージを読み取る前、`full` モードでは、コミットメッセージを 1 つ以上全文読み取った後です。`topic` モードと、このツールを最初から公開する `full` ツールモードのサーバーには影響しません。`mm init --mcp kimi` をもう一度実行すると、この変数を含めて Kimi Code のエントリが書き換えられます。`mm init --mcp claude`（または `json`）は、既存の Claude の登録を変更しないため、自分で追加してください（[手動登録](/ja/guides/connect-ai-client/#before-you-connect)を参照）。手動登録も残している Claude プラグインの利用者は、0.7.3 とともにリリースされたプラグインがそのリリースを起動するため、`mm doctor --claude-mcp` を実行し、手動で登録したエントリの起動方法をプラグインに合わせるか、エントリを削除してから、再読み込みして `/mcp` を確認してください。
 - **0.7.4 より前から**: 0.7.4 以降がストアを初めて開くと、[`MemtomemBaseStore`](/ja/use-cases/langgraph/#do-not-confuse-the-two-adapters) の記録ファイルは `<root>/records.v2/` に移動します。アップグレードする前に、そのストアで古い memtomem を実行しているすべてのプロセスを停止してください。移動は自動的には元に戻らず、古い memtomem は `records.v2/` を読み取りません。戻すには、アップグレード前に取ったストアのルートのコピーを復元してください。
 - **0.7.5 より前から**: `mem_edit` と `PATCH /api/chunks/{id}` は、解決済みの wikilink や統合されたセクションを含むテキストなど、チャンクのソースとは異なるインデックス化済みのテキストの編集を拒否します。書き込む代わりに、チャンクのソーステキストと `base_hash` を含む `edit_base_mismatch` を返します。編集したソーステキストを、その `base_hash` と一緒に送り返してください。`base_hash` を付けた編集は、ソーステキストをそのまま置き換えるため、見出しやヘッダーを含め、残したい行はすべて含めてください。`GET /api/chunks/{id}/source` は、編集前に同じソーステキストと `base_hash` を返し、Web UI のエディターもこれを使います。`base_hash` がない場合、`mem_add` が書き込んだエントリの本文だけを編集すると、以前と同じように、見出しと `> created:` / `> tags:` のヘッダーが維持されます。タグのないエントリでは、インデックス化したテキストに `> created:` 行が表示されます。この行を変更または移動する編集や、新しい本文が `>` で始まる編集は、同じように拒否されます。
 - **0.7.5 より前から**: ストアが行を作成するとき、チャンクの `created_at` には常にエントリの `> created:` 行の日付が使われるため、エントリの編集やインデックスの再構築を行っても、書き込んだ日付が維持されます。日付の範囲を指定した参照（`mm recall --since` / `--until`、`mem_recall` の `since` / `until`）、新しい順の並べ替え、重複排除での最も古いコピーの選択、`created_at` に基づく経過日数のポリシーは、この日付に従います。時間による減衰は `updated_at` を使い、変更はありません。`base_hash` のない編集で、新しい内容が独自の `## ` 見出しで始まる場合は、エントリ全体が置き換えられ、ヘッダーがなくなるため、編集した日付になります。日付は、セクションの先頭にある引用ブロックの `> created:` 行からだけ読み取り、ISO 8601 形式の時刻として解析できない値は無視します。保存済みの行の `created_at` は変わらず、この行のないテキストには、以前と同じようにインデックス化した日付が使われます。

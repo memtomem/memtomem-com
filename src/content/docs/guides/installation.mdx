@@ -104,7 +104,7 @@ The MCP server itself ships as the `memtomem-server` console script. You don't r
 | English (Recommended) | local ONNX embedding (no reranker) | downloads local models once | mostly English projects |
 | Korean-optimized | multilingual embedding + Korean tokenizer (no reranker) | downloads local models once | Korean or multilingual notes |
 
-The CLI tokens remain `--preset minimal`, `--preset english`, and `--preset korean`. Interactive `mm init` defaults Enter to **English** (`[2]`) when `onnx` is installed or **Minimal** (`[1]`) otherwise, and in the MCP registration prompt defaults to **Claude Code** (`[1]`) when the `claude` CLI is on `PATH` or **Skip** (`[3]`) otherwise. Selecting a remote embedding, LLM, or reranker endpoint prints a notice that memory text and queries are sent to that service. Remote Ollama or OpenAI-compatible providers remain explicit choices.
+The CLI tokens remain `--preset minimal`, `--preset english`, and `--preset korean`. Interactive `mm init` defaults Enter to **English** (`[2]`) when `onnx` is installed or **Minimal** (`[1]`) otherwise, and in the MCP registration prompt defaults to the **Claude Code plugin** (`[5]`) when the `claude` CLI is on `PATH` or **Skip** (`[3]`) otherwise. Selecting a remote embedding, LLM, or reranker endpoint prints a notice that memory text and queries are sent to that service. Remote Ollama or OpenAI-compatible providers remain explicit choices.
 
 ## STM Proxy (memtomem-stm)
 

@@ -339,7 +339,7 @@ mcp_servers:
 
 memtomem은 시작할 때 `.env` 파일을 직접 읽습니다. 이 파일은 플러그인이나 실행 디렉터리가 아니라 설치된 패키지 폴더부터 상위 폴더로 올라가며 찾습니다. `uvx` 실행에서는 보통 `~/.env`입니다. 다만 `PYTHON_DOTENV_DISABLED=1`이 설정되어 있으면 읽지 않습니다.
 
-플러그인의 서버 항목은 이 값을 설정하므로 `.env` 파일이 플러그인 서버에 적용되지 않습니다. 이 값이 없는 수동 항목은 여전히 `.env`를 읽으며, 그 파일의 `MEMTOMEM_*` 설정만 적용됩니다. 플러그인 항목은 `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`도 설정하고 `huggingface-hub`를 1.20 이상으로 유지하므로, Hugging Face 모델을 내려받을 때 `hf auth login`으로 저장한 토큰이나 `HF_TOKEN`을 사용하지 않습니다. 접근이 제한된(gated) 모델이나 비공개 모델이 필요하면 이 변수 없이 `env:` 아래에 `HF_TOKEN`을 지정한 수동 항목을 사용합니다. 데이터베이스 경로가 `mm status`와 다르면 이 차이부터 확인합니다. 수동 항목에서는 필요한 값을 `env:` 아래에 직접 지정할 수 있습니다.
+플러그인의 서버 항목은 이 값을 설정하므로 `.env` 파일이 플러그인 서버에 적용되지 않습니다. 이 값이 없는 수동 항목은 여전히 `.env`를 읽으며, 그 파일의 `MEMTOMEM_*` 설정만 적용됩니다. 플러그인 항목은 `HF_HUB_DISABLE_IMPLICIT_TOKEN=1`도 설정하고, 함께 설치하는 `onnx` extra는 `huggingface-hub` 1.20 이상을 요구하므로, Hugging Face 모델을 내려받을 때 `hf auth login`으로 저장한 토큰이나 `HF_TOKEN`을 사용하지 않습니다. 접근이 제한된(gated) 모델이나 비공개 모델이 필요하면 이 변수 없이 `env:` 아래에 `HF_TOKEN`을 지정한 수동 항목을 사용합니다. 데이터베이스 경로가 `mm status`와 다르면 이 차이부터 확인합니다. 수동 항목에서는 필요한 값을 `env:` 아래에 직접 지정할 수 있습니다.
 
 Hermes는 MCP 서버 이름이 같으면 하나만 실행합니다. 플러그인이 함께 활성화되어 있어도 `config.yaml`의 `mcp_servers.memtomem` 항목이 우선하므로 서버 하나만 실행합니다. 플러그인 서버로 전환하려면 이 항목을 제거하세요. `mcp_servers.memtomem-local`처럼 다른 이름을 사용하면 중복 제거되지 않아 서버 두 개가 실행됩니다. `hermes mcp list`는 `config.yaml`의 항목만 나열하며 플러그인 서버는 표시하지 않습니다.
 
@@ -440,7 +440,7 @@ agy plugin install https://github.com/memtomem/memtomem/tree/v0.8.1/packages/mem
 
 플러그인 서버는 **사용자 범위**로 시작됩니다. `agy`가 플러그인 디렉터리에서 서버를 실행하므로 프로젝트 컨텍스트가 없으며, 인덱싱할 경로는 절대 경로로 지정해야 합니다.
 
-0.7.4부터는 `search`, `recall`, `remember`와 프로젝트 워크플로 3개를 합친 총 6개 스킬이 실행 전에 작업 중인 저장소에 서버를 먼저 바인딩합니다. `git rev-parse --show-toplevel`이 출력한 루트 경로로 `mem_do`를 통해 [`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding)를 호출하며, 도구가 동일한 루트를 반환할 때만 계속 진행합니다(상위 디렉터리의 계층만 등록되어 상위 경로가 반환되는 경우를 포함해 루트가 일치하지 않으면 프로젝트 워크플로를 중단합니다). 저장소에는 등록된 계층(`mm mem init --scope project_local`)이 있어야 합니다. 바인딩은 서버 프로세스가 재시작될 때까지 유지되므로 다른 저장소에서 작업하려면 먼저 서버를 재시작하세요.
+0.7.4부터는 `search`, `recall`, `remember`와 프로젝트 워크플로 3개를 합친 총 6개 스킬이 실행 전에 작업 중인 저장소에 서버를 먼저 바인딩합니다. `git rev-parse --show-toplevel`이 출력한 루트 경로로 `mem_do`를 통해 [`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding)를 호출하며, 도구가 동일한 루트를 반환하거나, 0.8.1부터는 현재 루트가 반환된 루트의 linked worktree라고 보고할 때만 계속 진행합니다(상위 디렉터리의 계층만 등록되어 상위 경로가 반환되는 경우를 포함해 루트가 일치하지 않으면 프로젝트 워크플로를 중단합니다). 저장소에는 등록된 계층(`mm mem init --scope project_local`)이 있어야 합니다. 바인딩은 서버 프로세스가 재시작될 때까지 유지되므로 다른 저장소에서 작업하려면 먼저 서버를 재시작하세요.
 
 바인딩된 뒤에는 `search`와 `recall`이 사용자 범위 기억과 해당 저장소의 프로젝트 기억을 함께 조회하고, `remember`는 프로젝트 사실을 저장소의 `project_local` 계층에, 프로젝트와 무관한 선호를 사용자 범위에 저장합니다. 등록된 계층이 없거나 Git 저장소 밖이면 `search`와 `recall`은 사용자 범위 기억만 조회하며, `remember`는 프로젝트와 무관한 선호·개인 메모만 사용자 범위에 저장하고 프로젝트 관련 정보는 저장하지 않습니다. `index`, `status`, `setup`은 바인딩하지 않습니다.
 

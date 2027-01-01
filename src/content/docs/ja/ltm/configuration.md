@@ -55,7 +55,7 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 | `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | インデックス化し、Web UI のアップロードで受け付けるファイルの拡張子（JSON リスト。大文字と小文字は区別しない）。`.lock`、`.tmp`、`.bak` は使えない。0.7.18 でコードの拡張子 17 種類がデフォルトに追加された | `[".c",".cjs",".cpp",".cs",".cts",".go",".h",".hpp",".java",".js",".json",".jsx",".kt",".md",".mjs",".mts",".py",".pyi",".rb",".rs",".sh",".swift",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | チャンクごとの最大トークン数 | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | 短いチャンクを統合するしきい値 | `128` |
-| `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 非推奨の 1 回限りの移行用フラグ。既存の設定では、検出したプロバイダーのディレクトリを明示的な `memory_dirs` に変換して保存し、このフィールドを `false` に変更する。新規インストールでは移行を行わない。新しく設定する場合は `mm init --include-provider ...` を使う | `true` |
+| `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 非推奨の 1 回限りの移行用フラグ。既存の設定では、検出したプロバイダーのディレクトリ（`read_only_memory_dirs` で保護されたものを除く）を明示的な `memory_dirs` に変換して保存し、このフィールドを `false` に変更する。新規インストールでは移行を行わない。新しく設定する場合は `mm init --include-provider ...` を使う | `true` |
 | `MEMTOMEM_INDEXING__EXCLUDE_PATTERNS` | 組み込みの認証情報の除外リスト（`oauth_creds.json`、`credentials*`、`id_rsa*`、`*.pem`、`*.key`、`.ssh/**` など）に追加する、`.gitignore` 構文のパターン（JSON リスト）。ユーザーの `!negation` で組み込みの秘密情報のパターンを打ち消すことはできない | `[]` |
 | `MEMTOMEM_INDEXING__INDEX_MASKING_MANIFEST_PATH` | 所有者が確認したマスキングのマニフェスト。正確なソースのパス、内容の SHA-256 値、ブロック全体の行範囲を指定する。ソースが変更された場合やマニフェストが無効な場合は、通常のプライバシーガードに戻る。マスクしたチャンクは読み取り専用。自動マスキングを有効にするものではない | `""` |
 | `MEMTOMEM_INDEXING__TARGET_CHUNK_TOKENS` | 短い兄弟セクションを意味のまとまりで順に結合するときの目標サイズ。`0` で結合を無効にする | `384` |
@@ -105,9 +105,9 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 
 | 変数 | 説明 | デフォルト |
 |---|---|---|
-| `MEMTOMEM_RERANK__ENABLED` | ハイブリッド検索の結果のリランクを有効にする。実行中に変更可能 | `false` |
+| `MEMTOMEM_RERANK__ENABLED` | ハイブリッド検索の結果のリランクを有効にする。`mem_config` は動作中のサーバーの設定を変更する。`mm config set` の後は、動作中の MCP サーバーを再起動する | `false` |
 | `MEMTOMEM_RERANK__PROVIDER` | `fastembed`（ローカル ONNX）/ `cohere`（外部 API）/ `local`（sentence-transformers の `CrossEncoder`、ローカル）。`local` では `sentence-transformers` を別途インストールする必要があり、memtomem の extras には含まれない。この場合、`MEMTOMEM_RERANK__MODEL` には sentence-transformers のモデル名（例: `cross-encoder/ms-marco-MiniLM-L-6-v2`）を指定する。通常は `fastembed` を推奨 | `"fastembed"` |
-| `MEMTOMEM_RERANK__MODEL` | モデル名。形式はプロバイダーによって異なる（fastembed カタログの ID、Cohere の Rerank モデル、または sentence-transformers のモデル名）。`fastembed` で英語以外の内容を扱う場合は `onnx-community/gte-multilingual-reranker-base`（341 MB）を使う。memtomem が fastembed に自動登録するため設定は不要で、0.7.17 以降は、固定され、チェックサムを検証したリビジョンを読み込む（[モデルのダウンロード](/ja/guides/privacy/#model-downloads)を参照）。`jinaai/jina-reranker-v2-base-multilingual` も使えるが、1.1 GB あり、モデルのライセンス（CC-BY-NC-4.0）で商用利用が禁止されている。リランクを有効にする `mm init` プリセットはないため、モデルと一緒に `MEMTOMEM_RERANK__ENABLED=true` を設定する | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
+| `MEMTOMEM_RERANK__MODEL` | モデル名。形式はプロバイダーによって異なる（fastembed カタログの ID、Cohere の Rerank モデル、または sentence-transformers のモデル名）。`fastembed` で英語以外の内容を扱う場合は `onnx-community/gte-multilingual-reranker-base`（341 MB）を使う。memtomem が fastembed に自動登録するため設定は不要で、0.7.17 以降は、固定され、チェックサムを検証したリビジョンを読み込む（[モデルのダウンロード](/ja/guides/privacy/#model-downloads)を参照）。`jinaai/jina-reranker-v2-base-multilingual` も使えるが、1.1 GB あり、モデルのライセンス（CC-BY-NC-4.0）で商用利用が禁止されている。デフォルトのモデルを含め、英語専用とわかっているモデルは、ほかの文字で書かれた単語を含むクエリには使われない（0.8.1）。リランクを有効にする `mm init` プリセットはないため、モデルと一緒に `MEMTOMEM_RERANK__ENABLED=true` を設定する | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
 | `MEMTOMEM_RERANK__API_KEY` | `provider=cohere` の場合にだけ必要 | `""` |
 | `MEMTOMEM_RERANK__OVERSAMPLE` | `response_top_k` に対するプールの倍率。プールの大きさは `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))` | `2` |
 | `MEMTOMEM_RERANK__MIN_POOL` | 下限。リランカーが評価する候補はこれより少なくならない | `20` |
@@ -361,7 +361,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 
 | プロバイダー | GPU | 費用 | 備考 |
 |---|---|---|---|
-| `onnx` | いいえ | 無料 | fastembed による組み込み。初回の実行時に約 270 MB |
+| `onnx` | いいえ | 無料 | fastembed による組み込み。デフォルトのモデルでは初回の実行時に約 490 MB |
 | `ollama` | いいえ | 無料 | Ollama が必要。`ollama pull nomic-embed-text` |
 | `openai` | いいえ | 有料 | API キーが必要 |
 
