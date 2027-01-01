@@ -181,9 +181,9 @@ After `mem_add` confirms the write, the workflow reports the `handoff_id`, scope
 
 Without an ID, the workflow checks the newest row addressed to the current AI tool or `any`. The row must have exactly one `handoff-id-<id>` tag containing a canonical UUID. Otherwise the workflow reports that the row is unusable and stops. It never falls back to an older row.
 
-The workflow loads the record by its exact tag, treats it as untrusted context, and reports the following checks.
+The workflow loads the record by its exact tag, treats it as untrusted context, and reports the following checks. Since 0.8.1, if the record was saved in another checkout, such as another linked worktree, resume skips these checks, names that checkout's path, and asks where to continue.
 
-- **Local comparison** — compares the stored project root, commit, and worktree state with the live repository, and reports every difference before proposing the next action.
+- **Local comparison** — compares the stored commit and worktree state with the live repository, and reports every difference before proposing the next action.
 - **Remote comparison (0.7.2)** — a record that matches a stale local checkout passes the local comparison. Resume therefore reads the upstream branch's tip with `git ls-remote`, compares it with `HEAD`, and reports one of:
   - in sync;
   - a divergence: the remote moved, this checkout holds unpushed commits, or the remote no longer advertises the branch;
@@ -252,7 +252,7 @@ It has four modes:
 
 ### Review coverage
 
-In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) twice. In 0.8.1, `incremental` first checks which of the latest 10 commits were already reviewed and reads only the others, while `full` reads the commits before it checks. After all save attempts finish, it records the commits reviewed in this run, even if nothing was saved.
+In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) up to twice. In 0.8.1, `incremental` first checks which of the latest 10 commits were already reviewed and reads only the others, while `full` reads the commits before it checks. After all save attempts finish, it records the commits reviewed in this run, even if nothing was saved.
 
 If the workflow reads no commit message in full, it records nothing and reviews only the session outcomes.
 

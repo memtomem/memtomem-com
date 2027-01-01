@@ -27,17 +27,17 @@ AI ランタイムは、コンテキストをそれぞれ異なる場所と形�
 プロジェクトのルートで実行します。
 
 ```bash
-mm context detect
-mm context init --scope project_shared --confirm-project-shared
-mm context sync --scope project_shared
-mm context diff --scope project_shared
+mm context detect --include agents,skills,commands
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared
+mm context sync --include agents,skills,commands --scope project_shared
+mm context diff --include agents,skills,commands --scope project_shared
 ```
 
 | コマンド | 用途 |
 |---|---|
 | `detect` | memtomem が認識できる、既存のランタイムのファイルを表示する |
 | `init` | `.memtomem/` の下に正本のファイルを作成する |
-| `sync` | `.memtomem/context.md` から `CLAUDE.md` などの指示ファイルを再生成する。`--include` を指定すると、代わりに指定した種類を各ランタイムのパスに Push する。`--runtime` で対象を限定できる |
+| `sync` | `.memtomem/context.md` から `CLAUDE.md` などの指示ファイルを再生成する。`--include` を指定すると、代わりに指定した種類を各ランタイムのパスに Push する。エージェント、スキル、コマンドは、`--runtime` で対象を限定できる |
 | `diff` | 正本とランタイムのコピーが一致しているかを表示する |
 
 移動 / コピー、複数プロジェクト、バージョンを含むすべてのコマンドは、[CLI リファレンス](/ja/ltm/cli/)を参照してください。`mm context sync`、`mm mem init`、Web UI のプロジェクトスコープの同期は、リンク先がどこであっても、`.claude` や `.claude/skills` など、シンボリックリンクまたはジャンクションになっているプロジェクトの項目を通して書き込みません。プロジェクトスコープの同期では、`<entry> is a symbolic link or junction inside the project` と表示してそのランタイムをスキップし、残りを処理してから終了コード 1 で終わります。設定の同期は例外で、リンクされた `.claude` をたどり、プロジェクトの外に書き込む前に確認を求めます。意図的にこれらをリンクしているプロジェクトでは、リンクを通常のディレクトリまたはファイルに置き換える必要があります。
@@ -126,7 +126,7 @@ mm context copy agents reviewer --to-project <project> --as reviewer-v2
 - すべての転送は、デフォルトではドライランのプレビューです。実行するには `--apply` を渡します。
 - 転送先に同じ名前がある場合は必ず拒否され、`--force` で回避することはできません。
 - `project_shared` への転送では、秘密情報のスキャンが行われ、適用時に確認が求められます。非対話実行では `--confirm-project-shared` を渡してください。`--yes` だけでは拒否されます。
-- 転送に成功すると、次に実行する `mm context sync` コマンドが表示されます。
+- `user` または `project_shared` への転送に成功すると、次に実行する `mm context sync` コマンドが表示されます。
 
 0.7.9 以降、Context Gateway の書き込み操作（`init`、`generate`、`sync`、`pull`、`copy` / `move`、移行、`version`）は MCP から使えません。ツールの引数がターミナルでの確認の代わりになるのを防ぐためです。`mm context` で実行してください（Web UI では、対応するルートのある操作を引き続き使えます）。読み取り専用の `context_detect`、`context_diff`、`context_compose` は、引き続き MCP から使えます。
 
@@ -154,8 +154,8 @@ mm context projects add <path>
 mm context projects pause <selector>
 mm context projects resume <selector>
 
-# Bulk-sync every registered project (one lock window)
-mm context sync --all-projects
+# Bulk-sync every eligible project (one lock window)
+mm context sync --include agents,skills,commands --all-projects
 
 # Read-only check of which projects drifted
 mm context status --all-projects

@@ -113,7 +113,7 @@ At startup, the setup wizard offers a **preset picker** (Minimal / English (Reco
 
 Since 0.8.1, the connection step defaults to the Claude Code plugin when the `claude` CLI is on `PATH`; in scripts, `--mcp plugin` selects it. At the end, the wizard offers to index the notes it finds or, when there are none, to write a first note. `--non-interactive` indexes nothing.
 
-If the semantic search model cannot be downloaded, `mm init` sets up keyword search and prints the commands that turn semantic search on later. If the store already holds vectors, it stops without changing any setting (0.8.1).
+If the semantic search model cannot be downloaded, `mm init` sets up keyword search and prints the commands that turn semantic search on later. If the store already holds vectors, it stops without changing any setting (0.8.1). It does not check a model set by an environment variable or a quantized ONNX variant.
 
 Rerunning `mm init` with a preset leaves an existing `rerank` section in `config.json` as it is. Since 0.8.1, an ONNX preset or `--provider onnx` also keeps the ONNX model you configured unless you name another with `--model`. Pass `--preset <name> --non-interactive` to run without prompts, or `--advanced` to force the full 10-step wizard.
 
@@ -138,7 +138,7 @@ Rebuild it yourself if `mm init` says that the rebuild failed or that it fell ba
 
 If `mm init` reported an embedding mismatch, run it after step 2: a Minimal store switched to a preset that uses embeddings cannot be opened for the rebuild before the reset, and `mm init` then prints both commands in order. The forced re-index in step 3 re-tokenizes only the chunks of the sources it re-indexes. Restart memtomem servers that are already running so that they search with the new tokenizer.
 
-`--fresh` restores built-in defaults for standard settings the wizard leaves untouched. It preserves custom keys, credentials, endpoints, and lists you created. Since 0.8.1, it also keeps write-protection settings and, when you name no other model, the configured ONNX model. It writes a backup only if it removes keys.
+`--fresh` restores built-in defaults for standard settings the wizard leaves untouched. It preserves custom keys, credentials, endpoints, and lists you created. Since 0.8.1, it also keeps write-protection settings and, when you choose ONNX without naming another model, the configured ONNX model. If the config file is valid, it writes a backup only when it removes keys.
 
 ### `mm setup`
 
@@ -309,7 +309,7 @@ Bare text (no command) is treated as an implicit `search`. Exit with Ctrl+D or `
 
 ### `mm add`
 
-Add a memory entry and index it. Without `--file`, the content is appended to today's day file under `~/.memtomem/memories/`: `<today-UTC>.md` for the default namespace, or `<today-UTC>--<slug>-<digest>.md` for any other namespace. In a repository set up with [`--entry-files`](#mm-mem-init--rescan--rescan-files), a `project_shared` write creates a new file instead.
+Add a memory entry and index it. Without `--file`, the content is appended to today's day file in the memory directory of the selected tier (for `user`, the first entry of `indexing.memory_dirs`): `<today-UTC>.md` for the default namespace, or `<today-UTC>--<slug>-<digest>.md` for any other namespace. In a repository set up with [`--entry-files`](#mm-mem-init--rescan--rescan-files), a `project_shared` write creates a new file instead.
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -392,17 +392,17 @@ mm mem migrate-headers [--apply]     # preview by default
 `mm context` keeps canonical agents, skills, commands, and MCP server definitions in a Store and syncs them to each AI runtime. Tiers are addressed with `--scope user`, `--scope project_shared`, or `--scope project_local`. See the [Context Gateway guide](/ltm/context-gateway/) for tier rules and workflows, and the [complete option index](#complete-option-index-by-command) for every option.
 
 ```bash
-mm context detect                                   # runtime files memtomem can see
-mm context init --scope project_shared --confirm-project-shared   # seed the Store from runtime files
+mm context detect --include agents,skills,commands   # runtime files memtomem can see
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared   # seed the Store from runtime files
 mm context sync --include agents,skills,commands --scope project_shared   # push Store copies out to runtimes
-mm context diff --scope project_shared              # compare Store and runtime copies
+mm context diff --include agents,skills,commands --scope project_shared   # compare Store and runtime copies
 mm context pull skills reviewer --from claude --diff   # preview one runtime artifact entering the Store
 
 mm context copy skills my-skill --to-project ~/work/other-app   # transfer across projects or tiers (preview)
 mm context move commands deploy --to project_shared --confirm-project-shared --apply
 
 mm context projects add ~/work/app-a                # register a project (also list / pause / resume / remove)
-mm context sync --include agents,skills,commands --all-projects   # the same in every registered project
+mm context sync --include agents,skills,commands --all-projects   # the same in every eligible project
 mm context status --all-projects                    # read-only: which projects drifted
 
 mm context export skills deploy-check --out deploy-check.json   # pack a bundle for another machine

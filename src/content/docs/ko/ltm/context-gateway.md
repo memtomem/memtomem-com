@@ -27,17 +27,17 @@ AI 도구마다 컨텍스트 파일의 위치와 형식이 다릅니다.
 프로젝트 루트에서 실행합니다.
 
 ```bash
-mm context detect
-mm context init --scope project_shared --confirm-project-shared
-mm context sync --scope project_shared
-mm context diff --scope project_shared
+mm context detect --include agents,skills,commands
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared
+mm context sync --include agents,skills,commands --scope project_shared
+mm context diff --include agents,skills,commands --scope project_shared
 ```
 
 | 명령 | 목적 |
 |---|---|
 | `detect` | memtomem이 찾은 기존 AI 도구 파일 표시 |
 | `init` | `.memtomem/` 아래 기준본 생성 |
-| `sync` | `.memtomem/context.md`로 `CLAUDE.md` 같은 지침 파일을 다시 생성. `--include`를 지정하면 지침 파일 대신 지정한 종류를 각 AI 도구 경로로 Push. `--runtime`으로 대상 제한 가능 |
+| `sync` | `.memtomem/context.md`로 `CLAUDE.md` 같은 지침 파일을 다시 생성. `--include`를 지정하면 지침 파일 대신 지정한 종류를 각 AI 도구 경로로 Push. 에이전트·스킬·명령은 `--runtime`으로 대상 제한 가능 |
 | `diff` | 기준본과 AI 도구 복사본의 동기화 상태 확인 |
 
 이동/복사, 다중 프로젝트, 버전 등 전체 명령 목록은 [CLI 레퍼런스](/ko/ltm/cli/)를 참고하세요. `mm context sync`, `mm mem init`, Web UI의 프로젝트 범위 동기화는 링크 대상과 관계없이 심볼릭 링크나 정션인 프로젝트 항목(예: 링크로 연결된 `.claude`나 `.claude/skills`)을 따라가 쓰지 않습니다. 프로젝트 범위 동기화는 `<entry> is a symbolic link or junction inside the project`를 출력하고 해당 런타임을 건너뛴 뒤 나머지를 마치고 종료 코드 1을 반환합니다. 설정(settings) 동기화는 예외로, 링크된 `.claude`를 그대로 따라가며 프로젝트 밖에 쓰기 전에 확인을 요청합니다. 의도적으로 이런 항목을 링크로 연결한 프로젝트는 링크를 일반 디렉터리나 파일로 바꿔야 합니다.
@@ -122,7 +122,7 @@ mm context copy agents reviewer --to-project <project> --as reviewer-v2
 - 모든 전송은 기본적으로 변경 내용을 표시하는 미리보기 실행입니다. 실제로 적용하려면 `--apply`를 추가합니다.
 - 대상에 같은 이름이 있으면 거부하며 `--force`로 덮어쓸 수 없습니다.
 - `project_shared`로 들어가는 전송은 비밀값 스캔을 거치며, `--apply`로 실행할 때 확인을 요청합니다. 입력할 수 없는 환경에서는 `--confirm-project-shared`를 지정해야 하며 `--yes`만으로는 진행되지 않습니다.
-- 전송이 성공하면 이어서 실행할 `mm context sync` 명령을 출력합니다.
+- `user`나 `project_shared`로 전송하는 데 성공하면 이어서 실행할 `mm context sync` 명령을 출력합니다.
 
 0.7.9부터는 도구 인자가 터미널 승인을 대신하지 않도록 Context Gateway 쓰기 작업(`init`, `generate`, `sync`, `pull`, `copy` / `move`, 마이그레이션, `version`)이 MCP에서 제거되었습니다. 쓰기 작업은 `mm context` CLI로 실행하며(Web UI는 전용 라우트가 있는 작업만 유지), MCP에는 읽기 전용 `context_detect`, `context_diff`, `context_compose`만 유지됩니다.
 
@@ -148,8 +148,8 @@ mm context projects add <path>
 mm context projects pause <selector>
 mm context projects resume <selector>
 
-# 등록된 모든 프로젝트에 일괄 동기화 (단일 락 윈도우)
-mm context sync --all-projects
+# 동기화할 수 있는 모든 프로젝트를 일괄 동기화 (단일 락 윈도우)
+mm context sync --include agents,skills,commands --all-projects
 
 # 동기화가 어긋난 프로젝트를 읽기 전용으로 점검
 mm context status --all-projects

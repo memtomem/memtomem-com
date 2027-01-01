@@ -92,7 +92,7 @@ memtomem Claude 플러그인을 로컬 디렉터리 마켓플레이스에서 설
 
 0.8.1부터 연결 단계의 기본값은 `claude` CLI가 `PATH`에 있으면 Claude Code 플러그인이며, 스크립트에서는 `--mcp plugin`으로 지정합니다. 마지막 단계에서는 찾은 노트를 인덱싱할지 묻고, 노트가 없으면 첫 노트를 작성할지 묻습니다. `--non-interactive`에서는 아무것도 인덱싱하지 않습니다.
 
-의미 검색 모델을 내려받을 수 없으면 `mm init`은 키워드 검색으로 설정하고, 나중에 의미 검색을 켜는 명령을 출력합니다. 저장소에 이미 벡터가 있으면 설정을 변경하지 않고 중단합니다(0.8.1).
+의미 검색 모델을 내려받을 수 없으면 `mm init`은 키워드 검색으로 설정하고, 나중에 의미 검색을 켜는 명령을 출력합니다. 저장소에 이미 벡터가 있으면 설정을 변경하지 않고 중단합니다(0.8.1). 환경 변수로 지정한 모델과 양자화된 ONNX 모델은 확인하지 않습니다.
 
 프리셋으로 `mm init`을 다시 실행해도 `config.json`에 이미 있는 `rerank` 섹션은 그대로 유지됩니다. 0.8.1부터는 ONNX 프리셋이나 `--provider onnx`로 실행할 때도 `--model`로 다른 모델을 지정하지 않으면 이미 설정한 ONNX 모델을 유지합니다. 입력 없이 실행하려면 `--preset <name> --non-interactive`를 함께 지정하세요. `--advanced`는 프리셋 선택을 건너뛰고 10단계 전체 설정을 엽니다.
 
@@ -117,7 +117,7 @@ mm init --fresh                      # 누적 설정 일괄 정리 후 마법사
 
 `mm init`이 임베딩 불일치를 보고했다면 2단계를 마친 뒤 실행하세요. Minimal로 만든 저장소를 임베딩을 사용하는 프리셋으로 전환하면, 초기화하기 전에는 저장소를 열 수 없어 키워드 인덱스를 다시 만들지 못합니다. 이 경우 `mm init`이 두 명령을 실행 순서대로 보여 줍니다. 3단계의 강제 재인덱싱은 다시 인덱싱한 소스의 청크만 다시 토큰화합니다. 이미 실행 중인 memtomem 서버는 새 토크나이저로 검색하도록 다시 시작합니다.
 
-`--fresh`는 마법사가 다루지 않는 표준 설정을 기본값으로 되돌립니다. 사용자 정의 키·자격 증명·엔드포인트·직접 관리하는 목록은 보존합니다. 0.8.1부터는 쓰기 보호 설정도 유지하며, 다른 모델을 지정하지 않으면 설정된 ONNX 모델도 유지합니다. 실제로 키를 제거할 때만 기존 설정을 백업합니다.
+`--fresh`는 마법사가 다루지 않는 표준 설정을 기본값으로 되돌립니다. 사용자 정의 키·자격 증명·엔드포인트·직접 관리하는 목록은 보존합니다. 0.8.1부터는 쓰기 보호 설정도 유지하며, ONNX를 선택하고 다른 모델을 지정하지 않으면 설정된 ONNX 모델도 유지합니다. 설정 파일이 정상이면 실제로 키를 제거할 때만 백업합니다.
 
 ### `mm setup`
 
@@ -287,7 +287,7 @@ mm> quit
 
 ### `mm add`
 
-새 기억을 추가하고 인덱싱합니다. `--file`을 지정하지 않으면 `~/.memtomem/memories/` 아래의 UTC 기준 오늘 날짜 파일(데이 파일, day file)에 덧붙입니다. 기본 네임스페이스는 `YYYY-MM-DD.md`, 그 밖의 네임스페이스는 `YYYY-MM-DD--<slug>-<digest>.md`입니다. [`--entry-files`](#mm-mem-init--rescan--rescan-files)로 설정한 저장소의 `project_shared` 쓰기는 덧붙이지 않고 새 파일을 만듭니다.
+새 기억을 추가하고 인덱싱합니다. `--file`을 지정하지 않으면 선택한 계층의 메모리 디렉터리(`user`는 `indexing.memory_dirs`의 첫 번째 항목)에 있는 UTC 기준 오늘 날짜 파일(데이 파일, day file)에 덧붙입니다. 기본 네임스페이스는 `YYYY-MM-DD.md`, 그 밖의 네임스페이스는 `YYYY-MM-DD--<slug>-<digest>.md`입니다. [`--entry-files`](#mm-mem-init--rescan--rescan-files)로 설정한 저장소의 `project_shared` 쓰기는 덧붙이지 않고 새 파일을 만듭니다.
 
 ```bash
 mm add "hallway-door PR에 tree-sitter AST 파서 적용"
@@ -364,17 +364,17 @@ mm mem migrate-headers [--apply]     # 기본은 미리보기
 `mm context`는 에이전트·스킬·명령·MCP 서버 정의의 기준본을 Store에 보관하고 각 AI 도구로 동기화합니다. 계층은 `--scope user`, `--scope project_shared`, `--scope project_local`로 지정합니다. 계층별 규칙과 작업 흐름은 [Context Gateway 가이드](/ko/ltm/context-gateway/)를, 명령별 전체 옵션은 [명령별 전체 옵션 인덱스](#명령별-전체-옵션-인덱스)를 참고하세요.
 
 ```bash
-mm context detect                                   # 감지된 AI 도구 파일 확인
-mm context init --scope project_shared --confirm-project-shared   # AI 도구 파일로 기준본 생성
+mm context detect --include agents,skills,commands   # 감지된 AI 도구 파일 확인
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared   # AI 도구 파일로 기준본 생성
 mm context sync --include agents,skills,commands --scope project_shared   # Store 기준본을 AI 도구로 Push
-mm context diff --scope project_shared              # 기준본과 AI 도구 복사본 비교
+mm context diff --include agents,skills,commands --scope project_shared   # 기준본과 AI 도구 복사본 비교
 mm context pull skills reviewer --from claude --diff   # AI 도구 항목 하나를 Store로 가져오기(미리보기)
 
 mm context copy skills my-skill --to-project ~/work/other-app   # 프로젝트·계층 간 복사(미리보기)
 mm context move commands deploy --to project_shared --confirm-project-shared --apply
 
 mm context projects add ~/work/app-a                # 프로젝트 등록(list / pause / resume / remove)
-mm context sync --include agents,skills,commands --all-projects   # 등록된 모든 프로젝트에 같은 작업 실행
+mm context sync --include agents,skills,commands --all-projects   # 동기화할 수 있는 모든 프로젝트에 같은 작업 실행
 mm context status --all-projects                    # 읽기 전용: 동기화가 어긋난 프로젝트 확인
 
 mm context export skills deploy-check --out deploy-check.json   # 다른 컴퓨터로 옮길 묶음 생성

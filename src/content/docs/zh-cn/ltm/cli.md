@@ -82,7 +82,7 @@ mm context settings-doctor --json
 
 启动时，设置向导提供**预设选择**（Minimal / English (Recommended) / Korean-optimized），会应用一组精选的嵌入、分词器和命名空间默认值。按 Enter 会选择当前环境能够完成的选项：除非可以导入 `onnx` 附加组件，否则预设提示默认为 Minimal；`claude` CLI 不在 `PATH` 中时，MCP 注册提示默认为 Skip（0.7.8）。配置远程推理端点时，会提示记忆文本和查询将发送到该端点（0.7.6）。任何预设都不会开启重排序器：请用 `mm config set rerank.enabled true`，或在 Advanced 向导的重排序器步骤中添加。自 0.8.1 起，`claude` CLI 位于 `PATH` 中时，连接步骤默认选择 Claude Code 插件；在脚本中可用 `--mcp plugin` 选择它。最后，向导会询问是否为找到的笔记建立索引；没有笔记时，则询问是否写入第一条笔记。`--non-interactive` 不会索引任何内容。
 
-如果无法下载语义搜索模型，`mm init` 会设置关键词搜索，并打印以后开启语义搜索的命令。如果存储中已有向量，它会停止，不更改任何设置（0.8.1）。
+如果无法下载语义搜索模型，`mm init` 会设置关键词搜索，并打印以后开启语义搜索的命令。如果存储中已有向量，它会停止，不更改任何设置（0.8.1）。它不检查由环境变量指定的模型，也不检查量化的 ONNX 模型。
 
 以预设重新运行 `mm init` 时，`config.json` 中已有的 `rerank` 部分保持不变。自 0.8.1 起，ONNX 预设或 `--provider onnx` 也会保留你已配置的 ONNX 模型，除非用 `--model` 指定其他模型。传入 `--preset <name> --non-interactive` 可以在没有提示的情况下运行，传入 `--advanced` 则强制运行完整的 10 步向导。
 
@@ -105,7 +105,7 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 
 如果 `mm init` 提示重建失败或已回退到其他分词器，或者分词器是用 0.7.18 或更早版本更换的，请手动重建。先确认 `mm config show` 打印的是你的数据库的 `sqlite_path` 和新的 `search.tokenizer`，并更正任何不同的覆盖值。然后以新的分词器运行 `mm config set search.tokenizer <tokenizer>`（使用 `kiwipiepy` 时，需要已安装 `korean` 附加组件）。即使该值已经设置好，它也会用所有已存分块重建该数据库的关键词索引，并指明所用的分词器。如果 `mm init` 报告了嵌入不匹配，请在第 2 步之后运行：把 Minimal 存储切换到使用嵌入的预设后，重置之前无法打开该存储来重建，此时 `mm init` 会按顺序打印这两条命令。第 3 步的强制重新索引，只会对所重新索引来源的分块重新分词。请重启已在运行的 memtomem 服务器，让它们使用新的分词器搜索。
 
-`--fresh` 会把向导未涉及的规范设置重置为内置默认值。它会保留自定义键、凭据、端点和用户维护的列表。自 0.8.1 起，它还会保留写保护设置；如果没有指定其他模型，也会保留已配置的 ONNX 模型。只有在确实删除了键时，才会写入备份。
+`--fresh` 会把向导未涉及的规范设置重置为内置默认值。它会保留自定义键、凭据、端点和用户维护的列表。自 0.8.1 起，它还会保留写保护设置；如果选择 ONNX 且没有指定其他模型，也会保留已配置的 ONNX 模型。配置文件有效时，只有在确实删除了键时才会写入备份。
 
 ### `mm setup`
 
@@ -272,7 +272,7 @@ mm> quit
 
 ### `mm add`
 
-添加一条记忆并建立索引。没有 `--file` 时，内容会追加到 `~/.memtomem/memories/` 下当天的每日文件：默认命名空间为 `<today-UTC>.md`，其他命名空间为 `<today-UTC>--<slug>-<digest>.md`。在用 [`--entry-files`](#mm-mem-init--rescan--rescan-files) 设置的仓库中，`project_shared` 写入会改为创建新文件。
+添加一条记忆并建立索引。没有 `--file` 时，内容会追加到所选层的记忆目录（`user` 层为 `indexing.memory_dirs` 的第一项）下当天的每日文件：默认命名空间为 `<today-UTC>.md`，其他命名空间为 `<today-UTC>--<slug>-<digest>.md`。在用 [`--entry-files`](#mm-mem-init--rescan--rescan-files) 设置的仓库中，`project_shared` 写入会改为创建新文件。
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -341,17 +341,17 @@ mm mem migrate-headers [--apply]     # preview by default
 `mm context` 把规范的智能体、技能、命令和 MCP 服务器定义保存在 Store 中，并同步到各 AI 运行时。层用 `--scope user`、`--scope project_shared` 或 `--scope project_local` 指定。层规则和工作流见 [Context Gateway 指南](/zh-cn/ltm/context-gateway/)，全部选项见[完整选项索引](#complete-option-index-by-command)。
 
 ```bash
-mm context detect                                   # runtime files memtomem can see
-mm context init --scope project_shared --confirm-project-shared   # seed the Store from runtime files
+mm context detect --include agents,skills,commands   # runtime files memtomem can see
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared   # seed the Store from runtime files
 mm context sync --include agents,skills,commands --scope project_shared   # push Store copies out to runtimes
-mm context diff --scope project_shared              # compare Store and runtime copies
+mm context diff --include agents,skills,commands --scope project_shared   # compare Store and runtime copies
 mm context pull skills reviewer --from claude --diff   # preview one runtime artifact entering the Store
 
 mm context copy skills my-skill --to-project ~/work/other-app   # transfer across projects or tiers (preview)
 mm context move commands deploy --to project_shared --confirm-project-shared --apply
 
 mm context projects add ~/work/app-a                # register a project (also list / pause / resume / remove)
-mm context sync --include agents,skills,commands --all-projects   # the same in every registered project
+mm context sync --include agents,skills,commands --all-projects   # the same in every eligible project
 mm context status --all-projects                    # read-only: which projects drifted
 
 mm context export skills deploy-check --out deploy-check.json   # pack a bundle for another machine

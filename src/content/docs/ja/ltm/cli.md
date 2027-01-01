@@ -82,7 +82,7 @@ v0.8.1 では、`-y` は受け付けられますが無視されます。スク�
 
 セットアップウィザードでは、最初に**プリセットの選択**（Minimal / English (Recommended) / Korean-optimized）が表示されます。プリセットは、埋め込み、トークナイザー、名前空間のデフォルト値をまとめて適用します。Enter を押すと、その環境で完了できるものが選ばれます。`onnx` extra を読み込めない場合、プリセットのデフォルトは Minimal になり、`PATH` に `claude` CLI がない場合、MCP 登録のデフォルトは Skip になります（0.7.8）。リモートの推論エンドポイントを設定すると、メモリのテキストとクエリがそのエンドポイントに送られるという注意が表示されます（0.7.6）。リランカーを有効にするプリセットはありません。`mm config set rerank.enabled true` またはウィザードの Advanced のリランカーの手順で追加してください。0.8.1 以降、`claude` CLI が `PATH` にあれば、接続の手順のデフォルトは Claude Code プラグインです。スクリプトでは `--mcp plugin` で選びます。最後に、見つかったノートをインデックス化するかどうかを尋ね、ノートがない場合は最初のノートを書き込むかどうかを尋ねます。`--non-interactive` では何もインデックス化しません。
 
-セマンティック検索のモデルをダウンロードできない場合、`mm init` はキーワード検索を設定し、後でセマンティック検索を有効にするコマンドを表示します。ストアにすでにベクトルがある場合は、設定を変更せずに停止します（0.8.1）。
+セマンティック検索のモデルをダウンロードできない場合、`mm init` はキーワード検索を設定し、後でセマンティック検索を有効にするコマンドを表示します。ストアにすでにベクトルがある場合は、設定を変更せずに停止します（0.8.1）。環境変数で指定したモデルと、量子化された ONNX モデルは確認しません。
 
 プリセットを指定して `mm init` をもう一度実行しても、`config.json` の既存の `rerank` セクションは変わりません。0.8.1 以降は、ONNX のプリセットや `--provider onnx` を指定した場合も、`--model` で別のモデルを指定しない限り、設定済みの ONNX モデルが維持されます。確認なしで実行するには `--preset <name> --non-interactive` を、10 段階のすべての手順を実行するには `--advanced` を渡します。
 
@@ -105,7 +105,7 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 
 `mm init` が再構築の失敗や別のトークナイザーへの切り替えを知らせた場合、または 0.7.18 以前でトークナイザーを変更した場合は、手動で再構築します。まず、`mm config show` に、使っているデータベースの `sqlite_path` と新しい `search.tokenizer` が表示されることを確認し、異なる上書きがあれば修正してください。その後、新しいトークナイザーを指定して `mm config set search.tokenizer <tokenizer>` を実行します（`kiwipiepy` の場合は `korean` extra が必要です）。値がすでに設定されている場合でも、保存済みのすべてのチャンクからそのデータベースのキーワードインデックスを再構築し、使ったトークナイザーを表示します。`mm init` が埋め込みの不一致を報告した場合は、手順 2 の後に実行してください。Minimal のストアを、埋め込みを使うプリセットに切り替えた場合、リセットするまで再構築のためにストアを開けません。このとき `mm init` は、2 つのコマンドを実行順に表示します。手順 3 の強制的な再インデックス化では、対象にしたソースのチャンクだけが新しいトークナイザーで処理されます。新しいトークナイザーで検索するには、すでに動作している memtomem サーバーを再起動してください。
 
-`--fresh` は、ウィザードで変更していない標準の設定を、組み込みのデフォルト値に戻します。独自のキー、認証情報、エンドポイント、ユーザーが編集したリストは残ります。0.8.1 以降は、書き込み保護の設定も残り、別のモデルを指定しなければ、設定済みの ONNX モデルも残ります。バックアップを作成するのは、実際にキーを削除する場合だけです。
+`--fresh` は、ウィザードで変更していない標準の設定を、組み込みのデフォルト値に戻します。独自のキー、認証情報、エンドポイント、ユーザーが編集したリストは残ります。0.8.1 以降は、書き込み保護の設定も残り、ONNX を選択して別のモデルを指定しなければ、設定済みの ONNX モデルも残ります。設定ファイルが正常であれば、バックアップを作成するのは、実際にキーを削除する場合だけです。
 
 ### `mm setup`
 
@@ -272,7 +272,7 @@ mm> quit
 
 ### `mm add`
 
-メモリのエントリを追加し、インデックス化します。`--file` を指定しない場合、内容は `~/.memtomem/memories/` の今日のファイルに追加されます。デフォルトの名前空間では `<today-UTC>.md`、それ以外の名前空間では `<today-UTC>--<slug>-<digest>.md` です。[`--entry-files`](#mm-mem-init--rescan--rescan-files) で設定したリポジトリでは、`project_shared` への書き込みは追加ではなく、新しいファイルを作成します。
+メモリのエントリを追加し、インデックス化します。`--file` を指定しない場合、内容は、選択した階層のメモリディレクトリ（`user` では `indexing.memory_dirs` の最初の項目）にある今日のファイルに追加されます。デフォルトの名前空間では `<today-UTC>.md`、それ以外の名前空間では `<today-UTC>--<slug>-<digest>.md` です。[`--entry-files`](#mm-mem-init--rescan--rescan-files) で設定したリポジトリでは、`project_shared` への書き込みは追加ではなく、新しいファイルを作成します。
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -341,17 +341,17 @@ mm mem migrate-headers [--apply]     # preview by default
 `mm context` は、エージェント、スキル、コマンド、MCP サーバーの定義の正本を Store に保存し、各 AI ランタイムに同期します。階層は `--scope user`、`--scope project_shared`、`--scope project_local` で指定します。階層のルールと手順は [Context Gateway ガイド](/ja/ltm/context-gateway/)を、すべてのオプションは[全オプションの一覧](#complete-option-index-by-command)を参照してください。
 
 ```bash
-mm context detect                                   # runtime files memtomem can see
-mm context init --scope project_shared --confirm-project-shared   # seed the Store from runtime files
+mm context detect --include agents,skills,commands   # runtime files memtomem can see
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared   # seed the Store from runtime files
 mm context sync --include agents,skills,commands --scope project_shared   # push Store copies out to runtimes
-mm context diff --scope project_shared              # compare Store and runtime copies
+mm context diff --include agents,skills,commands --scope project_shared   # compare Store and runtime copies
 mm context pull skills reviewer --from claude --diff   # preview one runtime artifact entering the Store
 
 mm context copy skills my-skill --to-project ~/work/other-app   # transfer across projects or tiers (preview)
 mm context move commands deploy --to project_shared --confirm-project-shared --apply
 
 mm context projects add ~/work/app-a                # register a project (also list / pause / resume / remove)
-mm context sync --include agents,skills,commands --all-projects   # the same in every registered project
+mm context sync --include agents,skills,commands --all-projects   # the same in every eligible project
 mm context status --all-projects                    # read-only: which projects drifted
 
 mm context export skills deploy-check --out deploy-check.json   # pack a bundle for another machine
