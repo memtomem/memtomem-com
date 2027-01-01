@@ -50,7 +50,7 @@ mms doctor
 
 - 跳过了客户端注册；
 - 保留了以 `mms` 为名的已有注册；
-- 保留了已有的 `memtomem-stm` 条目，但无法确认它是读取此配置的 STM。在 Claude Code 和 `.mcp.json` 中，`uvx memtomem-stm` 这样的包装命令不会被识别为 STM。
+- 保留了已有的 `memtomem-stm` 条目，但无法确认它是读取此配置的 STM。在 Claude Code 和 `.mcp.json` 中，`uvx memtomem-stm` 这样的包装命令不会被识别为 STM。在 Codex 中，只检查该条目是否读取此配置，名称相同就视为 STM。
 
 用此配置注册 STM 之后，在同一目录运行 `mms prune --all --config <path> --dry-run`，即可查看哪些条目可以移除。条目的确认标准见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#register)。
 
@@ -162,7 +162,7 @@ mms add --from-clients --prune       # also remove the direct registration from 
 
 不能与 `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` / `--header` / `--transport` / `--compression` / `--max-chars` 一起使用。`--prune` 需要 `--from-clients` / `--import`。自 0.8.6 起，`--prefix=` 这样的空值也算作同时使用，命令以 2 退出。
 
-STM 自身及其 LTM 服务器的条目不会列为可导入项；自 0.8.6 起，`memtomem-server.exe` 这样的 Windows 可执行文件名也包括在内。此时，另一个客户端中同名的其他服务器可能会取而代之。在脚本中运行 `--select NAME --prune` 会导入那个服务器，并从其客户端移除注册，因此请先确认来源。
+STM 自身及其 LTM 服务器的条目不会列为可导入项；自 0.8.6 起，`memtomem-server.exe` 这样的 Windows 可执行文件名也包括在内。此时，另一个客户端中同名的其他服务器可能会取而代之。在脚本中运行 `--select NAME --prune` 会导入那个服务器，并移除它在 Claude Code、Claude Desktop 或 `.mcp.json` 中的注册，因此请先确认来源。对于 Cursor 条目，则不会移除，而是显示手动编辑步骤。
 
 <a id="host-discovery"></a>
 #### 查找宿主配置
@@ -243,7 +243,7 @@ mms prune --all -y                   # skip the confirm prompt (CI)
 
 自 0.8.6 起，STM 会在移除 Claude Desktop 条目之前立即重新读取它。如果内容与备份不一致，该条目会保留原处并报告为失败，`mms prune` 以 1 退出。通过 `claude mcp remove` 移除的条目没有这项检查。
 
-`mms prune` 不会移除它识别为 STM 自身注册的条目。通过 `uv run python -m memtomem_stm` 这样的包装命令启动的 STM 仍可能被移除，因此请先用 `--dry-run` 检查。如果条目与 STM 上游记录的检出目录不同，该条目也会保留。匹配规则见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)。
+`mms prune` 不会移除它识别为 STM 自身注册的条目。通过 `uv run python -m memtomem_stm` 这样的包装命令启动的 STM 仍可能被移除，因此请先用 `--dry-run` 检查。如果 stdio 条目与 STM 上游记录的检出目录不同，该条目也会保留；HTTP 条目的匹配不考虑检出目录。匹配规则见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)。
 
 ### `mms eject <name>`
 

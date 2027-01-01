@@ -50,7 +50,7 @@ mms doctor
 
 - クライアントへの登録を省略した場合
 - `mms` という名前の既存の登録を維持した場合
-- 既存の `memtomem-stm` エントリを維持したが、それがこの設定を読み取る STM だと確認できない場合。Claude Code と `.mcp.json` では、`uvx memtomem-stm` のようなラッパーは STM と認識されません。
+- 既存の `memtomem-stm` エントリを維持したが、それがこの設定を読み取る STM だと確認できない場合。Claude Code と `.mcp.json` では、`uvx memtomem-stm` のようなラッパーは STM と認識されません。Codex では、エントリがこの設定を読み取るかどうかだけを確認し、名前が同じなら STM とみなします。
 
 この設定で STM を登録した後、同じディレクトリで `mms prune --all --config <path> --dry-run` を実行すると、削除できるエントリを確認できます。エントリを確認する基準は、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#register)を参照してください。
 
@@ -162,12 +162,12 @@ mms add --from-clients --prune       # also remove the direct registration from 
 
 `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` / `--header` / `--transport` / `--compression` / `--max-chars` とは同時に使えません。`--prune` には `--from-clients` / `--import` が必要です。 0.8.6 以降は、`--prefix=` のような空の値も同時に使ったものとみなし、終了コード 2 で終わります。
 
-STM 自身とその LTM サーバーのエントリは、取り込みの候補に表示されません。0.8.6 以降は、`memtomem-server.exe` のような Windows の実行ファイル名も対象です。その場合、別のクライアントに同じ名前で登録された別のサーバーが、代わりに候補になることがあります。スクリプトで `--select NAME --prune` を実行すると、そのサーバーが取り込まれ、そのクライアントの登録が削除されるため、先に取り込み元を確認してください。
+STM 自身とその LTM サーバーのエントリは、取り込みの候補に表示されません。0.8.6 以降は、`memtomem-server.exe` のような Windows の実行ファイル名も対象です。その場合、別のクライアントに同じ名前で登録された別のサーバーが、代わりに候補になることがあります。スクリプトで `--select NAME --prune` を実行すると、そのサーバーが取り込まれ、Claude Code、Claude Desktop、`.mcp.json` にある登録が削除されるため、先に取り込み元を確認してください。Cursor のエントリは削除されず、手動で編集する手順が表示されます。
 
 <a id="host-discovery"></a>
 #### ホストの検出
 
-`mms init`、`mms add --from-clients`、`mms prune` は、Claude Code と同じ方法でその設定を読み取ります。`CLAUDE_CONFIG_DIR` が絶対パスなら `$CLAUDE_CONFIG_DIR/.claude.json`、それ以外は `~/.claude.json` を読み取り、その中のリポジトリのルートのプロジェクトエントリを使うため、サブディレクトリからもルートに登録されたサーバーが見つかります。リンクされたワークツリー、サブモジュール、シンボリックリンクの `.git` の背後では、プロジェクトエントリを取り込みの対象として読み取りません。ただし、このような場所で、`mms init` が Claude Code に維持した `memtomem-stm` の登録を確認するときは、ほかのプロジェクトのエントリも見ることがあります。それらは、元の登録の削除を止めることしかありません。Claude Code がどのファイルを読み取るか STM が判断できない場合（相対パスまたは空の `CLAUDE_CONFIG_DIR`、設定済みの `CLAUDE_CODE_CUSTOM_OAUTH_URL`、Claude Code の設定ディレクトリにある以前の `.config.json` など）は、Claude Code のユーザーとプロジェクトのサーバーを読み取らず、その旨を表示します。`<cwd>/.mcp.json` は引き続き読み取ります。`mms import`、`mms host`、`mms eject` も同じルールに従います。
+`mms init`、`mms add --from-clients`、`mms prune` は、Claude Code と同じ方法でその設定を読み取ります。`CLAUDE_CONFIG_DIR` が絶対パスなら `$CLAUDE_CONFIG_DIR/.claude.json`、それ以外は `~/.claude.json` を読み取り、その中のリポジトリのルートのプロジェクトエントリを使うため、サブディレクトリからもルートに登録されたサーバーが見つかります。リンクされたワークツリーやサブモジュールの中、または `.git` がシンボリックリンクの場合は、プロジェクトエントリを取り込みの対象として読み取りません。ただし、このような場所で、`mms init` が Claude Code に維持した `memtomem-stm` の登録を確認するときは、ほかのプロジェクトのエントリも見ることがあります。それらは、元の登録の削除を止めることしかありません。Claude Code がどのファイルを読み取るか STM が判断できない場合（相対パスまたは空の `CLAUDE_CONFIG_DIR`、設定済みの `CLAUDE_CODE_CUSTOM_OAUTH_URL`、Claude Code の設定ディレクトリにある以前の `.config.json` など）は、Claude Code のユーザーとプロジェクトのサーバーを読み取らず、その旨を表示します。`<cwd>/.mcp.json` は引き続き読み取ります。`mms import`、`mms host`、`mms eject` も同じルールに従います。
 
 `mms import` と `mms host` は、Codex のユーザー設定を `$CODEX_HOME/config.toml` から、`CODEX_HOME` が未設定または空の場合は `~/.codex/config.toml` から読み取ります。`CODEX_HOME` が相対パスの場合や、パスに `.` または `..` の要素がある場合は、Codex の設定を読み取りません。
 
@@ -243,7 +243,7 @@ mms prune --all -y                   # skip the confirm prompt (CI)
 
 0.8.6 以降の STM は、Claude Desktop のエントリを削除する直前に読み直します。バックアップした内容と一致しなければ、エントリをそのまま残して失敗と報告し、`mms prune` は終了コード 1 で終わります。`claude mcp remove` で削除するエントリには、この確認はありません。
 
-`mms prune` は、STM 自身の登録だと認識したエントリを削除しません。`uv run python -m memtomem_stm` のようなラッパーで起動する STM は削除されることがあるため、先に `--dry-run` で確認してください。エントリと STM の上流サーバーに、互いに異なるチェックアウトが記録されている場合も、そのエントリを残します。一致を判断するルールは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)を参照してください。
+`mms prune` は、STM 自身の登録だと認識したエントリを削除しません。`uv run python -m memtomem_stm` のようなラッパーで起動する STM は削除されることがあるため、先に `--dry-run` で確認してください。stdio のエントリと STM の上流サーバーに、互いに異なるチェックアウトが記録されている場合も、そのエントリを残します。HTTP のエントリは、チェックアウトに関係なく照合します。一致を判断するルールは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)を参照してください。
 
 ### `mms eject <name>`
 

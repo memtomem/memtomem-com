@@ -50,7 +50,7 @@ Since 0.8.6, `mms init` leaves the imported servers' original registrations in p
 
 - client registration was skipped;
 - it kept an existing server registered as `mms`; or
-- it kept an existing `memtomem-stm` entry that it cannot confirm to be STM reading this config. A wrapper such as `uvx memtomem-stm` is not recognized in Claude Code or `.mcp.json`.
+- it kept an existing `memtomem-stm` entry that it cannot confirm to be STM reading this config. A wrapper such as `uvx memtomem-stm` is not recognized in Claude Code or `.mcp.json`. In Codex, `init` checks only that the entry reads this config and takes the name as proof that it is STM.
 
 Once STM is registered with this config, run `mms prune --all --config <path> --dry-run` from the same directory to see what can be removed. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#register) explains how an entry is confirmed.
 
@@ -171,7 +171,7 @@ When no importable server is found, it points to the Codex-only route instead: p
 
 Incompatible with `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` / `--header` / `--transport` / `--compression` / `--max-chars`. `--prune` requires `--from-clients` / `--import`. Since 0.8.6, an empty value such as `--prefix=` counts too, and the command exits 2.
 
-Entries for STM itself or its LTM server are not offered, including Windows launchers such as `memtomem-server.exe` since 0.8.6. A different server with the same name in another client can then be offered instead, so check the source before you run `--select NAME --prune` in a script: that server is imported and its registration is removed from its client.
+Entries for STM itself or its LTM server are not offered, including Windows launchers such as `memtomem-server.exe` since 0.8.6. A different server with the same name in another client can then be offered instead, so check the source before you run `--select NAME --prune` in a script: that server is imported, and STM removes its registration from Claude Code, Claude Desktop or `.mcp.json`. For a Cursor entry it prints the manual step instead.
 
 #### Host discovery
 
@@ -262,7 +262,7 @@ Each entry is backed up to `~/.memtomem/pruned_upstreams.json` before removal, s
 
 Since 0.8.6, STM reads a Claude Desktop entry again right before removing it. If it no longer matches the backup, it stays in place and `mms prune` reports it as failed and exits 1. Entries removed through `claude mcp remove` have no such check.
 
-`mms prune` does not remove STM's own registration when it recognizes it; an STM behind a wrapper such as `uv run python -m memtomem_stm` can still be removed, so check `--dry-run` first. It also leaves an entry alone when that entry and the STM upstream name different checkouts. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune) gives the matching rules.
+`mms prune` does not remove STM's own registration when it recognizes it; an STM behind a wrapper such as `uv run python -m memtomem_stm` can still be removed, so check `--dry-run` first. It also leaves a stdio entry alone when that entry and the STM upstream name different checkouts; HTTP entries are matched without regard to the checkout. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune) gives the matching rules.
 
 ### `mms eject <name>`
 
@@ -734,7 +734,7 @@ These cases do not use the envelope:
 
 Since 0.8.6, output changes on a stdout that is not UTF-8, such as a cp1252 or cp949 redirect on Windows:
 
-- **`--json` documents** use ASCII only. Each non-ASCII character becomes a `\uXXXX` escape, and the document parses to the same value.
+- **`--json` documents** use ASCII only. Non-ASCII characters are written as `\uXXXX` escapes, and the document parses to the same value.
 - **Text output** escapes only the characters that the encoding lacks.
 - **Commands printed for you to copy** are not escaped, because an escaped path or name would point to another file or server. When the encoding cannot carry one, `# copy/paste hint unavailable: …` is printed instead. Commands on stderr follow the same rule.
 

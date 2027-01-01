@@ -105,7 +105,7 @@ The CLI equivalents are `mms stats`, `mms health` and `mms tune`.
 | `progressive_stats` | `tool` | Follow-up rates and coverage for responses delivered in stages. Each initial chunk and each follow-up `stm_proxy_read_more` is a row in `progressive_reads`; the report groups rows by cache key, so a response with five follow-ups weighs the same as one with none. Reports total reads, total responses, follow-up rate, avg chars served, avg total chars, avg coverage, and a per-tool breakdown — plus how often the primary `PROGRESSIVE` store path failed and degraded to an uncached full-content passthrough, so you can identify storage failures. It also reports recorded initial and follow-up payload chars and the number of legacy read events without a creation/follow-up marker; volumes exclude footers and surfacing, and repeated reads count again. |
 | `tuning_recommendations` | `since_hours`, `tool` | Per-tool auto-tuner recommendations from recent feedback. `since_hours` defaults to `24.0` and must be greater than 0; `"inf"` reads all retained rows. An empty `tool` matches no tools; omit it to analyze all of them. |
 
-A string sent for an optional text parameter of STM's own tools is used as it is, so `"tool": "null"` means a tool named `null`. Leave the parameter out, or send JSON `null`, for no value.
+For parameters of STM's own tools that accept `null`, such as `tool`, a string is used as it is, so `"tool": "null"` means a tool named `null`. Leave the parameter out, or send JSON `null`, for no value.
 
 ## Proxied upstream tools
 

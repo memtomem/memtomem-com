@@ -39,7 +39,7 @@ mms doctor
 | `--replace-registration` | 선택된 클라이언트의 기존 등록 교체 |
 | `--save-unverified` | 연결 확인에 실패해도 설정 저장 |
 | `--json` | JSON 결과 문서 하나 출력 |
-| `--prune-originals` | 가져오기에 성공한 뒤 클라이언트의 원본 직접 등록 제거. 단, [아래 경우](#when-init-keeps-the-originals)는 제외 |
+| `--prune-originals` | 설정이 성공적으로 끝난 뒤, 가져온 서버의 원본 직접 등록을 클라이언트에서 제거. 단, [아래 경우](#when-init-keeps-the-originals)는 제외 |
 | `--lang en\|ko` | 토큰 예산 언어 설정. `ko`는 CJK 전용 비율과 상한을 기록 |
 
 `--lang ko`는 `chars_per_token=1.85`, `default_max_result_chars=8500`, 서버별 `max_result_tokens=2000`처럼 한국어·CJK(한중일) 문자에 맞춘 토큰 환산 기본값을 함께 설정합니다. 대화형 터미널이 아닌 환경에서 `--lang`을 생략하면 `en`을 사용합니다.
@@ -54,7 +54,7 @@ mms doctor
 
 - 클라이언트 등록을 건너뛴 경우
 - `mms`라는 이름의 기존 등록을 유지한 경우
-- 기존 `memtomem-stm` 항목을 유지했지만, 그 항목이 이 설정을 읽는 STM인지 확인할 수 없는 경우. Claude Code와 `.mcp.json`에서는 `uvx memtomem-stm` 같은 래퍼를 STM으로 인식하지 않습니다.
+- 기존 `memtomem-stm` 항목을 유지했지만, 그 항목이 이 설정을 읽는 STM인지 확인할 수 없는 경우. Claude Code와 `.mcp.json`에서는 `uvx memtomem-stm` 같은 래퍼를 STM으로 인식하지 않습니다. Codex에서는 항목이 이 설정을 읽는지만 확인하고, 이름이 같으면 STM으로 봅니다.
 
 이 설정으로 STM을 등록한 뒤 같은 디렉터리에서 `mms prune --all --config <path> --dry-run`을 실행하면 제거할 수 있는 항목을 확인할 수 있습니다. 항목을 확인하는 기준은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#register)를 참고하세요.
 
@@ -173,13 +173,13 @@ mms add --from-clients --prune       # 가져온 뒤 원본 클라이언트에�
 
 `NAME` / `--prefix` / `--command` / `--args` / `--url` / `--env` / `--header` / `--transport` / `--compression` / `--max-chars`와 함께 쓸 수 없습니다. `--prune`은 반드시 `--from-clients` / `--import`와 함께 써야 합니다. 0.8.6부터는 `--prefix=`처럼 값이 비어 있어도 함께 쓴 것으로 보고 종료 코드 2를 반환합니다.
 
-STM 자신과 LTM 서버의 항목은 가져올 목록에 표시하지 않습니다. 0.8.6부터는 `memtomem-server.exe` 같은 Windows 실행 파일 이름도 제외합니다. 이때 다른 클라이언트에 같은 이름으로 등록된 별개의 서버가 대신 표시될 수 있습니다. 스크립트에서 `--select NAME --prune`을 실행하면 그 서버를 가져오고 해당 클라이언트의 등록을 제거하므로, 먼저 출처를 확인하세요.
+STM 자신과 LTM 서버의 항목은 가져올 목록에 표시하지 않습니다. 0.8.6부터는 `memtomem-server.exe` 같은 Windows 실행 파일 이름도 제외합니다. 이때 다른 클라이언트에 같은 이름으로 등록된 별개의 서버가 대신 표시될 수 있습니다. 스크립트에서 `--select NAME --prune`을 실행하면 그 서버를 가져온 뒤 Claude Code, Claude Desktop, `.mcp.json`에 있는 등록을 제거하므로 먼저 출처를 확인하세요. Cursor 항목은 제거하지 않고 직접 수정하는 방법을 안내합니다.
 
 <a id="host-discovery"></a>
 
 #### 클라이언트 설정 탐색
 
-`mms init`, `mms add --from-clients`, `mms prune`은 Claude Code가 설정 파일을 찾는 규칙을 따릅니다. `CLAUDE_CONFIG_DIR`가 절대 경로이면 `$CLAUDE_CONFIG_DIR/.claude.json`, 아니면 `~/.claude.json`을 읽고, 그 안에서는 저장소 루트의 프로젝트 항목을 사용하므로 하위 디렉터리에서도 루트에 등록한 서버를 찾습니다. 연결된 worktree, submodule, 심볼릭 링크로 연결된 `.git` 안에서는 프로젝트 항목을 가져오기 대상으로 읽지 않습니다. 다만 이런 위치에서 `mms init`이 Claude Code에 유지한 `memtomem-stm` 등록을 확인할 때는 다른 프로젝트의 항목도 볼 수 있습니다. 이 항목은 원본 제거를 막을 수만 있습니다.
+`mms init`, `mms add --from-clients`, `mms prune`은 Claude Code가 설정 파일을 찾는 규칙을 따릅니다. `CLAUDE_CONFIG_DIR`가 절대 경로이면 `$CLAUDE_CONFIG_DIR/.claude.json`, 아니면 `~/.claude.json`을 읽고, 그 안에서는 저장소 루트의 프로젝트 항목을 사용하므로 하위 디렉터리에서도 루트에 등록한 서버를 찾습니다. 연결된 worktree나 submodule에서, 또는 `.git`이 심볼릭 링크인 경우에는 프로젝트 항목을 가져오기 대상으로 읽지 않습니다. 다만 이런 위치에서 `mms init`이 Claude Code에 유지한 `memtomem-stm` 등록을 확인할 때는 다른 프로젝트의 항목도 볼 수 있습니다. 이 항목은 원본 제거를 막을 수만 있습니다.
 
 Claude Code가 어느 파일을 읽는지 STM이 판단할 수 없으면(예: 상대 경로이거나 비어 있는 `CLAUDE_CONFIG_DIR`, 설정된 `CLAUDE_CODE_CUSTOM_OAUTH_URL`, Claude Code 설정 디렉터리의 이전 형식 `.config.json`) Claude Code의 사용자·프로젝트 서버를 읽지 않고 안내를 출력합니다. `<cwd>/.mcp.json`은 이 경우에도 읽습니다. `mms import`, `mms host`, `mms eject`도 같은 규칙을 따릅니다.
 
@@ -262,7 +262,7 @@ mms prune --all -y                   # 비대화 — 확인 프롬프트 생략
 
 0.8.6부터 STM은 Claude Desktop 항목을 제거하기 직전에 다시 읽습니다. 백업한 내용과 다르면 항목을 그대로 두고 실패로 보고하며, `mms prune`은 종료 코드 1을 반환합니다. `claude mcp remove`로 제거하는 항목에는 이 검사가 없습니다.
 
-`mms prune`은 STM 자신의 등록으로 인식한 항목을 제거하지 않습니다. `uv run python -m memtomem_stm` 같은 래퍼로 실행하는 STM은 제거될 수 있으므로 먼저 `--dry-run`으로 확인하세요. 항목과 STM 업스트림에 기록된 체크아웃이 서로 다르면 그 항목도 그대로 둡니다. 일치 여부를 판단하는 기준은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)를 참고하세요.
+`mms prune`은 STM 자신의 등록으로 인식한 항목을 제거하지 않습니다. `uv run python -m memtomem_stm` 같은 래퍼로 실행하는 STM은 제거될 수 있으므로 먼저 `--dry-run`으로 확인하세요. stdio 항목과 STM 업스트림에 기록된 체크아웃이 서로 다르면 그 항목도 그대로 둡니다. HTTP 항목은 체크아웃과 관계없이 비교합니다. 일치 여부를 판단하는 기준은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)를 참고하세요.
 
 ### `mms eject <name>`
 
