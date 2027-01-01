@@ -103,6 +103,19 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 
 `--fresh` は、ウィザードで変更していない標準の設定を、組み込みのデフォルト値に戻します。独自のキー、認証情報、エンドポイント、ユーザーが編集したリストは残ります。バックアップを作成するのは、実際にキーを削除する場合だけです。
 
+### `mm setup`
+
+インストールしたパッケージを、質問なしで検索できる状態にします（0.8.1）。ストアを作成し、見つけた Claude Code と Codex のメモリファイルをインデックス化するか、最初のノートを 1 つ書き込みます。続いて、このコンピューターのコーディングエージェントを接続し、最後に実際の検索で確認します。この検索で何も見つからない場合は、終了コード 1 で終わります。
+
+```bash
+mm setup                             # store, memories, agents, check
+mm setup --preset minimal            # keyword search, no model download
+mm setup --no-agents                 # leave agent settings alone
+mm setup --undo                      # remove the entries it added to agent settings
+```
+
+既存のストアの設定は変わらず、すでに memtomem が接続されているエージェントも変更しません。エージェント自身のコマンドで接続した場合、`--undo` は実行するコマンドを表示します。設定を自分で選ぶには `mm init` を使います。
+
 <a id="running-the-mcp-server"></a>
 ### MCP サーバーの実行
 
@@ -159,6 +172,17 @@ mm search "캐시 무효화" --translate en   # also search the English translat
 `--top-k` / `-k` は結果の件数の上限です（デフォルト 10）。ほかのフィルターには、`--source-filter` / `-s`、`--tag-filter` / `-t`、`--namespace` / `-n`、`--as-of`（時点の指定、`YYYY-MM-DD` / `YYYY-QN`）、`--format`（`table` / `json` / `plain` / `context` / `smart`）があり、`--json` は `--format json` の短縮形です。JSON の行では、`content` にチャンク全体が、`content_preview` に最初の 200 文字が入ります。
 
 `--translate en`（0.7.16）を付けると、設定済みの LLM でクエリを英語に翻訳したものも、同じフィルターで検索します。その検索で結果が見つかった場合は、Reciprocal Rank Fusion で 2 つの順位を統合します。クエリは設定済みの LLM エンドポイントに送られ、エンドポイントがリモートの場合はコンピューターの外に出ます（[プライバシー](/ja/guides/privacy/)を参照）。LLM がない場合や、翻訳が失敗、タイムアウト（`MEMTOMEM_LLM__TIMEOUT`）、または空だった場合は、警告を表示し、元のクエリの結果を示します。大文字と小文字、空白の違いを除いて元のクエリと同じ翻訳は、もう一度検索しません。検索履歴には、元の検索だけが記録されます。このオプションは `mm search` 専用で、`mem_search` にはありません。
+
+### `mm why <question>`
+
+コードがそうなっている理由を探します（0.8.1）。メモリを検索した後、メッセージが質問に一致するコミットを最大 3 つ引用します。リポジトリの中で実行してください。`mm init` の前は、Git の履歴だけから答えます。
+
+```bash
+mm why "why does the loader read its settings first"
+mm why "what breaks if I drop the retry in fetch" --format context   # Markdown for a prompt
+```
+
+履歴は単語で検索するため、関数、ファイル、オプション、エラーの名前を質問に含めてください。コミットメッセージは書かれた時点の事実を示すものなので、現在のコードと照らし合わせてください。このコマンドが読み取る内容と保存する内容は、[Ask why](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/why.md) にまとめられています。
 
 ### `mm collection`
 
@@ -258,7 +282,7 @@ mm add "postmortem summary" --file postmortems/2026-04-auth.md
 
 0.7.18 以降は、ハードリンクの名前が 2 つ以上あるファイルへの書き込みも拒否します（`source_hard_linked`）。名前を 1 つだけ残してほかを削除し、残した名前でもう一度実行してください。読み取り、インデックス化、検索には影響しません。
 
-エントリの本文が独自の `## ` 見出しで始まる場合、0.8.0 以降は `> created:` と `> tags:` の行をその見出しの下に書き込みます。すでに書き込まれたエントリは変わりません。
+エントリの本文が独自の `## ` 見出しで始まる場合、0.8.0 以降は `> created:` と `> tags:` の行をその見出しの下に書き込みます。すでに書き込まれたエントリは変わりません。[`mm mem migrate-headers`](#mm-mem-init--rescan--rescan-files) でヘッダーを移動できます。
 
 ### `mm index <path>`
 
@@ -294,11 +318,19 @@ mm ingest codex-memory --source ~/.codex/memories/      # import Codex CLI memor
 mm mem init --scope project_local
 mm mem init --scope project_local --dry-run --json   # report what init would do; writes nothing
 mm mem init --scope project_shared --confirm-project-shared
+mm mem init --scope project_shared --entry-files --confirm-project-shared   # one file per shared memory
 mm mem rescan --scope user [--source PATH] [--json] [--quiet]
 mm mem rescan-files --json
+mm mem migrate-headers [--apply]     # preview by default
 ```
 
-`init` には、プロジェクトのルートを特定できる目印が必要です。選んだメモリの階層をアトミックに登録します。`project_local` では、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層のディレクトリを作成します。0.7.17 以降は、作成後にディレクトリが Git の追跡対象から外れているか確認します（`git check-ignore`）。どの除外ルールにも該当しない場合は、登録する前に停止します。確認を実行できない場合（`git` がない、20 秒以内に応答がない）も停止します。作成した `.gitignore` のブロックと階層のディレクトリは残り、以前の登録はそのまま変わりません。以前に登録したプロジェクトの階層を Git が無視していない場合、次の実行は拒否されます。`--dry-run`（0.7.16）は、プロジェクトのルート、階層のディレクトリ、設定ファイル、階層が登録済みかどうか、`.gitignore` のブロックの状態、最初に見つかった拒否の理由を報告し、何も書き込みません。Git には確認しないため、実際の実行では停止する場合でも、準備ができていると報告することがあります。`--json` には `--dry-run` が必要です。`rescan` は読み取り専用で、プライバシーの問題が見つかると終了コード 1 で終わります。スコープは常に明示します。`rescan-files` は、以前に取り込んだファイル、取得したファイル、セッションのファイルを監査します。
+`init` には、プロジェクトのルートを特定できる目印が必要です。選んだメモリの階層をアトミックに登録します。`project_local` では、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層のディレクトリを作成します。0.7.17 以降は、作成後にディレクトリが Git の追跡対象から外れているか確認します（`git check-ignore`）。どの除外ルールにも該当しない場合は、登録する前に停止します。確認を実行できない場合（`git` がない、20 秒以内に応答がない）も停止します。作成した `.gitignore` のブロックと階層のディレクトリは残り、以前の登録はそのまま変わりません。以前に登録したプロジェクトの階層を Git が無視していない場合、次の実行は拒否されます。`--dry-run`（0.7.16）は、プロジェクトのルート、階層のディレクトリ、設定ファイル、階層が登録済みかどうか、`.gitignore` のブロックの状態、最初に見つかった拒否の理由を報告し、何も書き込みません。Git には確認しないため、実際の実行では停止する場合でも、準備ができていると報告することがあります。`--json` には `--dry-run` が必要です。
+
+`--entry-files`（0.8.1）は、共有メモリごとに 1 つのファイルを使うようにリポジトリを設定し、別々のブランチの変更が競合せずにマージされるようにします。このコマンドが変更した `.memtomem/shared-memory.json`、`.gitignore`、`.gitattributes` をコミットしてください。リポジトリを共有する全員が 0.8.1 以降を使う必要があります。[Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md) を参照してください。
+
+`migrate-headers`（0.8.1）は、`> created:` と `> tags:` の行が `## ` 見出しの上にある以前のエントリを一覧表示します。`--apply` を付けると、これらの行を見出しの下に移し、ファイルを再インデックス化します。
+
+`rescan` は読み取り専用で、プライバシーの問題が見つかると終了コード 1 で終わります。スコープは常に明示します。`rescan-files` は、以前に取り込んだファイル、取得したファイル、セッションのファイルを監査します。
 
 ## Context Gateway
 
@@ -476,6 +508,18 @@ mm memory doctor --fix --apply       # actually remove broken links
 `dangling_wikilink` は参考情報です。まだ作成していないノートへのリンクや、変更前の名前を使ったリンクが該当することがあります。実行結果は失敗にならず、`--fix` でも削除されません。
 
 0.7.15 以降は frontmatter も確認します。`frontmatter_invalid`（警告、終了コード 0）は、先頭の frontmatter ブロックが有効な YAML でないか、最上位がマッピングでない Markdown ファイルを示します。memtomem は frontmatter を 1 行ずつ読み取るため、ファイルはインデックス化されますが、同じファイルを YAML として読むツールはキーを取得できません。`frontmatter_truncated`（情報）は、最上位の `name` または `description` のすぐ後ろに `#` のコメントが続くものを示します。YAML として読むと、意図より短い値になることがあるため、値を引用符で囲んでください。
+
+### `mm memory verify`
+
+メモリが引用しているコードがまだあるかどうかを確認します（0.8.1）。最新のメモリから `src/a.py:10-20` のような引用を読み取り、それぞれをメモリが書かれたときのコミットと比較します。メモリとリポジトリのファイルは変更しません。
+
+```bash
+mm memory verify                     # newest 50 memories; lists what needs attention
+mm memory verify --all --limit 200   # more memories, and the ones with nothing wrong
+mm memory verify --exit-code         # exit 1 when a memory is stale
+```
+
+`gone`、`moved`、`symbol gone` は古くなったものとして扱い、`changed` は含めません。各状態の意味は [Check cited code](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/reference/organization-maintenance.md#check-cited-code--mm-memory-verify) を参照してください。
 
 ### `mm quality`
 

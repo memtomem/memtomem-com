@@ -69,6 +69,7 @@ Use `mem_do(action="help")` from your MCP client to see the action catalog for t
 
 The v0.8.1 registry has 98 current tools and 96 `mem_do` actions.
 
+- 0.8.1 added `mem_why` ([`mm why`](/ltm/cli/#mm-why-question)), `mem_verify_code` ([`mm memory verify`](/ltm/cli/#mm-memory-verify)), and the `surface` action. `surface` is for client hooks and has no tool of its own.
 - 0.8.0 added `mem_entity_graph` ([Entity Graph](#entity-graph)).
 - 0.7.16 added the `collection_list` and `collection_search` actions.
 - 0.7.15 added `mem_decision_record`.

@@ -115,6 +115,19 @@ mm init --fresh                      # 누적 설정 일괄 정리 후 마법사
 
 `--fresh`는 마법사가 다루지 않는 표준 설정을 기본값으로 되돌립니다. 사용자 정의 키·자격 증명·엔드포인트·직접 관리하는 목록은 보존하며, 실제로 키를 제거할 때만 기존 설정을 백업합니다.
 
+### `mm setup`
+
+설치한 패키지를 질문 없이 바로 검색할 수 있는 상태로 만듭니다(0.8.1). 저장소를 만들고, Claude Code와 Codex의 기억 파일을 찾아 인덱싱하거나 첫 노트를 하나 작성하고, 컴퓨터에 설치된 코딩 에이전트를 연결한 뒤 실제 검색으로 확인합니다. 이 검색에서 결과가 나오지 않으면 종료 코드 1을 반환합니다.
+
+```bash
+mm setup                             # 저장소, 기억, 에이전트 연결, 확인
+mm setup --preset minimal            # 키워드 검색, 모델 다운로드 없음
+mm setup --no-agents                 # 에이전트 설정을 변경하지 않음
+mm setup --undo                      # 에이전트 설정에 추가한 항목 제거
+```
+
+기존 저장소의 설정은 유지하며, 이미 memtomem이 연결된 에이전트는 변경하지 않습니다. 에이전트 자체 명령으로 연결한 경우 `--undo`는 실행할 명령을 출력합니다. 설정을 직접 고르려면 `mm init`을 사용합니다.
+
 ### MCP 서버 실행
 
 MCP 서버 실행 파일은 `memtomem-server`입니다. 일반적으로 직접 실행할 필요는 없습니다. Claude Desktop, Claude Code, Cursor 같은 MCP 클라이언트가 설정에 따라 자동으로 실행합니다. 클라이언트별 등록 방법은 [AI 클라이언트 연결](/ko/guides/connect-ai-client/)을 참고하세요.
@@ -169,6 +182,17 @@ mm search "캐시 무효화" --translate en   # 영어 번역문으로도 함께
 `--top-k` / `-k`가 결과 수를 제한합니다(기본 10). `--source-filter` / `-s`, `--tag-filter` / `-t`, `--namespace` / `-n`, `--as-of` (시점 한정, `YYYY-MM-DD` / `YYYY-QN`), `--format` (`table`·`json`·`plain`·`context`·`smart`)도 함께 사용할 수 있습니다. `--json`은 `--format json`의 축약형입니다. JSON 결과의 각 항목에서 `content`는 청크 전체이고, `content_preview`는 앞 200자입니다.
 
 `--translate en`(0.7.16)은 설정한 LLM으로 검색어를 영어로 번역해 같은 필터로 한 번 더 검색하고, 그 검색에 결과가 있으면 두 순위를 RRF(reciprocal rank fusion)로 합칩니다. 검색어는 설정한 LLM 엔드포인트로 전송되며, 엔드포인트가 원격이면 컴퓨터 밖으로 나갑니다([개인정보와 데이터 경계](/ko/guides/privacy/) 참고). LLM이 설정되지 않았거나 번역에 실패하거나 제한 시간(`MEMTOMEM_LLM__TIMEOUT`)을 넘기거나 결과가 비어 있으면 경고를 표시하고 원래 검색어의 결과만 보여 줍니다. 대소문자를 구분하지 않고 연속된 공백을 하나로 맞춘 뒤 원래 검색어와 같은 번역문은 다시 검색하지 않습니다. 검색 기록에는 원래 검색만 남습니다. 이 옵션은 `mm search`에만 있으며 `mem_search`에는 없습니다.
+
+### `mm why <question>`
+
+코드가 그렇게 작성된 이유를 찾습니다(0.8.1). 기억을 검색한 뒤, 메시지가 질문과 일치하는 커밋을 최대 3개까지 인용합니다. 저장소 안에서 실행하며, `mm init` 전에는 Git 이력만으로 답합니다.
+
+```bash
+mm why "why does the loader read its settings first"
+mm why "what breaks if I drop the retry in fetch" --format context   # 프롬프트에 넣을 Markdown
+```
+
+이력은 단어로 검색하므로 함수, 파일, 옵션, 오류 이름을 질문에 포함합니다. 커밋 메시지는 작성 당시의 사실이므로 현재 코드와 대조해야 합니다. 이 명령이 읽고 보관하는 내용은 [Ask why](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/why.md)에 정리되어 있습니다.
 
 ### `mm collection`
 
@@ -277,7 +301,7 @@ mm add "postmortem 요약" --file postmortems/2026-04-auth.md
 
 0.7.18부터는 하드 링크가 두 개 이상인 파일에도 쓰지 않습니다(`source_hard_linked`). 이름 하나만 남기고 나머지를 삭제한 뒤 남긴 이름으로 다시 시도하세요. 읽기, 인덱싱, 검색에는 영향이 없습니다.
 
-항목이 자체 `## ` 제목으로 시작하면 0.8.0부터 `> created:`와 `> tags:` 줄을 그 제목 아래에 씁니다. 이미 저장된 항목은 바꾸지 않습니다.
+항목이 자체 `## ` 제목으로 시작하면 0.8.0부터 `> created:`와 `> tags:` 줄을 그 제목 아래에 씁니다. 이미 저장된 항목은 바꾸지 않으며, [`mm mem migrate-headers`](#mm-mem-init--rescan--rescan-files)로 옮길 수 있습니다.
 
 ### `mm index <path>`
 
@@ -315,13 +339,19 @@ mm ingest codex-memory --source ~/.codex/memories/      # Codex CLI 메모리 �
 mm mem init --scope project_local
 mm mem init --scope project_local --dry-run --json   # 실행 결과를 미리 보고, 아무것도 쓰지 않음
 mm mem init --scope project_shared --confirm-project-shared
+mm mem init --scope project_shared --entry-files --confirm-project-shared   # 공유 기억마다 파일 하나
 mm mem rescan --scope user [--source PATH] [--json] [--quiet]
 mm mem rescan-files --json
+mm mem migrate-headers [--apply]     # 기본은 미리보기
 ```
 
 `init`은 실제 프로젝트 표시 파일이 있는지 확인하고 선택한 기억 계층을 한 번에 등록합니다. `project_local`에서는 프로젝트의 `.gitignore`에 memtomem 블록이 없으면 추가하고, 계층 디렉터리를 만든 뒤, 0.7.17부터 Git에 해당 디렉터리가 무시 대상인지 확인합니다(`git check-ignore`). Git이 무시 대상이라고 확인하지 않으면(어떤 규칙으로 무시되든 상관없습니다) 등록하기 전에 멈추며, 확인 자체를 할 수 없는 경우(`git`이 없거나 20초 안에 응답이 없는 경우)에도 멈춥니다. 이미 만든 `.gitignore` 블록과 계층 디렉터리는 그대로 남고, 이전 등록도 바뀌지 않습니다. 예전에 등록했지만 Git이 계층을 무시하지 않는 프로젝트는 다음 실행에서 거부됩니다.
 
 `--dry-run`(0.7.16)은 프로젝트 루트, 계층 디렉터리, 설정 파일, 등록 여부, `.gitignore` 블록 상태, 첫 거부 사유를 보고하고 아무것도 쓰지 않습니다. Git의 무시 규칙은 확인하지 않으므로 실제 실행이 멈추는 경우에도 준비됨으로 보고할 수 있습니다. `--json`은 `--dry-run`과 함께만 사용할 수 있습니다.
+
+`--entry-files`(0.8.1)는 공유 기억마다 파일을 하나씩 두도록 저장소를 설정하여, 서로 다른 브랜치의 변경이 충돌 없이 병합되게 합니다. 이 명령이 변경한 `.memtomem/shared-memory.json`, `.gitignore`, `.gitattributes`를 커밋하세요. 저장소를 공유하는 모든 사람이 0.8.1 이상을 사용해야 합니다. 자세한 내용은 [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md)을 참고하세요.
+
+`migrate-headers`(0.8.1)는 `> created:`와 `> tags:` 줄이 `## ` 제목 위에 있는 이전 항목을 찾아 표시합니다. `--apply`를 지정하면 해당 줄을 제목 아래로 옮기고 파일을 다시 인덱싱합니다.
 
 `rescan`은 데이터를 바꾸지 않으며 대상 `scope`를 반드시 지정해야 합니다. 민감 정보가 발견되면 종료 코드 1을 반환합니다. `rescan-files`는 이전에 가져오거나 내려받은 파일과 세션 파일을 검사합니다.
 
@@ -501,6 +531,18 @@ mm memory doctor --fix --apply       # 실제로 끊어진 링크 제거
 `dangling_wikilink`는 참고 정보입니다. 앞으로 만들 문서를 미리 가리키거나 이전 이름이 남은 경우일 수 있으므로 검사 실패로 처리하지 않으며 `--fix`로도 제거하지 않습니다.
 
 0.7.15부터는 frontmatter도 검사합니다. `frontmatter_invalid`(경고, 종료 코드 0)는 맨 앞 frontmatter 블록이 올바른 YAML이 아니거나 최상위가 매핑이 아닌 Markdown 파일을 표시합니다. memtomem은 frontmatter를 줄 단위로 읽으므로 이런 파일도 인덱싱되지만, 같은 파일을 YAML로 읽으면 키를 하나도 얻지 못합니다. `frontmatter_truncated`(참고 정보)는 최상위 `name`이나 `description` 바로 뒤에 `#` 주석이 붙어 YAML로 읽으면 값이 잘릴 수 있는 경우를 표시하며, 값을 따옴표로 감싸면 해결됩니다.
+
+### `mm memory verify`
+
+기억이 인용한 코드가 아직 남아 있는지 확인합니다(0.8.1). 최근 기억에서 `src/a.py:10-20` 같은 인용을 읽어, 기억을 작성한 시점의 커밋과 비교합니다. 기억과 저장소 파일은 변경하지 않습니다.
+
+```bash
+mm memory verify                     # 최근 기억 50개 확인, 살펴볼 항목만 표시
+mm memory verify --all --limit 200   # 더 많은 기억을 확인하고 문제없는 항목도 표시
+mm memory verify --exit-code         # 오래된 기억이 있으면 종료 코드 1
+```
+
+`gone`, `moved`, `symbol gone`은 오래된 기억으로 판정하며 `changed`는 포함하지 않습니다. 상태별 의미는 [Check cited code](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/reference/organization-maintenance.md#check-cited-code--mm-memory-verify)를 참고하세요.
 
 ### `mm quality`
 

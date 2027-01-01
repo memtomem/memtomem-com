@@ -103,6 +103,19 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 
 `--fresh` 会把向导未涉及的规范设置重置为内置默认值。它会保留自定义键、凭据、端点和用户维护的列表；只有在确实删除了键时，才会写入备份。
 
+### `mm setup`
+
+无需回答任何问题，就能把刚安装的软件包设置为可以搜索的记忆（0.8.1）。它会创建存储，为找到的 Claude Code 和 Codex 记忆文件建立索引，或写入第一条笔记，连接本机上的编码智能体，最后执行一次真实的搜索。如果该搜索没有结果，则以 1 退出。
+
+```bash
+mm setup                             # store, memories, agents, check
+mm setup --preset minimal            # keyword search, no model download
+mm setup --no-agents                 # leave agent settings alone
+mm setup --undo                      # remove the entries it added to agent settings
+```
+
+已有的存储会保留其设置，已经连接 memtomem 的智能体不会改动。对于通过智能体自身命令建立的连接，`--undo` 会打印需要运行的命令。要自行选择设置，请使用 `mm init`。
+
 <a id="running-the-mcp-server"></a>
 ### 运行 MCP 服务器
 
@@ -159,6 +172,17 @@ mm search "캐시 무효화" --translate en   # also search the English translat
 `--top-k` / `-k` 限制结果数（默认 10）。其他过滤选项：`--source-filter` / `-s`、`--tag-filter` / `-t`、`--namespace` / `-n`、`--as-of`（时间点界限，`YYYY-MM-DD` / `YYYY-QN`）和 `--format`（`table` / `json` / `plain` / `context` / `smart`）；`--json` 是 `--format json` 的简写。在 JSON 行中，`content` 包含整个分块，`content_preview` 包含其前 200 个字符。
 
 `--translate en`（0.7.16）还会以同样的过滤条件，搜索由所配置的 LLM 翻译成英文的查询；该搜索有结果时，用倒数排名融合合并两个排名。查询会发送到所配置的 LLM 端点；该端点为远程时，查询会离开本机（见[隐私](/zh-cn/guides/privacy/)）。没有 LLM，或翻译失败、超时（`MEMTOMEM_LLM__TIMEOUT`）或为空时，命令会给出警告，并显示原查询的结果；如果翻译在统一大小写和空白之后与查询相同，则不再搜索。只有原始搜索会记入搜索历史。该选项只存在于 `mm search`，`mem_search` 没有。
+
+### `mm why <question>`
+
+查找代码为什么这样写（0.8.1）。它会搜索你的记忆，然后引用最多三个提交消息与问题匹配的提交。请在仓库中运行。在运行 `mm init` 之前，它只根据 Git 历史回答。
+
+```bash
+mm why "why does the loader read its settings first"
+mm why "what breaks if I drop the retry in fetch" --format context   # Markdown for a prompt
+```
+
+历史是按词搜索的，因此请在问题中写出函数、文件、选项或错误的名称。提交消息描述的是写入当时的情况，请与现在的代码核对。[Ask why](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/why.md) 列出了该命令读取和保留的内容。
 
 ### `mm collection`
 
@@ -258,7 +282,7 @@ mm add "postmortem summary" --file postmortems/2026-04-auth.md
 
 自 0.7.18 起，如果文件有多个硬链接名称，写入会被拒绝（`source_hard_linked`）。请只保留一个名称，删除其他名称，然后用保留的名称重试。读取、索引和搜索不受影响。
 
-如果条目正文以自己的 `## ` 标题开头，0.8.0 及更高版本会把 `> created:` 和 `> tags:` 行写在该标题下方。已写入的条目不会更改。
+如果条目正文以自己的 `## ` 标题开头，0.8.0 及更高版本会把 `> created:` 和 `> tags:` 行写在该标题下方。已写入的条目不会更改；[`mm mem migrate-headers`](#mm-mem-init--rescan--rescan-files) 可以移动它们的头部。
 
 ### `mm index <path>`
 
@@ -294,11 +318,19 @@ mm ingest codex-memory --source ~/.codex/memories/      # import Codex CLI memor
 mm mem init --scope project_local
 mm mem init --scope project_local --dry-run --json   # report what init would do; writes nothing
 mm mem init --scope project_shared --confirm-project-shared
+mm mem init --scope project_shared --entry-files --confirm-project-shared   # one file per shared memory
 mm mem rescan --scope user [--source PATH] [--json] [--quiet]
 mm mem rescan-files --json
+mm mem migrate-headers [--apply]     # preview by default
 ```
 
-`init` 需要能识别项目根目录的标记。所选记忆层的注册是原子操作。对于 `project_local`，如果项目的 `.gitignore` 中还没有 memtomem 配置块，系统会先补上，再创建记忆层目录。自 0.7.17 起，系统还会运行 `git check-ignore`，确认该目录已被 Git 忽略。若没有匹配的忽略规则，或无法完成检查（找不到 `git` 或 20 秒内未收到响应），注册就会中止。已创建的 `.gitignore` 内容块和层目录会保留，先前的注册也保持不变。先前已注册、但其层未被 Git 忽略的项目，下次运行时会被拒绝。`--dry-run`（0.7.16）报告项目根目录、层目录、配置文件、该层是否已注册、`.gitignore` 内容块的状态和首个拒绝原因，不写入任何内容；它不会询问 Git，因此可能在实际运行会停止的情况下报告已就绪。`--json` 需要 `--dry-run`。`rescan` 是只读的，发现隐私问题时以 1 退出；范围始终需要显式指定。`rescan-files` 审计历史上导入、获取的文件和会话文件。
+`init` 需要能识别项目根目录的标记。所选记忆层的注册是原子操作。对于 `project_local`，如果项目的 `.gitignore` 中还没有 memtomem 配置块，系统会先补上，再创建记忆层目录。自 0.7.17 起，系统还会运行 `git check-ignore`，确认该目录已被 Git 忽略。若没有匹配的忽略规则，或无法完成检查（找不到 `git` 或 20 秒内未收到响应），注册就会中止。已创建的 `.gitignore` 内容块和层目录会保留，先前的注册也保持不变。先前已注册、但其层未被 Git 忽略的项目，下次运行时会被拒绝。`--dry-run`（0.7.16）报告项目根目录、层目录、配置文件、该层是否已注册、`.gitignore` 内容块的状态和首个拒绝原因，不写入任何内容；它不会询问 Git，因此可能在实际运行会停止的情况下报告已就绪。`--json` 需要 `--dry-run`。
+
+`--entry-files`（0.8.1）会把仓库设置为每条共享记忆一个文件，这样不同分支上的更改可以无冲突地合并。请提交它对 `.memtomem/shared-memory.json`、`.gitignore` 和 `.gitattributes` 所做的更改。共享该仓库的每个人都应使用 0.8.1 或更高版本。见 [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md)。
+
+`migrate-headers`（0.8.1）列出 `> created:` 和 `> tags:` 行位于 `## ` 标题上方的旧条目。`--apply` 会把这些行移到标题下方，并重新索引文件。
+
+`rescan` 是只读的，发现隐私问题时以 1 退出；范围始终需要显式指定。`rescan-files` 审计历史上导入、获取的文件和会话文件。
 
 ## Context Gateway
 
@@ -476,6 +508,18 @@ mm memory doctor --fix --apply       # actually remove broken links
 `dangling_wikilink` 仅供参考。链接可能指向尚未创建的笔记，也可能仍在使用旧名称。这类链接不会导致检查失败，`--fix` 也不会删除它们。
 
 自 0.7.15 起，它还会检查 frontmatter。`frontmatter_invalid`（警告，以 0 退出）标记开头的 frontmatter 块不是有效 YAML，或其根不是映射的 Markdown 文件：memtomem 逐行读取 frontmatter，因此仍会索引该文件，但 YAML 读取器读取同一文件时得不到任何键。`frontmatter_truncated`（仅供参考）标记后面直接跟有 `#` 注释的顶层 `name` 或 `description`，YAML 读取器看到的内容可能比预期少；请给该值加上引号。
+
+### `mm memory verify`
+
+检查记忆所引用的代码是否仍然存在（0.8.1）。它从最新的记忆中读取 `src/a.py:10-20` 这样的引用，并与写入该记忆时所依据的提交进行比较。它不会更改任何记忆或仓库文件。
+
+```bash
+mm memory verify                     # newest 50 memories; lists what needs attention
+mm memory verify --all --limit 200   # more memories, and the ones with nothing wrong
+mm memory verify --exit-code         # exit 1 when a memory is stale
+```
+
+`gone`、`moved` 和 `symbol gone` 算作过时，`changed` 不算。[Check cited code](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/reference/organization-maintenance.md#check-cited-code--mm-memory-verify) 说明了每种状态。
 
 ### `mm quality`
 

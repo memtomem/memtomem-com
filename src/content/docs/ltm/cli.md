@@ -136,6 +136,19 @@ If `mm init` reported an embedding mismatch, run it after step 2: a Minimal stor
 
 `--fresh` restores built-in defaults for standard settings the wizard leaves untouched. It preserves custom keys, credentials, endpoints, and lists you created. It writes a backup only if it removes keys.
 
+### `mm setup`
+
+Goes from an installed package to a searchable memory without asking questions (0.8.1). It creates the store, indexes the Claude Code and Codex memory files it finds or writes one first note, connects the coding agents on this machine, and ends with a real search. It exits 1 when that search finds nothing.
+
+```bash
+mm setup                             # store, memories, agents, check
+mm setup --preset minimal            # keyword search, no model download
+mm setup --no-agents                 # leave agent settings alone
+mm setup --undo                      # remove the entries it added to agent settings
+```
+
+An existing store keeps its settings, and an agent that already has memtomem is left alone. For an agent it connected through that agent's own command, `--undo` prints the command to run. To choose the settings yourself, use `mm init`.
+
 ### Running the MCP server
 
 memtomem's MCP server ships as the `memtomem-server` console script. You normally don't launch it by hand — your MCP client (Claude Desktop, Claude Code, Cursor, etc.) starts it automatically from its config file. See [Connect an AI Client](/guides/connect-ai-client/) for the per-client registration steps.
@@ -195,6 +208,17 @@ mm search "캐시 무효화" --translate en   # also search the English translat
 `--translate en` (0.7.16) also searches the configured LLM's English translation of the query, with the same filters, and, when that search finds anything, merges the two rankings by reciprocal rank fusion. The query is sent to the configured LLM endpoint, which leaves the machine when that endpoint is remote (see [Privacy](/guides/privacy/)).
 
 With no LLM, or when the translation fails, times out (`MEMTOMEM_LLM__TIMEOUT`) or comes back empty, the command warns and shows the original query's results; a translation equal to the query after case folding and whitespace normalization is not searched again. Only the original search is recorded in search history. The option exists on `mm search` only, not on `mem_search`.
+
+### `mm why <question>`
+
+Finds the reason behind code (0.8.1). It searches your memories, then quotes up to three commits whose messages match the question. Run it inside the repository. Before `mm init`, it answers from the Git history alone.
+
+```bash
+mm why "why does the loader read its settings first"
+mm why "what breaks if I drop the retry in fetch" --format context   # Markdown for a prompt
+```
+
+Name the function, file, option, or error you ask about, because the history is searched by words. A commit message says what was true when it was written, so check it against today's code. [Ask why](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/why.md) lists what the command reads and keeps.
 
 ### `mm collection`
 
@@ -301,7 +325,7 @@ Since 0.7.17, `source_too_large` means the file already exceeds the indexing lim
 
 Since 0.7.18, memtomem also refuses to write to a file that has more than one hard link (`source_hard_linked`). Keep one name, remove the others, and retry through the name you kept. Reading, indexing and search are not affected.
 
-If the entry text starts with its own `## ` heading, 0.8.0 and later put the `> created:` and `> tags:` lines under that heading. Entries already written are not changed.
+If the entry text starts with its own `## ` heading, 0.8.0 and later put the `> created:` and `> tags:` lines under that heading. Entries already written are not changed; [`mm mem migrate-headers`](#mm-mem-init--rescan--rescan-files) moves their headers.
 
 These checks also apply to `mem_add`, `mem_batch_add`, `mm agent share`, `mm review approve`, and the Web UI. Edits and deletions (`mem_edit`, `mem_delete`, `dedup_remove`) fail if they would enclose later entries in a code block or rewrite a file that already exceeds the size limit or would exceed it after the change.
 
@@ -343,13 +367,19 @@ Manage the explicit project-memory trust gate and audit already-stored material 
 mm mem init --scope project_local
 mm mem init --scope project_local --dry-run --json   # report what init would do; writes nothing
 mm mem init --scope project_shared --confirm-project-shared
+mm mem init --scope project_shared --entry-files --confirm-project-shared   # one file per shared memory
 mm mem rescan --scope user [--source PATH] [--json] [--quiet]
 mm mem rescan-files --json
+mm mem migrate-headers [--apply]     # preview by default
 ```
 
 `init` requires a real project marker and registers the chosen memory tier atomically. For `project_local` it appends memtomem's block to the project's `.gitignore` when the block is missing, creates the tier directory, and then, since 0.7.17, asks Git whether the directory is ignored (`git check-ignore`): unless Git confirms it is (any rule that ignores it is enough), it stops before registering, and it also stops when the check cannot run (no `git`, or no answer within 20 seconds). The `.gitignore` block and tier directory it created stay in place, and an earlier registration is left as it was. A project registered earlier whose tier Git does not ignore is refused on its next run.
 
 `--dry-run` (0.7.16) reports the project root, tier directory, config file, whether the tier is registered, the `.gitignore` block's state and the first refusal, and writes nothing; it does not ask Git, so it can report ready where a real run stops. `--json` requires `--dry-run`.
+
+`--entry-files` (0.8.1) sets the repository up to keep one file per shared memory, so changes on different branches merge without a conflict. Commit the `.memtomem/shared-memory.json`, `.gitignore`, and `.gitattributes` changes it makes. Everyone who shares the repository should use 0.8.1 or later. See [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md).
+
+`migrate-headers` (0.8.1) lists older entries whose `> created:` and `> tags:` lines sit above a `## ` heading. `--apply` moves those lines below the heading and re-indexes the files.
 
 `rescan` is read-only and exits 1 on a privacy finding; the scope is always explicit. `rescan-files` audits historical imported, fetched, and session files.
 
@@ -536,6 +566,18 @@ mm memory doctor --fix --apply       # actually remove broken links
 Since 0.7.15, this command also checks frontmatter. `frontmatter_invalid` (a warning, exit 0) marks a Markdown file whose leading frontmatter block is not valid YAML or whose root is not a mapping: memtomem reads frontmatter line by line, so the file still indexes, but a YAML reader of the same file gets no keys.
 
 `frontmatter_truncated` is informational. It means a `#` comment immediately follows a top-level `name` or `description`. Quote the value so YAML readers see the entire text.
+
+### `mm memory verify`
+
+Checks whether the code your memories cite is still there (0.8.1). It reads citations such as `src/a.py:10-20` from your newest memories and compares each with the commit the memory was written against. It changes no memory and no repository file.
+
+```bash
+mm memory verify                     # newest 50 memories; lists what needs attention
+mm memory verify --all --limit 200   # more memories, and the ones with nothing wrong
+mm memory verify --exit-code         # exit 1 when a memory is stale
+```
+
+`gone`, `moved`, and `symbol gone` count as stale; `changed` does not. [Check cited code](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/reference/organization-maintenance.md#check-cited-code--mm-memory-verify) explains each status.
 
 ### `mm quality`
 
