@@ -7,7 +7,7 @@ memtomem (LTM) uses [pydantic-settings](https://docs.pydantic.dev/latest/concept
 
 Resolution order (highest priority first): CLI flags → environment variables → config file → built-in defaults.
 
-This public reference tracks the complete `memtomem` 0.8.0 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. STM settings (prefix `MEMTOMEM_STM_`) are listed in [STM Environment Variables](/stm/configuration/).
+This public reference tracks the complete `memtomem` 0.8.1 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. STM settings (prefix `MEMTOMEM_STM_`) are listed in [STM Environment Variables](/stm/configuration/).
 
 ## LTM (memtomem) — prefix `MEMTOMEM_`
 
@@ -197,7 +197,7 @@ Shared LLM backend used by `query_expansion.strategy=llm`, consolidation summari
 
 | Variable | Description | Default |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core` (9 names incl. `mem_do`) / `standard` (39) / `full` (96 current tools; no deprecated aliases) | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core` (9 names incl. `mem_do`) / `standard` (39) / `full` (98 current tools; no deprecated aliases) | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | Comma-separated registered tool names to expose individually on top of `MEMTOMEM_TOOL_MODE`, e.g. `mem_update_coverage`. Read at server startup; unknown names are logged and ignored | `""` |
 
 ### Web UI
@@ -338,7 +338,7 @@ These process-level variables are not part of the layered `config.json` / `confi
 | `ollama` | No | Free | Requires Ollama. `ollama pull nomic-embed-text` |
 | `openai` | No | Paid | Requires API key |
 
-> Full list: [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md) in the upstream repo.
+> Full list: [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/configuration.md) in the upstream repo.
 
 ## Defaults from pinned sources
 
@@ -353,4 +353,5 @@ Defaults above are schema declarations before initialization presets. `mm init` 
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | Minimum entity confidence | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | Entity types used for query matching | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | Extract entities during indexing | `true` |
+| `MEMTOMEM_MEMORY__AUTHOR` | Name for the `author:` tag on shared memories in a repository set up with [`mm mem init --entry-files`](/ltm/cli/#mm-mem-init--rescan--rescan-files). Empty uses `git config user.name` (0.8.1) | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | Reranker timeout in seconds | `30` |

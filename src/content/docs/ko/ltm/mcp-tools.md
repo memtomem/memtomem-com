@@ -13,7 +13,7 @@ MCP 클라이언트 설정의 `MEMTOMEM_TOOL_MODE`로 모드를 지정합니다.
 |---|---|---|
 | `core` (기본) | `mem_do` 포함 총 9개 | 일반적인 에이전트 작업에 권장 |
 | `standard` | `mem_do` 포함 39개 | 자주 쓰는 관리 도구를 목록에 표시할 때 |
-| `full` | 현재 도구 96개 | 디버깅, 문서화, 많은 도구를 잘 다루는 클라이언트 |
+| `full` | 현재 도구 98개 | 디버깅, 문서화, 많은 도구를 잘 다루는 클라이언트 |
 
 다음 예시는 MCP 서버만 수동으로 연결할 때 사용합니다. 클라이언트 플러그인이 이미 memtomem을 제공한다면 항목을 추가하기 전에 [AI 클라이언트 연결](/ko/guides/connect-ai-client/)에서 서버가 중복 실행되는 조건을 확인하세요.
 
@@ -67,7 +67,7 @@ mem_do(action="version")
 
 설치된 버전에서 사용할 수 있는 액션은 MCP 클라이언트에서 `mem_do(action="help")`를 호출해 확인하세요. 도움말은 `category`(범주 전체와 사용 안내) 또는 `action`(액션 하나의 파라미터) 중 하나를 받으며, 다른 키는 거부합니다.
 
-v0.8.0은 현재 도구 96개와 `mem_do` 액션 93개를 제공합니다. 0.8.0에서 `mem_entity_graph`가 추가되었습니다([엔티티 그래프](#entity-graph)). 0.7.16에서 `collection_list`·`collection_search` 액션, 0.7.15에서 `mem_decision_record`, 0.7.11에서 `mem_dedup_remove`가 추가되었고, 0.7.9에서 Context Gateway 쓰기 도구 9개가 MCP에서 제거되어 쓰기 작업은 `mm context` CLI로 실행하며, MCP에는 읽기 전용 `context_detect`, `context_diff`, `context_compose`만 유지됩니다. 0.7.8에서 `hermes_mirror_apply` 액션이 추가되었고, 0.7.2에서 `mem_update_coverage`가 추가되었으며([업데이트 커버리지](#update-coverage)), 0.7.1에서 `mem_project_bind`가 추가되었습니다([프로젝트 바인딩](#project-binding)). Pinned Context(고정 컨텍스트)는 `mem_pinned_list/get/set/delete`와 `mem_context_compose`를 제공합니다. 검토 우선 흐름에는 `mem_formation_scan`과 `mem_candidate_propose/list/review/recover/evidence`가 있습니다. `full` 모드에는 Quality Lab에서 같은 조건으로 검색을 다시 실행할 때 쓰는 `mem_quality_replay`도 포함됩니다. ID 기반 `edit`와 `delete`는 관리 디렉터리, 등록된 프로젝트 계층, `~/.memtomem/uploads` 밖에서 경로를 직접 지정해 인덱싱한 청크를 `source_unmanaged`로 거부합니다(0.7.9).
+v0.8.1은 현재 도구 98개와 `mem_do` 액션 96개를 제공합니다. 0.8.0에서 `mem_entity_graph`가 추가되었습니다([엔티티 그래프](#entity-graph)). 0.7.16에서 `collection_list`·`collection_search` 액션, 0.7.15에서 `mem_decision_record`, 0.7.11에서 `mem_dedup_remove`가 추가되었고, 0.7.9에서 Context Gateway 쓰기 도구 9개가 MCP에서 제거되어 쓰기 작업은 `mm context` CLI로 실행하며, MCP에는 읽기 전용 `context_detect`, `context_diff`, `context_compose`만 유지됩니다. 0.7.8에서 `hermes_mirror_apply` 액션이 추가되었고, 0.7.2에서 `mem_update_coverage`가 추가되었으며([업데이트 커버리지](#update-coverage)), 0.7.1에서 `mem_project_bind`가 추가되었습니다([프로젝트 바인딩](#project-binding)). Pinned Context(고정 컨텍스트)는 `mem_pinned_list/get/set/delete`와 `mem_context_compose`를 제공합니다. 검토 우선 흐름에는 `mem_formation_scan`과 `mem_candidate_propose/list/review/recover/evidence`가 있습니다. `full` 모드에는 Quality Lab에서 같은 조건으로 검색을 다시 실행할 때 쓰는 `mem_quality_replay`도 포함됩니다. ID 기반 `edit`와 `delete`는 관리 디렉터리, 등록된 프로젝트 계층, `~/.memtomem/uploads` 밖에서 경로를 직접 지정해 인덱싱한 청크를 `source_unmanaged`로 거부합니다(0.7.9).
 
 `mem_do(action="version")`은 서버 버전, 기능 목록, 실제 임베딩·리랭커 실행 환경을 반환합니다. `runtime_profile`에는 빠진 선택 의존성이 표시되며 비밀값은 포함하지 않습니다.
 
@@ -201,7 +201,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - 프로젝트 컨텍스트가 필요합니다. 계층이 등록된 프로젝트 안에서 서버를 시작하거나 [`mem_project_bind`](#project-binding)로 프로젝트를 바인딩합니다.
 - 커버리지는 SQLite 데이터베이스에만 저장됩니다. JSON 내보내기에는 포함되지 않고 가져오기로 추가되거나 삭제되지도 않으므로, 해당 프로젝트의 커버리지가 없는 저장소에 번들을 복원하면 그 커밋을 다시 검토하게 됩니다.
 - 이 도구는 읽기 전용이 아닌 도구로 표시되므로 캐싱 프록시가 이전 응답을 재사용하지 않습니다.
-- Core 0.8.0과 함께 배포된 플러그인의 `harvest` 워크플로(0.7.15 전 이름은 `update`)는 `incremental`, `full`, `backfill` 모드에서 이 도구를 `mem_do`를 거치지 않고 개별 도구 이름(`mem_update_coverage`)으로 직접 호출합니다. 자세한 내용은 [검토 기록](/ko/ltm/project-workflows/#review-coverage)을 참고하세요.
+- Core 0.8.1과 함께 배포된 플러그인의 `harvest` 워크플로(0.7.15 전 이름은 `update`)는 `incremental`, `full`, `backfill` 모드에서 이 도구를 `mem_do`를 거치지 않고 개별 도구 이름(`mem_update_coverage`)으로 직접 호출합니다. 자세한 내용은 [검토 기록](/ko/ltm/project-workflows/#review-coverage)을 참고하세요.
 
 <a id="언제-모드를-바꿀까"></a>
 
@@ -249,7 +249,7 @@ MCP 리소스에서도 읽기 전용 데이터를 조회할 수 있습니다. �
 
 ## 전체 모드 도구 이름
 
-`full` 모드에서 제공하는 현재 도구 96개의 이름이며, 기본 `core` 모드에서 노출되는 도구 9개와는 구분됩니다.
+`full` 모드에서 제공하는 현재 도구 98개의 이름이며, 기본 `core` 모드에서 노출되는 도구 9개와는 구분됩니다.
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -347,5 +347,7 @@ MCP 리소스에서도 읽기 전용 데이터를 조회할 수 있습니다. �
 - `mem_timeline`
 - `mem_unlink`
 - `mem_update_coverage`
+- `mem_verify_code`
 - `mem_watchdog`
+- `mem_why`
 <!-- upstream-tool-names:end -->

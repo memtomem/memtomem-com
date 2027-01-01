@@ -87,7 +87,7 @@ mem_do(action="session_end", params={"summary": "Auth analysis complete"})
 | `standard` | 直接使用 `mem_session_start` / `mem_session_end` | `mem_do(action="agent_search")` / `mem_do(action="agent_share")` |
 | `full` | 直接使用会话工具 | 直接使用 `mem_agent_search` / `mem_agent_share` |
 
-除非客户端确实能从更长的工具列表中受益，否则请使用 `core`。调度工具保留了已发布的全部操作，而不必公开 full 模式的 96 个工具。
+除非客户端确实能从更长的工具列表中受益，否则请使用 `core`。调度工具保留了已发布的全部操作，而不必公开 full 模式的 98 个工具。
 
 <a id="setting-agent_id"></a>
 ## 设置 `agent_id`

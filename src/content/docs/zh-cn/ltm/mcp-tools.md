@@ -14,7 +14,7 @@ memtomem 通过 MCP 工具提供 LTM 功能。初次使用时，建议保留默�
 |---|---|---|
 | `core`（默认） | 共 9 个，包括 `mem_do` | 适合大多数智能体的默认选择 |
 | `standard` | 39 个，包括 `mem_do` | 希望直接看到常用的管理工具 |
-| `full` | 当前的 96 个工具 | 用于调试、编写文档，或客户端能很好地处理较长的工具列表 |
+| `full` | 当前的 98 个工具 | 用于调试、编写文档，或客户端能很好地处理较长的工具列表 |
 
 下面的示例适用于只注册 MCP 的手动连接。如果客户端插件已经提供 memtomem，请先在[连接 AI 客户端](/zh-cn/guides/connect-ai-client/)中查看该客户端的并存规则，再添加此条目。
 
@@ -67,7 +67,7 @@ mem_do(action="version")
 
 在 MCP 客户端中使用 `mem_do(action="help")`，可以查看已安装版本的操作目录。help 接受 `category`（整个类别及其使用说明）或 `action`（单个操作的参数）之一；其他键都会被拒绝。
 
-v0.8.0 的注册表包含当前的 96 个工具和 93 个 `mem_do` 操作。0.8.0 新增 `mem_entity_graph`（[实体图](#entity-graph)）。0.7.16 新增 `collection_list` 和 `collection_search` 操作，0.7.15 新增 `mem_decision_record`，0.7.11 新增 `mem_dedup_remove`，0.7.9 从 MCP 中移除了九个 Context Gateway 写入工具（请改用 `mm context` 运行；只读的 `context_detect`、`context_diff` 和 `context_compose` 仍然保留），0.7.8 新增 `hermes_mirror_apply` 操作，0.7.2 新增 `mem_update_coverage`（[Update Coverage](#update-coverage)），0.7.1 新增 `mem_project_bind`（[项目绑定](#project-binding)）。Pinned Context 提供 `mem_pinned_list/get/set/delete` 和 `mem_context_compose`；先审核后保存的记忆提议提供 `mem_formation_scan` 和 `mem_candidate_propose/list/review/recover/evidence`。full 模式还包括用于确定性 Quality Lab 重放的 `mem_quality_replay`。对于以显式路径索引、且不在受管理的记忆根目录、已注册的项目层和 `~/.memtomem/uploads` 任何一处之内的分块，按 ID 的 `edit` 和 `delete` 会以 `source_unmanaged` 拒绝（0.7.9）。
+v0.8.1 的注册表包含当前的 98 个工具和 96 个 `mem_do` 操作。0.8.0 新增 `mem_entity_graph`（[实体图](#entity-graph)）。0.7.16 新增 `collection_list` 和 `collection_search` 操作，0.7.15 新增 `mem_decision_record`，0.7.11 新增 `mem_dedup_remove`，0.7.9 从 MCP 中移除了九个 Context Gateway 写入工具（请改用 `mm context` 运行；只读的 `context_detect`、`context_diff` 和 `context_compose` 仍然保留），0.7.8 新增 `hermes_mirror_apply` 操作，0.7.2 新增 `mem_update_coverage`（[Update Coverage](#update-coverage)），0.7.1 新增 `mem_project_bind`（[项目绑定](#project-binding)）。Pinned Context 提供 `mem_pinned_list/get/set/delete` 和 `mem_context_compose`；先审核后保存的记忆提议提供 `mem_formation_scan` 和 `mem_candidate_propose/list/review/recover/evidence`。full 模式还包括用于确定性 Quality Lab 重放的 `mem_quality_replay`。对于以显式路径索引、且不在受管理的记忆根目录、已注册的项目层和 `~/.memtomem/uploads` 任何一处之内的分块，按 ID 的 `edit` 和 `delete` 会以 `source_unmanaged` 拒绝（0.7.9）。
 
 `mem_do(action="version")` 返回服务器版本、功能表，以及不含密钥的 `runtime_profile`，其中说明实际生效的嵌入/重排序运行时和缺少的可选依赖。
 
@@ -195,7 +195,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - 它需要项目上下文：请在已注册层的项目中启动服务器，或用 [`mem_project_bind`](#project-binding) 绑定。
 - coverage 只保存在 SQLite 数据库中。JSON 导出不包含它，导入也不会添加或清除它，因此把包恢复到没有该项目 coverage 的存储后，这些提交会再次审视。
 - 该工具未标记为只读，因此代理不会复用之前缓存的响应。
-- 随 Core 0.8.0 发布的插件的 `harvest` 工作流（0.7.15 之前名为 `update`）会在 `incremental`、`full` 和 `backfill` 模式下调用它，使用的是它自己的工具名称而不是 `mem_do`，见[审视覆盖记录](/zh-cn/ltm/project-workflows/#review-coverage)。
+- 随 Core 0.8.1 发布的插件的 `harvest` 工作流（0.7.15 之前名为 `update`）会在 `incremental`、`full` 和 `backfill` 模式下调用它，使用的是它自己的工具名称而不是 `mem_do`，见[审视覆盖记录](/zh-cn/ltm/project-workflows/#review-coverage)。
 
 <a id="when-to-change-modes"></a>
 ## 何时更改模式
@@ -245,7 +245,7 @@ sources 的一页为 `{"sources": [...], "page_size": N, "next": ...}`。`next` 
 <a id="full-mode-tool-names"></a>
 ## full 模式的工具名称
 
-以下是 full 模式下当前的 96 个名称，与 core 模式默认公开的九个工具不同。
+以下是 full 模式下当前的 98 个名称，与 core 模式默认公开的九个工具不同。
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -343,5 +343,7 @@ sources 的一页为 `{"sources": [...], "page_size": N, "next": ...}`。`next` 
 - `mem_timeline`
 - `mem_unlink`
 - `mem_update_coverage`
+- `mem_verify_code`
 - `mem_watchdog`
+- `mem_why`
 <!-- upstream-tool-names:end -->

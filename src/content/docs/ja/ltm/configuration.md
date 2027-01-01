@@ -7,7 +7,7 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 
 優先順位（高い順）: CLI のフラグ → 環境変数 → 設定ファイル → 組み込みのデフォルト値。
 
-このページには `memtomem` 0.8.0 のすべての設定項目を掲載しています。STM の設定（接頭辞 `MEMTOMEM_STM_`）は [STM の環境変数](/ja/stm/configuration/)を参照してください。
+このページには `memtomem` 0.8.1 のすべての設定項目を掲載しています。STM の設定（接頭辞 `MEMTOMEM_STM_`）は [STM の環境変数](/ja/stm/configuration/)を参照してください。
 
 <a id="ltm-memtomem--prefix-memtomem_"></a>
 ## LTM (memtomem) — 接頭辞 `MEMTOMEM_`
@@ -212,7 +212,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 
 | 変数 | 説明 | デフォルト |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core`（`mem_do` を含む 9 個）/ `standard`（39 個）/ `full`（現在の 96 個のツール。非推奨の別名は含まない） | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core`（`mem_do` を含む 9 個）/ `standard`（39 個）/ `full`（現在の 98 個のツール。非推奨の別名は含まない） | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | `MEMTOMEM_TOOL_MODE` に加えて個別に公開する、登録済みのツール名。コンマ区切り（例: `mem_update_coverage`）。サーバーの起動時に読み込む。不明な名前はログに記録して無視する | `""` |
 
 ### Web UI
@@ -365,7 +365,7 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 | `ollama` | いいえ | 無料 | Ollama が必要。`ollama pull nomic-embed-text` |
 | `openai` | いいえ | 有料 | API キーが必要 |
 
-> 完全な一覧: 上流リポジトリの [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md)
+> 完全な一覧: 上流リポジトリの [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/configuration.md)
 
 <a id="defaults-from-pinned-sources"></a>
 ## 固定したソースのデフォルト値
@@ -382,4 +382,5 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | エンティティの最小信頼度 | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | クエリとの照合に使うエンティティの種類 | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | インデックス化のときにエンティティを抽出する | `true` |
+| `MEMTOMEM_MEMORY__AUTHOR` | [`mm mem init --entry-files`](/ja/ltm/cli/#mm-mem-init--rescan--rescan-files) で設定したリポジトリで、共有メモリの `author:` タグに使う名前。空の場合は `git config user.name` を使う（0.8.1） | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | リランカーのタイムアウト（秒） | `30` |

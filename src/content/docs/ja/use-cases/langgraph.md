@@ -20,10 +20,10 @@ description: 韓国語の 2 つのノートブックで、スレッドの状態�
 | 05: メモリの基礎 | `compile(store=...)` に渡したストアに設定を保存する | 同じユーザーの新しいスレッドからは読み取れ、別の名前空間からは読み取れない。新しいストアオブジェクトでファイルを開き直せる |
 | 06: 検索メモリ | 検索 → 下書き → 承認 → 保存 | 未承認の下書きは出力メモリを作成しない。承認した結果には Markdown の出典があり、開き直した後も検索できる |
 
-- [韓国語ノートブック 05 を読む](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [ノートブック 05 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [韓国語ノートブック 06 を読む](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
-- [ノートブック 06 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [韓国語ノートブック 05 を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [ノートブック 05 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [韓国語ノートブック 06 を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [ノートブック 06 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
 
 ブラウザに JSON が表示される場合は、「リンク先を別名で保存」を使って raw ファイルをダウンロードしてください。各ノートブックには、入力、コード、アサーション、説明、復旧手順、演習が含まれています。非公開のリポジトリや、前のノートブックの実行は必要ありません。
 
@@ -34,7 +34,7 @@ description: 韓国語の 2 つのノートブックで、スレッドの状態�
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.0" jupyterlab ipykernel
+uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.1" jupyterlab ipykernel
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 

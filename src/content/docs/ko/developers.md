@@ -5,7 +5,7 @@ description: memtomem과 s1ops의 Python API, 설치 방법, 실행 가능한 �
 
 **memtomem**으로 앱에 메모 저장과 검색 기능을 추가할 수 있습니다. **s1ops**로는 모델의 예측 정확도를 확인하고 검토가 필요한 사례를 가려낼 수 있습니다. 예제는 모델 API 키 없이 실행할 수 있습니다.
 
-## memtomem · 0.8.0
+## memtomem · 0.8.1
 
 Markdown으로 기록한 메모를 다시 검색하고, LangGraph에서 사용자별 설정을 불러오세요.
 

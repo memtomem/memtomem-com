@@ -123,7 +123,7 @@ mm search "EXACT_WORDS_FROM_THE_SOURCE"
 [任意の自動化プラグイン](/ja/guides/connect-ai-client/#optional-automation-plugin)は、`mm --version` が、検証済みの Core リリースと完全に一致する場合にだけフックを実行します。プラグインを更新しても CLI はアップグレードされません。CLI をアップグレードしてバージョンを確認し、新しい Claude Code セッションを開始してください。
 
 ```bash
-mm upgrade --version 0.8.0
+mm upgrade --version 0.8.1
 mm --version
 ```
 
@@ -147,7 +147,7 @@ command -v memtomem-server
 
 重複するのは MCP サーバーの名前空間とツールで、プラグインのスラッシュコマンドやスキルが重複するとは限りません。クライアントに応じて対処してください。
 
-- **Claude Code**: `/mcp` を実行します。プラグインの起動コマンドは `uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server` です。手動で指定したコマンドと引数がこれと完全に一致すればサーバーは 1 つだけ起動し、コマンドが異なれば `mcp__memtomem__mem_*` と `mcp__plugin_memtomem_memtomem__mem_*` の両方が動作します。`claude mcp remove memtomem` でプラグインを残すか、`/plugin uninstall memtomem@memtomem` で手動で登録したサーバーを残します。手動登録のコマンドと引数をプラグインと同じにすれば、プラグインのコマンドも残せます。
+- **Claude Code**: `/mcp` を実行します。プラグインの起動コマンドは `uvx --python 3.12 --from memtomem[onnx]==0.8.1 memtomem-server` です。手動で指定したコマンドと引数がこれと完全に一致すればサーバーは 1 つだけ起動し、コマンドが異なれば `mcp__memtomem__mem_*` と `mcp__plugin_memtomem_memtomem__mem_*` の両方が動作します。`claude mcp remove memtomem` でプラグインを残すか、`/plugin uninstall memtomem@memtomem` で手動で登録したサーバーを残します。手動登録のコマンドと引数をプラグインと同じにすれば、プラグインのコマンドも残せます。
 - **Codex**: `codex mcp list` を実行します。`[mcp_servers.memtomem]` はプラグインより優先され、サーバーは 1 つだけ起動します。`[mcp_servers.memtomem-local]` のような別の名前では両方が起動するため、`memtomem` に変更するか、削除してプラグインのサーバーを使います。
 - **OpenCode**: 手動で登録する場合は、キーを `mcp.memtomem` にしてください。プラグインのサーバーを使う場合は、手動で追加した設定を削除します。`mcp."memtomem-local"` のような別のキーでは両方が起動します。
 - **Antigravity CLI**: プラグインのサーバー名は `memtomem_memtomem` なので、手動で登録した `memtomem` とプラグインのサーバーが両方とも起動します。`agy mcp remove memtomem` で手動で登録したエントリを削除するか、残す場合は `mm doctor --mcp-client agy --reconcile keep-manual --apply` でプラグインのサーバーを無効にします。

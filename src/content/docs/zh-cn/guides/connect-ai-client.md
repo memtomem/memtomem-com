@@ -35,7 +35,7 @@ mm status
 
 ## Claude Code
 
-推荐使用官方插件。随 Core 0.8.0 发布的插件版本为 0.5.57，内含 Core 0.8.0：
+推荐使用官方插件。随 Core 0.8.1 发布的插件版本为 0.5.58，内含 Core 0.8.1：
 
 ```text
 /plugin marketplace add memtomem/memtomem
@@ -56,7 +56,7 @@ mm status
 如果以前手动注册过服务器，请先运行 `/mcp` 再继续。Claude Code 2.1.218 比较的是完整的命令和参数，不比较环境变量。插件使用以下命令和参数：
 
 ```text
-uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server
+uvx --python 3.12 --from memtomem[onnx]==0.8.1 memtomem-server
 ```
 
 命令和参数完全一致时，只运行一个服务器，手动注册的配置优先。工具显示在 `mcp__memtomem__mem_*` 下。下面的示例只指定了 `memtomem-server`，与插件的启动命令不同，两个服务器都会运行。工具会同时出现在 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 下。
@@ -68,14 +68,14 @@ uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server
 - **在手动注册的服务器上使用插件命令**：保留已安装的插件，按下面的示例手动注册服务器，确保命令和参数与插件完全一致：
 
   ```bash
-  claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.8.0" memtomem-server
+  claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.8.1" memtomem-server
   ```
 
   服务器优先使用手动配置的环境变量。在 `topic` 模式之外使用插件的 `harvest` 工作流时，请在手动配置中加入这个变量。
 
   你也可以保留现有的手动添加的条目，改为停用插件随附的服务器：先用 `mm doctor --mcp-client claude --reconcile keep-manual` 预览，关闭所有 Claude 会话，再加上 `--apply` 重新运行。更新或重新安装插件可能会恢复其随附的服务器，因此之后请再运行一次 `mm doctor --mcp-client claude`。备份和退出码见 [`mm doctor`](/zh-cn/ltm/cli/#additional-diagnostics-and-review)。 如果插件是从本地目录 marketplace 安装的，`mm doctor` 无法检查它，并会拒绝 `--reconcile`；请自行删除重复的条目，并用 `claude mcp list` 确认。
 
-  插件启动的服务器不含 `korean` 附加组件。如果你的存储使用 `kiwipiepy` 分词器，请参阅[智能体插件的韩文关键词搜索（英文）](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/korean-keyword-search.md)。
+  插件启动的服务器不含 `korean` 附加组件。如果你的存储使用 `kiwipiepy` 分词器，请参阅[智能体插件的韩文关键词搜索（英文）](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/korean-keyword-search.md)。
 
 如果不需要插件的命令和技能，只设置 MCP，请选择一种 Claude Code 注册范围：
 
@@ -102,7 +102,7 @@ uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server
 <a id="optional-automation-plugin"></a>
 ### 可选的自动化插件
 
-`memtomem-automation` 是另一个需要自行选择启用的 Claude Code 插件，适合希望不经请求就检索记忆、索引文件的用户。请在安装基础插件之后安装。随 Core 0.8.0 发布的版本为 0.3.33：
+`memtomem-automation` 是另一个需要自行选择启用的 Claude Code 插件，适合希望不经请求就检索记忆、索引文件的用户。请在安装基础插件之后安装。随 Core 0.8.1 发布的版本为 0.3.34：
 
 ```text
 /plugin install memtomem-automation@memtomem
@@ -116,14 +116,14 @@ uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server
 
 它不会开始或结束情景会话。要关闭它，请用 `/plugin uninstall memtomem-automation@memtomem` 卸载，基础插件不受影响。
 
-只有当 `mm --version` 报告的版本恰好是 0.8.0（即该插件经过审核的版本）时，钩子才会运行；更新插件并不会升级 CLI。每次更新插件后，请同时升级 `mm` 并确认版本，然后启动新的 Claude Code 会话：
+只有当 `mm --version` 报告的版本恰好是 0.8.1（即该插件经过审核的版本）时，钩子才会运行；更新插件并不会升级 CLI。每次更新插件后，请同时升级 `mm` 并确认版本，然后启动新的 Claude Code 会话：
 
 ```bash
-mm upgrade --version 0.8.0
+mm upgrade --version 0.8.1
 mm --version
 ```
 
-`mm upgrade` 会保留从现有 `uv tool` 安装中检测到的附加组件；请先查看 `mm upgrade --dry-run` 的 `Extras:` 行（见 [`mm upgrade`](/zh-cn/ltm/cli/#mm-upgrade)）。如果没有这样的安装，请运行 `uv tool install --python 3.12 'memtomem[all]==0.8.0'`（需要 uv 能找到或下载 Python 3.12，见[快速上手](/zh-cn/guides/quickstart/#1-install)）：只有基础包的 `memtomem==0.8.0` 缺少 `mm init` 的 English 和 Korean 预设所用的 ONNX 依赖，会报告依赖缺失而不建立索引。如果是其他版本，或根本没有 `mm`，钩子会跳过所有提示词和编辑；会话启动时，插件会告诉 Claude 找到的是哪个版本，每次跳过都会记录到 `~/.claude/memtomem-automation/hook.log`（Claude Code 设置了相应变量时为 `$CLAUDE_PLUGIN_DATA/hook.log`）。
+`mm upgrade` 会保留从现有 `uv tool` 安装中检测到的附加组件；请先查看 `mm upgrade --dry-run` 的 `Extras:` 行（见 [`mm upgrade`](/zh-cn/ltm/cli/#mm-upgrade)）。如果没有这样的安装，请运行 `uv tool install --python 3.12 'memtomem[all]==0.8.1'`（需要 uv 能找到或下载 Python 3.12，见[快速上手](/zh-cn/guides/quickstart/#1-install)）：只有基础包的 `memtomem==0.8.1` 缺少 `mm init` 的 English 和 Korean 预设所用的 ONNX 依赖，会报告依赖缺失而不建立索引。如果是其他版本，或根本没有 `mm`，钩子会跳过所有提示词和编辑；会话启动时，插件会告诉 Claude 找到的是哪个版本，每次跳过都会记录到 `~/.claude/memtomem-automation/hook.log`（Claude Code 设置了相应变量时为 `$CLAUDE_PLUGIN_DATA/hook.log`）。
 
 ## Codex CLI
 
@@ -213,32 +213,32 @@ memtomem 只把 Kimi 条目写入当前的 Kimi Code 主目录。留在旧的 `~
 Cursor 插件内含版本固定的 memtomem MCP 服务器，以及 [Antigravity CLI 插件](#antigravity-cli-plugin)所提供的九个记忆技能，其中包括三个[项目工作流](/zh-cn/ltm/project-workflows/)（handoff、brief、harvest）。自 Core 0.7.4 起，它处于**实验阶段**：布局和技能可能随时变更，不保证提供弃用过渡期。它需要：
 
 - Cursor 3.27.22 或更高版本，即验证该插件时使用的版本；
-- Cursor 启动 MCP 服务器时所用的 `PATH` 中有 `uv`。插件用 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server` 启动服务器；
+- Cursor 启动 MCP 服务器时所用的 `PATH` 中有 `uv`。插件用 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1' memtomem-server` 启动服务器；
 - Python 3.12。如果 uv 找不到，会在首次启动时下载。如果不允许 uv 下载 Python（`python-downloads = "never"` 或 `"manual"`）或处于离线状态，服务器不会启动：请先安装 Python 3.12（`uv python install 3.12` 在 `"manual"` 下有效，在 `"never"` 下无效），或者不用插件，用已有的 Python 安装 memtomem，并手动注册 `memtomem-server`。
 
-在插件上架 Cursor Marketplace 之前，请从 0.8.0 版本以本地插件的形式安装。只有当符号链接解析到 `~/.cursor/plugins/local` 之内时，Cursor 才会加载以符号链接形式存在的本地插件，因此请复制目录：
+在插件上架 Cursor Marketplace 之前，请从 0.8.1 版本以本地插件的形式安装。只有当符号链接解析到 `~/.cursor/plugins/local` 之内时，Cursor 才会加载以符号链接形式存在的本地插件，因此请复制目录：
 
 ```bash
-git clone --branch v0.8.0 --depth 1 https://github.com/memtomem/memtomem.git memtomem-v0.8.0 &&
+git clone --branch v0.8.1 --depth 1 https://github.com/memtomem/memtomem.git memtomem-v0.8.1 &&
   mkdir -p ~/.cursor/plugins/local &&
-  cp -R memtomem-v0.8.0/packages/memtomem-cursor-plugin ~/.cursor/plugins/local/memtomem
+  cp -R memtomem-v0.8.1/packages/memtomem-cursor-plugin ~/.cursor/plugins/local/memtomem
 ```
 
 运行 **Developer: Reload Window**，然后在 **Customize** 中确认列出了 memtomem MCP 服务器及其九个技能。在 Cursor Enterprise 团队中，需要先由管理员允许导入本地插件。请克隆发布标签而不是 `main`：刚升级版本号时，`main` 固定的 memtomem 版本可能还没有发布到 PyPI，服务器会因此无法启动。
 
-只有克隆成功后才会执行复制；如果 `memtomem-v0.8.0` 已存在，克隆会失败且不复制任何内容，请先删除或重命名该目录。更新时，以同样方式把新版本的标签克隆到单独的目录，再替换已安装的副本：删除 `~/.cursor/plugins/local/memtomem`，把新克隆中的 `packages/memtomem-cursor-plugin` 复制到该位置，然后重新加载窗口。克隆只用于复制，插件安装后如不想保留，可以删除。直接复制到已有的 `~/.cursor/plugins/local/memtomem` 上，会把新包嵌套在旧包里，生效的仍是旧包。要移除插件，请删除 `~/.cursor/plugins/local/memtomem`，你的记忆仍保留在 `~/.memtomem`。
+只有克隆成功后才会执行复制；如果 `memtomem-v0.8.1` 已存在，克隆会失败且不复制任何内容，请先删除或重命名该目录。更新时，以同样方式把新版本的标签克隆到单独的目录，再替换已安装的副本：删除 `~/.cursor/plugins/local/memtomem`，把新克隆中的 `packages/memtomem-cursor-plugin` 复制到该位置，然后重新加载窗口。克隆只用于复制，插件安装后如不想保留，可以删除。直接复制到已有的 `~/.cursor/plugins/local/memtomem` 上，会把新包嵌套在旧包里，生效的仍是旧包。要移除插件，请删除 `~/.cursor/plugins/local/memtomem`，你的记忆仍保留在 `~/.memtomem`。
 
 Cursor 在你的主目录而不是打开的工作区中启动插件的服务器，因此服务器最初处于**用户范围**。技能会像 Antigravity CLI 的技能那样，把服务器绑定到你的仓库。绑定需要仓库中有已注册的层（`mm mem init --scope project_local`），并持续到服务器重启为止。绑定后，search 和 recall 还会读取该仓库的项目记忆，remember 会把项目事实保存到该仓库的 `project_local` 层。没有已注册的层，或不在 Git 仓库中时，search 和 recall 只读取用户范围的记忆，remember 只保存跨项目偏好和个人笔记并拒绝项目事实，三个项目工作流会停止。绑定步骤在 Cursor 的终端中运行 `git rev-parse --show-toplevel`，因此如果有阻止 shell 命令的 Cursor 钩子（包括 Cursor 导入的 Claude Code 钩子），技能会在绑定之前停止。remember、index、setup 和三个项目工作流只在你用 `/skill-name` 调用时运行。`~/.memtomem/config.json` 中的存储路径必须是绝对路径或以 `~` 开头；相对路径会以主目录为基准解析，从而打开另一个存储。
 
-插件不会取代 `~/.cursor/mcp.json` 或项目 `.cursor/mcp.json` 中手动注册的 `memtomem` 条目，两个服务器都会运行。要让 Cursor 只运行一个服务器，请先比较 `mem_status` 报告的数据库路径，再删除手动添加的配置，只保留插件的服务器。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-cursor-plugin/README.md)。
+插件不会取代 `~/.cursor/mcp.json` 或项目 `.cursor/mcp.json` 中手动注册的 `memtomem` 条目，两个服务器都会运行。要让 Cursor 只运行一个服务器，请先比较 `mem_status` 报告的数据库路径，再删除手动添加的配置，只保留插件的服务器。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-cursor-plugin/README.md)。
 
 ## OpenCode
 
-已发布的 `opencode-memtomem@0.3.49` 插件内含 Core 0.8.0，提供版本固定的 MCP 服务器以及命令和技能。OpenCode 使用单数形式的 `plugin` 键，没有 `opencode plugin add` 命令，因此请把它加入 `opencode.json`：
+已发布的 `opencode-memtomem@0.3.50` 插件内含 Core 0.8.1，提供版本固定的 MCP 服务器以及命令和技能。OpenCode 使用单数形式的 `plugin` 键，没有 `opencode plugin add` 命令，因此请把它加入 `opencode.json`：
 
 ```json
 {
-  "plugin": ["opencode-memtomem@0.3.49"]
+  "plugin": ["opencode-memtomem@0.3.50"]
 }
 ```
 
@@ -250,7 +250,7 @@ Cursor 在你的主目录而不是打开的工作区中启动插件的服务器�
   "mcp": {
     "memtomem": {
       "type": "local",
-      "command": ["uvx", "--python", "3.12", "--isolated", "--from", "memtomem[all]==0.8.0", "memtomem-server"],
+      "command": ["uvx", "--python", "3.12", "--isolated", "--from", "memtomem[all]==0.8.1", "memtomem-server"],
       "enabled": true,
       "timeout": 60000,
       "environment": {"MEMTOMEM_TOOL_MODE": "core", "MEMTOMEM_EXTRA_TOOLS": "mem_update_coverage"}
@@ -277,7 +277,7 @@ OpenCode 对 `mcp` 键采用同名规则。已有的 `mcp.memtomem` 条目优先
 
 - Hermes Agent 0.21.5 或更高版本；
 - Hermes 环境中的 MCP 支持（`hermes-agent[mcp]`）。没有它时，Hermes 会加载技能，但不会启动 MCP 服务器，而且只在调试级别记录原因；
-- `PATH` 中有 `uv`。按下文的 0.8.0 提交安装时，插件用 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' --with 'huggingface-hub>=1.20' memtomem-server` 启动服务器。从目录安装时，启动的是目录所固定提交对应的版本，可能更旧；
+- `PATH` 中有 `uv`。按下文的 0.8.1 提交安装时，插件用 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1' memtomem-server` 启动服务器。从目录安装时，启动的是目录所固定提交对应的版本，可能更旧；
 - Python 3.12。如果 uv 找不到，会在首次启动时下载。如果不允许 uv 下载 Python（`python-downloads = "never"` 或 `"manual"`）或处于离线状态，服务器不会启动：请先安装 Python 3.12（`uv python install 3.12` 在 `"manual"` 下有效，在 `"never"` 下无效），或者不用插件，用已有的 Python 安装 memtomem，并手动注册 `memtomem-server`。
 
 从 Hermes 插件目录安装：
@@ -286,15 +286,15 @@ OpenCode 对 `mcp` 键采用同名规则。已有的 `mcp.memtomem` 条目优先
 hermes plugins install memtomem --enable
 ```
 
-目录固定的是经过审核的提交，因此在目录条目更新之前，可能落后于最新版本。要自行固定到特定版本，请从 Git 仓库安装。Hermes 的 `--ref` 接受完整的 40 位提交 SHA，不接受标签名。对于 0.8.0：
+目录固定的是经过审核的提交，因此在目录条目更新之前，可能落后于最新版本。要自行固定到特定版本，请从 Git 仓库安装。Hermes 的 `--ref` 接受完整的 40 位提交 SHA，不接受标签名。对于 0.8.1：
 
 ```bash
-hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-plugin" --ref 921fe660d50f6a4bcfaabd8861ce5d717be28b14 --enable
+hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-plugin" --ref 282aa20628630f31eb76e3edd43617f21def6023 --enable
 ```
 
 其他版本的提交可以用 `git ls-remote --exit-code https://github.com/memtomem/memtomem "refs/tags/v<version>" "refs/tags/v<version>^{}"` 查询。如果打印出两行，请使用以 `^{}` 结尾的那一行的 SHA。如果插件已安装，请用 `--force --ref <new-commit-sha>` 重新安装。
 
-启动新的 Hermes 会话，询问 memtomem 的状态，并确认数据库路径与 `mm status` 一致。插件的服务器启动时只带 `onnx` 附加组件，不含韩语分词器：如果存储设置为 `search.tokenizer: kiwipiepy`（`mm init` 的 Korean-optimized 预设），状态中会出现 `tokenizer_fallback` 警告（如果分词器切换在该服务器中尚未生效，则为 `tokenizer_switch_pending`），带有助词或词尾的韩文查询会漏掉以另一种方式索引的笔记。修复方法是先为每个打开该存储的 memtomem 进程提供 `korean` 附加组件，再重建关键词索引；请依次执行[插件 README 中的韩文关键词搜索步骤](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-hermes-plugin/README.md#korean-keyword-search)。
+启动新的 Hermes 会话，询问 memtomem 的状态，并确认数据库路径与 `mm status` 一致。插件的服务器启动时只带 `onnx` 附加组件，不含韩语分词器：如果存储设置为 `search.tokenizer: kiwipiepy`（`mm init` 的 Korean-optimized 预设），状态中会出现 `tokenizer_fallback` 警告（如果分词器切换在该服务器中尚未生效，则为 `tokenizer_switch_pending`），带有助词或词尾的韩文查询会漏掉以另一种方式索引的笔记。修复方法是先为每个打开该存储的 memtomem 进程提供 `korean` 附加组件，再重建关键词索引；请依次执行[插件 README 中的韩文关键词搜索步骤](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-hermes-plugin/README.md#korean-keyword-search)。
 
 该软件包在**用户范围**运行 memtomem。服务器在插件目录中启动，因此没有项目上下文，传给索引操作的路径必须是绝对路径。需要项目的[项目工作流](/zh-cn/ltm/project-workflows/)（handoff、brief、harvest）不包含在内。随附的工作流不会自行绑定项目（[`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，0.7.1 新增），`remember` 工作流始终保存到用户范围。`~/.memtomem/config.json` 中的存储路径必须是绝对路径或以 `~` 开头。相对路径会以插件目录为基准解析，从而打开另一个存储。
 
@@ -318,7 +318,7 @@ Hermes 按名称解析 MCP 服务器。如果同时启用了插件，`config.yam
 
 它需要：
 
-- 一个 `memtomem` 条目（上文的插件或 `mcp_servers.memtomem`），运行 memtomem **0.6.8 或更高版本**（使用 `mirror_writes` 时为 **0.7.8 或更高版本**）。如果服务器的结构化输出没有返回 `"recorded": false`（0.6.8 新增的键），提供程序会拒绝使用该服务器。Hermes 目录目前固定的版本满足这两项最低要求。如果目录插件固定的版本低于其中某项要求，召回（或镜像）会保持关闭；此时请按上文的 0.8.0 提交安装插件，或使用运行足够新版本的手动添加的条目；
+- 一个 `memtomem` 条目（上文的插件或 `mcp_servers.memtomem`），运行 memtomem **0.6.8 或更高版本**（使用 `mirror_writes` 时为 **0.7.8 或更高版本**）。如果服务器的结构化输出没有返回 `"recorded": false`（0.6.8 新增的键），提供程序会拒绝使用该服务器。Hermes 目录目前固定的版本满足这两项最低要求。如果目录插件固定的版本低于其中某项要求，召回（或镜像）会保持关闭；此时请按上文的 0.8.1 提交安装插件，或使用运行足够新版本的手动添加的条目；
 - 该条目设置为 `trust: full`。没有 `trust` 值的条目按 `full` 处理。
 
 提供程序也列在 Hermes 插件目录中。与插件条目一样，目录固定的是经过审核的提交，因此可能落后于最新版本：
@@ -327,10 +327,10 @@ Hermes 按名称解析 MCP 服务器。如果同时启用了插件，`config.yam
 hermes plugins install memtomem-memory
 ```
 
-要固定到与插件相同的版本，请改为按 0.8.0 提交安装：
+要固定到与插件相同的版本，请改为按 0.8.1 提交安装：
 
 ```bash
-hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-memory" --ref 921fe660d50f6a4bcfaabd8861ce5d717be28b14
+hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-memory" --ref 282aa20628630f31eb76e3edd43617f21def6023
 ```
 
 它不需要 `--enable`，对安装过程中的启用提示作何回答都可以：只要 `memory.provider` 指定了该记忆提供程序，它就会生效。例外是被 `hermes plugins disable` 放入 `plugins.disabled` 的提供程序；只有运行 `hermes plugins enable memtomem-memory` 之后，Hermes 才会加载它。
@@ -348,7 +348,7 @@ plugins:
 
 `hermes memory setup memtomem-memory` 会询问是否镜像 Hermes 的内置记忆（默认为否），并写入 `memory.provider` 和 `memory.memtomem-memory.mirror_writes`，但不写入 `mcp_allowlist`。如果用 `hermes config set plugins.entries.memtomem-memory.mcp_allowlist '[memtomem]'` 设置授权，请保留方括号：没有方括号时，Hermes 存储的是字符串 `memtomem`，不会授予任何权限。
 
-提供程序与模型自身的 memtomem 工具共用连接、调用队列和熔断器。因此，在整个 Hermes 进程中，对每个 MCP 条目名称一次最多发送一个调用（召回和镜像写入合并计算）；调用失败后，会依次等待 15 秒、60 秒和 300 秒再重试。有关设置（`budget_ms`、`top_k`、`mirror_writes` 等）和其他行为，见[软件包 README](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-hermes-memory/README.md)。
+提供程序与模型自身的 memtomem 工具共用连接、调用队列和熔断器。因此，在整个 Hermes 进程中，对每个 MCP 条目名称一次最多发送一个调用（召回和镜像写入合并计算）；调用失败后，会依次等待 15 秒、60 秒和 300 秒再重试。有关设置（`budget_ms`、`top_k`、`mirror_writes` 等）和其他行为，见[软件包 README](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-hermes-memory/README.md)。
 
 ## Antigravity
 
@@ -391,20 +391,20 @@ agy mcp add -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage memtomem memtomem-server
 Antigravity CLI 插件内含版本固定的 memtomem MCP 服务器和九个记忆技能：六个基础技能（index、recall、remember、search、setup、status），以及自 0.7.2 起提供的三个[项目工作流](/zh-cn/ltm/project-workflows/)（handoff、brief、harvest）。自 0.7.0 起，它处于**实验阶段**：布局和技能可能随时变更，不保证提供弃用过渡期。它需要：
 
 - Antigravity CLI（`agy`）1.4.7 或更高版本；
-- `PATH` 中有 `uv`。插件用 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server` 启动服务器；
+- `PATH` 中有 `uv`。插件用 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1' memtomem-server` 启动服务器；
 - Python 3.12。如果 uv 找不到，会在首次启动时下载。如果不允许 uv 下载 Python（`python-downloads = "never"` 或 `"manual"`）或处于离线状态，服务器不会启动：请先安装 Python 3.12（`uv python install 3.12` 在 `"manual"` 下有效，在 `"never"` 下无效），或者不用插件，用已有的 Python 安装 memtomem，并手动注册 `memtomem-server`。
 
-安装 0.8.0 版本：
+安装 0.8.1 版本：
 
 ```bash
-agy plugin install https://github.com/memtomem/memtomem/tree/v0.8.0/packages/memtomem-antigravity-plugin
+agy plugin install https://github.com/memtomem/memtomem/tree/v0.8.1/packages/memtomem-antigravity-plugin
 ```
 
 插件会复制到 `~/.gemini/config/plugins/memtomem`。启动新的 `agy` 会话即可加载。更新时，请运行 `agy plugin uninstall memtomem` 后重新安装；你的记忆仍保留在 `~/.memtomem`。
 
 插件的服务器在**用户范围**启动。`agy` 在插件目录中启动它，因此没有项目上下文，传给索引操作的路径必须是绝对路径。自 0.7.4 起，六个技能（search、recall、remember 和三个项目工作流）会先把服务器绑定到你正在使用的仓库：它们通过 `mem_do` 调用 [`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，传入 `git rev-parse --show-toplevel` 打印的根目录，只有当工具返回同一个根目录时才继续。只有上级目录的层已注册时，服务器会返回上级目录，项目工作流会因此停止；返回其他任何结果时也会停止。仓库需要有已注册的层（`mm mem init --scope project_local`）。绑定持续到服务器进程重启为止，因此要在另一个仓库中工作，需要先重启。绑定后，search 和 recall 会同时读取用户范围的记忆和该仓库的项目记忆，remember 会把项目事实保存到该仓库的 `project_local` 层，把跨项目偏好保存到用户范围。没有已注册的层，或不在 Git 仓库中时，search 和 recall 只读取用户范围的记忆；remember 仍会把跨项目偏好和个人笔记保存到用户范围，但会拒绝项目事实，而不是保存到那里。index、status 和 setup 不进行绑定。`~/.memtomem/config.json` 中的存储路径必须是绝对路径或以 `~` 开头；相对路径会以插件目录为基准解析，从而打开另一个存储。
 
-`agy` 把插件的服务器命名为 `memtomem_memtomem`，因此它不会取代手动注册的 `memtomem` 条目，两个服务器都会运行。要想只运行一个服务器，可以用 `agy mcp remove memtomem` 删除手动添加的配置；也可以保留手动添加的条目和插件的技能，先运行 `mm doctor --mcp-client agy --reconcile keep-manual`，再加上 `--apply`（`keep-plugin` 则改为删除手动添加的条目）。更新插件可能会恢复随附的服务器，因此重新安装后请再次检查。`agy mcp list` 只显示手动注册的条目，不显示插件的服务器；`agy plugin list` 会显示插件。删除任一配置前，请先比较 `mem_status` 报告的数据库路径。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-antigravity-plugin/README.md)。
+`agy` 把插件的服务器命名为 `memtomem_memtomem`，因此它不会取代手动注册的 `memtomem` 条目，两个服务器都会运行。要想只运行一个服务器，可以用 `agy mcp remove memtomem` 删除手动添加的配置；也可以保留手动添加的条目和插件的技能，先运行 `mm doctor --mcp-client agy --reconcile keep-manual`，再加上 `--apply`（`keep-plugin` 则改为删除手动添加的条目）。更新插件可能会恢复随附的服务器，因此重新安装后请再次检查。`agy mcp list` 只显示手动注册的条目，不显示插件的服务器；`agy plugin list` 会显示插件。删除任一配置前，请先比较 `mem_status` 报告的数据库路径。详情见[插件 README](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-antigravity-plugin/README.md)。
 
 <a id="verify-the-connection"></a>
 ## 验证连接

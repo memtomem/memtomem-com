@@ -1,13 +1,13 @@
 {
   "core": {
-    "version": "0.8.0",
+    "version": "0.8.1",
     "python": ">=3.12",
     "tools": {
       "core": 9,
       "standard": 39,
-      "fullCurrent": 96,
+      "fullCurrent": 98,
       "deprecatedAliases": 0,
-      "actions": 93
+      "actions": 96
     },
     "toolNames": [
       "mem_activity",
@@ -105,7 +105,9 @@
       "mem_timeline",
       "mem_unlink",
       "mem_update_coverage",
-      "mem_watchdog"
+      "mem_verify_code",
+      "mem_watchdog",
+      "mem_why"
     ]
   },
   "stm": {
@@ -117,26 +119,26 @@
     }
   },
   "claudePlugin": {
-    "version": "0.5.57",
-    "bundledCore": "0.8.0",
-    "requirement": "memtomem[onnx]==0.8.0"
+    "version": "0.5.58",
+    "bundledCore": "0.8.1",
+    "requirement": "memtomem[onnx]==0.8.1"
   },
   "claudeAutomationPlugin": {
-    "version": "0.3.33",
-    "bundledCore": "0.8.0"
+    "version": "0.3.34",
+    "bundledCore": "0.8.1"
   },
   "opencode": {
-    "version": "0.3.49",
-    "bundledCore": "0.8.0"
+    "version": "0.3.50",
+    "bundledCore": "0.8.1"
   },
   "sourceSnapshots": {
-    "coreMain": "921fe660d50f6a4bcfaabd8861ce5d717be28b14",
+    "coreMain": "282aa20628630f31eb76e3edd43617f21def6023",
     "stmMain": "762914e5cdc81de2bdfcf9d4988e2290ca47ed2d"
   },
   "configuration": {
     "coreEnvironment": {
-      "count": 154,
-      "sha256": "6c212fb20b713a93ccc4366dcef35b700d45d86278ecf3b550eb3c6b310dd2b6"
+      "count": 155,
+      "sha256": "a8afab27bec2479ec1395868a9feac70d79e9eb351040c16312aa3c995a4010d"
     },
     "stmEnvironment": {
       "count": 188,
@@ -381,6 +383,7 @@
     "search",
     "serve",
     "session",
+    "setup",
     "shell",
     "status",
     "sync-doctor",
@@ -391,6 +394,7 @@
     "warmup",
     "watchdog",
     "web",
+    "why",
     "wiki"
   ],
   "coreCommandGroups": {
@@ -471,14 +475,17 @@
     "mem": [
       "doctor",
       "init",
+      "migrate-headers",
       "rescan",
       "rescan-files"
     ],
     "memory": [
       "doctor",
       "init",
+      "migrate-headers",
       "rescan",
-      "rescan-files"
+      "rescan-files",
+      "verify"
     ],
     "pinned": [
       "compose",

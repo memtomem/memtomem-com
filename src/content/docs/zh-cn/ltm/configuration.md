@@ -7,7 +7,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 解析顺序（优先级从高到低）：CLI 参数 → 环境变量 → 配置文件 → 内置默认值。
 
-本页内容覆盖 `memtomem` 0.8.0 的全部配置项。STM 设置（前缀 `MEMTOMEM_STM_`）见 [STM 环境变量](/zh-cn/stm/configuration/)。
+本页内容覆盖 `memtomem` 0.8.1 的全部配置项。STM 设置（前缀 `MEMTOMEM_STM_`）见 [STM 环境变量](/zh-cn/stm/configuration/)。
 
 <a id="ltm-memtomem--prefix-memtomem_"></a>
 ## LTM（memtomem） — 前缀 `MEMTOMEM_`
@@ -212,7 +212,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core`（9 个名称，包括 `mem_do`）/ `standard`（39）/ `full`（当前的 96 个工具，没有已弃用的别名） | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core`（9 个名称，包括 `mem_do`）/ `standard`（39）/ `full`（当前的 98 个工具，没有已弃用的别名） | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | 在 `MEMTOMEM_TOOL_MODE` 之外单独公开的已注册工具名称，以逗号分隔，例如 `mem_update_coverage`。在服务器启动时读取；未知名称会记录到日志并忽略 | `""` |
 
 ### Web UI
@@ -365,7 +365,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `ollama` | 不需要 | 免费 | 需要 Ollama。`ollama pull nomic-embed-text` |
 | `openai` | 不需要 | 付费 | 需要 API 密钥 |
 
-> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md)。
+> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/configuration.md)。
 
 <a id="defaults-from-pinned-sources"></a>
 ## 取自固定版本源代码的默认值
@@ -382,4 +382,5 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | 实体置信度的最小值 | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | 用于匹配查询的实体类型 | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | 索引时提取实体 | `true` |
+| `MEMTOMEM_MEMORY__AUTHOR` | 在用 [`mm mem init --entry-files`](/zh-cn/ltm/cli/#mm-mem-init--rescan--rescan-files) 设置的仓库中，共享记忆的 `author:` 标签所用的名称。为空时使用 `git config user.name`（0.8.1） | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | 重排序器超时（秒） | `30` |

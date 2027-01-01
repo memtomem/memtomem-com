@@ -7,7 +7,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 
 값이 겹치면 CLI 옵션, 환경 변수, 설정 파일, 내장 기본값 순으로 앞의 값이 우선 적용됩니다.
 
-`memtomem` 0.8.0이 지원하는 모든 설정을 정리했습니다. STM 설정(접두사 `MEMTOMEM_STM_`)은 [STM 환경 변수](/ko/stm/configuration/)에 정리되어 있습니다.
+`memtomem` 0.8.1이 지원하는 모든 설정을 정리했습니다. STM 설정(접두사 `MEMTOMEM_STM_`)은 [STM 환경 변수](/ko/stm/configuration/)에 정리되어 있습니다.
 
 ## LTM (memtomem) — 접두사 `MEMTOMEM_`
 
@@ -227,7 +227,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core`(`mem_do` 라우터 포함 9개) / `standard`(`mem_do` 포함 39개) / `full`(현재 도구 96개, 폐기 예정 별칭 없음) | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core`(`mem_do` 라우터 포함 9개) / `standard`(`mem_do` 포함 39개) / `full`(현재 도구 98개, 폐기 예정 별칭 없음) | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | `MEMTOMEM_TOOL_MODE`와 별도로 개별 노출할 등록 도구 이름(쉼표 구분, 예: `mem_update_coverage`). 서버 시작 시 읽으며, 알 수 없는 이름은 로그에 기록하고 무시합니다 | `""` |
 
 ### Web UI
@@ -389,7 +389,7 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | `ollama` | 불필요 | 무료 | Ollama 설치 필요. `ollama pull nomic-embed-text` |
 | `openai` | 불필요 | 유료 | API 키 필요 |
 
-> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md)를 참고하세요.
+> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/configuration.md)를 참고하세요.
 
 <a id="고정-소스-기준-기본값"></a>
 
@@ -406,4 +406,5 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | 엔티티 최소 신뢰도 | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | 질의 매칭에 사용할 엔티티 유형 | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | 인덱싱 시 엔티티 추출 | `true` |
+| `MEMTOMEM_MEMORY__AUTHOR` | [`mm mem init --entry-files`](/ko/ltm/cli/#mm-mem-init--rescan--rescan-files)로 설정한 저장소에서 공유 기억의 `author:` 태그에 쓸 이름. 비어 있으면 `git config user.name`을 사용(0.8.1) | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | 리랭커 제한 시간(초) | `30` |

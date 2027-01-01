@@ -35,7 +35,7 @@ memtomem の [`harvest` ワークフロー](/ja/ltm/project-workflows/#harvest)�
 
 ## Claude Code
 
-公式プラグインの使用を推奨します。Core 0.8.0 と一緒にリリースされたプラグインはバージョン 0.5.57 で、Core 0.8.0 を含みます。
+公式プラグインの使用を推奨します。Core 0.8.1 と一緒にリリースされたプラグインはバージョン 0.5.58 で、Core 0.8.1 を含みます。
 
 ```text
 /plugin marketplace add memtomem/memtomem
@@ -56,7 +56,7 @@ memtomem の [`harvest` ワークフロー](/ja/ltm/project-workflows/#harvest)�
 以前に手動でサーバーを登録した場合は、続ける前に `/mcp` を実行してください。Claude Code 2.1.218 はコマンドと引数の完全一致で照合し、環境変数は比較しません。プラグインが使うコマンドと引数は次のとおりです。
 
 ```text
-uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server
+uvx --python 3.12 --from memtomem[onnx]==0.8.1 memtomem-server
 ```
 
 コマンドと引数が一致すると、手動登録が優先され、サーバーは 1 つだけ起動します。ツールは `mcp__memtomem__mem_*` という名前で表示されます。下の例のように `memtomem-server` だけを指定すると、コマンドが異なるため、サーバーが 2 つ起動します。ツールは `mcp__memtomem__mem_*` と `mcp__plugin_memtomem_memtomem__mem_*` の両方の名前で表示されます。
@@ -68,14 +68,14 @@ uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server
 - **手動で登録したサーバーでプラグインのコマンドを使う**: プラグインを残したまま、次の例のように同じコマンドと引数でサーバーを手動登録します。
 
   ```bash
-  claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.8.0" memtomem-server
+  claude mcp add memtomem -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage -- uvx --python 3.12 --from "memtomem[onnx]==0.8.1" memtomem-server
   ```
 
   手動で登録した設定が優先され、そこに指定した環境でサーバーが起動します。そのため、`topic` モード以外でプラグインの `harvest` ワークフローを使うには、この変数が必要です。
 
   手動で登録した設定を残し、プラグイン付属のサーバーの起動を止めることもできます。`mm doctor --mcp-client claude --reconcile keep-manual` でプレビューし、すべての Claude セッションを閉じてから、`--apply` を付けてもう一度実行します。プラグインを更新または再インストールすると付属のサーバーが復元されることがあるため、その後で `mm doctor --mcp-client claude` をもう一度実行してください。バックアップと終了コードについては、[`mm doctor`](/ja/ltm/cli/#additional-diagnostics-and-review) を参照してください。 プラグインをローカルディレクトリのマーケットプレイスからインストールした場合、`mm doctor` は確認できず、`--reconcile` を拒否します。重複したエントリを自分で削除し、`claude mcp list` で確認してください。
 
-  プラグインは `korean` extra なしでサーバーを起動します。ストアで `kiwipiepy` トークナイザーを使っている場合は、[エージェントのプラグインでの韓国語キーワード検索（英語）](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/korean-keyword-search.md)に従ってください。
+  プラグインは `korean` extra なしでサーバーを起動します。ストアで `kiwipiepy` トークナイザーを使っている場合は、[エージェントのプラグインでの韓国語キーワード検索（英語）](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/korean-keyword-search.md)に従ってください。
 
 プラグインのコマンドやスキルを使わず、MCP だけを設定する場合は、Claude Code の登録スコープを 1 つ選びます。
 
@@ -102,7 +102,7 @@ uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server
 <a id="optional-automation-plugin"></a>
 ### 任意の自動化プラグイン
 
-`memtomem-automation` は、頼まなくてもメモリを検索し、ファイルをインデックス化したい場合に、明示的に追加する別の Claude Code プラグインです。基本のプラグインの後にインストールしてください。Core 0.8.0 と一緒にリリースされたバージョンは 0.3.33 です。
+`memtomem-automation` は、頼まなくてもメモリを検索し、ファイルをインデックス化したい場合に、明示的に追加する別の Claude Code プラグインです。基本のプラグインの後にインストールしてください。Core 0.8.1 と一緒にリリースされたバージョンは 0.3.34 です。
 
 ```text
 /plugin install memtomem-automation@memtomem
@@ -116,14 +116,14 @@ uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server
 
 エピソードセッションの開始や終了は行いません。無効にするには、`/plugin uninstall memtomem-automation@memtomem` でアンインストールしてください。基本のプラグインは引き続き動作します。
 
-フックが動作するのは、`mm --version` が、プラグインの検証に使われた 0.8.0 と完全に一致する場合だけです。プラグインを更新しても CLI はアップグレードされません。プラグインを更新するたびに `mm` もアップグレードし、バージョンを確認してから、新しい Claude Code セッションを開始してください。
+フックが動作するのは、`mm --version` が、プラグインの検証に使われた 0.8.1 と完全に一致する場合だけです。プラグインを更新しても CLI はアップグレードされません。プラグインを更新するたびに `mm` もアップグレードし、バージョンを確認してから、新しい Claude Code セッションを開始してください。
 
 ```bash
-mm upgrade --version 0.8.0
+mm upgrade --version 0.8.1
 mm --version
 ```
 
-`mm upgrade` は、既存の `uv tool` インストールから検出した extras を維持します。先に `mm upgrade --dry-run` の `Extras:` 行を確認してください（[`mm upgrade`](/ja/ltm/cli/#mm-upgrade) を参照）。そのようなインストールがない場合は、`uv tool install --python 3.12 'memtomem[all]==0.8.0'` を実行します（uv が見つけるかダウンロードできる Python 3.12 が必要です。[クイックスタート](/ja/guides/quickstart/#1-install)を参照）。extras のない `memtomem==0.8.0` には、`mm init` の English と Korean プリセットが使う ONNX の依存関係が含まれていないため、インデックス化を行わず、不足を報告します。バージョンが異なる場合や `mm` がない場合、フックはすべてのプロンプトと編集をスキップします。セッションの開始時に、プラグインは見つかったバージョンを Claude に伝え、スキップのたびに `~/.claude/memtomem-automation/hook.log` に記録します（Claude Code が設定している場合は `$CLAUDE_PLUGIN_DATA/hook.log`）。
+`mm upgrade` は、既存の `uv tool` インストールから検出した extras を維持します。先に `mm upgrade --dry-run` の `Extras:` 行を確認してください（[`mm upgrade`](/ja/ltm/cli/#mm-upgrade) を参照）。そのようなインストールがない場合は、`uv tool install --python 3.12 'memtomem[all]==0.8.1'` を実行します（uv が見つけるかダウンロードできる Python 3.12 が必要です。[クイックスタート](/ja/guides/quickstart/#1-install)を参照）。extras のない `memtomem==0.8.1` には、`mm init` の English と Korean プリセットが使う ONNX の依存関係が含まれていないため、インデックス化を行わず、不足を報告します。バージョンが異なる場合や `mm` がない場合、フックはすべてのプロンプトと編集をスキップします。セッションの開始時に、プラグインは見つかったバージョンを Claude に伝え、スキップのたびに `~/.claude/memtomem-automation/hook.log` に記録します（Claude Code が設定している場合は `$CLAUDE_PLUGIN_DATA/hook.log`）。
 
 ## Codex CLI
 
@@ -213,32 +213,32 @@ MCP だけを設定する場合は、[JSON で設定する MCP クライアン�
 Cursor プラグインには、バージョンを固定した memtomem MCP サーバーと、[Antigravity CLI プラグイン](#antigravity-cli-plugin)と同じ 9 つのメモリスキルが含まれています。3 つの[プロジェクトワークフロー](/ja/ltm/project-workflows/)（handoff、brief、harvest）もその一部です。Core 0.7.4 以降の**実験的**な機能で、構成やスキルは、非推奨期間なしに変わることがあります。必要なものは次のとおりです。
 
 - プラグインの検証に使われた Cursor 3.27.22 以降。
-- Cursor が MCP サーバーを起動する `PATH` にある `uv`。プラグインは `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server` でサーバーを起動します。
+- Cursor が MCP サーバーを起動する `PATH` にある `uv`。プラグインは `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1' memtomem-server` でサーバーを起動します。
 - Python 3.12。uv が見つけられない場合は、初回の起動時にダウンロードします。uv による Python のダウンロードが禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、サーバーは起動しません。先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` なら動作しますが、`"never"` では動作しません）、プラグインを使わずに、手元の Python で memtomem をインストールし、`memtomem-server` を手動で登録してください。
 
-プラグインが Cursor Marketplace に掲載されるまでは、0.8.0 のリリースからローカルプラグインとしてインストールします。Cursor がシンボリックリンクのローカルプラグインを読み込むのは、リンク先が `~/.cursor/plugins/local` の中にある場合だけなので、ディレクトリをコピーします。
+プラグインが Cursor Marketplace に掲載されるまでは、0.8.1 のリリースからローカルプラグインとしてインストールします。Cursor がシンボリックリンクのローカルプラグインを読み込むのは、リンク先が `~/.cursor/plugins/local` の中にある場合だけなので、ディレクトリをコピーします。
 
 ```bash
-git clone --branch v0.8.0 --depth 1 https://github.com/memtomem/memtomem.git memtomem-v0.8.0 &&
+git clone --branch v0.8.1 --depth 1 https://github.com/memtomem/memtomem.git memtomem-v0.8.1 &&
   mkdir -p ~/.cursor/plugins/local &&
-  cp -R memtomem-v0.8.0/packages/memtomem-cursor-plugin ~/.cursor/plugins/local/memtomem
+  cp -R memtomem-v0.8.1/packages/memtomem-cursor-plugin ~/.cursor/plugins/local/memtomem
 ```
 
 **Developer: Reload Window** を実行し、**Customize** に memtomem MCP サーバーと 9 つのスキルが表示されていることを確認します。Cursor Enterprise のチームでは、先に管理者がローカルプラグインのインポートを許可する必要があります。`main` ではなく、リリースのタグをクローンしてください。バージョンを上げた直後の `main` は、まだ PyPI にない memtomem のリリースを指定していることがあり、その場合はサーバーの起動に失敗します。
 
-コピーは、クローンに成功した場合にだけ行われます。`memtomem-v0.8.0` がすでに存在するとクローンが失敗し、何もコピーされないため、先にディレクトリを削除するか、名前を変更してください。更新するには、新しいリリースのタグを同じ方法で別のディレクトリにクローンし、インストール済みのコピーを置き換えます。`~/.cursor/plugins/local/memtomem` を削除し、新しいクローンの `packages/memtomem-cursor-plugin` をそこにコピーして、ウィンドウを再読み込みしてください。クローンはコピーのためだけに必要なので、残しておきたくなければ、インストール後に削除してかまいません。既存の `~/.cursor/plugins/local/memtomem` の上にコピーすると、新しいバンドルが古いバンドルの中に入り、古い方が有効なままになります。プラグインを削除するには `~/.cursor/plugins/local/memtomem` を削除します。メモリは `~/.memtomem` に残ります。
+コピーは、クローンに成功した場合にだけ行われます。`memtomem-v0.8.1` がすでに存在するとクローンが失敗し、何もコピーされないため、先にディレクトリを削除するか、名前を変更してください。更新するには、新しいリリースのタグを同じ方法で別のディレクトリにクローンし、インストール済みのコピーを置き換えます。`~/.cursor/plugins/local/memtomem` を削除し、新しいクローンの `packages/memtomem-cursor-plugin` をそこにコピーして、ウィンドウを再読み込みしてください。クローンはコピーのためだけに必要なので、残しておきたくなければ、インストール後に削除してかまいません。既存の `~/.cursor/plugins/local/memtomem` の上にコピーすると、新しいバンドルが古いバンドルの中に入り、古い方が有効なままになります。プラグインを削除するには `~/.cursor/plugins/local/memtomem` を削除します。メモリは `~/.memtomem` に残ります。
 
 Cursor は、開いているワークスペースではなくホームディレクトリでプラグインのサーバーを起動するため、サーバーは**ユーザースコープ**で始まります。スキルは、Antigravity CLI のスキルと同じ方法で、サーバーをリポジトリに関連付けます。関連付けには、リポジトリに登録済みの階層が必要で（`mm mem init --scope project_local`）、サーバーを再起動するまで続きます。関連付けた後は、search と recall がリポジトリのプロジェクトメモリも読み取り、remember がプロジェクトに関する事実を `project_local` 階層に保存します。階層がない場合や Git リポジトリの外では、search と recall はユーザースコープのメモリだけを読み取ります。remember が保存するのはプロジェクト共通の設定と個人のメモだけで、プロジェクトに関する事実は拒否します。3 つのプロジェクトワークフローは停止します。関連付けの手順では、Cursor のターミナルで `git rev-parse --show-toplevel` を実行します。Cursor が取り込む Claude Code のフックを含め、シェルコマンドをブロックする Cursor のフックがあると、スキルは関連付けの前に停止します。remember、index、setup と 3 つのプロジェクトワークフローは、`/skill-name` で呼び出した場合にだけ実行されます。`~/.memtomem/config.json` のストレージのパスは、絶対パスか `~` で始まるパスにしてください。相対パスはホームディレクトリを基準に解決され、別のストアが開きます。
 
-プラグインは、`~/.cursor/mcp.json` やプロジェクトの `.cursor/mcp.json` に手動で登録した `memtomem` エントリを置き換えないため、サーバーが 2 つ起動します。`mem_status` に表示されるデータベースのパスを比較してから手動で登録したエントリを削除すれば、サーバーは 1 つだけ起動します。詳しくは[プラグインの README](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-cursor-plugin/README.md) を参照してください。
+プラグインは、`~/.cursor/mcp.json` やプロジェクトの `.cursor/mcp.json` に手動で登録した `memtomem` エントリを置き換えないため、サーバーが 2 つ起動します。`mem_status` に表示されるデータベースのパスを比較してから手動で登録したエントリを削除すれば、サーバーは 1 つだけ起動します。詳しくは[プラグインの README](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-cursor-plugin/README.md) を参照してください。
 
 ## OpenCode
 
-公開されている `opencode-memtomem@0.3.49` プラグインは Core 0.8.0 を含み、バージョンを固定した MCP サーバー、コマンド、スキルを提供します。OpenCode は単数形の `plugin` キーを使い、`opencode plugin add` コマンドはないため、`opencode.json` に追加します。
+公開されている `opencode-memtomem@0.3.50` プラグインは Core 0.8.1 を含み、バージョンを固定した MCP サーバー、コマンド、スキルを提供します。OpenCode は単数形の `plugin` キーを使い、`opencode plugin add` コマンドはないため、`opencode.json` に追加します。
 
 ```json
 {
-  "plugin": ["opencode-memtomem@0.3.49"]
+  "plugin": ["opencode-memtomem@0.3.50"]
 }
 ```
 
@@ -250,7 +250,7 @@ MCP ツールだけを使う場合は、次のように設定します。
   "mcp": {
     "memtomem": {
       "type": "local",
-      "command": ["uvx", "--python", "3.12", "--isolated", "--from", "memtomem[all]==0.8.0", "memtomem-server"],
+      "command": ["uvx", "--python", "3.12", "--isolated", "--from", "memtomem[all]==0.8.1", "memtomem-server"],
       "enabled": true,
       "timeout": 60000,
       "environment": {"MEMTOMEM_TOOL_MODE": "core", "MEMTOMEM_EXTRA_TOOLS": "mem_update_coverage"}
@@ -277,7 +277,7 @@ OpenCode は、`mcp` キーに同名ルールを適用します。既存の `mcp
 
 - Hermes Agent 0.21.5 以降。
 - Hermes の環境での MCP サポート（`hermes-agent[mcp]`）。これがないと、Hermes はスキルを読み込みますが MCP サーバーは起動せず、理由は debug レベルのログにだけ残ります。
-- `PATH` にある `uv`。下の 0.8.0 のコミットでインストールした場合、プラグインは `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' --with 'huggingface-hub>=1.20' memtomem-server` でサーバーを起動します。カタログからインストールした場合は、カタログが固定しているコミットのリリースを起動するため、古いことがあります。
+- `PATH` にある `uv`。下の 0.8.1 のコミットでインストールした場合、プラグインは `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1' memtomem-server` でサーバーを起動します。カタログからインストールした場合は、カタログが固定しているコミットのリリースを起動するため、古いことがあります。
 - Python 3.12。uv が見つけられない場合は、初回の起動時にダウンロードします。uv による Python のダウンロードが禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、サーバーは起動しません。先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` なら動作しますが、`"never"` では動作しません）、プラグインを使わずに、手元の Python で memtomem をインストールし、`memtomem-server` を手動で登録してください。
 
 Hermes のプラグインカタログからインストールします。
@@ -286,15 +286,15 @@ Hermes のプラグインカタログからインストールします。
 hermes plugins install memtomem --enable
 ```
 
-カタログはレビュー済みのコミットに固定されているため、エントリが更新されるまで、最新リリースより遅れることがあります。特定のリリースに自分で固定するには、Git リポジトリからインストールします。Hermes の `--ref` には 40 文字の完全なコミット SHA が必要で、タグ名は拒否されます。0.8.0 の場合は次のとおりです。
+カタログはレビュー済みのコミットに固定されているため、エントリが更新されるまで、最新リリースより遅れることがあります。特定のリリースに自分で固定するには、Git リポジトリからインストールします。Hermes の `--ref` には 40 文字の完全なコミット SHA が必要で、タグ名は拒否されます。0.8.1 の場合は次のとおりです。
 
 ```bash
-hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-plugin" --ref 921fe660d50f6a4bcfaabd8861ce5d717be28b14 --enable
+hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-plugin" --ref 282aa20628630f31eb76e3edd43617f21def6023 --enable
 ```
 
 ほかのリリースのコミットは `git ls-remote --exit-code https://github.com/memtomem/memtomem "refs/tags/v<version>" "refs/tags/v<version>^{}"` で調べられます。2 行表示された場合は、`^{}` で終わる行の SHA を使ってください。プラグインがすでにインストールされている場合は、`--force --ref <new-commit-sha>` で再インストールします。
 
-新しい Hermes セッションを開始し、memtomem のステータスを尋ね、データベースのパスが `mm status` と一致することを確認します。プラグインのサーバーは `onnx` extra だけで起動し、韓国語トークナイザーを含みません。ストアの設定が `search.tokenizer: kiwipiepy`（`mm init` の Korean-optimized プリセット）の場合、ステータスに `tokenizer_fallback` の警告が表示されます（トークナイザーの切り替えがそのサーバーでまだ有効になっていない間は `tokenizer_switch_pending`）。この状態では、助詞や語尾の付いた韓国語のクエリで、異なる方法でインデックス化されたノートが見つかりません。修復するには、ストアを開くすべての memtomem プロセスに `korean` extra を追加してから、キーワードインデックスを再構築します。[プラグインの README にある韓国語キーワード検索の手順](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-hermes-plugin/README.md#korean-keyword-search)に、順番どおりに従ってください。
+新しい Hermes セッションを開始し、memtomem のステータスを尋ね、データベースのパスが `mm status` と一致することを確認します。プラグインのサーバーは `onnx` extra だけで起動し、韓国語トークナイザーを含みません。ストアの設定が `search.tokenizer: kiwipiepy`（`mm init` の Korean-optimized プリセット）の場合、ステータスに `tokenizer_fallback` の警告が表示されます（トークナイザーの切り替えがそのサーバーでまだ有効になっていない間は `tokenizer_switch_pending`）。この状態では、助詞や語尾の付いた韓国語のクエリで、異なる方法でインデックス化されたノートが見つかりません。修復するには、ストアを開くすべての memtomem プロセスに `korean` extra を追加してから、キーワードインデックスを再構築します。[プラグインの README にある韓国語キーワード検索の手順](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-hermes-plugin/README.md#korean-keyword-search)に、順番どおりに従ってください。
 
 このパッケージは memtomem を**ユーザースコープ**で実行します。サーバーはプラグインのディレクトリで起動するため、プロジェクトのコンテキストがなく、インデックス化するパスは絶対パスで指定する必要があります。プロジェクトが必要な[プロジェクトワークフロー](/ja/ltm/project-workflows/)（handoff、brief、harvest）は含まれていません。付属のワークフローが自らプロジェクトへの関連付け（[`mem_project_bind`](/ja/ltm/mcp-tools/#project-binding)、0.7.1 で追加）を行うことはなく、`remember` ワークフローは常にユーザースコープに保存します。`~/.memtomem/config.json` のストレージのパスは、絶対パスか `~` で始まるパスにしてください。相対パスはプラグインのディレクトリを基準に解決され、別のストアが開きます。
 
@@ -318,7 +318,7 @@ Hermes は、MCP サーバーを名前で照合します。プラグインも有
 
 必要なものは次のとおりです。
 
-- memtomem **0.6.8 以降**（`mirror_writes` には **0.7.8 以降**）を実行する `memtomem` エントリ（上のプラグインまたは `mcp_servers.memtomem`）。プロバイダーは、structured 出力で、0.6.8 で追加された `"recorded": false` を返さないサーバーを拒否します。Hermes のカタログが現在固定しているリリースは、どちらの最低条件も満たしています。カタログのプラグインがそれより古いリリースに固定されていると、呼び出し（または反映）は無効のままです。その場合は、上の 0.8.0 のコミットでプラグインをインストールするか、十分に新しいリリースを実行する手動で登録したエントリを使ってください。
+- memtomem **0.6.8 以降**（`mirror_writes` には **0.7.8 以降**）を実行する `memtomem` エントリ（上のプラグインまたは `mcp_servers.memtomem`）。プロバイダーは、structured 出力で、0.6.8 で追加された `"recorded": false` を返さないサーバーを拒否します。Hermes のカタログが現在固定しているリリースは、どちらの最低条件も満たしています。カタログのプラグインがそれより古いリリースに固定されていると、呼び出し（または反映）は無効のままです。その場合は、上の 0.8.1 のコミットでプラグインをインストールするか、十分に新しいリリースを実行する手動で登録したエントリを使ってください。
 - そのエントリの `trust: full` の設定。`trust` の値がないエントリは `full` として扱われます。
 
 プロバイダーも、Hermes のプラグインカタログに掲載されています。プラグインのエントリと同じく、カタログはレビュー済みのコミットに固定されているため、最新リリースより遅れることがあります。
@@ -327,10 +327,10 @@ Hermes は、MCP サーバーを名前で照合します。プラグインも有
 hermes plugins install memtomem-memory
 ```
 
-プラグインと同じリリースに固定するには、代わりに 0.8.0 のコミットでインストールします。
+プラグインと同じリリースに固定するには、代わりに 0.8.1 のコミットでインストールします。
 
 ```bash
-hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-memory" --ref 921fe660d50f6a4bcfaabd8861ce5d717be28b14
+hermes plugins install "https://github.com/memtomem/memtomem#packages/memtomem-hermes-memory" --ref 282aa20628630f31eb76e3edd43617f21def6023
 ```
 
 `--enable` は不要で、インストール時に有効化するかどうかを尋ねられた場合は、どちらを答えてもかまいません。メモリプロバイダーは、`memory.provider` に指定すると有効になります。ただし、`hermes plugins disable` によって `plugins.disabled` に入ったプロバイダーは例外で、`hermes plugins enable memtomem-memory` を実行した後にだけ Hermes が読み込みます。
@@ -348,7 +348,7 @@ plugins:
 
 `hermes memory setup memtomem-memory` は、Hermes の組み込みメモリを反映するかどうかを質問し（デフォルトは no）、`memory.provider` と `memory.memtomem-memory.mirror_writes` を書き込みますが、`mcp_allowlist` は書き込みません。`hermes config set plugins.entries.memtomem-memory.mcp_allowlist '[memtomem]'` で許可を設定する場合は、角かっこを省略しないでください。省略すると、Hermes は文字列の `memtomem` を保存するため、何も許可されません。
 
-プロバイダーは、モデルが使う memtomem のツールと、接続、呼び出しの待ち行列、サーキットブレーカーを共有します。そのため、Hermes のプロセス全体で、MCP のエントリ名ごとに同時に送る呼び出し（メモリの検索と反映の書き込みの合計）は最大 1 件です。失敗した後は、15 秒、60 秒、300 秒と間隔を空けて再試行します。設定（`budget_ms`、`top_k`、`mirror_writes` など）と詳しい動作は、[パッケージの README](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-hermes-memory/README.md) を参照してください。
+プロバイダーは、モデルが使う memtomem のツールと、接続、呼び出しの待ち行列、サーキットブレーカーを共有します。そのため、Hermes のプロセス全体で、MCP のエントリ名ごとに同時に送る呼び出し（メモリの検索と反映の書き込みの合計）は最大 1 件です。失敗した後は、15 秒、60 秒、300 秒と間隔を空けて再試行します。設定（`budget_ms`、`top_k`、`mirror_writes` など）と詳しい動作は、[パッケージの README](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-hermes-memory/README.md) を参照してください。
 
 ## Antigravity
 
@@ -391,20 +391,20 @@ agy mcp add -e MEMTOMEM_EXTRA_TOOLS=mem_update_coverage memtomem memtomem-server
 Antigravity CLI プラグインには、バージョンを固定した memtomem MCP サーバーと 9 つのメモリスキルが含まれています。6 つの基本スキル（index、recall、remember、search、setup、status）と、0.7.2 で追加された 3 つの[プロジェクトワークフロー](/ja/ltm/project-workflows/)（handoff、brief、harvest）です。0.7.0 以降の**実験的**な機能で、構成やスキルは、非推奨期間なしに変わることがあります。必要なものは次のとおりです。
 
 - Antigravity CLI（`agy`）1.4.7 以降。
-- `PATH` にある `uv`。プラグインは `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server` でサーバーを起動します。
+- `PATH` にある `uv`。プラグインは `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1' memtomem-server` でサーバーを起動します。
 - Python 3.12。uv が見つけられない場合は、初回の起動時にダウンロードします。uv による Python のダウンロードが禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、サーバーは起動しません。先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` なら動作しますが、`"never"` では動作しません）、プラグインを使わずに、手元の Python で memtomem をインストールし、`memtomem-server` を手動で登録してください。
 
-0.8.0 のリリースをインストールします。
+0.8.1 のリリースをインストールします。
 
 ```bash
-agy plugin install https://github.com/memtomem/memtomem/tree/v0.8.0/packages/memtomem-antigravity-plugin
+agy plugin install https://github.com/memtomem/memtomem/tree/v0.8.1/packages/memtomem-antigravity-plugin
 ```
 
 プラグインは `~/.gemini/config/plugins/memtomem` にコピーされます。新しい `agy` セッションを開始すると読み込まれます。更新するには、`agy plugin uninstall memtomem` を実行してからもう一度インストールします。メモリは `~/.memtomem` に残ります。
 
 プラグインのサーバーは**ユーザースコープ**で始まります。`agy` がプラグインのディレクトリで起動するため、プロジェクトのコンテキストがなく、インデックス化するパスは絶対パスで指定する必要があります。0.7.4 以降、6 つのスキル（search、recall、remember と 3 つのプロジェクトワークフロー）は、先にサーバーを作業中のリポジトリに関連付けます。`git rev-parse --show-toplevel` が出力するルートを指定し、`mem_do` を通して [`mem_project_bind`](/ja/ltm/mcp-tools/#project-binding) を呼び出し、ツールが同じルートを返した場合にだけ続行します。親ディレクトリの階層だけが登録されていると、サーバーはその親ディレクトリを返します。この場合も、その他の異なる結果の場合も、プロジェクトワークフローは停止します。リポジトリには登録済みの階層が必要です（`mm mem init --scope project_local`）。関連付けはサーバーのプロセスを再起動するまで続くため、別のリポジトリで作業するには、先に再起動が必要です。関連付けた後は、search と recall がユーザースコープのメモリとリポジトリのプロジェクトメモリを一緒に読み取り、remember がプロジェクトに関する事実をリポジトリの `project_local` 階層に、プロジェクト共通の設定をユーザースコープに保存します。登録済みの階層がない場合や Git リポジトリの外では、search と recall はユーザースコープのメモリだけを読み取ります。remember は、プロジェクト共通の設定と個人のメモをユーザースコープに保存しますが、プロジェクトに関する事実はそこに保存せずに拒否します。index、status、setup は関連付けを行いません。`~/.memtomem/config.json` のストレージのパスは、絶対パスか `~` で始まるパスにしてください。相対パスはプラグインのディレクトリを基準に解決され、別のストアが開きます。
 
-`agy` ではプラグインのサーバー名が `memtomem_memtomem` になるため、手動で登録した `memtomem` エントリは置き換えられず、サーバーが 2 つ起動します。どちらか 1 つを残してください。`agy mcp remove memtomem` で手動で登録したエントリを削除すれば、サーバーは 1 つだけ起動します。手動で登録したエントリとプラグインのスキルを残すには、`mm doctor --mcp-client agy --reconcile keep-manual` でプレビューし、`--apply` で適用します（`keep-plugin` は、代わりに手動で登録したエントリを削除します）。プラグインを更新すると付属のサーバーが復元されることがあるため、再インストールした後はもう一度確認してください。`agy mcp list` に表示されるのは手動で登録したエントリだけで、プラグインのサーバーは表示されません。プラグインは `agy plugin list` に表示されます。どちらかを削除する前に、`mem_status` に表示されるデータベースのパスを比較してください。詳しくは[プラグインの README](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-antigravity-plugin/README.md) を参照してください。
+`agy` ではプラグインのサーバー名が `memtomem_memtomem` になるため、手動で登録した `memtomem` エントリは置き換えられず、サーバーが 2 つ起動します。どちらか 1 つを残してください。`agy mcp remove memtomem` で手動で登録したエントリを削除すれば、サーバーは 1 つだけ起動します。手動で登録したエントリとプラグインのスキルを残すには、`mm doctor --mcp-client agy --reconcile keep-manual` でプレビューし、`--apply` で適用します（`keep-plugin` は、代わりに手動で登録したエントリを削除します）。プラグインを更新すると付属のサーバーが復元されることがあるため、再インストールした後はもう一度確認してください。`agy mcp list` に表示されるのは手動で登録したエントリだけで、プラグインのサーバーは表示されません。プラグインは `agy plugin list` に表示されます。どちらかを削除する前に、`mem_status` に表示されるデータベースのパスを比較してください。詳しくは[プラグインの README](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-antigravity-plugin/README.md) を参照してください。
 
 <a id="verify-the-connection"></a>
 ## 接続を確認する

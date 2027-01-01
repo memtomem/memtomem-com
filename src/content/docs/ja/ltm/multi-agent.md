@@ -87,7 +87,7 @@ mem_do(action="session_end", params={"summary": "Auth analysis complete"})
 | `standard` | `mem_session_start` / `mem_session_end` を直接呼び出す | `mem_do(action="agent_search")` / `mem_do(action="agent_share")` |
 | `full` | セッションツールを直接呼び出す | `mem_agent_search` / `mem_agent_share` を直接呼び出す |
 
-クライアントに表示するツールを増やす必要がなければ、`core` を使ってください。ディスパッチャーからは、full モードの 96 個のツールをすべて表示しなくても、提供中の全アクションを呼び出せます。
+クライアントに表示するツールを増やす必要がなければ、`core` を使ってください。ディスパッチャーからは、full モードの 98 個のツールをすべて表示しなくても、提供中の全アクションを呼び出せます。
 
 <a id="setting-agent_id"></a>
 ## `agent_id` を設定する

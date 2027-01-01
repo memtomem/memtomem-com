@@ -5,17 +5,17 @@ description: memtomem LTM サーバーを管理する mm CLI のコマンドで�
 
 `mm` コマンドは `memtomem` パッケージに含まれています。初期設定、検索、インデックス作成、セッションの記録、プロジェクト間のコンテキスト同期に使います。コマンド一覧は `mm --help`、インストール済みのバージョンは `mm --version` または `mm version` で確認できます。
 
-> このページは memtomem v0.8.0 を対象としています。コマンドを機能別に分けていますが、全体で 1 つのリファレンスです。上から順に参照してください。
+> このページは memtomem v0.8.1 を対象としています。コマンドを機能別に分けていますが、全体で 1 つのリファレンスです。上から順に参照してください。
 
 <a id="complete-command-index"></a>
 ## 全コマンドの一覧
 
-現在のトップレベルのコマンドをすべて掲載しています。作業別の詳しい手順は下で説明します。インストール済みの 0.8.0 が受け付けるオプションの型は、`mm <command> --help` で確認してください。
+現在のトップレベルのコマンドをすべて掲載しています。作業別の詳しい手順は下で説明します。インストール済みの 0.8.1 が受け付けるオプションの型は、`mm <command> --help` で確認してください。
 
 | グループ | コマンド |
 |---|---|
-| セットアップ / データ | `init`, `config`, `add`, `index`, `ingest`, `mem`, `memory` |
-| 検索 / UI | `search`, `recall`, `collection`, `tags`, `pinned`, `shell`, `web`, `serve` |
+| セットアップ / データ | `init`, `setup`, `config`, `add`, `index`, `ingest`, `mem`, `memory` |
+| 検索 / UI | `search`, `recall`, `why`, `collection`, `tags`, `pinned`, `shell`, `web`, `serve` |
 | ランタイムのコンテキスト | `context`, `wiki`, `sync-doctor` |
 | 連携 | `session`, `activity`, `agent`, `review` |
 | 評価 / 運用 | `status`, `doctor`, `quality`, `warmup`, `watchdog`, `schedule`, `daemon` |
@@ -35,8 +35,8 @@ description: memtomem LTM サーバーを管理する mm CLI のコマンドで�
 | `daemon` | `status`, `stop` |
 | `gc` | `orphan-projects`, `orphan-sources` |
 | `ingest` | `claude-memory`, `codex-memory`, `gemini-memory` |
-| `mem` | `doctor`, `init`, `rescan`, `rescan-files` |
-| `memory` | `doctor`, `init`, `rescan`, `rescan-files` |
+| `mem` | `doctor`, `init`, `migrate-headers`, `rescan`, `rescan-files` |
+| `memory` | `doctor`, `init`, `migrate-headers`, `rescan`, `rescan-files`, `verify` |
 | `pinned` | `compose`, `delete`, `get`, `list`, `set` |
 | `quality` | `cases`, `compare`, `experiment`, `export`, `gate`, `import`, `promote`, `replay`, `show`, `status` |
 | `review` | `approve`, `evidence`, `list`, `recover`, `reject`, `scan`, `show` |
@@ -74,7 +74,7 @@ memtomem の Claude プラグインがローカルディレクトリのマーケ
 <a id="setup"></a>
 ## セットアップ
 
-v0.8.0 では、`-y` は受け付けられますが無視されます。スクリプトでは `--non-interactive` を明示的に渡してください。埋め込みのリセット後に検索を復元するには、[`mm init`](#mm-init) の復旧手順の 3 に従ってください。
+v0.8.1 では、`-y` は受け付けられますが無視されます。スクリプトでは `--non-interactive` を明示的に渡してください。埋め込みのリセット後に検索を復元するには、[`mm init`](#mm-init) の復旧手順の 3 に従ってください。
 
 ### `mm init`
 
@@ -108,7 +108,7 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 
 memtomem の MCP サーバーは、コンソールスクリプト `memtomem-server` として提供されます。通常は手動で起動する必要はなく、MCP クライアント（Claude Desktop、Claude Code、Cursor など）が設定ファイルに従って自動的に起動します。クライアントごとの登録手順は、[AI クライアントを接続](/ja/guides/connect-ai-client/)を参照してください。
 
-サーバーが公開するツールを絞り込むには、クライアントの MCP 設定で `MEMTOMEM_TOOL_MODE`（`core` / `standard` / `full`）を指定します。デフォルトは `core`（コアツール 8 個と `mem_do` ルーターの、合計 9 個）です。`full` は、非推奨の別名を除く現在の 96 個のツールを公開します。モードとツールの一覧は [MCP ツール](/ja/ltm/mcp-tools/)を参照してください。
+サーバーが公開するツールを絞り込むには、クライアントの MCP 設定で `MEMTOMEM_TOOL_MODE`（`core` / `standard` / `full`）を指定します。デフォルトは `core`（コアツール 8 個と `mem_do` ルーターの、合計 9 個）です。`full` は、非推奨の別名を除く現在の 98 個のツールを公開します。モードとツールの一覧は [MCP ツール](/ja/ltm/mcp-tools/)を参照してください。
 
 v0.1.25 以降、MCP のハンドシェイクだけでは `~/.memtomem/memtomem.db` は作成されません。DB は最初のツールの呼び出しで開かれます。サーバーの pid/flock ファイルは `$XDG_RUNTIME_DIR/memtomem/server.pid`（この変数がないプラットフォームでは `$TMPDIR/memtomem-$UID/`）に移りました。接続してもツールを呼び出さないクライアントは、ホームディレクトリを変更しません。
 
@@ -126,7 +126,7 @@ mm daemon stop main           # SIGTERM, then SIGKILL if still running after --g
 mm daemon stop                # every running daemon
 ```
 
-0.7.17 以降、`mm daemon stop`（`mm web stop` と `mm upgrade` も同様）は、pid ファイルに記録された開始トークンを OS がまだ報告している場合にだけ、デーモンにシグナルを送ります。0.7.16 以前が起動したデーモンにはトークンの記録がないため、シグナルを送らずに拒否します（[アップグレード時の確認](#mm-upgrade)を参照）。デーモンを停止するか、デーモンが異常終了すると、接続しているすべてのセッションが終了します。各セッションの `memtomem-server` は終了コード 1 で終わり、クライアントが新しく起動するか、再接続や再起動が必要かは、クライアントによって異なります。`mm doctor` には `shared-daemons` の確認が追加されます。参加できない理由、一致が必要な項目、制限は、上流リポジトリの[共有デーモンガイド](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/shared-daemon.md)にあります。
+0.7.17 以降、`mm daemon stop`（`mm web stop` と `mm upgrade` も同様）は、pid ファイルに記録された開始トークンを OS がまだ報告している場合にだけ、デーモンにシグナルを送ります。0.7.16 以前が起動したデーモンにはトークンの記録がないため、シグナルを送らずに拒否します（[アップグレード時の確認](#mm-upgrade)を参照）。デーモンを停止するか、デーモンが異常終了すると、接続しているすべてのセッションが終了します。各セッションの `memtomem-server` は終了コード 1 で終わり、クライアントが新しく起動するか、再接続や再起動が必要かは、クライアントによって異なります。`mm doctor` には `shared-daemons` の確認が追加されます。参加できない理由、一致が必要な項目、制限は、上流リポジトリの[共有デーモンガイド](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/shared-daemon.md)にあります。
 
 ### `mm config show / set / unset`
 
@@ -174,7 +174,7 @@ mm collection disconnect slack        # removes the local credential only
 ```
 
 - 検索のたびに、クエリをプロバイダーに送り、プロバイダーが決めた順序で、最大 10 件の一致を元の URL と一緒に返します。ローカルのインデックス化、検索履歴、リランク、キャッシュ、webhook は使いません。クライアント、シェル、プロキシには、それぞれの履歴が残ります。
-- Notion の検索は、自分のワークスペースに限定されます。ワークスペースの外を検索するツールを持つ接続は、クエリを送る前に拒否します（`unsupported_scope`）。ただし、ワークスペースのフィルターが機能しない場合、Notion の AI 検索が、ワークスペースに接続されたほかの情報源に届く可能性は残ります。memtomem は、Notion の応答からこれを検出すると接続をブロックしますが、完全に防げるとは限りません。一度 Notion の外から応答が返ると、再接続するまで以降の検索も `unsupported_scope` で拒否します。0.8.0 以降、Notion の検索は CLI と MCP のプロセス全体で 1 件ずつ実行されます。以前のバージョンで起動したサーバーはこの順序に従わないため、再起動してください。[Core のリファレンス](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/reference/data-config-cli.md#live-search-collections)に、それぞれの場合の説明があります。
+- Notion の検索は、自分のワークスペースに限定されます。ワークスペースの外を検索するツールを持つ接続は、クエリを送る前に拒否します（`unsupported_scope`）。ただし、ワークスペースのフィルターが機能しない場合、Notion の AI 検索が、ワークスペースに接続されたほかの情報源に届く可能性は残ります。memtomem は、Notion の応答からこれを検出すると接続をブロックしますが、完全に防げるとは限りません。一度 Notion の外から応答が返ると、再接続するまで以降の検索も `unsupported_scope` で拒否します。0.8.0 以降、Notion の検索は CLI と MCP のプロセス全体で 1 件ずつ実行されます。以前のバージョンで起動したサーバーはこの順序に従わないため、再起動してください。[Core のリファレンス](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/reference/data-config-cli.md#live-search-collections)に、それぞれの場合の説明があります。
 - 検索に失敗すると、0 以外の終了コードで終わり、`not_connected`、`reauth_required`、`permission_denied`、`rate_limited` などのエラーコードを表示します。機械で読み取れる結果が必要な場合は、`--json` を渡してください。`busy` は、別の検索や認証情報の変更が進行中であることを示します。少し待ってから再試行してください。`runtime_unavailable` は、memtomem がランタイムディレクトリを使えないことを示します。Windows の `credential_conflict` は、認証情報のエントリを別のユーザー名が所有していることを示します。
 - `disconnect` は、ローカルの認証情報を削除します。許可の取り消しは、プロバイダーの設定で行ってください。`mm uninstall` を実行しても、これらの認証情報は削除されません。
 - MCP では、ローカルの stdio 接続の `mem_do` アクションとして同じ検索を使えます。[ライブ検索コレクション](/ja/ltm/mcp-tools/#live-search-collections)を参照してください。
@@ -575,7 +575,7 @@ mm reset -y                          # skip prompt
 
 ```bash
 mm upgrade                           # reinstall to the latest version (extras auto-detected)
-mm upgrade --version 0.8.0          # pin a specific version
+mm upgrade --version 0.8.1          # pin a specific version
 mm upgrade --extras all              # name the extras to install (default: auto-detect)
 mm upgrade --dry-run                 # print the plan, change nothing
 ```
@@ -597,7 +597,7 @@ extras は、デフォルトで現在の uv-tool のインストールから自�
 - **0.7.9 より前から**: Context Gateway の 9 つの書き込みツール（`mem_context_init`、`generate`、`sync`、`pull`、`memory_migrate`、`artifact_migrate`、`artifact_transfer`、`version`、`promote`）は MCP から削除されました。`mm context`（`init`、`generate`、`sync`、`pull`、`memory-migrate`、`migrate`、`copy` / `move`、`version`）で実行してください。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` の外の明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します。`.memtomem`、階層のディレクトリ、`pinned`、またはその下のディレクトリがシンボリックリンクやジャンクションの場合、プロジェクトスコープの `mm pinned` / `mem_pinned_*` による書き込みと削除は拒否されます。`mm web` は、ほかのオリジンからのブラウザの `/api/*` リクエストを拒否します（読み取りも書き込みも `403`。必要な場合は `--trusted-origin <hostname>` を渡します）。既存の環境では、依存関係をもう一度解決するまで `opentelemetry-api` 1.45.1 が残ります（`mm upgrade` / `uv tool upgrade memtomem`、キャッシュを使う `uvx` の起動では `uv cache clean opentelemetry-api && uv cache prune`、仮想環境では `pip install -U opentelemetry-api` を実行し、`1.45.2` 以降になったことを確認してください）。また、`pip install -U filelock` を実行するまで古い `filelock` が残り、macOS/Linux では、`chmod 700 ~/.memtomem/cache/fastembed` を実行するまで既存の `~/.memtomem/cache/fastembed` ディレクトリの権限が以前のまま残ります。
 - **0.7.10 より前から**: `mem_export` はファイル名だけを受け取り、`~/.memtomem/exports/` に書き込みます（[よく使うアクション](/ja/ltm/mcp-tools/#common-actions)を参照）。パスを渡すクライアント、プロンプト、ワークフローには `Export refused: output_file must be a file name, not a path` が返されます。`mem_config` では `session_trace.*` を変更できなくなったため、`mm config set` または Web UI を使ってください。`mm context`、`mm mem init`、Web UI の同期は、シンボリックリンクまたはジャンクションのプロジェクトのエントリを拒否します（[Context Gateway](/ja/ltm/context-gateway/) を参照）。書き込みガードには 6 つのルールが追加され、タイトル、タグ、JSON でエスケープされたテキストも確認するため、以前は通っていた書き込み、インデックス化、同期が拒否されることがあります。以前に保存した内容は再スキャンされません。保存済みのメモリのチャンクは `mm mem rescan --scope <tier>` で、Context Gateway のアーティファクトは `mm context rescan --scope <tier>` で、階層ごとに 1 回ずつ監査してください（それぞれのコマンドは、自身のストアだけを対象とします）。memtomem には `opentelemetry-api>=1.45.2` が必要になったため、OpenTelemetry をそれより古いバージョンに固定した環境（API 1.45.1 だけに対応する `opentelemetry-sdk==1.45.1` を含む）では、固定を変更するまで依存関係を解決できません。正確なリリースに固定した MCP エントリ（`memtomem[...]==<version>`）は、固定を変更するまでそのリリースを使い続けます。プラグインや `mm` CLI を更新しても、このエントリは変わりません。
 - **0.7.11 より前から**: 既存の `dedup_scan` のスケジュールは、ストア全体を順に処理するようになります（[`mm schedule`](#mm-schedule-add--list--run-now--delete) を参照）。0.7.11 以降のプロセスがストアを初めて開くと、`schedules` テーブルに `job_state` 列が追加されますが、古い memtomem も引き続きそのデータベースを使えます。ポーリングの監視（macOS のデフォルト）では、memtomem の外で行った編集がインデックスに反映されるまでの時間が、書き込みから 5～6 秒ではなく、約 10～15 秒になります。以前の間隔を維持するには、`indexing.watcher_poll_interval_ms` を `1000` に設定し、サーバーを再起動してください。インストール済みパッケージの `memtomem/server/` ディレクトリに置いた `.env` は読み取られなくなったため、`memtomem/` またはその上のディレクトリに移してください。
-- **0.7.13 より前から**: extra を指定した要件（`memtomem[all]==…`、`memtomem[onnx]==…`）で `uvx` を実行し、Python のバージョンを指定していない MCP エントリは、uv が 3.12 より古い Python を選ぶと、サーバーの起動前に停止することがあります（`No solution found`）。固定するバージョンを変更するときに、`uvx` のすぐ後ろに `--python 3.12` も追加してください（JSON または TOML の `args` 配列では先頭に `"--python", "3.12"`、OpenCode の `command` 配列では `"uvx"` のすぐ後ろ）。uv が Python をダウンロードしないように設定されている環境では、このエントリを使うコンピューターに Python 3.12 が必要になります。手動登録も残している Claude プラグインの利用者は、プラグインが `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server` を起動するようになったため、`mm doctor --claude-mcp` を実行し、手動で登録したエントリを合わせるか削除してください（[Claude Code](/ja/guides/connect-ai-client/#claude-code) を参照）。
+- **0.7.13 より前から**: extra を指定した要件（`memtomem[all]==…`、`memtomem[onnx]==…`）で `uvx` を実行し、Python のバージョンを指定していない MCP エントリは、uv が 3.12 より古い Python を選ぶと、サーバーの起動前に停止することがあります（`No solution found`）。固定するバージョンを変更するときに、`uvx` のすぐ後ろに `--python 3.12` も追加してください（JSON または TOML の `args` 配列では先頭に `"--python", "3.12"`、OpenCode の `command` 配列では `"uvx"` のすぐ後ろ）。uv が Python をダウンロードしないように設定されている環境では、このエントリを使うコンピューターに Python 3.12 が必要になります。手動登録も残している Claude プラグインの利用者は、プラグインが `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1' memtomem-server` を起動するようになったため、`mm doctor --claude-mcp` を実行し、手動で登録したエントリを合わせるか削除してください（[Claude Code](/ja/guides/connect-ai-client/#claude-code) を参照）。
 - **0.7.14 より前から**: Web UI の OpenAPI スキーマは `/api/openapi.json` で提供され、ほかの `/api/*` と同じ Host と Origin の確認が適用されます。`/openapi.json` は 404 を返すようになったため、これを読み取るクライアント生成ツールやスクリプトの参照先を変更してください。`/api/docs` は変わりません。
 - **0.7.15 より前から**: `update` ワークフローの名前は `harvest` に変わり、別名はありません。`/memtomem:harvest`（Claude Code）、`$memtomem-harvest`（Codex CLI）、`/memtomem-harvest`（OpenCode、Cursor）、または `memtomem-harvest` スキル（Kimi Code、Antigravity CLI）を実行してください。手動でコピーしたスキルでは、削除するまで、古い `memtomem-update` フォルダが新しいフォルダの隣に残ります。たとえば、`~/.kimi-code/skills/memtomem-update/` や、Cursor または Antigravity CLI 用にプロジェクトに作成したコピーです。保存済みの項目は引き続き照合されます。`memory-update-item` タグ、`update-item:` キー、`mem_update_coverage` ツールの名前は変わりません。書き込みと `namespace.default_namespace` は、NUL 文字を含む名前空間も拒否します。移動先に NUL 文字を含む保存済みのポリシーは実行を拒否し、既存の行は移行されません。
 - **0.7.16 より前から**: MCP の `mem_add` または `mem_batch_add` で `file=` を指定すると、解決後のパスと異なるパスは拒否されます。途中にシンボリックリンク、ジャンクション、`..` があるパスや、macOS の `/tmp`、シンボリックリンクのホームなどの別名が対象です。実際のディレクトリを直接指定してください。`mm add --file` では、独自のパスの確認が引き続き使われます。
@@ -700,14 +700,17 @@ mm uninstall --force          # limited POSIX heuristics only; stop live writers
 | `mm init` | `--advanced`, `--api-key`, `--auto-ns`, `--db-path`, `--decay`, `--fresh`, `--include-provider`, `--mcp`, `--memory-dir`, `--model`, `--namespace`, `--non-interactive`, `--preset`, `--provider`, `--tokenizer`, `--top-k` |
 | `mm mem` | — |
 | `mm mem doctor` | `--apply`, `--fix`, `--json` |
-| `mm mem init` | `--confirm-project-shared`, `--dry-run`, `--json`, `--scope` |
+| `mm mem init` | `--confirm-project-shared`, `--dry-run`, `--entry-files`, `--json`, `--scope` |
+| `mm mem migrate-headers` | `--apply`, `--json` |
 | `mm mem rescan` | `--json`, `--quiet`, `--scope`, `--source` |
 | `mm mem rescan-files` | `--json` |
 | `mm memory` | — |
 | `mm memory doctor` | `--apply`, `--fix`, `--json` |
-| `mm memory init` | `--confirm-project-shared`, `--dry-run`, `--json`, `--scope` |
+| `mm memory init` | `--confirm-project-shared`, `--dry-run`, `--entry-files`, `--json`, `--scope` |
+| `mm memory migrate-headers` | `--apply`, `--json` |
 | `mm memory rescan` | `--json`, `--quiet`, `--scope`, `--source` |
 | `mm memory rescan-files` | `--json` |
+| `mm memory verify` | `--all`, `--exit-code`, `--json`, `--limit`, `--namespace`, `--scope`, `--source-filter`, `--tag-filter` |
 | `mm pinned` | — |
 | `mm pinned compose` | `--agent`, `--agent-id`, `--max-chars`, `--no-rerank`, `--top-k` |
 | `mm pinned delete` | `--agent`, `--agent-id`, `--confirm-project-shared`, `--scope` |
@@ -749,6 +752,7 @@ mm uninstall --force          # limited POSIX heuristics only; stop live writers
 | `mm session list` | `--agent-id`, `--json`, `--limit`, `--since` |
 | `mm session start` | `--agent-id`, `--auto-end-stale`, `--idempotent`, `--json`, `--namespace`, `--title` |
 | `mm session wrap` | `--agent-id`, `--title` |
+| `mm setup` | `--agents`, `--memory-dir`, `--no-agents`, `--preset`, `--undo` |
 | `mm shell` | — |
 | `mm status` | `--format`, `--json` |
 | `mm sync-doctor` | — |
@@ -768,6 +772,7 @@ mm uninstall --force          # limited POSIX heuristics only; stop live writers
 | `mm web` | `--allow-remote-ui`, `--background`, `--dev`, `--host`, `--log-file`, `--mode`, `--open`, `--port`, `--timeout`, `--trusted-host`, `--trusted-origin` |
 | `mm web status` | — |
 | `mm web stop` | — |
+| `mm why` | `--format`, `--json`, `--namespace`, `--scope`, `--top-k` |
 | `mm wiki` | — |
 | `mm wiki agent` | — |
 | `mm wiki agent commit` | `--canonical`, `--message`, `--vendor` |

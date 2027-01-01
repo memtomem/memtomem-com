@@ -57,7 +57,7 @@ Hermes 有自己的记忆（`MEMORY.md`、`USER.md`）。在当前配置档的 `
 
 4. 检查含有该标记的结果的 `Source:` 行，路径应为第一个 `memory_dirs` 目录下的 `hermes-mirror/<profile hash>/memory.md`。默认的表格格式会缩略长路径的开头部分。镜像和索引以异步方式进行，如果没有找到，请稍后再搜索。
 
-该文件是 memtomem 根据 Hermes 的记录生成的副本。始终以 Hermes 为准，对该文件的编辑会在下次写入时被覆盖。镜像的限制以及关闭和删除方法见[软件包 README](https://github.com/memtomem/memtomem/blob/v0.8.0/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory)。
+该文件是 memtomem 根据 Hermes 的记录生成的副本。始终以 Hermes 为准，对该文件的编辑会在下次写入时被覆盖。镜像的限制以及关闭和删除方法见[软件包 README](https://github.com/memtomem/memtomem/blob/v0.8.1/packages/memtomem-hermes-memory/README.md#mirroring-hermess-built-in-memory)。
 
 <a id="what-counts-as-success"></a>
 ## 怎样才算成功？

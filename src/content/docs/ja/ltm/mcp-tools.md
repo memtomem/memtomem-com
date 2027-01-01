@@ -14,7 +14,7 @@ memtomem は LTM の機能を MCP ツールとして公開します。初めて�
 |---|---|---|
 | `core`（デフォルト） | `mem_do` を含む合計 9 個 | 一般的なエージェント向け |
 | `standard` | `mem_do` を含む 39 個 | よく使う管理ツールを直接表示したい場合 |
-| `full` | 現在の 96 個のツール | デバッグやドキュメントの作成を行う場合、または大きなツール一覧を適切に扱えるクライアントを使う場合 |
+| `full` | 現在の 98 個のツール | デバッグやドキュメントの作成を行う場合、または大きなツール一覧を適切に扱えるクライアントを使う場合 |
 
 次の例は、MCP だけを手動で接続する場合のものです。クライアントのプラグインがすでに memtomem を提供している場合は、追加する前に [AI クライアントを接続](/ja/guides/connect-ai-client/)で、そのクライアントでの共存ルールを確認してください。
 
@@ -67,7 +67,7 @@ mem_do(action="version")
 
 MCP クライアントから `mem_do(action="help")` を使うと、インストール済みのバージョンのアクション一覧を確認できます。help に指定できるのは、`category`（使い方の注意を含む分類全体）または `action`（1 つのアクションのパラメーター）だけで、それ以外のキーは拒否されます。
 
-v0.8.0 のレジストリには、現在 96 個のツールと 93 個の `mem_do` アクションがあります。0.8.0 で `mem_entity_graph` が追加されました（[エンティティグラフ](#entity-graph)）。0.7.16 で `collection_list` と `collection_search` のアクション、0.7.15 で `mem_decision_record`、0.7.11 で `mem_dedup_remove` が追加されました。0.7.9 では、Context Gateway の 9 つの書き込みツールが MCP から削除されました（代わりに `mm context` で実行します。読み取り専用の `context_detect`、`context_diff`、`context_compose` は残っています）。0.7.8 で `hermes_mirror_apply` アクション、0.7.2 で `mem_update_coverage`（[カバレッジの更新](#update-coverage)）、0.7.1 で `mem_project_bind`（[プロジェクトへの関連付け](#project-binding)）が追加されました。Pinned Context には `mem_pinned_list/get/set/delete` と `mem_context_compose`、レビューを先に行うメモリ候補の作成には `mem_formation_scan` と `mem_candidate_propose/list/review/recover/evidence` があります。full モードには、Quality Lab で同じ条件の処理を再現する `mem_quality_replay` も含まれます。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` のいずれにも含まれない明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します（0.7.9）。
+v0.8.1 のレジストリには、現在 98 個のツールと 96 個の `mem_do` アクションがあります。0.8.0 で `mem_entity_graph` が追加されました（[エンティティグラフ](#entity-graph)）。0.7.16 で `collection_list` と `collection_search` のアクション、0.7.15 で `mem_decision_record`、0.7.11 で `mem_dedup_remove` が追加されました。0.7.9 では、Context Gateway の 9 つの書き込みツールが MCP から削除されました（代わりに `mm context` で実行します。読み取り専用の `context_detect`、`context_diff`、`context_compose` は残っています）。0.7.8 で `hermes_mirror_apply` アクション、0.7.2 で `mem_update_coverage`（[カバレッジの更新](#update-coverage)）、0.7.1 で `mem_project_bind`（[プロジェクトへの関連付け](#project-binding)）が追加されました。Pinned Context には `mem_pinned_list/get/set/delete` と `mem_context_compose`、レビューを先に行うメモリ候補の作成には `mem_formation_scan` と `mem_candidate_propose/list/review/recover/evidence` があります。full モードには、Quality Lab で同じ条件の処理を再現する `mem_quality_replay` も含まれます。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` のいずれにも含まれない明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します（0.7.9）。
 
 `mem_do(action="version")` は、サーバーのバージョン、対応機能の一覧、秘密情報を含まない `runtime_profile` を返します。プロファイルには、実際に使われている埋め込み / リランクの実行環境と、足りない任意の依存関係が示されます。
 
@@ -196,7 +196,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - プロジェクトのコンテキストが必要です。階層を登録したプロジェクトの中でサーバーを起動するか、[`mem_project_bind`](#project-binding) で関連付けてください。
 - カバレッジは SQLite データベースにだけ保存されます。JSON のエクスポートには含まれず、インポートで追加も削除もされません。そのため、そのプロジェクトのカバレッジがないストアにバンドルを復元すると、それらのコミットはもう一度レビューされます。
 - このツールは読み取り専用ではないと示されているため、キャッシュを行うプロキシが以前の応答を再利用することはありません。
-- Core 0.8.0 と一緒にリリースされたプラグインの `harvest` ワークフロー（0.7.15 より前は `update`）は、`incremental`、`full`、`backfill` モードで、`mem_do` ではなくツール名を直接使ってこれを呼び出します。[レビュー済みの範囲](/ja/ltm/project-workflows/#review-coverage)を参照してください。
+- Core 0.8.1 と一緒にリリースされたプラグインの `harvest` ワークフロー（0.7.15 より前は `update`）は、`incremental`、`full`、`backfill` モードで、`mem_do` ではなくツール名を直接使ってこれを呼び出します。[レビュー済みの範囲](/ja/ltm/project-workflows/#review-coverage)を参照してください。
 
 <a id="when-to-change-modes"></a>
 ## モードを変更する場面
@@ -246,7 +246,7 @@ MCP クライアントが `mem_do` 経由よりもツールの直接の呼び出
 <a id="full-mode-tool-names"></a>
 ## full モードのツール名
 
-full モードの現在の 96 個の名前です。core モードでデフォルトで公開される 9 個のツールとは異なります。
+full モードの現在の 98 個の名前です。core モードでデフォルトで公開される 9 個のツールとは異なります。
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -344,5 +344,7 @@ full モードの現在の 96 個の名前です。core モードでデフォル
 - `mem_timeline`
 - `mem_unlink`
 - `mem_update_coverage`
+- `mem_verify_code`
 - `mem_watchdog`
+- `mem_why`
 <!-- upstream-tool-names:end -->

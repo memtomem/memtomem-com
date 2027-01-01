@@ -13,7 +13,7 @@ Set the mode with `MEMTOMEM_TOOL_MODE` in your MCP client config.
 |---|---|---|
 | `core` (default) | 9 total, including `mem_do` | Best default for most agents |
 | `standard` | 39, including `mem_do` | You want common management tools directly visible |
-| `full` | 96 current tools | You are debugging, documenting, or using a client that handles large tool lists well |
+| `full` | 98 current tools | You are debugging, documenting, or using a client that handles large tool lists well |
 
 The following example is for a manual MCP-only connection. If a client plugin
 already supplies memtomem, check that client's coexistence rule in
@@ -67,7 +67,7 @@ mem_do(action="version")
 
 Use `mem_do(action="help")` from your MCP client to see the action catalog for the installed version. Help takes either `category` (a whole category with its usage notes) or `action` (one action's parameters); any other key is refused.
 
-The v0.8.0 registry has 96 current tools and 93 `mem_do` actions.
+The v0.8.1 registry has 98 current tools and 96 `mem_do` actions.
 
 - 0.8.0 added `mem_entity_graph` ([Entity Graph](#entity-graph)).
 - 0.7.16 added the `collection_list` and `collection_search` actions.
@@ -219,7 +219,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - It needs a project context: start the server inside a project with a registered tier, or bind one with [`mem_project_bind`](#project-binding).
 - Coverage is stored only in the SQLite database. A JSON export does not carry it, and an import neither adds nor clears it, so after a bundle is restored into a store without that project's coverage, those commits are reviewed again.
 - The tool is marked as not read-only, so a caching proxy does not replay an earlier answer.
-- The `harvest` workflow of the plugins released with Core 0.8.0 (named `update` before 0.7.15) calls it in `incremental`, `full`, and `backfill` mode, through its own tool name rather than `mem_do`; see [Review coverage](/ltm/project-workflows/#review-coverage).
+- The `harvest` workflow of the plugins released with Core 0.8.1 (named `update` before 0.7.15) calls it in `incremental`, `full`, and `backfill` mode, through its own tool name rather than `mem_do`; see [Review coverage](/ltm/project-workflows/#review-coverage).
 
 ## When to Change Modes
 
@@ -265,7 +265,7 @@ A sources page is `{"sources": [...], "page_size": N, "next": ...}`. `next` is t
 
 ## Full-mode tool names
 
-These are the 96 current names in full mode, distinct from the nine tools exposed by default in core mode.
+These are the 98 current names in full mode, distinct from the nine tools exposed by default in core mode.
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -363,5 +363,7 @@ These are the 96 current names in full mode, distinct from the nine tools expose
 - `mem_timeline`
 - `mem_unlink`
 - `mem_update_coverage`
+- `mem_verify_code`
 - `mem_watchdog`
+- `mem_why`
 <!-- upstream-tool-names:end -->

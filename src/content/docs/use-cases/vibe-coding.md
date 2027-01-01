@@ -41,7 +41,7 @@ Use [Memory Across Sessions](/ltm/memory-persistence/) for the full save/reopen/
 
 ## Try the sample
 
-[Open the sample project and Korean instructions](https://github.com/memtomem/memtomem/tree/v0.8.0/examples/onboarding/retry-policy)
+[Open the sample project and Korean instructions](https://github.com/memtomem/memtomem/tree/v0.8.1/examples/onboarding/retry-policy)
 
 The isolated `demo.py` verifies an empty store, a saved decision, source-backed ADR retrieval, and cleanup. It uses no API key or embedding model, does not register a client, and leaves your normal memory store untouched. Installing the packages for the first time still needs internet access.
 

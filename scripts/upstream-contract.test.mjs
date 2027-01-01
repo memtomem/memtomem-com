@@ -64,7 +64,7 @@ for (const [text, flagged] of [
 ['mm upgrade --version "0.6.8"', ['--version "0.6.8"']],
 ["mm upgrade --version='0.6.8'", ["--version='0.6.8'"]],
 ['mm upgrade --yes --version  0.6.8', ['--version  0.6.8']],
-['mm upgrade --version 0.8.0 --version 0.6.8', ['--version 0.6.8']],
+['mm upgrade --version 0.8.1 --version 0.6.8', ['--version 0.6.8']],
 ['mm upgrade --version \\\n  0.6.8', ['--version \\\n  0.6.8']],
 ['mm upgrade --version\n0.6.8', ['--version\n0.6.8']],
 ['mm upgrade \\\n  --version 0.6.8', ['--version 0.6.8']],
@@ -75,9 +75,9 @@ for (const [text, flagged] of [
 ['uvx --from memtomem-stm==0.7.10 mms', ['memtomem-stm==0.7.10']],
 ['https://github.com/memtomem/memtomem-stm/blob/v0.7.10/docs/cli.md', ['github.com/memtomem/memtomem-stm/blob/v0.7.10']],
 // Current pins, unversioned links, prose, and other packages pass.
-["uv tool install 'memtomem[all]==0.8.0'", []],
+["uv tool install 'memtomem[all]==0.8.1'", []],
 ['uvx --from memtomem-stm==0.8.6 mms', []],
-['{"plugin": ["opencode-memtomem@0.3.49"]}', []],
+['{"plugin": ["opencode-memtomem@0.3.50"]}', []],
 ['https://github.com/memtomem/memtomem-stm/blob/main/docs/configuration.md', []],
 ['https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md', []],
 ['Added in 0.6.8; requires memtomem 0.6.8 or later.', []],
@@ -86,11 +86,15 @@ for (const [text, flagged] of [
 ['uv tool install "hermes-agent[mcp]==0.21.5"', []],
 ['opencode-memtomem-extra@0.1.0 and mymemtomem==0.1.0', []],
 ['pip install other.memtomem==0.6.8', []],
-['mm upgrade --version 0.8.0', []],
+['mm upgrade --version 0.8.1', []],
 // A superseded Core version left out of STALE_VERSIONS: its pins fail, dated prose passes.
 ['uv tool install memtomem==0.7.13', ['memtomem==0.7.13']],
 ['uv tool install memtomem==0.7.17', ['memtomem==0.7.17']],
-// 0.8.0 is Core's current release and STM's superseded one, so only the STM pin fails.
+// 0.8.0 is superseded for both products: its pins fail, dated prose passes.
+['uv tool install memtomem==0.8.0', ['memtomem==0.8.0']],
+['mm upgrade --version 0.8.0', ['--version 0.8.0']],
+['https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md', ['github.com/memtomem/memtomem/blob/v0.8.0']],
+['Since 0.8.0, `mm doctor` also reads manual entries.', []],
 ['uvx --from memtomem-stm==0.8.0 mms', ['memtomem-stm==0.8.0']],
 ['Name one operation (0.7.13).', []],
 ['mm --version', []],

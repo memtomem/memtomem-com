@@ -3,7 +3,7 @@ title: memtomem Python API
 description: Selected public adapters and methods from memtomem.integrations. Install the langgraph extra for both LangGraph stores.
 ---
 
-**memtomem 0.8.0** · [PyPI](https://pypi.org/project/memtomem/0.8.0/) · [Quickstart](/developers/memtomem/)
+**memtomem 0.8.1** · [PyPI](https://pypi.org/project/memtomem/0.8.1/) · [Quickstart](/developers/memtomem/)
 
 Selected public adapters and methods from memtomem.integrations. Install the langgraph extra for both LangGraph stores.
 

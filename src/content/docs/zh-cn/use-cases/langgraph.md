@@ -20,10 +20,10 @@ checkpointer 按线程记录图状态。应用可以把需要跨线程复用的�
 | 05：记忆基础 | 通过 `compile(store=...)` 保存偏好 | 同一用户的新线程能读取它，另一个命名空间不能；新的存储对象可以重新打开该文件 |
 | 06：检索记忆 | 检索 → 撰写 → 批准 → 保存 | 未批准的草稿不会产生输出记忆；已批准的结果带有 Markdown 来源，重新打开后可以搜索到 |
 
-- [阅读韩文 Notebook 05](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [下载 Notebook 05](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [阅读韩文 Notebook 06](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
-- [下载 Notebook 06](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [阅读韩文 Notebook 05](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [下载 Notebook 05](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [阅读韩文 Notebook 06](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [下载 Notebook 06](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
 
 如果浏览器直接显示 JSON，请用“链接另存为”下载各个原始文件。每个 Notebook 都自带输入、代码、断言、说明、恢复步骤和练习，不需要私有仓库，也不需要先运行另一个 Notebook。
 
@@ -34,7 +34,7 @@ checkpointer 按线程记录图状态。应用可以把需要跨线程复用的�
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.0" jupyterlab ipykernel
+uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.1" jupyterlab ipykernel
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 
