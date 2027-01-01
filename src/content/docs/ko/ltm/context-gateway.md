@@ -148,7 +148,7 @@ mm context projects add <path>
 mm context projects pause <selector>
 mm context projects resume <selector>
 
-# 동기화할 수 있는 모든 프로젝트를 일괄 동기화 (단일 락 윈도우)
+# 동기화할 수 있는 모든 프로젝트를 일괄 동기화
 mm context sync --include agents,skills,commands --all-projects
 
 # 동기화가 어긋난 프로젝트를 읽기 전용으로 점검

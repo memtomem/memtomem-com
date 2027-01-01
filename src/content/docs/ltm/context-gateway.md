@@ -147,7 +147,7 @@ mm context projects add <path>
 mm context projects pause <selector>
 mm context projects resume <selector>
 
-# Bulk-sync every eligible project (one lock window)
+# Bulk-sync every eligible project
 mm context sync --include agents,skills,commands --all-projects
 
 # Read-only check of which projects drifted
