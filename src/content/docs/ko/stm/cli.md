@@ -161,7 +161,7 @@ mms add --from-clients --prune       # 가져온 뒤 원본 클라이언트에�
 
 가져오기에 성공하면 같은 서버가 STM 프록시 경로와 원본 클라이언트의 직접 경로 양쪽에 표시됩니다. 직접 경로는 압축·캐시·관련 기억 검색을 거치지 않습니다. 가져온 항목에는 원본 클라이언트 종류와 기존 등록 정보 사본을 함께 기록하므로 [`mms eject`](#mms-eject-name)로 언제든 원래 상태를 복원할 수 있습니다.
 
-`--prune` 옵션을 지정하거나 대화형 터미널의 확인 질문에서 동의하면(기본값 **No**), 중복 등록을 정리합니다. Claude Code에서는 범위별로 `claude mcp remove`를 실행하고 Claude Desktop에서는 JSON 파일을 안전하게 다시 씁니다. 제거 전에는 각 항목을 `~/.memtomem/pruned_upstreams.json`에 백업하므로 이 작업도 되돌릴 수 있습니다. 비대화형 환경에서 `--prune` 없이 실행하면 안내 경고와 직접 등록을 제거하는 명령만 출력합니다.
+`--prune` 옵션을 지정하거나 대화형 터미널의 확인 질문에서 동의하면(기본값 **No**), 중복 등록을 정리합니다. Claude Code에서는 범위별로 `claude mcp remove`를 실행하고 Claude Desktop에서는 JSON 파일을 안전하게 다시 씁니다. 제거 전에는 각 항목을 `~/.memtomem/pruned_upstreams.json`에 백업하므로 이 작업도 되돌릴 수 있습니다. 비대화형 환경에서 `--prune` 없이 실행해도 가져오기는 완료됩니다. 이때 중복 등록은 그대로 두고, 경고와 함께 직접 제거하는 명령을 출력합니다.
 
 대화형 모드에서 서버 하나만 가져오면 미리 보기(`Preview: add <name> as <prefix>__… in <config>.`)를 표시한 뒤 터미널에서 `Save this upstream to STM?`(기본값 yes)를 묻습니다. 서버 하나를 `--json` 없이 저장하면(스크립트 실행 포함) 다음 단계를 출력합니다. `mms register --client claude|codex --config <config>`와 클라이언트 재시작, 클라이언트에 읽기 전용 `<prefix>__` 도구 호출 하나를 요청하는 문장, 그리고 해당 서버의 MCP 호출 수가 늘었는지 확인하는 `mms stats --week --source mcp --config <config>`입니다.
 
@@ -375,7 +375,7 @@ mms daemon run                       # 포그라운드에서 서버 계속 실�
 
 0.8.4에서는 새 설정 `surfacing.block_style`이 데몬 식별값에 포함되어 값이 다시 바뀝니다. 0.8.3 이하가 시작한 데몬에는 더 이상 접근할 수 없으므로 MCP 클라이언트를 다시 시작하고 같은 방법으로 이전 데몬을 중지하세요. 기본 설정에서는 업그레이드 후 첫 훅 호출이 새 데몬을 시작하며, 그 호출에는 관련 기억이 표시되지 않습니다.
 
-프로토콜 버전이 바뀌지 않은 업그레이드에서도 새 코드와 `-P` 실행 인자가 적용되도록 업그레이드 후 MCP 클라이언트를 종료하고 이전 데몬을 중지하세요(macOS·Linux에서는 `mms daemon stop --all`, Windows에서는 `--all`이 종료 신호를 보내지 못하므로 작업 관리자에서 이전 데몬 프로세스를 종료하며, OTLP `endpoint`가 검증에 실패하면 `mms daemon`이 설정을 읽으므로 먼저 수정합니다). 전체 절차는 upstream [업그레이드 안내](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/guides/operations.md#upgrading)를 참고하세요. `idle_timeout_seconds=0`으로 고정한 데몬은 스스로 종료되지 않으므로 `mms daemon stop --all`로 중지합니다. Windows에서는 이 명령으로 종료할 수 없으므로 작업 관리자에서 프로세스를 종료하세요.
+프로토콜 버전이 바뀌지 않은 업그레이드에서도 새 코드와 `-P` 실행 인자가 적용되도록 업그레이드 후 MCP 클라이언트를 종료하고 이전 데몬을 중지하세요(macOS·Linux에서는 `mms daemon stop --all`, Windows에서는 `--all`이 종료 신호를 보내지 못하므로 작업 관리자에서 이전 데몬 프로세스를 종료하며, OTLP `endpoint`가 검증에 실패하면 `mms daemon`이 설정을 읽으므로 먼저 수정합니다). 전체 절차는 업스트림 [업그레이드 안내](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/guides/operations.md#upgrading)를 참고하세요. `idle_timeout_seconds=0`으로 고정한 데몬은 스스로 종료되지 않으므로 `mms daemon stop --all`로 중지합니다. Windows에서는 이 명령으로 종료할 수 없으므로 작업 관리자에서 프로세스를 종료하세요.
 
 `start`, `stop`, `status`, `restart`는 `--hook-command claude`를 받습니다. 등록된 훅 명령의 옵션(`--surfacing-timeout-seconds`, `--[no-]persist-query-text` 등)은 훅이 만드는 설정에 반영되고, 그중 두 개는 데몬 식별값에 포함됩니다. 따라서 셸에서 그대로 실행한 `mms daemon` 명령은 훅과 다른 데몬을 가리킬 수 있습니다(기본 설치는 `--no-persist-query-text`를 기록합니다). `--hook-command claude`를 지정하면 `mms hook install --host claude`가 Claude Code 사용자 설정에 작성한 STM 훅 명령의 옵션을 훅과 같은 방식으로 적용하며, `start`가 실행하는 데몬도 이 값을 전달받습니다. 그러면 `mms doctor`가 훅의 데몬 경로에서 확인하는 데몬을 대상으로 동작하고, `status`는 해당 명령에 `--use-daemon` / `--no-daemon`이 있으면 그 값으로 훅의 데몬 사용 여부를 표시합니다. 이때 안내 메시지에는 `stop --all`이 나오지 않습니다. `stop --all`은 훅의 데몬을 포함해 `data_dir` 아래에서 연결을 받는 모든 데몬을 대상으로 하기 때문입니다.
 
@@ -670,7 +670,7 @@ STM이 확인하지 못한 출처는 비어 있는 것으로 보지 않습니다
 
 ## `--json` 실패 문서
 
-`add`, `remove`, `prune`, `eject`, `list`, `status`, `health`, `tune`, `gateway`, `project route` 등 여러 `--json` 명령은 실행 중 오류가 나면 그 내용을 stdout에 JSON 문서 하나로 출력하고, 텍스트 오류 메시지는 기존대로 stderr에 출력합니다. 이 형식을 사용하는 명령과 실패 경로는 upstream CLI 문서에 정확히 정리되어 있습니다.
+`add`, `remove`, `prune`, `eject`, `list`, `status`, `health`, `tune`, `gateway`, `project route` 등 여러 `--json` 명령은 실행 중 오류가 나면 그 내용을 stdout에 JSON 문서 하나로 출력하고, 텍스트 오류 메시지는 기존대로 stderr에 출력합니다. 이 형식을 사용하는 명령과 실패 경로는 업스트림 CLI 문서에 정확히 정리되어 있습니다.
 
 ```json
 {"action": "add", "ok": false, "error": "<code>", "message": "...", "path": "..."}
@@ -687,7 +687,7 @@ STM이 확인하지 못한 출처는 비어 있는 것으로 보지 않습니다
 | `~/.mms` 상태(`mms host`, `mms project`, `mms import`) | `mms_lock_timeout`, `mms_lock_unavailable`, `mms_state_write_failed`, `mms_schema_mismatch`, `mms_state_invalid` | 상태 파일 잠금 시간 초과·사용 불가 / 쓰기 실패 / 스키마 버전 불일치 / 손상된 상태 파일 |
 | 지표 저장소(`mms tune`) | `store_invalid` | SQLite가 지표나 피드백 DB 파일을 열거나 읽을 수 없을 때(`stores`에 해당 파일) |
 
-`add`, `gateway explain`, `project route`, `selection feedback` 등 명령별 코드는 upstream [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md)에서 확인하세요.
+`add`, `gateway explain`, `project route`, `selection feedback` 등 명령별 코드는 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md)에서 확인하세요.
 
 다음 경우는 이 형식을 따르지 않습니다.
 
