@@ -654,6 +654,11 @@ mm upgrade --dry-run                 # print the plan, change nothing
 - **从 0.7.17 之前的版本升级**：升级之前，请停止所有 memtomem 服务器、共享守护进程和 `mm web`。0.7.17 的 `mm upgrade`、`mm daemon stop` 和 `mm web stop`，只有在进程的 pid 文件记录了启动标记，且操作系统仍为该 pid 报告此标记时，才会发送信号；由 0.7.16 或更早版本启动的进程没有写入标记，因此会被拒绝，不发送信号。如果 CLI 已经替换，请用操作系统工具停止这些进程，或用运行 0.7.17 或更高版本的启动方式重启它们（请先更改 MCP 条目的固定版本），让它们能够记录标记；操作系统不报告标记时，请使用操作系统工具。
 - **从 0.7.18 之前的版本升级**：如果从未保存过 `indexing.supported_extensions` 列表，下次扫描会多索引并嵌入 17 种代码扩展名，其中包括常含有导出凭据的 `.sh` 脚本。要保留以前的范围，请在升级之前，在 `~/.memtomem/config.json` 的 `indexing` 部分加入 `"supported_extensions": [".md",".json",".yaml",".yml",".toml",".py",".js",".ts",".tsx",".jsx"]`（`mm config set` 从 0.7.18 起才支持此列表）。如果用 0.7.17 保存过自定义列表，请检查 `indexing.memory_dirs` 是否仍包含所有目录：之后保存其他设置时，`indexing` 的值可能已丢失。以 `file:` URI 书写的 `storage.sqlite_path` 会被拒绝，请改用绝对路径。有多个硬链接的记忆文件在只剩一个名称之前，会拒绝追加、编辑和删除。在用普通的 `mm index <file>` 更新来源的索引回执之前，`mem_dedup_remove` 会拒绝该来源。如果有多个 memtomem 进程写入 `read_only_memory_dirs` 中的同一根目录，请一起升级。
 - **从 0.8.0 之前的版本升级**：只有 0.8.x 会获得安全修复。固定到某个确切版本的 MCP 条目和插件，在你更新之前会继续启动该版本。Claude Code 自动化插件只有在 `PATH` 中的 `mm` 与其发布时对应的版本完全一致时才运行钩子，因此请同时升级两者。`langchain-memtomem` 0.2.2 及更早版本无法与 0.8.0 一起安装，请升级到 0.2.3。`mem_fetch` 不再使用 `HTTP_PROXY`、`HTTPS_PROXY` 或 `ALL_PROXY`，因此在只能通过此类代理上网的机器上无法连接；`SSL_CERT_FILE` 和 `SSL_CERT_DIR` 仍然有效。如果 `project_shared` 层嵌套在 `project_local` 层之内，其中的笔记需要先运行一次 `mm index --force <file>`，才能编辑或删除。按顺序回答 `mm init` 提示的脚本，需要注意嵌入重置的提问现在出现在 MCP 注册之前。只要注册了任何项目，在已不存在的目录中运行项目范围的搜索就会被拒绝。
+- **从 0.8.1 之前的版本升级**：如果存储使用 `kiwipiepy` 分词器，或包含日文或中文笔记，请重建一次关键词索引。请先升级所有会打开该存储的进程，再按照[重建步骤](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/configuration.md#rebuild-the-keyword-index)操作。
+
+  `croniter` 库的第 8 版会拒绝某些 cron 表达式，并把另一些解释为不同的日期，主要是同时使用日期（几号）与星期或 `#` 的表达式。`mm schedule list` 会标出被拒绝的表达式。[更新日志](https://github.com/memtomem/memtomem/blob/v0.8.1/CHANGELOG.md)说明了如何检查其余的表达式。
+
+  在 `embedding.base_url` 和 `llm.base_url` 中，请把主机之后的 `@` 写成 `%40`。如果你此前依靠 `mm context sync --include` 更新 `CLAUDE.md` 等指令文件，请再运行一次不带 `--include` 的命令。把 MCP 条目中固定的版本改为 0.8.1，并同时升级 Claude Code 自动化插件和 `mm` CLI。
 
 自 0.6.5 起，数据库使用结构版本 3。首个打开它的新版进程会进行迁移；此后，较早的程序会以 `This database has schema version 3, but this memtomem binary only supports up to 2` 和退出代码 1 停止，不会改动数据。任何启动自己的服务器、且固定为较早 `memtomem==` 版本的客户端（例如 MCP 条目），也都需要升级。
 

@@ -764,6 +764,11 @@ Checks after upgrading from an earlier release:
   `mem_fetch` no longer uses `HTTP_PROXY`, `HTTPS_PROXY` or `ALL_PROXY`, so it cannot connect on a machine that reaches the internet only through such a proxy. It still honors `SSL_CERT_FILE` and `SSL_CERT_DIR`. Notes in a `project_shared` tier nested inside a `project_local` tier need `mm index --force <file>` once before you can edit or delete them.
 
   A script that answers `mm init` prompts in order must expect the embedding-reset question before the MCP registration. A project-scoped search from a directory that no longer exists is refused while any project is registered.
+- **From before 0.8.1:** Rebuild the keyword index once if the store uses the `kiwipiepy` tokenizer or holds Japanese or Chinese notes. Upgrade every process that opens the store first, then follow [the rebuild steps](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/configuration.md#rebuild-the-keyword-index).
+
+  Version 8 of the `croniter` library refuses some cron expressions and reads others as different dates, mainly those that combine a day of the month with a day of the week or `#`. `mm schedule list` marks the refused ones. The [changelog](https://github.com/memtomem/memtomem/blob/v0.8.1/CHANGELOG.md) explains how to check the others.
+
+  In `embedding.base_url` and `llm.base_url`, write an `@` after the host as `%40`. If you relied on `mm context sync --include` to refresh instruction files such as `CLAUDE.md`, also run it without `--include`. Move exact pins in MCP entries to 0.8.1, and upgrade the Claude Code automation plugin and the `mm` CLI together.
 
 Since 0.6.5 the database uses schema version 3. The first newer process to open it migrates it; an earlier binary then stops with `This database has schema version 3, but this memtomem binary only supports up to 2` and exit code 1, without touching the data. Any client that launches its own server pinned to an earlier `memtomem==` version, such as an MCP entry, has to move too.
 
