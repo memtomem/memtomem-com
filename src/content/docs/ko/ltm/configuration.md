@@ -58,7 +58,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 | `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 인덱싱하고 Web UI 업로드로 받을 파일 확장자(JSON 목록, 대소문자 구분 없음). `.lock`, `.tmp`, `.bak`은 사용할 수 없습니다. 0.7.18에서 코드 확장자 17개가 기본값에 추가되었습니다 | `[".c",".cjs",".cpp",".cs",".cts",".go",".h",".hpp",".java",".js",".json",".jsx",".kt",".md",".mjs",".mts",".py",".pyi",".rb",".rs",".sh",".swift",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | 청크당 최대 토큰 수 | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | 짧은 청크 병합 임계값 | `128` |
-| `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 폐기 예정인 일회성 이전 기능. 기존 설정의 제공자 디렉터리를(`read_only_memory_dirs`로 보호한 디렉터리 제외) 명시적인 `memory_dirs`로 바꿔 저장한 뒤 이 값을 `false`로 변경합니다. 새 설치에서는 실행하지 않으며 새 설정에는 `mm init --include-provider ...`를 사용합니다. | `true` |
+| `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 폐기 예정인 일회성 이전 기능. 기존 설정의 제공자 디렉터리(`read_only_memory_dirs`로 보호한 디렉터리 제외)를 명시적인 `memory_dirs`로 바꿔 저장한 뒤 이 값을 `false`로 변경합니다. 새 설치에서는 실행하지 않으며 새 설정에는 `mm init --include-provider ...`를 사용합니다. | `true` |
 | `MEMTOMEM_INDEXING__EXCLUDE_PATTERNS` | 기본 자격 증명 제외 목록(`oauth_creds.json`, `credentials*`, `id_rsa*`, `*.pem`, `*.key`, `.ssh/**` 등)에 추가할 `.gitignore` 형식의 패턴(JSON 목록). 사용자 `!negation`으로 기본 패턴을 해제할 수 없음 | `[]` |
 | `MEMTOMEM_INDEXING__INDEX_MASKING_MANIFEST_PATH` | 소유자가 검토한 마스킹 매니페스트 경로. 정확한 소스 경로와 콘텐츠 SHA-256, 완결된 블록의 줄 범위를 지정합니다. 소스가 바뀌었거나 매니페스트가 유효하지 않으면 일반 개인정보 보호 장치로 되돌아가며, 마스킹된 청크는 읽기 전용입니다. 자동 마스킹을 켜는 설정은 아닙니다. | `""` |
 | `MEMTOMEM_INDEXING__TARGET_CHUNK_TOKENS` | 짧은 형제 섹션을 결합할 때의 목표 토큰 수. `0` 설정 시 결합 단계 비활성화. | `384` |

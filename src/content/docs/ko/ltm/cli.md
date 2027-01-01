@@ -702,7 +702,7 @@ mm upgrade --dry-run                 # 계획만 출력, 실제 변경 없음
 
   `croniter` 라이브러리 8 버전은 일부 cron 표현식을 거부하거나 다른 날짜로 해석합니다. 주로 날짜(일)와 요일 또는 `#`을 함께 쓴 표현식이 해당합니다. 거부된 표현식은 `mm schedule list`에 표시되며, 나머지를 확인하는 방법은 [변경 기록](https://github.com/memtomem/memtomem/blob/v0.8.1/CHANGELOG.md)에 있습니다.
 
-  `embedding.base_url`과 `llm.base_url`에서 호스트 뒤에 오는 `@`는 `%40`으로 씁니다. `mm context sync --include`로 `CLAUDE.md` 같은 지침 파일도 갱신해 왔다면 `--include` 없이 한 번 더 실행합니다. MCP 항목에 고정한 버전을 0.8.1로 바꾸고, Claude Code 자동화 플러그인과 `mm` CLI를 함께 업그레이드합니다.
+  `embedding.base_url`과 `llm.base_url`에서 호스트 뒤에 오는 `@`는 `%40`으로 씁니다. `mm context sync --include`로 `CLAUDE.md` 같은 지침 파일도 갱신해 왔다면 `--include` 없이도 실행합니다. MCP 항목에 고정한 버전을 0.8.1로 바꾸고, Claude Code 자동화 플러그인과 `mm` CLI를 함께 업그레이드합니다.
 
 0.6.5부터 데이터베이스 스키마 버전은 3입니다. 새 버전이 DB를 처음 열 때 변환하며, 이후 이전 버전 실행 파일은 데이터를 변경하지 않고 `This database has schema version 3, but this memtomem binary only supports up to 2` 오류와 종료 코드 1로 중단됩니다. 이전 `memtomem==` 버전을 고정한 MCP 항목처럼 서버를 직접 실행하는 클라이언트도 함께 업그레이드해야 합니다.
 

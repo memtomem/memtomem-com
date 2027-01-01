@@ -176,7 +176,7 @@ Agents and commands can carry a version history with movable labels (production 
 
 ```bash
 mm context version create agents reviewer --note "initial version"
-mm context version promote agents reviewer --label production
+mm context version promote agents reviewer --version v1 --to production
 mm context version list agents reviewer
 ```
 

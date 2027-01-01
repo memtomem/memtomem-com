@@ -658,7 +658,7 @@ mm upgrade --dry-run                 # print the plan, change nothing
 
   `croniter` 库的第 8 版会拒绝某些 cron 表达式，并把另一些解释为不同的日期，主要是同时使用日期（几号）与星期或 `#` 的表达式。`mm schedule list` 会标出被拒绝的表达式。[更新日志](https://github.com/memtomem/memtomem/blob/v0.8.1/CHANGELOG.md)说明了如何检查其余的表达式。
 
-  在 `embedding.base_url` 和 `llm.base_url` 中，请把主机之后的 `@` 写成 `%40`。如果你此前依靠 `mm context sync --include` 更新 `CLAUDE.md` 等指令文件，请再运行一次不带 `--include` 的命令。把 MCP 条目中固定的版本改为 0.8.1，并同时升级 Claude Code 自动化插件和 `mm` CLI。
+  在 `embedding.base_url` 和 `llm.base_url` 中，请把主机之后的 `@` 写成 `%40`。如果你此前依靠 `mm context sync --include` 更新 `CLAUDE.md` 等指令文件，也请不带 `--include` 运行该命令。把 MCP 条目中固定的版本改为 0.8.1，并同时升级 Claude Code 自动化插件和 `mm` CLI。
 
 自 0.6.5 起，数据库使用结构版本 3。首个打开它的新版进程会进行迁移；此后，较早的程序会以 `This database has schema version 3, but this memtomem binary only supports up to 2` 和退出代码 1 停止，不会改动数据。任何启动自己的服务器、且固定为较早 `memtomem==` 版本的客户端（例如 MCP 条目），也都需要升级。
 

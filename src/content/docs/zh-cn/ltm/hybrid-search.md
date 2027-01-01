@@ -69,7 +69,7 @@ BM25 用路径补充检索时，只索引去掉扩展名后的文件名（`octop
 <a id="reranker-pool-tuning"></a>
 ## 调整重排序候选池
 
-启用重排序时，重排序器处理的候选池大小为 `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`。默认值（oversample `2.0`、min_pool `20`、max_pool `200`）在 `top_k=10` 时相当于常见的 2× 过采样，并随更大的 `top_k` 请求扩大。候选池不会小于所请求的 `top_k`，因此 `max_pool` 不会再截短更大的请求；响应包含的结果数仍不会超过匹配的候选数。对于含有其他文字的词语的查询，会跳过已知仅支持英文的模型，包括默认模型（0.8.1）。可以用以下设置调整：
+启用重排序时，重排序器处理的候选池大小为 `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`。默认值（oversample `2.0`、min_pool `20`、max_pool `200`）在 `top_k=10` 时相当于常见的 2× 过采样，并随更大的 `top_k` 请求扩大。候选池不会小于所请求的 `top_k`，因此 `max_pool` 不会再截短更大的请求；响应包含的结果数仍不会超过匹配的候选数。如果查询中有用其他文字（例如中文）书写的词语，会跳过已知仅支持英文的模型，包括默认模型（0.8.1）。可以用以下设置调整：
 
 | 键 | 环境变量 | 默认值 | 说明 |
 |---|---|---|---|
