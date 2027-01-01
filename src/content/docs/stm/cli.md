@@ -192,7 +192,7 @@ When STM cannot tell which file Claude Code reads (for example a relative or emp
 
 #### Numbers STM cannot write
 
-Since 0.8.6, `mms` refuses to write a JSON config that would contain a number JSON cannot carry: one beyond the range of a float, such as `1e400`, or `NaN` or `Infinity`. The file stays as it was. This covers STM's proxy config and the client files that `mms` writes itself. Correct the value by hand, then run the command again. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#numbers-stm-cannot-write) lists what each command checks.
+Since 0.8.6, `mms` refuses to write a JSON config when a number in it would be written as `Infinity`, `-Infinity` or `NaN`, which are not valid JSON. A number beyond the range of a float counts too: STM reads `1e400` as infinity. The file stays as it was. This covers STM's proxy config and the client files that `mms` writes itself. Correct the value by hand, then run the command again. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#numbers-stm-cannot-write) lists what each command checks.
 
 ### `mms list`
 
@@ -232,7 +232,7 @@ As of v0.1.32 `status` is a summary: config path, the `enabled` flag, any schema
 
 The human-readable output ends with the next step to take: ``Run `mms config validate` to fix the proxy file.`` for a file error, `Fix the runtime configuration named in the warning above first.` when the environment keeps the server from starting (for example `MEMTOMEM_STM_PROXY=[]`), a pointer to `mms list` and `mms health` when servers are configured, and the `mms add` hint otherwise. `--json` does not carry this line.
 
-The `Tuning` line counts the metrics database that `mms tune` reads, environment overrides included. It does not appear when that configuration cannot be loaded.
+The `Tuning` line counts the tools with enough samples in the metrics database that `mms tune` reads, environment overrides included. It does not appear when no tool has enough samples or that configuration cannot be loaded.
 
 `list` and `status` validate the configuration the way server startup does, so an environment variable that startup rejects marks the configuration invalid. `config_error` reports the location and type code of each error without values; a location can name a key, such as an env or header name, but never its value. Run `mms config validate` for the details of a file error.
 
@@ -454,7 +454,7 @@ Errors are rendered as in [`mms health`](#mms-health). WARN rows also name Codex
 
 Since 0.8.4, `doctor` also finds STM registered under the name `mms`. If a client CLI gives no answer, it says that the registration could not be determined. When a probed stdio server fails, the report shows at most the last 20 lines of its stderr. On the shared-daemon route, it names an LTM command that cannot be found.
 
-Since 0.8.6, the `compression tuning` check counts the metrics database that `mms tune` reads, environment overrides included, and says it was not checked when the runtime configuration is unavailable.
+Since 0.8.6, the `compression tuning` check looks for tools with enough samples in the metrics database that `mms tune` reads, environment overrides included, and says it was not checked when the runtime configuration is unavailable.
 
 Since 0.7.10 a `hook registration` row (`"id": "hook_registration"` in `--json`) reads the `PostToolUse` handlers in Claude Code's user settings and WARNs, by location and never with command text, when an STM hook command lacks `--host claude`, does not run the hook, or cannot be checked because it is not made of plain words (quotes, `$HOME` or `~`, another launcher; on Windows, every shell-form command). An unreadable settings file is a WARN that names the reason.
 
@@ -735,7 +735,7 @@ These cases do not use the envelope:
 Since 0.8.6, output changes on a stdout that is not UTF-8, such as a cp1252 or cp949 redirect on Windows:
 
 - **`--json` documents** use ASCII only. Non-ASCII characters are written as `\uXXXX` escapes, and the document parses to the same value.
-- **Text output** escapes only the characters that the encoding lacks.
+- **Text output** escapes only the characters that the encoding lacks. On a stdout that reports ASCII, it is written in UTF-8 instead.
 - **Commands printed for you to copy** are not escaped, because an escaped path or name would point to another file or server. When the encoding cannot carry one, `# copy/paste hint unavailable: …` is printed instead. Commands on stderr follow the same rule.
 
 Set `PYTHONUTF8=1` to keep UTF-8 output, unless `PYTHONIOENCODING` names another encoding.

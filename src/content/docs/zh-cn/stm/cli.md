@@ -181,7 +181,7 @@ STM 自身及其 LTM 服务器的条目不会列为可导入项；自 0.8.6 起�
 <a id="numbers-stm-cannot-write"></a>
 #### STM 无法写入的数值
 
-自 0.8.6 起，如果要写入的 JSON 配置会包含 JSON 无法表示的数值，`mms` 会拒绝写入。这类数值包括超出浮点数范围的值（例如 `1e400`），以及 `NaN` 和 `Infinity`。文件保持原样。这适用于 STM 的代理配置，以及由 `mms` 直接写入的客户端文件。请手动更正该值，然后重新运行命令。各命令的检查范围见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#numbers-stm-cannot-write)。
+自 0.8.6 起，如果 JSON 配置中的某个数值会被写成 `Infinity`、`-Infinity` 或 `NaN`，`mms` 会拒绝写入，因为它们不是有效的 JSON。超出浮点数范围的数值也包括在内，例如 STM 会把 `1e400` 读取为无穷大。文件保持原样。这适用于 STM 的代理配置，以及由 `mms` 直接写入的客户端文件。请手动更正该值，然后重新运行命令。各命令的检查范围见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#numbers-stm-cannot-write)。
 
 ### `mms list`
 
@@ -213,7 +213,7 @@ mms status --json                    # scriptable JSON
 
 普通输出的最后一行会提示下一步操作。配置文件出错时显示 ``Run `mms config validate` to fix the proxy file.``；环境配置导致服务器无法启动时（例如 `MEMTOMEM_STM_PROXY=[]`）为 `Fix the runtime configuration named in the warning above first.`；已配置服务器时指向 `mms list` 和 `mms health`；其他情况为 `mms add` 提示。`--json` 不带有这一行。
 
-`Tuning` 行统计 `mms tune` 所读取的指标数据库，并应用环境变量覆盖。无法加载该配置时，不会显示这一行。
+`Tuning` 行显示 `mms tune` 所读取的指标数据库中样本充足的工具数量，并应用环境变量覆盖。没有样本充足的工具，或无法加载该配置时，不会显示这一行。
 
 `list` 和 `status` 按照服务器启动的方式校验配置，因此会被启动拒绝的环境变量会让配置标记为无效。`config_error` 报告每个错误的位置和类型代码，不含值；位置可能指明某个键，例如环境变量或标头的名称，但绝不包含其值。文件错误的详细信息，请运行 `mms config validate` 查看。
 
@@ -397,7 +397,7 @@ mms doctor --measure-ltm             # five read-only searches through an alread
 
 自 0.8.4 起，`doctor` 也能找到以 `mms` 为名注册的 STM。如果客户端 CLI 没有响应，它会说明无法确定注册情况。被探测的 stdio 服务器失败时，报告最多显示其 stderr 的最后 20 行。使用共享守护进程时，它还会指出找不到的 LTM 命令。
 
-自 0.8.6 起，`compression tuning` 检查会统计 `mms tune` 所读取的指标数据库，并应用环境变量覆盖；运行时配置不可用时，会说明未进行检查。
+自 0.8.6 起，`compression tuning` 检查会在 `mms tune` 所读取的指标数据库中查找样本充足的工具，并应用环境变量覆盖；运行时配置不可用时，会说明未进行检查。
 
 自 0.8.0 起，如果 Claude Code 的用户设置恰好含有一个由 `mms hook install` 管理的处理程序，且没有其他可能运行 STM 钩子的内容，doctor 会像钩子一样，应用该命令的参数来构建钩子的设置：此时 `ltm server` 行检查该构建所选的路径，新的 `env overrides` 行报告设置能否构建，建议中也可能给出 `mms daemon start --hook-command claude`。否则，doctor 只读取自己的环境，并说明原因。它读取的是自己的环境，而不是宿主的环境，因此结果可能与钩子不同。使用 `--config` 时，其关于独立守护进程的建议会说明如何以该文件运行守护进程命令（在 Windows 上，需要自行设置 `MEMTOMEM_STM_PROXY__CONFIG_PATH`）。各行的条件见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#doctor)。
 
@@ -643,7 +643,7 @@ mms host sync [--plan|--apply] [--json] [--yes] [--force] [--allow-project-confi
 自 0.8.6 起，如果 stdout 不是 UTF-8，输出会有所不同，例如在 Windows 上以 cp1252 或 cp949 重定向输出时：
 
 - **`--json` 文档**：只使用 ASCII 字符。非 ASCII 字符会转义为 `\uXXXX`，解析后的值不变。
-- **文本输出**：只转义该编码中没有的字符。
+- **文本输出**：只转义该编码中没有的字符。但如果 stdout 报告的编码是 ASCII，则以 UTF-8 输出。
 - **供复制的命令**：不转义，因为转义后的路径或名称会指向另一个文件或服务器。编码无法表示时，会改为打印 `# copy/paste hint unavailable: …`。stderr 上的命令遵循同样的规则。
 
 设置 `PYTHONUTF8=1` 可以保持 UTF-8 输出，除非 `PYTHONIOENCODING` 指定了其他编码。
