@@ -11,7 +11,7 @@ description: 介绍 10 种压缩策略、自动选择策略的规则，以及如
 
 自 0.8.1 起，在 `legacy` 传递下，如果响应只有文本块、所有块的 `annotations` 相同，且没有 `_meta` 和 `structuredContent`，则不适用此例外。STM 会合并这些块，并照常进行压缩、记忆提示和缓存。
 
-对于返回 `str` 的工具，Python MCP SDK 会把文本复制到 `structuredContent.result`。自 0.8.1 起，`legacy` 传递也会把压缩后的文本放入该副本，因此完整正文不会再次到达智能体。这类响应不会缓存。如果工具的输出 schema 不是 SDK 的默认形式，或压缩后的文本并没有更短，则保留上游文本；全部条件见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#the-sdks-text-copy-in-structuredcontent)。要让某个工具的文本保持不变，请为它设置 `compression: none`。
+对于返回 `str` 的工具，Python MCP SDK 会把文本复制到 `structuredContent.result`。自 0.8.1 起，`legacy` 传递也会把压缩后的文本放入该副本，因此完整正文不会再次到达智能体。这类响应不会缓存。如果工具的输出 schema 不是 SDK 的默认形式，或压缩后的文本并没有更短，则保留上游文本；全部条件见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#the-sdks-text-copy-in-structuredcontent)。要让某个工具的文本保持不变，请为它设置 `compression: none`。
 
 memtomem-stm 会按内容类型自动压缩 MCP 工具响应，以节省 token。它共提供 10 种策略：8 种针对内容类型的压缩器，加上 `auto` 选择器和 `none` 直通，在保留智能体所需信息的同时缩减响应。如果不确定选哪种，请保持 `auto`，它会从即时响应类策略中为每个响应选择合适的压缩器。STM 各页面描述的是默认的 `legacy` 传递方式；实验性的结构化格式见[结构化分块传递](#structured-chunk-delivery)。
 
@@ -78,7 +78,7 @@ memtomem-stm 会按内容类型自动压缩 MCP 工具响应，以节省 token�
 
 progressive 传递中每个响应的后续读取率和覆盖率，以及主存储失败时降级为直通的情况，由 `stm_admin(action="progressive_stats")` 报告（见 [MCP 工具](/zh-cn/stm/mcp-tools/)）。[`mms stats`](/zh-cn/stm/cli/#mms-stats) 从磁盘读取同样的遥测，并增加 **Progressive delivery** 部分，比较产生的字符数与实际传递的字符数（`--json`：`progressive`）。
 
-响应缓存保留规范的 MCP 外层结构，包括 `content`、`structuredContent` 和 `_meta`。使用旧键结构的缓存会清空一次，而不会混用不同版本；升级到 0.8.5 时也会清空一次。上游结果如果只是引用了 STM 的 progressive 页脚（`\n---\n[progressive: chars=`），仍会缓存，除非其中还带有 `stm_proxy_read_more(key="…")` 调用。
+响应缓存保留规范的 MCP 外层结构，包括 `content`、`structuredContent` 和 `_meta`。使用旧键结构的缓存会清空一次，而不会混用不同版本；升级到 0.8.5 或 0.8.6 时也会清空一次。上游结果如果只是引用了 STM 的 progressive 页脚（`\n---\n[progressive: chars=`），仍会缓存，除非其中还带有 `stm_proxy_read_more(key="…")` 调用。
 
 <a id="structured-chunk-delivery"></a>
 ## 结构化分块传递
@@ -96,7 +96,7 @@ progressive 传递中每个响应的后续读取率和覆盖率，以及主存�
 - **记忆提示**：记忆位于 `stm.supplements.surfacing` 而不是响应文本中，因此包括 `prepend` 在内的所有 `injection_mode` 都可以使用。
 - **缓存与统计**：响应缓存的键包含传递格式。`mms stats` 在单独的 `Structured delivery:` 行报告结构化调用（`--json`：`compression.structured_delivery`），计算 legacy 模式的节省比例和调优器的保留率时，都会排除这些调用。
 
-外层结构的字段和错误代码见上游的[结构化分块传递参考](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#structured-chunk-delivery)。
+外层结构的字段和错误代码见上游的[结构化分块传递参考](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#structured-chunk-delivery)。
 
 <a id="fallback-ladder"></a>
 ## 回退层级
@@ -112,7 +112,7 @@ progressive → hybrid → truncate
 - **最小值的舍入**：最小值向上取整到整个字符，并传给纯文本截断。截断只在达到或超过该值的位置选择句子或单词边界，否则在预算处截断。这适用于 `truncate` 策略、未配置 LLM 的 `llm_summary`、schema-pruning 和 skeleton 的纯文本回退、存储错误时的降级，以及最后的截断层级。
   - 以前，截断后的纯文本哪怕只比下限少几个字符，也会改用 progressive 传递。现在会调整截断位置，一次返回满足最低保留要求的文本。
   - 仍然达不到下限的结果（例如结构性截断）与以前一样进入回退。
-- **扁平 JSON 对象**：自 0.8.5 起，对于有两个或更多键的扁平 JSON 对象，只要键和较短的值能放入预算，`truncate` 就会保留所有键，只截短较长的字符串。否则仍按位置截断文本。
+- **包含长字符串的 JSON 对象**：对于有两个或更多键的 JSON 对象，只要其余内容都能放入预算，`truncate` 就可以保留所有键，只截短顶层的长字符串。自 0.8.6 起，这也适用于包含嵌套对象或数组的对象，嵌套的值会完整保留；0.8.5 只适用于扁平对象。其他情况下，可能会按位置截断文本。确切规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#truncate-on-a-json-object-with-long-strings)。
 - **内容相同的 JSON**：自 0.8.5 起，如果低于下限的结果与原响应是相同的 JSON（例如只去掉了缩进或 `\uXXXX` 转义），则原样发送，不使用回退策略。
 - **显式的 `retention_floor`**：工具的 `retention_floor` 覆盖服务器的设置，服务器的设置覆盖全局层级；`null` 表示继承，显式设为 `0` 表示该级别不使用下限。即使 `min_result_retention: 0`，显式的 `retention_floor` 也会生效（但不适用于上文带注解的多文本块例外）。例如，设为 `1.0` 的工具会完整保留内容，而不会截短到字符预算。
 

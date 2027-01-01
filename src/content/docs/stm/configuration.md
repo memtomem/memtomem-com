@@ -7,7 +7,7 @@ memtomem-stm (STM) uses [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 Resolution order (highest priority first): CLI flags → environment variables → config file → built-in defaults.
 
-This public reference tracks the complete `memtomem-stm` 0.8.5 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. LTM settings (prefix `MEMTOMEM_`) are listed in [LTM Environment Variables](/ltm/configuration/).
+This public reference tracks the complete `memtomem-stm` 0.8.6 configuration surface. Options are intentionally mirrored here rather than reduced to a curated subset. LTM settings (prefix `MEMTOMEM_`) are listed in [LTM Environment Variables](/ltm/configuration/).
 
 ## STM (memtomem-stm) — prefix `MEMTOMEM_STM_`
 
@@ -65,7 +65,7 @@ Since 0.8.0, `mms register` and `mms init` include `MEMTOMEM_STM_SERVER_FLAGS` i
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | Cache eviction ceiling | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | How MCP tool annotations affect caching: `conservative`, `strict`, or `ignore` | `"conservative"` |
 
-The response cache stores the canonical MCP content envelope, including `structuredContent` and `_meta`, and keys each row under the database's `.key` file. A cache with an older key schema is emptied once instead of mixing versions; upgrading to 0.8.5 does this.
+The response cache stores the canonical MCP content envelope, including `structuredContent` and `_meta`, and keys each row under the database's `.key` file. A cache with an older key schema is emptied once instead of mixing versions; upgrading to 0.8.5 or 0.8.6 does this.
 
 ### Proxy → Auto-Index (Stage 4)
 
@@ -377,7 +377,7 @@ Setting `MEMTOMEM_STM_LANGFUSE__ENABLED=true` without the `[langfuse]` extra ins
 | `truncate` | Fallback truncation |
 | `none` | Pass-through |
 
-> Full list: [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/configuration.md) in the upstream repo.
+> Full list: [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/configuration.md) in the upstream repo.
 
 ## Defaults from pinned sources
 

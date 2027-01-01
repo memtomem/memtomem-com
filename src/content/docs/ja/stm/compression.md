@@ -11,7 +11,7 @@ STM を経由する MCP ツールの応答は、エージェントに届く前�
 
 0.8.1 以降の `legacy` 配信では、テキストブロックだけで構成され、すべてのブロックの `annotations` が同じで、`_meta` も `structuredContent` もない応答には、この例外を適用しません。STM はブロックを 1 つにまとめ、通常どおり圧縮、関連メモリの提示、キャッシュを行います。
 
-Python MCP SDK は、`str` を返すツールのテキストを `structuredContent.result` にもコピーします。0.8.1 以降の `legacy` 配信では、このコピーにも圧縮後のテキストを入れるため、全文がもう一度エージェントに届くことはありません。このような応答はキャッシュされません。ツールの出力スキーマが SDK のデフォルトと異なる場合や、圧縮後のテキストが短くならない場合は、上流のテキストを残します。すべての条件は[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#the-sdks-text-copy-in-structuredcontent)にあります。テキストを変更しないようにするには、そのツールに `compression: none` を設定してください。
+Python MCP SDK は、`str` を返すツールのテキストを `structuredContent.result` にもコピーします。0.8.1 以降の `legacy` 配信では、このコピーにも圧縮後のテキストを入れるため、全文がもう一度エージェントに届くことはありません。このような応答はキャッシュされません。ツールの出力スキーマが SDK のデフォルトと異なる場合や、圧縮後のテキストが短くならない場合は、上流のテキストを残します。すべての条件は[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#the-sdks-text-copy-in-structuredcontent)にあります。テキストを変更しないようにするには、そのツールに `compression: none` を設定してください。
 
 memtomem-stm は、MCP ツールの応答を内容の種類に応じて自動的に圧縮し、トークンを節約します。方式は合計 10 種類で、内容の種類に応じた 8 種類の圧縮に、自動選択の `auto` と、そのまま渡す `none` が加わります。エージェントに必要な情報を保ちながら、応答を小さくします。どれを選べばよいかわからない場合は、`auto` のままにしてください。その場で結果を返せる方式の中から、応答ごとに適切なものを選びます。STM の各ページでは、デフォルトの `legacy` 配信を説明しています。実験的な structured 形式は[チャンクの structured 配信](#structured-chunk-delivery)で説明します。
 
@@ -78,7 +78,7 @@ legacy 配信では、progressive のすべてのチャンクが標準のフッ�
 
 `stm_admin(action="progressive_stats")` では、progressive 配信で応答ごとに続きを取得した割合と取得範囲を確認できます。主ストアの障害で応答をそのまま渡した件数も表示されます（[MCP ツール](/ja/stm/mcp-tools/)を参照）。[`mms stats`](/ja/stm/cli/#mms-stats) は同じテレメトリをディスクから読み取り、生成した文字数と配信した文字数を比べる **Progressive delivery** ブロックを表示します（`--json` では `progressive`）。
 
-応答キャッシュは、`content`、`structuredContent`、`_meta` を含む標準の MCP エンベロープを保持します。古いキースキーマのキャッシュは、異なるバージョンを混在させずに、一度だけ空になります。0.8.5 へのアップグレードでも一度空になります。STM の progressive のフッター（`\n---\n[progressive: chars=`）を引用した上流の結果は、`stm_proxy_read_more(key="…")` の呼び出しも含む場合を除いてキャッシュされます。
+応答キャッシュは、`content`、`structuredContent`、`_meta` を含む標準の MCP エンベロープを保持します。古いキースキーマのキャッシュは、異なるバージョンを混在させずに、一度だけ空になります。0.8.5 または 0.8.6 へのアップグレードでも一度空になります。STM の progressive のフッター（`\n---\n[progressive: chars=`）を引用した上流の結果は、`stm_proxy_read_more(key="…")` の呼び出しも含む場合を除いてキャッシュされます。
 
 <a id="structured-chunk-delivery"></a>
 ## チャンクの structured 配信
@@ -96,7 +96,7 @@ legacy 配信では、progressive のすべてのチャンクが標準のフッ�
 - **関連メモリ**: メモリは応答のテキストではなく `stm.supplements.surfacing` に入るため、`prepend` を含むすべての `injection_mode` を使えます。
 - **キャッシュと統計**: 応答キャッシュのキーには配信形式が含まれます。`mms stats` は、structured の呼び出しを legacy の削減率とは別の `Structured delivery:` 行（`--json` では `compression.structured_delivery`）に表示し、自動調整の保持率の計算にも含めません。
 
-エンベロープのフィールドとエラーコードの一覧は、上流リポジトリの[チャンクの structured 配信のリファレンス](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#structured-chunk-delivery)にあります。
+エンベロープのフィールドとエラーコードの一覧は、上流リポジトリの[チャンクの structured 配信のリファレンス](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#structured-chunk-delivery)にあります。
 
 <a id="fallback-ladder"></a>
 ## 段階的な代替処理
@@ -112,7 +112,7 @@ progressive → hybrid → truncate
 - **最小文字数の切り上げ**: 最小文字数は整数に切り上げられ、プレーンテキストの切り詰めに渡されます。切り詰めは、最小文字数以上の位置にある文または単語の区切りだけを選び、なければ上限で切ります。これは `truncate`、LLM を設定していない `llm_summary`、schema-pruning と skeleton のプレーンテキストへの代替処理、ストアのエラー時の切り替え、最後の truncate の段階に適用されます。
   - 以前は下限に数文字足りずに progressive 配信へ切り替わっていたプレーンテキストの切り詰めも、下限以上の 1 つの結果として届くようになりました。
   - 構造に沿った切り詰めなど、それでも足りない結果では、従来どおり代替処理が行われます。
-- **入れ子のない JSON オブジェクト**: 0.8.5 以降の `truncate` は、キーが 2 つ以上ある平坦な JSON オブジェクトで、キーと短い値が上限に収まる場合、すべてのキーを残して長い文字列だけを切り詰めます。収まらない場合は、これまでどおりテキストを位置で切ります。
+- **長い文字列を含む JSON オブジェクト**: `truncate` は、キーが 2 つ以上ある JSON オブジェクトで、ほかの内容がすべて上限に収まる場合、すべてのキーを残して最上位の長い文字列だけを切り詰めることができます。0.8.6 以降は、入れ子のオブジェクトや配列を含む場合にも適用され、入れ子の値はそのまま残ります。0.8.5 では、入れ子のないオブジェクトだけが対象でした。それ以外の場合は、テキストを位置で切ることがあります。正確なルールは[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#truncate-on-a-json-object-with-long-strings)を参照してください。
 - **同じ内容の JSON**: 0.8.5 以降、下限を下回る結果でも、元の応答と同じ JSON であれば（インデントや `\uXXXX` エスケープがなくなっただけの場合など）、代わりの方式に切り替えず、そのまま送ります。
 - **明示的な `retention_floor`**: ツールの `retention_floor` はサーバーの設定より優先され、サーバーの設定は全体の段階的な処理より優先されます。`null` は上位の設定を引き継ぎ、明示的な `0` はその階層で無効にします。明示的な `retention_floor` は、`min_result_retention: 0` の場合にも適用されます（上の注釈付きの複数ブロック応答の例外には適用されません）。たとえば `1.0` を設定したツールは、文字数の上限で切り詰められず、全文が保持されます。
 

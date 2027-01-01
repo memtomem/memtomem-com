@@ -76,10 +76,10 @@ for (const [text, flagged] of [
 ['https://github.com/memtomem/memtomem-stm/blob/v0.7.10/docs/cli.md', ['github.com/memtomem/memtomem-stm/blob/v0.7.10']],
 // Current pins, unversioned links, prose, and other packages pass.
 ["uv tool install 'memtomem[all]==0.8.0'", []],
-['uvx --from memtomem-stm==0.8.5 mms', []],
+['uvx --from memtomem-stm==0.8.6 mms', []],
 ['{"plugin": ["opencode-memtomem@0.3.49"]}', []],
 ['https://github.com/memtomem/memtomem-stm/blob/main/docs/configuration.md', []],
-['https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/cli.md', []],
+['https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md', []],
 ['Added in 0.6.8; requires memtomem 0.6.8 or later.', []],
 ['an exact `memtomem==` pin', []],
 ['/plugin install memtomem@memtomem', []],

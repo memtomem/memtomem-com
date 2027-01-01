@@ -106,7 +106,7 @@ STM と LTM は**独立したパッケージ**で、Python の依存関係はあ
 | | |
 |---|---|
 | **PyPI** | [`memtomem-stm`](https://pypi.org/project/memtomem-stm/) |
-| **最新リリース** | `0.8.5` |
+| **最新リリース** | `0.8.6` |
 | **CLI** | `mms` |
 | **ライセンス** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem-stm](https://github.com/memtomem/memtomem-stm) |

@@ -105,7 +105,9 @@ CLI로는 `mms stats`, `mms health`, `mms tune`이 같은 정보를 보여 줍�
 | `selection_stats` | — | 도구 선택과 실행 텔레메트리. `proxy.selection_telemetry.enabled = true`로 설정하면 프록시가 JSONL 로그를 기록하며, 이 액션이 그 로그를 읽어 이벤트 수, 랭커 버전별 선택, 서버·도구별 선택, 지연 백분위를 포함한 실행 성공·실패, 노출 조건 검사의 거부 사유 집계로 정리합니다. 이 프로세스의 기록 경로 카운터(기록된 이벤트 / 샘플링 제외 / 마스킹 제외 / 기록 오류)도 함께 보여 줍니다. 집계 대상은 활성 로그뿐이며, 이전 로그의 백업은 유무만 표시하고 내용을 읽지 않습니다. |
 | `compression_stats` | `tool` | 도구별 압축 피드백 건수. MCP 도구 이름 형식에 맞지 않는 이름은 `(unrecognized)` 항목으로 묶어 집계합니다. |
 | `progressive_stats` | `tool` | Progressive 압축 호출의 응답별 후속 조회 비율과 적용 범위. 최초 청크와 `stm_proxy_read_more` 후속 호출이 각각 `progressive_reads`의 한 행이 되며, 집계는 캐시 키 단위로 묶으므로 후속 조회가 다섯 번인 응답과 한 번도 없는 응답의 가중치가 같습니다. 총 조회 수, 총 응답 수, 후속 조회 비율, 평균 제공 문자 수, 평균 전체 문자 수, 평균 적용 범위, 도구별 집계를 보고합니다. 기본 `PROGRESSIVE` 저장소 오류로 인해 캐시 없이 전체 응답을 그대로 전달한 횟수도 함께 보고하므로, 저장소 오류도 확인할 수 있습니다. 기록된 최초 응답·후속 조회 분량(`Recorded initial payload chars`, `Recorded follow-up payload chars`)과 구분 표시가 없는 이전 조회 이벤트 수(`Unclassified legacy read events`)도 보고합니다. 분량에는 푸터와 관련 기억이 포함되지 않으며, 반복 조회는 다시 셉니다. |
-| `tuning_recommendations` | `since_hours`, `tool` | 최근 피드백을 바탕으로 도구별 자동 튜닝 설정을 추천합니다. `since_hours`의 기본값은 `24.0`입니다. 빈 `tool`은 어떤 도구와도 일치하지 않으므로, 모든 도구를 보려면 생략합니다. |
+| `tuning_recommendations` | `since_hours`, `tool` | 최근 피드백을 바탕으로 도구별 자동 튜닝 설정을 추천합니다. `since_hours`의 기본값은 `24.0`이며 0보다 커야 합니다. `"inf"`를 지정하면 보존된 행을 모두 읽습니다. 빈 `tool`은 어떤 도구와도 일치하지 않으므로, 모든 도구를 분석하려면 생략합니다. |
+
+STM 자체 도구에서 `tool`처럼 `null`을 받는 텍스트 매개변수에 문자열을 보내면 그대로 값으로 사용합니다. 예를 들어 `"tool": "null"`은 이름이 `null`인 도구를 뜻합니다. 값을 지정하지 않으려면 매개변수를 생략하거나 JSON `null`을 보내세요.
 
 <a id="프록시되는-업스트림-도구"></a>
 
