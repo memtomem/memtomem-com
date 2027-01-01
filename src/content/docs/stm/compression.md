@@ -13,7 +13,7 @@ Block metadata, non-text content, `structuredContent` and `_meta` are kept, and 
 
 Since 0.8.1, this exception does not apply under `legacy` delivery when the response has only text blocks, all of them carry the same `annotations`, and there is no `_meta` or `structuredContent`. STM then joins the blocks and compresses, surfaces and caches the response as usual.
 
-The Python MCP SDK copies the text of a tool that returns `str` into `structuredContent.result`. Since 0.8.1, `legacy` delivery also puts the compressed text in that copy, so the full body does not reach the agent a second time. Such a response is not cached. The upstream text stays when the tool's output schema is not the SDK's default one or when the compressed text is not shorter; the [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#the-sdks-text-copy-in-structuredcontent) lists every condition. Set `compression: none` for a tool to keep its text unchanged.
+The Python MCP SDK copies the text of a tool that returns `str` into `structuredContent.result`. Since 0.8.1, `legacy` delivery also puts the compressed text in that copy, so the full body does not reach the agent a second time. Such a response is not cached. The upstream text stays when the tool's output schema is not the SDK's default one or when the compressed text is not shorter; the [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#the-sdks-text-copy-in-structuredcontent) lists every condition. Set `compression: none` for a tool to keep its text unchanged.
 
 memtomem-stm automatically compresses MCP tool responses by content type to save tokens. It ships 10 strategies in total — 8 content-type reducers plus the `auto` selector and the `none` passthrough — reducing response size while preserving the information the agent needs. If you're not sure which to pick, leave the setting on `auto` — it chooses the right reducer per response from the immediate-response strategies. The STM pages describe the default `legacy` delivery; the experimental structured format is covered in [Structured chunk delivery](#structured-chunk-delivery).
 
@@ -75,7 +75,7 @@ Under legacy delivery, every progressive chunk ends with the canonical footer `\
 
 Per-response follow-up rate and coverage for progressive delivery — along with degradation to passthrough when the primary store fails — are reported by `stm_admin(action="progressive_stats")` (see [MCP Tools](/stm/mcp-tools/)). [`mms stats`](/stm/cli/#mms-stats) reads the same telemetry from disk and adds a **Progressive delivery** block that compares the characters produced with the characters delivered (`--json`: `progressive`).
 
-The response cache preserves the canonical MCP envelope, including `content`, `structuredContent`, and `_meta`. A cache with an older key schema is emptied once instead of mixing versions; upgrading to 0.8.5 does this. An upstream result that quotes STM's progressive footer (`\n---\n[progressive: chars=`) is cached unless it also carries the `stm_proxy_read_more(key="…")` call.
+The response cache preserves the canonical MCP envelope, including `content`, `structuredContent`, and `_meta`. A cache with an older key schema is emptied once instead of mixing versions; upgrading to 0.8.5 or 0.8.6 does this. An upstream result that quotes STM's progressive footer (`\n---\n[progressive: chars=`) is cached unless it also carries the `stm_proxy_read_more(key="…")` call.
 
 ## Structured chunk delivery
 
@@ -94,7 +94,7 @@ Set `delivery_format: "structured"` globally (`MEMTOMEM_STM_PROXY__DELIVERY_FORM
 - **Surfacing:** memories arrive in `stm.supplements.surfacing` instead of the response text, so every `injection_mode` works, including `prepend`.
 - **Cache and stats:** the response-cache key includes the delivery format. `mms stats` reports structured calls on a separate `Structured delivery:` line (`--json`: `compression.structured_delivery`), apart from the legacy saved ratio, and the tuner's retention ratios leave them out.
 
-The upstream [structured chunk delivery reference](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/compression.md#structured-chunk-delivery) lists the envelope fields and error codes.
+The upstream [structured chunk delivery reference](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#structured-chunk-delivery) lists the envelope fields and error codes.
 
 ## Fallback Ladder
 
@@ -109,7 +109,7 @@ Each tier checks the floor — if satisfied, that strategy's output is used. The
 - **Rounding the minimum:** the minimum is rounded up to a whole character and passed to plain-text truncation. Truncation picks a sentence or word boundary only at or above it, and otherwise cuts at the budget. This covers the `truncate` strategy, `llm_summary` without an LLM configured, the schema-pruning and skeleton plain-text fallbacks, store-error degradation and the terminal truncate tier.
   - A plain-text cut that used to fall a few characters short of the floor, and switch to progressive delivery, now arrives as one truncated result of at least the floor.
   - A result that still falls short, such as a structural cut, takes its fallback as before.
-- **Flat JSON objects:** since 0.8.5, `truncate` keeps every key of a flat JSON object with two or more keys and cuts only the long strings, when the keys and shorter values fit the budget. Otherwise it cuts the text by position.
+- **JSON objects with long strings:** `truncate` keeps every key of a JSON object with two or more keys and cuts only its long top-level strings, when everything else fits the budget. Since 0.8.6 this also covers objects that hold nested objects or arrays, which stay whole; 0.8.5 did it for flat objects only. In other cases it can cut the text by position. The [upstream guide](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#truncate-on-a-json-object-with-long-strings) gives the exact rules.
 - **Same JSON, fewer characters:** since 0.8.5, a result below the floor is sent as is when it is the same JSON as the response, for example without indentation or `\uXXXX` escapes. No fallback runs.
 - **Explicit `retention_floor`:** a tool `retention_floor` overrides a server one, which overrides the global ladder; `null` inherits and an explicit `0` opts that level out. An explicit `retention_floor` applies even with `min_result_retention: 0` (but not to the annotated multi-block exception above). A tool set to `1.0`, for example, is preserved in full rather than cut to its character budget.
 

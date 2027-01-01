@@ -7,7 +7,7 @@ memtomem-stm（STM）使用 [pydantic-settings](https://docs.pydantic.dev/latest
 
 解析顺序（优先级从高到低）：CLI 参数 → 环境变量 → 配置文件 → 内置默认值。
 
-本页列出 `memtomem-stm` 0.8.5 的全部配置项。LTM 设置（前缀 `MEMTOMEM_`）见 [LTM 环境变量](/zh-cn/ltm/configuration/)。
+本页列出 `memtomem-stm` 0.8.6 的全部配置项。LTM 设置（前缀 `MEMTOMEM_`）见 [LTM 环境变量](/zh-cn/ltm/configuration/)。
 
 <a id="stm-memtomem-stm--prefix-memtomem_stm_"></a>
 ## STM（memtomem-stm） — 前缀 `MEMTOMEM_STM_`
@@ -69,7 +69,7 @@ STM 设置由根字段以及 `PROXY__*`、`SURFACING__*`、`FORMATION__*`、`HOO
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | 触发缓存淘汰的条目数上限 | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | MCP 工具注解如何影响缓存：`conservative`、`strict` 或 `ignore` | `"conservative"` |
 
-响应缓存保存规范的 MCP 内容外层结构，包括 `structuredContent` 和 `_meta`，并用数据库的 `.key` 文件为每一行生成键。使用旧键结构的缓存会清空一次，而不会混用不同版本；升级到 0.8.5 时也会清空一次。
+响应缓存保存规范的 MCP 内容外层结构，包括 `structuredContent` 和 `_meta`，并用数据库的 `.key` 文件为每一行生成键。使用旧键结构的缓存会清空一次，而不会混用不同版本；升级到 0.8.5 或 0.8.6 时也会清空一次。
 
 <a id="proxy--auto-index-stage-4"></a>
 ### 代理 → 自动索引（第 4 阶段）
@@ -392,7 +392,7 @@ STM 可以向独立的工具图 MCP 服务器查询跨服务器授权和数据�
 | `truncate` | 作为回退方式的截断 |
 | `none` | 直通 |
 
-> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/configuration.md)。
+> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/configuration.md)。
 
 <a id="defaults-from-pinned-sources"></a>
 ## 取自固定版本源代码的默认值

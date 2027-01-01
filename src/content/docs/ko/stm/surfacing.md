@@ -39,10 +39,10 @@ STM이 LTM에서 기억을 조회하려면 먼저 검색어가 필요합니다. 
 |---|---|---|
 | 1 | 도구별 검색어 템플릿 | 도구 이름별로 미리 정한 검색어 패턴. 템플릿이 설정되어 있으면 이것만 사용 |
 | 2 | `_context_query` 인자 | 에이전트가 명시적으로 전달한 검색어 |
-| 3 | 호출 인자 조합 | 쓸 만한 인자 값을 검색어 하나로 합칩니다. 경로와 검색 패턴은 단어로 나눌 수 있고(`/src/auth/jwt_handler.py` → `src auth jwt handler py`), 긴 텍스트는 첫 문장을, `query`·`name` 같은 키는 짧은 값도 사용합니다. 정확한 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)를 참고 |
+| 3 | 호출 인자 조합 | 쓸 만한 인자 값을 검색어 하나로 합칩니다. 경로와 검색 패턴은 단어로 나눌 수 있고(`/src/auth/jwt_handler.py` → `src auth jwt handler py`), 긴 텍스트는 첫 문장을, `query`·`name` 같은 키는 짧은 값도 사용합니다. 정확한 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/surfacing.md#how-context-extraction-works)를 참고 |
 | 4 | 도구 이름 | 인자 토큰이 `min_query_tokens`에 못 미칠 때 덧붙임(프록시 호출만 해당) |
 
-0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 4단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
+0.7.7부터 `mms hook`으로 들어오는 Claude Code 내장 도구 호출은 4단계를 건너뜁니다. 호출 인자(경로와 셸 명령)에서 검색어를 조합하며, 남은 토큰 수가 `min_query_tokens` 미만이면 기억 조회를 건너뜁니다. 단, 경로 인자 토큰만으로 구성된 검색어(다른 텍스트가 없는 기본 `Read` 등)는 `max(1, min_query_tokens - 1)`개 토큰(기본값 `3`일 때 `2`개)만 요구하므로, 기본 `Read`로 `tests/test_server_tools.py`(`server tools`)나 `/etc/hosts`(`etc hosts`)를 읽을 때는 관련 기억이 제시되고 `CHANGELOG.md`(`CHANGELOG`)를 읽을 때는 건너뜁니다. 세부 규칙은 [업스트림 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/surfacing.md#how-context-extraction-works)를 참고하세요.
 
 프록시는 `_context_query` 인자를 항상 허용하지만, 업스트림 도구 스키마에는 `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true`일 때만 노출합니다. 기본값은 `false`이므로 일반 에이전트에 이 내부 힌트 생성을 요구하지 않습니다.
 

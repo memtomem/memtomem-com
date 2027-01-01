@@ -40,10 +40,10 @@ STM が LTM にメモリを問い合わせるには、検索クエリが必要�
 |---|---|---|
 | 1 | ツールごとのクエリのテンプレート | ツール名に対応付けて事前に定義したクエリの形式。テンプレートを設定すると、これだけを使う |
 | 2 | `_context_query` 引数 | エージェントが渡す明示的な検索クエリ |
-| 3 | 呼び出しの引数の組み合わせ | 役立つ引数の値を組み合わせて 1 つのクエリにする。パスや検索パターンは単語に分割されることがあり（`/src/auth/jwt_handler.py` → `src auth jwt handler py`）、長いテキストからは最初の文を使い、`query` や `name` などのキーでは短い値も使う。正確なルールは[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)にある |
+| 3 | 呼び出しの引数の組み合わせ | 役立つ引数の値を組み合わせて 1 つのクエリにする。パスや検索パターンは単語に分割されることがあり（`/src/auth/jwt_handler.py` → `src auth jwt handler py`）、長いテキストからは最初の文を使い、`query` や `name` などのキーでは短い値も使う。正確なルールは[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/surfacing.md#how-context-extraction-works)にある |
 | 4 | ツール名 | 引数のトークンが `min_query_tokens` に満たない場合に追加する（プロキシ経由の呼び出しのみ） |
 
-0.7.7 以降、`mms hook` 経由で届く Claude Code の組み込みツールの呼び出しでは、手順 4 を省略します。呼び出しの引数（パスとシェルコマンド）からクエリを作り、`min_query_tokens` に満たない場合は提示をスキップします。ただし、`Read` だけの呼び出しなど、パスの引数のトークンだけで構成されるクエリに必要なトークン数は `max(1, min_query_tokens - 1)` です（デフォルトの `3` では `2`）。組み込みの `Read` で `tests/test_server_tools.py`（`server tools`）や `/etc/hosts`（`etc hosts`）を読み取ると提示の対象になりますが、`CHANGELOG.md`（`CHANGELOG`）は対象になりません。ルールの一覧は[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)にあります。
+0.7.7 以降、`mms hook` 経由で届く Claude Code の組み込みツールの呼び出しでは、手順 4 を省略します。呼び出しの引数（パスとシェルコマンド）からクエリを作り、`min_query_tokens` に満たない場合は提示をスキップします。ただし、`Read` だけの呼び出しなど、パスの引数のトークンだけで構成されるクエリに必要なトークン数は `max(1, min_query_tokens - 1)` です（デフォルトの `3` では `2`）。組み込みの `Read` で `tests/test_server_tools.py`（`server tools`）や `/etc/hosts`（`etc hosts`）を読み取ると提示の対象になりますが、`CHANGELOG.md`（`CHANGELOG`）は対象になりません。ルールの一覧は[上流リポジトリのガイド](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/surfacing.md#how-context-extraction-works)にあります。
 
 プロキシは `_context_query` を受け付けますが、公開する上流ツールのスキーマにこれを追加するのは、`MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true` の場合だけです。デフォルトは `false` なので、通常のエージェントがこの内部向けのヒントを作るよう求められることはありません。
 

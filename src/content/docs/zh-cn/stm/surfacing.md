@@ -40,10 +40,10 @@ STM 需要先有搜索查询，才能向 LTM 请求记忆。设置了按工具�
 |---|---|---|
 | 1 | 针对工具的查询模板 | 与工具名称对应的预定义查询模式。设置了模板时，它是唯一的来源 |
 | 2 | `_context_query` 参数 | 智能体传入的显式搜索查询 |
-| 3 | 合并后的调用参数 | 把有用的参数值合并成一个查询。路径和搜索模式可以拆分成词（`/src/auth/jwt_handler.py` → `src auth jwt handler py`），较长的文本取其第一句，`query` 和 `name` 等键也接受较短的值。确切规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works) |
+| 3 | 合并后的调用参数 | 把有用的参数值合并成一个查询。路径和搜索模式可以拆分成词（`/src/auth/jwt_handler.py` → `src auth jwt handler py`），较长的文本取其第一句，`query` 和 `name` 等键也接受较短的值。确切规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/surfacing.md#how-context-extraction-works) |
 | 4 | 工具名称 | 参数词元少于 `min_query_tokens` 时加入（仅限经代理的调用） |
 
-自 0.7.7 起，通过 `mms hook` 到达的 Claude Code 内置工具调用会跳过第 4 步。它们根据调用参数（路径和 shell 命令）构成查询，剩余词元少于 `min_query_tokens` 时跳过记忆提示。例外是只由路径参数词元构成的查询（例如单独的 `Read`），只需 `max(1, min_query_tokens - 1)` 个词元（默认 `3` 时为 `2`）：用内置 `Read` 读取 `tests/test_server_tools.py`（`server tools`）或 `/etc/hosts`（`etc hosts`）会进行记忆提示，读取 `CHANGELOG.md`（`CHANGELOG`）则不会。规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/surfacing.md#how-context-extraction-works)。
+自 0.7.7 起，通过 `mms hook` 到达的 Claude Code 内置工具调用会跳过第 4 步。它们根据调用参数（路径和 shell 命令）构成查询，剩余词元少于 `min_query_tokens` 时跳过记忆提示。例外是只由路径参数词元构成的查询（例如单独的 `Read`），只需 `max(1, min_query_tokens - 1)` 个词元（默认 `3` 时为 `2`）：用内置 `Read` 读取 `tests/test_server_tools.py`（`server tools`）或 `/etc/hosts`（`etc hosts`）会进行记忆提示，读取 `CHANGELOG.md`（`CHANGELOG`）则不会。规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/surfacing.md#how-context-extraction-works)。
 
 代理接受 `_context_query`，但只有在 `MEMTOMEM_STM_PROXY__ADVERTISE_CONTEXT_QUERY=true` 时，才会把它加入公开的上游工具结构。默认为 `false`，因此不会要求普通智能体生成这个私有提示。
 

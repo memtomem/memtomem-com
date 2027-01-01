@@ -106,7 +106,7 @@ STM 和 LTM 是**相互独立的软件包**，彼此没有 Python 依赖。两�
 | | |
 |---|---|
 | **PyPI** | [`memtomem-stm`](https://pypi.org/project/memtomem-stm/) |
-| **最新版本** | `0.8.5` |
+| **最新版本** | `0.8.6` |
 | **CLI** | `mms` |
 | **许可证** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem-stm](https://github.com/memtomem/memtomem-stm) |

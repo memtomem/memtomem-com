@@ -7,7 +7,7 @@ description: memtomem-stm(STM)의 모든 환경 변수와 기본값을 정리합
 
 동일한 항목이 여러 곳에 지정되면 **CLI 옵션 > 환경 변수 > 설정 파일 > 내장 기본값** 순으로 우선 적용됩니다.
 
-이 레퍼런스는 `memtomem-stm` 0.8.5이 지원하는 전체 설정을 빠짐없이 다룹니다. 주요 항목만 추린 요약본이 아니라 업스트림의 공개 옵션을 모두 수록했으며, LTM 설정(접두사 `MEMTOMEM_`)은 [LTM 환경 변수](/ko/ltm/configuration/)에서 확인할 수 있습니다.
+이 레퍼런스는 `memtomem-stm` 0.8.6이 지원하는 전체 설정을 빠짐없이 다룹니다. 주요 항목만 추린 요약본이 아니라 업스트림의 공개 옵션을 모두 수록했으며, LTM 설정(접두사 `MEMTOMEM_`)은 [LTM 환경 변수](/ko/ltm/configuration/)에서 확인할 수 있습니다.
 
 ## STM (memtomem-stm) — 접두사 `MEMTOMEM_STM_`
 
@@ -71,7 +71,7 @@ STM 설정은 최상위 필드와 `PROXY__*`, `SURFACING__*`, `FORMATION__*`, `H
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | 캐시 엔트리 상한 | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | MCP 도구 주석을 반영하는 캐시 정책: `conservative`, `strict`, `ignore` | `"conservative"` |
 
-응답 캐시는 `structuredContent`와 `_meta`를 포함한 표준 MCP 응답 형식을 저장하며, 각 행의 키를 DB의 `.key` 파일로 만듭니다. 이전 키 스키마의 캐시는 서로 다른 버전을 섞지 않고 한 번 비웁니다. 0.8.5로 업그레이드할 때도 한 번 비웁니다.
+응답 캐시는 `structuredContent`와 `_meta`를 포함한 표준 MCP 응답 형식을 저장하며, 각 행의 키를 DB의 `.key` 파일로 만듭니다. 이전 키 스키마의 캐시는 서로 다른 버전을 섞지 않고 한 번 비웁니다. 0.8.5나 0.8.6으로 업그레이드할 때도 한 번 비웁니다.
 
 <a id="proxy--auto-index-stage-4"></a>
 
@@ -401,7 +401,7 @@ STM 프록시나 지원되는 클라이언트 훅을 거친 호출에만 관련 
 | `truncate` | 다른 전략을 쓸 수 없을 때 길이 제한에 맞춰 자름 |
 | `none` | 압축하지 않고 그대로 전달 |
 
-> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/configuration.md)를 참고하세요.
+> 원문 전체 목록: 업스트림 저장소의 [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/configuration.md)를 참고하세요.
 
 <a id="고정-소스-기준-기본값"></a>
 

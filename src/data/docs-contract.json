@@ -109,7 +109,7 @@
     ]
   },
   "stm": {
-    "version": "0.8.5",
+    "version": "0.8.6",
     "python": ">=3.12",
     "tools": {
       "modelFacing": 5,
@@ -131,7 +131,7 @@
   },
   "sourceSnapshots": {
     "coreMain": "921fe660d50f6a4bcfaabd8861ce5d717be28b14",
-    "stmMain": "cb3ef025bc3b04df58c4b09858e734df7aa9c090"
+    "stmMain": "762914e5cdc81de2bdfcf9d4988e2290ca47ed2d"
   },
   "configuration": {
     "coreEnvironment": {
@@ -682,5 +682,5 @@
     "--week",
     "--yes"
   ],
-  "reviewedOn": "2026-12-31"
+  "reviewedOn": "2027-01-01"
 }

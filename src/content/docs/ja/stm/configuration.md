@@ -7,7 +7,7 @@ memtomem-stm（STM）は、[pydantic-settings](https://docs.pydantic.dev/latest/
 
 優先順位（高い順）: CLI のフラグ → 環境変数 → 設定ファイル → 組み込みのデフォルト値。
 
-このページには `memtomem-stm` 0.8.5 の設定項目をすべて掲載しています。LTM の設定（接頭辞 `MEMTOMEM_`）は [LTM の環境変数](/ja/ltm/configuration/)にあります。
+このページには `memtomem-stm` 0.8.6 の設定項目をすべて掲載しています。LTM の設定（接頭辞 `MEMTOMEM_`）は [LTM の環境変数](/ja/ltm/configuration/)にあります。
 
 <a id="stm-memtomem-stm--prefix-memtomem_stm_"></a>
 ## STM (memtomem-stm) — 接頭辞 `MEMTOMEM_STM_`
@@ -69,7 +69,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `MEMTOMEM_STM_PROXY__CACHE__MAX_ENTRIES` | キャッシュから項目を削除し始める件数の上限 | `10000` |
 | `MEMTOMEM_STM_PROXY__CACHE__TOOL_ANNOTATION_POLICY` | MCP のツールの注釈をキャッシュにどう反映するか: `conservative`、`strict`、`ignore` | `"conservative"` |
 
-応答キャッシュは、`structuredContent` と `_meta` を含む標準の MCP のコンテンツエンベロープを保存し、データベースの `.key` ファイルを各行の鍵に使います。古いキースキーマのキャッシュは、異なるバージョンを混在させずに、一度だけ空になります。0.8.5 へのアップグレードでも一度空になります。
+応答キャッシュは、`structuredContent` と `_meta` を含む標準の MCP のコンテンツエンベロープを保存し、データベースの `.key` ファイルを各行の鍵に使います。古いキースキーマのキャッシュは、異なるバージョンを混在させずに、一度だけ空になります。0.8.5 または 0.8.6 へのアップグレードでも一度空になります。
 
 <a id="proxy--auto-index-stage-4"></a>
 ### プロキシ → 自動インデックス化（ステージ 4）
@@ -392,7 +392,7 @@ STM の設定は、ルートのフィールドと、`PROXY__*`、`SURFACING__*`�
 | `truncate` | 代替処理としての切り詰め |
 | `none` | そのまま渡す |
 
-> 完全な一覧: 上流リポジトリの [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.5/docs/configuration.md)
+> 完全な一覧: 上流リポジトリの [configuration.md](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/configuration.md)
 
 <a id="defaults-from-pinned-sources"></a>
 ## 固定したソースのデフォルト値
