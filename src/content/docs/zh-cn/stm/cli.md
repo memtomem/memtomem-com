@@ -243,7 +243,7 @@ mms prune --all -y                   # skip the confirm prompt (CI)
 
 自 0.8.6 起，STM 会在移除 Claude Desktop 条目之前立即重新读取它。如果内容与备份不一致，该条目会保留原处并报告为失败，`mms prune` 以 1 退出。通过 `claude mcp remove` 移除的条目没有这项检查。
 
-`mms prune` 不会移除它识别为 STM 自身注册的条目。通过 `uv run python -m memtomem_stm` 这样的包装命令启动的 STM 仍可能被移除，因此请先用 `--dry-run` 检查。如果 stdio 条目与 STM 上游记录的检出目录不同，该条目也会保留；HTTP 条目的匹配不考虑检出目录。匹配规则见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)。
+`mms prune` 不会移除它识别为 STM 自身注册的条目。通过 `uv run python -m memtomem_stm` 这样的包装命令启动的 STM 仍可能被移除，因此请先用 `--dry-run` 检查。哪些条目会被视为同一服务器，见上游的 [CLI 文档](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)。
 
 ### `mms eject <name>`
 

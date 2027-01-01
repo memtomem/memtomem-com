@@ -243,7 +243,7 @@ mms prune --all -y                   # skip the confirm prompt (CI)
 
 0.8.6 以降の STM は、Claude Desktop のエントリを削除する直前に読み直します。バックアップした内容と一致しなければ、エントリをそのまま残して失敗と報告し、`mms prune` は終了コード 1 で終わります。`claude mcp remove` で削除するエントリには、この確認はありません。
 
-`mms prune` は、STM 自身の登録だと認識したエントリを削除しません。`uv run python -m memtomem_stm` のようなラッパーで起動する STM は削除されることがあるため、先に `--dry-run` で確認してください。stdio のエントリと STM の上流サーバーに、互いに異なるチェックアウトが記録されている場合も、そのエントリを残します。HTTP のエントリは、チェックアウトに関係なく照合します。一致を判断するルールは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)を参照してください。
+`mms prune` は、STM 自身の登録だと認識したエントリを削除しません。`uv run python -m memtomem_stm` のようなラッパーで起動する STM は削除されることがあるため、先に `--dry-run` で確認してください。どのエントリを同じサーバーと判断するかは、上流リポジトリの [CLI ドキュメント](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)を参照してください。
 
 ### `mms eject <name>`
 

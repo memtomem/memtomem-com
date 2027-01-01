@@ -262,7 +262,7 @@ mms prune --all -y                   # 비대화 — 확인 프롬프트 생략
 
 0.8.6부터 STM은 Claude Desktop 항목을 제거하기 직전에 다시 읽습니다. 백업한 내용과 다르면 항목을 그대로 두고 실패로 보고하며, `mms prune`은 종료 코드 1을 반환합니다. `claude mcp remove`로 제거하는 항목에는 이 검사가 없습니다.
 
-`mms prune`은 STM 자신의 등록으로 인식한 항목을 제거하지 않습니다. `uv run python -m memtomem_stm` 같은 래퍼로 실행하는 STM은 제거될 수 있으므로 먼저 `--dry-run`으로 확인하세요. stdio 항목과 STM 업스트림에 기록된 체크아웃이 서로 다르면 그 항목도 그대로 둡니다. HTTP 항목은 체크아웃과 관계없이 비교합니다. 일치 여부를 판단하는 기준은 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)를 참고하세요.
+`mms prune`은 STM 자신의 등록으로 인식한 항목을 제거하지 않습니다. `uv run python -m memtomem_stm` 같은 래퍼로 실행하는 STM은 제거될 수 있으므로 먼저 `--dry-run`으로 확인하세요. 어떤 항목을 같은 서버로 판단하는지는 업스트림 [CLI 문서](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune)를 참고하세요.
 
 ### `mms eject <name>`
 

@@ -262,7 +262,7 @@ Each entry is backed up to `~/.memtomem/pruned_upstreams.json` before removal, s
 
 Since 0.8.6, STM reads a Claude Desktop entry again right before removing it. If it no longer matches the backup, it stays in place and `mms prune` reports it as failed and exits 1. Entries removed through `claude mcp remove` have no such check.
 
-`mms prune` does not remove STM's own registration when it recognizes it; an STM behind a wrapper such as `uv run python -m memtomem_stm` can still be removed, so check `--dry-run` first. It also leaves a stdio entry alone when that entry and the STM upstream name different checkouts; HTTP entries are matched without regard to the checkout. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune) gives the matching rules.
+`mms prune` does not remove STM's own registration when it recognizes it; an STM behind a wrapper such as `uv run python -m memtomem_stm` can still be removed, so check `--dry-run` first. The upstream [CLI documentation](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/cli.md#prune) gives the rules for which entries match.
 
 ### `mms eject <name>`
 

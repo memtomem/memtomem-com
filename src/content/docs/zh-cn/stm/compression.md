@@ -112,7 +112,7 @@ progressive → hybrid → truncate
 - **最小值的舍入**：最小值向上取整到整个字符，并传给纯文本截断。截断只在达到或超过该值的位置选择句子或单词边界，否则在预算处截断。这适用于 `truncate` 策略、未配置 LLM 的 `llm_summary`、schema-pruning 和 skeleton 的纯文本回退、存储错误时的降级，以及最后的截断层级。
   - 以前，截断后的纯文本哪怕只比下限少几个字符，也会改用 progressive 传递。现在会调整截断位置，一次返回满足最低保留要求的文本。
   - 仍然达不到下限的结果（例如结构性截断）与以前一样进入回退。
-- **包含长字符串的 JSON 对象**：对于有两个或更多键的 JSON 对象，只要其余内容都能放入预算，`truncate` 就会保留所有键，只截短顶层的长字符串。自 0.8.6 起，这也适用于包含嵌套对象或数组的对象，嵌套的值会完整保留；0.8.5 只适用于扁平对象。其他情况下，可能会按位置截断文本。确切规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#truncate-on-a-json-object-with-long-strings)。
+- **包含长字符串的 JSON 对象**：对于有两个或更多键的 JSON 对象，只要其余内容都能放入预算，`truncate` 就可以保留所有键，只截短顶层的长字符串。自 0.8.6 起，这也适用于包含嵌套对象或数组的对象，嵌套的值会完整保留；0.8.5 只适用于扁平对象。其他情况下，可能会按位置截断文本。确切规则见[上游指南](https://github.com/memtomem/memtomem-stm/blob/v0.8.6/docs/compression.md#truncate-on-a-json-object-with-long-strings)。
 - **内容相同的 JSON**：自 0.8.5 起，如果低于下限的结果与原响应是相同的 JSON（例如只去掉了缩进或 `\uXXXX` 转义），则原样发送，不使用回退策略。
 - **显式的 `retention_floor`**：工具的 `retention_floor` 覆盖服务器的设置，服务器的设置覆盖全局层级；`null` 表示继承，显式设为 `0` 表示该级别不使用下限。即使 `min_result_retention: 0`，显式的 `retention_floor` 也会生效（但不适用于上文带注解的多文本块例外）。例如，设为 `1.0` 的工具会完整保留内容，而不会截短到字符预算。
 
