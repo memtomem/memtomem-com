@@ -137,10 +137,12 @@ codex plugin add memtomem@memtomem
 新しい Codex スレッドを開始し、次のように依頼します。
 
 ```text
-Use $memtomem-status to show the current memory database path.
-Use $memtomem-remember to save this confirmed decision: release smoke tests run before cutover.
-Use $memtomem-search to find "release smoke tests" and show the source.
+Use $memtomem:memtomem-status to show the current memory database path.
+Use $memtomem:memtomem-remember to save this confirmed decision: release smoke tests run before cutover.
+Use $memtomem:memtomem-search to find "release smoke tests" and show the source.
 ```
+
+Codex は、プラグインに含まれるスキルの名前の前にプラグイン名を付けます。自分で `~/.agents/skills` にコピーしたスキルは、`$memtomem-status` のような短い名前のままです。
 
 MCP だけを設定する場合は、`~/.codex/config.toml` に次の内容を追加します。
 

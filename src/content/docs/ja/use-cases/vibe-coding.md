@@ -15,11 +15,11 @@ description: サンプルプロジェクトで実装方針を記録し、新し�
 [両方のプラグインを接続](/ja/guides/connect-ai-client/)し、[プロジェクトをセットアップ](/ja/ltm/project-workflows/#before-you-start)します。同じ Git ワークツリーを使い、両方のクライアントで `mem_status` が同じデータベースを示すことを確認してください。
 
 1. **保存** · Claude Code で変更とテストを終えたら、`/memtomem:handoff save to codex-cli` を実行します。結果に表示される完全な `handoff_id` を控えておきます。
-2. **状況を確認** · 新しい Codex CLI セッションを開き、`$memtomem-brief` を実行します。最近の決定事項を確認し、一致する引き継ぎ ID を探します。
-3. **再開** · `$memtomem-handoff resume <handoff-id>` の `<handoff-id>` を、控えておいた UUID に置き換えて実行します。コミット、変更したファイル、テスト結果、次の作業を手元のチェックアウトと照らし合わせ、食い違いがあれば編集する前に解消してください。
-4. **決定事項を記録** · 足りないテストを追加し、結果を確認してコミットします。`$memtomem-harvest` を実行し、どの決定事項と理由が保存されたかを確認します。
+2. **状況を確認** · 新しい Codex CLI セッションを開き、`$memtomem:memtomem-brief` を実行します。最近の決定事項を確認し、一致する引き継ぎ ID を探します。
+3. **再開** · `$memtomem:memtomem-handoff resume <handoff-id>` の `<handoff-id>` を、控えておいた UUID に置き換えて実行します。コミット、変更したファイル、テスト結果、次の作業を手元のチェックアウトと照らし合わせ、食い違いがあれば編集する前に解消してください。
+4. **決定事項を記録** · 足りないテストを追加し、結果を確認してコミットします。`$memtomem:memtomem-harvest` を実行し、どの決定事項と理由が保存されたかを確認します。
 
-別のセッションで `$memtomem-brief retry` を実行すると、「3 回目の再試行で制限時間の 5 秒を超えた」など、上限を決めた理由を調べられます。[エージェント別のコマンドをコピー](/ja/ltm/project-workflows/#agent-commands)
+別のセッションで `$memtomem:memtomem-brief retry` を実行すると、「3 回目の再試行で制限時間の 5 秒を超えた」など、上限を決めた理由を調べられます。[エージェント別のコマンドをコピー](/ja/ltm/project-workflows/#agent-commands)
 
 次の例ではプラグインを使わずに、記録の保存と検索を試します。
 

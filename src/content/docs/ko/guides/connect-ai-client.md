@@ -143,10 +143,12 @@ codex plugin add memtomem@memtomem
 새 Codex 스레드를 시작한 뒤 다음처럼 요청하세요.
 
 ```text
-$memtomem-status로 현재 기억 데이터베이스 경로를 보여줘.
-$memtomem-remember로 이 확인된 결정을 저장해줘: 전환 전에 릴리스 스모크 테스트를 실행한다.
-$memtomem-search로 "릴리스 스모크 테스트"를 찾고 출처도 보여줘.
+$memtomem:memtomem-status로 현재 기억 데이터베이스 경로를 보여줘.
+$memtomem:memtomem-remember로 이 확인된 결정을 저장해줘: 전환 전에 릴리스 스모크 테스트를 실행한다.
+$memtomem:memtomem-search로 "릴리스 스모크 테스트"를 찾고 출처도 보여줘.
 ```
+
+Codex는 플러그인에 포함된 스킬 이름 앞에 플러그인 이름을 붙입니다. `~/.agents/skills`에 직접 복사한 스킬은 `$memtomem-status`처럼 짧은 이름을 그대로 사용합니다.
 
 MCP 서버만 연결하려면 `~/.codex/config.toml`에 다음 내용을 추가합니다.
 

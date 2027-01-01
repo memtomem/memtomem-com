@@ -137,10 +137,12 @@ codex plugin add memtomem@memtomem
 启动新的 Codex 会话，然后提问：
 
 ```text
-Use $memtomem-status to show the current memory database path.
-Use $memtomem-remember to save this confirmed decision: release smoke tests run before cutover.
-Use $memtomem-search to find "release smoke tests" and show the source.
+Use $memtomem:memtomem-status to show the current memory database path.
+Use $memtomem:memtomem-remember to save this confirmed decision: release smoke tests run before cutover.
+Use $memtomem:memtomem-search to find "release smoke tests" and show the source.
 ```
+
+Codex 会在插件所含技能的名称前加上插件名。你自己复制到 `~/.agents/skills` 的技能仍使用短名称，例如 `$memtomem-status`。
 
 如果只设置 MCP，请在 `~/.codex/config.toml` 中加入：
 

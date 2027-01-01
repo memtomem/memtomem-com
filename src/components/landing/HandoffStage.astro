@@ -17,7 +17,7 @@ const label = { en: 'Handoff example', ko: '작업 인계 예시', 'zh-cn': '任
 const sample = { en: 'Sample data', ko: '예시 데이터', 'zh-cn': '示例数据', ja: 'サンプルデータ' }[locale];
 const panels = [
 	{ key: 'save', name: save.name, copy: loop.save, note: save.body, runs: [{ cmd: '/memtomem:handoff save', step: save, id }] },
-	{ key: 'resume', name: resume.name, copy: loop.resume, note: '', runs: [{ cmd: '$memtomem-brief', step: { ...brief, result: '' }, id }, { cmd: '$memtomem-handoff resume', step: resume, id: '' }] },
+	{ key: 'resume', name: resume.name, copy: loop.resume, note: '', runs: [{ cmd: '$memtomem:memtomem-brief', step: { ...brief, result: '' }, id }, { cmd: '$memtomem:memtomem-handoff resume', step: resume, id: '' }] },
 	{ key: 'harvest', name: harvest.name, copy: loop.harvest, note: harvest.body, runs: [{ cmd: '/memtomem:harvest', step: harvest, id: '' }] },
 ];
 ---

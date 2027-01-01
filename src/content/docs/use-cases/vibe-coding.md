@@ -14,11 +14,11 @@ Imagine you capped checkout retries at two. Two tests pass, but you still need t
 [Connect both plugins](/guides/connect-ai-client/) and [set up the project](/ltm/project-workflows/#before-you-start). Use the same Git worktree and verify that `mem_status` reports the same database in both clients.
 
 1. **Save** · After making a change and running tests in Claude Code, run `/memtomem:handoff save to codex-cli`. Keep the full `handoff_id` from the result.
-2. **Brief** · Open a new Codex CLI session and run `$memtomem-brief`. Check recent decisions and locate the matching handoff ID.
-3. **Resume** · Replace `<handoff-id>` in `$memtomem-handoff resume <handoff-id>` with the saved UUID. Compare the commit, changed files, test results and next task with your checkout. Resolve any discrepancies before editing.
-4. **Harvest** · Add the missing test, verify the result and commit. Run `$memtomem-harvest` and check which decisions and reasons were saved.
+2. **Brief** · Open a new Codex CLI session and run `$memtomem:memtomem-brief`. Check recent decisions and locate the matching handoff ID.
+3. **Resume** · Replace `<handoff-id>` in `$memtomem:memtomem-handoff resume <handoff-id>` with the saved UUID. Compare the commit, changed files, test results and next task with your checkout. Resolve any discrepancies before editing.
+4. **Harvest** · Add the missing test, verify the result and commit. Run `$memtomem:memtomem-harvest` and check which decisions and reasons were saved.
 
-In another session, try `$memtomem-brief retry` to find the reasoning, such as why a third retry exceeded the five-second timeout. [Copy commands by agent](/ltm/project-workflows/#agent-commands)
+In another session, try `$memtomem:memtomem-brief retry` to find the reasoning, such as why a third retry exceeded the five-second timeout. [Copy commands by agent](/ltm/project-workflows/#agent-commands)
 
 Use the sample below to practice saving and retrieving memories without plugins.
 

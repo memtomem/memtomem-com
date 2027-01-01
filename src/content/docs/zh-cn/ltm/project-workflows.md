@@ -16,7 +16,7 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" role="img" aria-labelledby="loop-flow-title loop-flow-desc">
 <title id="loop-flow-title">handoff、brief 与 harvest 的循环</title>
-<desc id="loop-flow-desc">会话 1 在 Claude Code 中运行 /memtomem:handoff save，把一条记录写入项目的 .memtomem/memories.local Markdown 文件。会话 2 在 Codex CLI 中运行 $memtomem-brief，列出近期经验和交接 ID，再用 $memtomem-handoff resume 载入该记录。完成工作并提交之后，回到 Claude Code，由 /memtomem:harvest 把决定、错误原因和偏好保存到同样的文件中。</desc>
+<desc id="loop-flow-desc">会话 1 在 Claude Code 中运行 /memtomem:handoff save，把一条记录写入项目的 .memtomem/memories.local Markdown 文件。会话 2 在 Codex CLI 中运行 $memtomem:memtomem-brief，列出近期经验和交接 ID，再用 $memtomem:memtomem-handoff resume 载入该记录。完成工作并提交之后，回到 Claude Code，由 /memtomem:harvest 把决定、错误原因和偏好保存到同样的文件中。</desc>
 <defs><marker id="loop-flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
 <rect class="fd-box" x="20" y="16" width="270" height="64" rx="8"/>
 <text class="fd-title" x="155" y="42" text-anchor="middle">会话 1 · Claude Code</text>
@@ -32,8 +32,8 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 <text class="fd-label" x="167" y="265">resume：该条记录</text>
 <rect class="fd-box" x="20" y="284" width="270" height="88" rx="8"/>
 <text class="fd-title" x="155" y="310" text-anchor="middle">会话 2 · Codex CLI</text>
-<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem-brief</text>
-<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem-handoff resume</text>
+<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem:memtomem-brief</text>
+<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem:memtomem-handoff resume</text>
 <path class="fd-arrow" d="M 155 372 V 418" marker-end="url(#loop-flow-head)"/>
 <text class="fd-label" x="167" y="400">工作 · 提交</text>
 <rect class="fd-box" x="20" y="420" width="270" height="64" rx="8"/>
@@ -63,7 +63,7 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 
    该命令会创建层目录，在项目的 `.gitignore` 缺少 memtomem 内容块时将其加入，并在 `~/.memtomem/config.json` 中注册该层；自 0.7.17 起，除非 Git 报告该目录已被忽略，否则会在注册之前停止（[`mm mem init`](/zh-cn/ltm/cli/#mm-mem-init--rescan--rescan-files)）。要先查看它会做什么，请加上 `--dry-run --json`。
 
-   如果 `PATH` 中没有 `mm`，可以由设置工作流代为运行（0.7.16）：Claude Code 中为 `/memtomem:setup project`，Codex CLI 中为 `$memtomem-setup project`，OpenCode 中为 `/memtomem-setup project`，Kimi Code 中为 `memtomem-setup` 技能。它通过 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'` 进行试运行（uvx 可能会先把软件包安装到自己的缓存中），显示项目根目录、层和配置，并说明实际命令可能更改什么。只有在你回答“是”之后，它才会再次试运行；如果根目录、层、范围或配置目录有变化就停止，否则以同样方式运行 `mm mem init --scope project_local`。它绝不会自行创建层，也不会自行编辑 `.gitignore` 或配置。Antigravity CLI、Cursor、Hermes Agent 和 OpenClaw 软件包仍使用原来的设置方式。
+   如果 `PATH` 中没有 `mm`，可以由设置工作流代为运行（0.7.16）：Claude Code 中为 `/memtomem:setup project`，Codex CLI 中为 `$memtomem:memtomem-setup project`，OpenCode 中为 `/memtomem-setup project`，Kimi Code 中为 `memtomem-setup` 技能。它通过 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'` 进行试运行（uvx 可能会先把软件包安装到自己的缓存中），显示项目根目录、层和配置，并说明实际命令可能更改什么。只有在你回答“是”之后，它才会再次试运行；如果根目录、层、范围或配置目录有变化就停止，否则以同样方式运行 `mm mem init --scope project_local`。它绝不会自行创建层，也不会自行编辑 `.gitignore` 或配置。Antigravity CLI、Cursor、Hermes Agent 和 OpenClaw 软件包仍使用原来的设置方式。
 3. 接手工作的 AI 工具必须使用同一个本地 memtomem 存储。请比较各工具中 `mem_status` 报告的数据库路径。
 
 项目记录保存在 `shared:<project-slug>` 命名空间中，其中 `<project-slug>` 由仓库的目录名派生。自 0.8.1 起，如果主检出已注册，链接的 Git 工作树（linked worktree）会使用主检出的项目和记忆，因此请在主检出中运行 `mm mem init`。拥有自己已注册的层的工作树会保留自己的项目。
@@ -74,7 +74,7 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 | AI 工具 | 运行方式 | 说明 |
 |---|---|---|
 | Claude Code | `/memtomem:handoff`、`/memtomem:brief`、`/memtomem:harvest` | [Claude Code 插件](/zh-cn/guides/connect-ai-client/#claude-code) |
-| Codex CLI | `$memtomem-handoff`、`$memtomem-brief`、`$memtomem-harvest` | [Codex 插件](/zh-cn/guides/connect-ai-client/#codex-cli) |
+| Codex CLI | `$memtomem:memtomem-handoff`、`$memtomem:memtomem-brief`、`$memtomem:memtomem-harvest` | [Codex 插件](/zh-cn/guides/connect-ai-client/#codex-cli) |
 | OpenCode | `/memtomem-handoff`、`/memtomem-brief`、`/memtomem-harvest` | [`opencode-memtomem` 插件](/zh-cn/guides/connect-ai-client/#opencode) |
 | Kimi Code | `memtomem-handoff`、`memtomem-brief`、`memtomem-harvest` 技能 | memtomem 的 Kimi 技能包 |
 | Antigravity CLI | `memtomem-handoff`、`memtomem-brief`、`memtomem-harvest` 技能 | 自 0.7.2 起，实验性。会先把服务器绑定到仓库（[见下文](#antigravity-cli)）。 |
@@ -113,19 +113,19 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 <summary>Codex CLI</summary>
 
 ```text
-$memtomem-handoff save to codex-cli
+$memtomem:memtomem-handoff save to codex-cli
 ```
 
 ```text
-$memtomem-brief
+$memtomem:memtomem-brief
 ```
 
 ```text
-$memtomem-handoff resume
+$memtomem:memtomem-handoff resume
 ```
 
 ```text
-$memtomem-harvest
+$memtomem:memtomem-harvest
 ```
 
 </details>

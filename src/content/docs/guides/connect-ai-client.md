@@ -141,10 +141,12 @@ codex plugin add memtomem@memtomem
 Start a new Codex thread, then ask:
 
 ```text
-Use $memtomem-status to show the current memory database path.
-Use $memtomem-remember to save this confirmed decision: release smoke tests run before cutover.
-Use $memtomem-search to find "release smoke tests" and show the source.
+Use $memtomem:memtomem-status to show the current memory database path.
+Use $memtomem:memtomem-remember to save this confirmed decision: release smoke tests run before cutover.
+Use $memtomem:memtomem-search to find "release smoke tests" and show the source.
 ```
+
+Codex puts the plugin's name in front of its skills. A skill you copied to `~/.agents/skills` yourself keeps the short name, such as `$memtomem-status`.
 
 For MCP-only setup, add this to `~/.codex/config.toml`:
 

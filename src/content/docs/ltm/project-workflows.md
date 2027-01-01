@@ -16,7 +16,7 @@ The workflows are designed to run when you ask for them. In Claude Code and Code
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" role="img" aria-labelledby="loop-flow-title loop-flow-desc">
 <title id="loop-flow-title">The handoff, brief, and harvest loop</title>
-<desc id="loop-flow-desc">Session 1 in Claude Code runs /memtomem:handoff save, which writes one record into the project's .memtomem/memories.local Markdown files. Session 2 in Codex CLI runs $memtomem-brief, which lists recent learnings and handoff IDs, and $memtomem-handoff resume, which loads that record. After work and commits, back in Claude Code, /memtomem:harvest saves decisions, bug causes, and preferences into the same files.</desc>
+<desc id="loop-flow-desc">Session 1 in Claude Code runs /memtomem:handoff save, which writes one record into the project's .memtomem/memories.local Markdown files. Session 2 in Codex CLI runs $memtomem:memtomem-brief, which lists recent learnings and handoff IDs, and $memtomem:memtomem-handoff resume, which loads that record. After work and commits, back in Claude Code, /memtomem:harvest saves decisions, bug causes, and preferences into the same files.</desc>
 <defs><marker id="loop-flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
 <rect class="fd-box" x="20" y="16" width="270" height="64" rx="8"/>
 <text class="fd-title" x="155" y="42" text-anchor="middle">Session 1 · Claude Code</text>
@@ -32,8 +32,8 @@ The workflows are designed to run when you ask for them. In Claude Code and Code
 <text class="fd-label" x="167" y="265">resume: that record</text>
 <rect class="fd-box" x="20" y="284" width="270" height="88" rx="8"/>
 <text class="fd-title" x="155" y="310" text-anchor="middle">Session 2 · Codex CLI</text>
-<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem-brief</text>
-<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem-handoff resume</text>
+<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem:memtomem-brief</text>
+<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem:memtomem-handoff resume</text>
 <path class="fd-arrow" d="M 155 372 V 418" marker-end="url(#loop-flow-head)"/>
 <text class="fd-label" x="167" y="400">work · commits</text>
 <rect class="fd-box" x="20" y="420" width="270" height="64" rx="8"/>
@@ -62,7 +62,7 @@ All three workflows, including the read-only `brief`, need the following.
 
    The command creates the tier directory, adds memtomem's block to the project's `.gitignore` when it is missing, registers the tier in `~/.memtomem/config.json`, and since 0.7.17 stops before registering unless Git reports the directory as ignored ([`mm mem init`](/ltm/cli/#mm-mem-init--rescan--rescan-files)). To see what it would do first, add `--dry-run --json`.
 
-   If `mm` is missing from your `PATH`, use the setup workflow (0.7.16). Run `/memtomem:setup project` in Claude Code, `$memtomem-setup project` in Codex CLI, or `/memtomem-setup project` in OpenCode. In Kimi Code, use the `memtomem-setup` skill.
+   If `mm` is missing from your `PATH`, use the setup workflow (0.7.16). Run `/memtomem:setup project` in Claude Code, `$memtomem:memtomem-setup project` in Codex CLI, or `/memtomem-setup project` in OpenCode. In Kimi Code, use the `memtomem-setup` skill.
 
 The workflow previews the changes with `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'`. This may download packages into the uvx cache. Review the project root, tier, configuration, and proposed changes.
 
@@ -76,7 +76,7 @@ Project records are stored in the `shared:<project-slug>` namespace, where `<pro
 | AI tool | How to run | Notes |
 |---|---|---|
 | Claude Code | `/memtomem:handoff`, `/memtomem:brief`, `/memtomem:harvest` | [Claude Code plugin](/guides/connect-ai-client/#claude-code) |
-| Codex CLI | `$memtomem-handoff`, `$memtomem-brief`, `$memtomem-harvest` | [Codex plugin](/guides/connect-ai-client/#codex-cli) |
+| Codex CLI | `$memtomem:memtomem-handoff`, `$memtomem:memtomem-brief`, `$memtomem:memtomem-harvest` | [Codex plugin](/guides/connect-ai-client/#codex-cli) |
 | OpenCode | `/memtomem-handoff`, `/memtomem-brief`, `/memtomem-harvest` | [`opencode-memtomem` plugin](/guides/connect-ai-client/#opencode) |
 | Kimi Code | `memtomem-handoff`, `memtomem-brief`, `memtomem-harvest` skills | memtomem Kimi skill bundle |
 | Antigravity CLI | `memtomem-handoff`, `memtomem-brief`, `memtomem-harvest` skills | Since 0.7.2, experimental. Binds the server to the repository first ([below](#antigravity-cli)). |
@@ -114,19 +114,19 @@ Project records are stored in the `shared:<project-slug>` namespace, where `<pro
 <summary>Codex CLI</summary>
 
 ```text
-$memtomem-handoff save to codex-cli
+$memtomem:memtomem-handoff save to codex-cli
 ```
 
 ```text
-$memtomem-brief
+$memtomem:memtomem-brief
 ```
 
 ```text
-$memtomem-handoff resume
+$memtomem:memtomem-handoff resume
 ```
 
 ```text
-$memtomem-harvest
+$memtomem:memtomem-harvest
 ```
 
 </details>

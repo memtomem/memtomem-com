@@ -16,7 +16,7 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" role="img" aria-labelledby="loop-flow-title loop-flow-desc">
 <title id="loop-flow-title">handoff, brief, harvest로 이어지는 흐름</title>
-<desc id="loop-flow-desc">세션 1의 Claude Code에서 /memtomem:handoff save를 실행하면 프로젝트의 .memtomem/memories.local Markdown 파일에 기록 하나가 저장됩니다. 세션 2의 Codex CLI에서 $memtomem-brief는 최근 저장 항목과 handoff ID를 보여 주고, $memtomem-handoff resume은 그 기록을 불러옵니다. 작업하고 커밋한 뒤 다시 Claude Code에서 /memtomem:harvest를 실행하면 결정, 버그 원인, 선호가 같은 파일에 저장됩니다.</desc>
+<desc id="loop-flow-desc">세션 1의 Claude Code에서 /memtomem:handoff save를 실행하면 프로젝트의 .memtomem/memories.local Markdown 파일에 기록 하나가 저장됩니다. 세션 2의 Codex CLI에서 $memtomem:memtomem-brief는 최근 저장 항목과 handoff ID를 보여 주고, $memtomem:memtomem-handoff resume은 그 기록을 불러옵니다. 작업하고 커밋한 뒤 다시 Claude Code에서 /memtomem:harvest를 실행하면 결정, 버그 원인, 선호가 같은 파일에 저장됩니다.</desc>
 <defs><marker id="loop-flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
 <rect class="fd-box" x="20" y="16" width="270" height="64" rx="8"/>
 <text class="fd-title" x="155" y="42" text-anchor="middle">세션 1 · Claude Code</text>
@@ -32,8 +32,8 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 <text class="fd-label" x="167" y="265">resume: 그 기록</text>
 <rect class="fd-box" x="20" y="284" width="270" height="88" rx="8"/>
 <text class="fd-title" x="155" y="310" text-anchor="middle">세션 2 · Codex CLI</text>
-<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem-brief</text>
-<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem-handoff resume</text>
+<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem:memtomem-brief</text>
+<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem:memtomem-handoff resume</text>
 <path class="fd-arrow" d="M 155 372 V 418" marker-end="url(#loop-flow-head)"/>
 <text class="fd-label" x="167" y="400">작업 · 커밋</text>
 <rect class="fd-box" x="20" y="420" width="270" height="64" rx="8"/>
@@ -62,7 +62,7 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 
    이 명령은 계층 디렉터리를 만들고, 프로젝트의 `.gitignore`에 memtomem 블록이 없으면 추가하고, `~/.memtomem/config.json`에 계층을 등록합니다. 0.7.17부터는 Git이 해당 디렉터리를 무시 대상으로 보고하지 않으면 등록하기 전에 멈춥니다([`mm mem init`](/ko/ltm/cli/#mm-mem-init--rescan--rescan-files) 참고). 실행 결과를 먼저 보려면 `--dry-run --json`을 붙입니다.
 
-   `PATH`에 `mm`이 없으면 설정 워크플로가 대신 실행할 수 있습니다(0.7.16). Claude Code에서는 `/memtomem:setup project`, Codex CLI에서는 `$memtomem-setup project`, OpenCode에서는 `/memtomem-setup project`, Kimi Code에서는 `memtomem-setup` 스킬을 사용합니다. 먼저 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'`로 미리 보기(dry run)를 실행하고(uvx가 자체 캐시에 패키지를 먼저 설치할 수 있습니다), 프로젝트 루트·계층·설정 파일과 실제 명령이 바꿀 수 있는 내용을 보여 줍니다.
+   `PATH`에 `mm`이 없으면 설정 워크플로가 대신 실행할 수 있습니다(0.7.16). Claude Code에서는 `/memtomem:setup project`, Codex CLI에서는 `$memtomem:memtomem-setup project`, OpenCode에서는 `/memtomem-setup project`, Kimi Code에서는 `memtomem-setup` 스킬을 사용합니다. 먼저 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'`로 미리 보기(dry run)를 실행하고(uvx가 자체 캐시에 패키지를 먼저 설치할 수 있습니다), 프로젝트 루트·계층·설정 파일과 실제 명령이 바꿀 수 있는 내용을 보여 줍니다.
 
 사용자가 실행을 승인해야만 미리 보기를 한 번 더 실행해 루트·계층·범위·설정 디렉터리가 바뀌지 않았는지 확인한 뒤, 같은 방식으로 `mm mem init --scope project_local`을 실행합니다. 워크플로가 직접 계층을 만들거나 `.gitignore`·설정을 고치지는 않습니다. Antigravity CLI, Cursor, Hermes Agent, OpenClaw 패키지는 이전 설정 방식을 유지합니다.
 3. 작업을 넘겨받을 AI 도구도 같은 로컬 memtomem 저장소를 사용해야 합니다. 각 도구에서 `mem_status`가 보고하는 데이터베이스 경로를 비교하세요.
@@ -74,7 +74,7 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 | AI 도구 | 실행 방법 | 비고 |
 |---|---|---|
 | Claude Code | `/memtomem:handoff`, `/memtomem:brief`, `/memtomem:harvest` | [Claude Code 플러그인](/ko/guides/connect-ai-client/#claude-code) |
-| Codex CLI | `$memtomem-handoff`, `$memtomem-brief`, `$memtomem-harvest` | [Codex 플러그인](/ko/guides/connect-ai-client/#codex-cli) |
+| Codex CLI | `$memtomem:memtomem-handoff`, `$memtomem:memtomem-brief`, `$memtomem:memtomem-harvest` | [Codex 플러그인](/ko/guides/connect-ai-client/#codex-cli) |
 | OpenCode | `/memtomem-handoff`, `/memtomem-brief`, `/memtomem-harvest` | [`opencode-memtomem` 플러그인](/ko/guides/connect-ai-client/#opencode) |
 | Kimi Code | `memtomem-handoff`, `memtomem-brief`, `memtomem-harvest` 스킬 | memtomem Kimi 스킬 묶음 |
 | Antigravity CLI | `memtomem-handoff`, `memtomem-brief`, `memtomem-harvest` 스킬 | 0.7.2부터 제공, 실험 기능. 먼저 서버를 저장소에 바인딩합니다([아래](#antigravity-cli)). |
@@ -112,19 +112,19 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 <summary>Codex CLI</summary>
 
 ```text
-$memtomem-handoff save to codex-cli
+$memtomem:memtomem-handoff save to codex-cli
 ```
 
 ```text
-$memtomem-brief
+$memtomem:memtomem-brief
 ```
 
 ```text
-$memtomem-handoff resume
+$memtomem:memtomem-handoff resume
 ```
 
 ```text
-$memtomem-harvest
+$memtomem:memtomem-harvest
 ```
 
 </details>
