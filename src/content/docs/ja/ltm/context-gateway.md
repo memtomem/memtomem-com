@@ -37,7 +37,7 @@ mm context diff --include agents,skills,commands --scope project_shared
 |---|---|
 | `detect` | memtomem が認識できる、既存のランタイムのファイルを表示する |
 | `init` | `.memtomem/` の下に正本のファイルを作成する |
-| `sync` | `.memtomem/context.md` から `CLAUDE.md` などの指示ファイルを再生成する。`--include` を指定すると、代わりに指定した種類を各ランタイムのパスに Push する。エージェント、スキル、コマンドは、`--runtime` で対象を限定できる |
+| `sync` | `.memtomem/context.md` から `CLAUDE.md` などの既存の指示ファイルを再生成する。`--include` を指定すると、代わりに指定した種類を各ランタイムのパスに Push する。エージェント、スキル、コマンドは、`--runtime` で対象を限定できる |
 | `diff` | 正本とランタイムのコピーが一致しているかを表示する |
 
 移動 / コピー、複数プロジェクト、バージョンを含むすべてのコマンドは、[CLI リファレンス](/ja/ltm/cli/)を参照してください。`mm context sync`、`mm mem init`、Web UI のプロジェクトスコープの同期は、リンク先がどこであっても、`.claude` や `.claude/skills` など、シンボリックリンクまたはジャンクションになっているプロジェクトの項目を通して書き込みません。プロジェクトスコープの同期では、`<entry> is a symbolic link or junction inside the project` と表示してそのランタイムをスキップし、残りを処理してから終了コード 1 で終わります。設定の同期は例外で、リンクされた `.claude` をたどり、プロジェクトの外に書き込む前に確認を求めます。意図的にこれらをリンクしているプロジェクトでは、リンクを通常のディレクトリまたはファイルに置き換える必要があります。

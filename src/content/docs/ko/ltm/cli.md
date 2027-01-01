@@ -92,9 +92,9 @@ memtomem Claude 플러그인을 로컬 디렉터리 마켓플레이스에서 설
 
 0.8.1부터 연결 단계의 기본값은 `claude` CLI가 `PATH`에 있으면 Claude Code 플러그인이며, 스크립트에서는 `--mcp plugin`으로 지정합니다. 마지막 단계에서는 찾은 노트를 인덱싱할지 묻고, 노트가 없으면 첫 노트를 작성할지 묻습니다. `--non-interactive`에서는 아무것도 인덱싱하지 않습니다.
 
-의미 검색 모델을 내려받을 수 없으면 `mm init`은 키워드 검색으로 설정하고, 나중에 의미 검색을 켜는 명령을 출력합니다. 저장소에 이미 벡터가 있으면 설정을 변경하지 않고 중단합니다(0.8.1). 환경 변수로 지정한 모델과 양자화된 ONNX 모델은 확인하지 않습니다.
+`mm init`이 선택한 ONNX 모델을 사용할 수 없다고 판단하면 키워드 검색으로 설정하고, 나중에 의미 검색을 켜는 명령을 출력합니다. 저장소에 이미 벡터가 있으면 설정을 변경하지 않고 중단합니다(0.8.1).
 
-프리셋으로 `mm init`을 다시 실행해도 `config.json`에 이미 있는 `rerank` 섹션은 그대로 유지됩니다. 0.8.1부터는 ONNX 프리셋이나 `--provider onnx`로 실행할 때도 `--model`로 다른 모델을 지정하지 않으면 이미 설정한 ONNX 모델을 유지합니다. 입력 없이 실행하려면 `--preset <name> --non-interactive`를 함께 지정하세요. `--advanced`는 프리셋 선택을 건너뛰고 10단계 전체 설정을 엽니다.
+프리셋으로 `mm init`을 다시 실행해도 `--fresh`를 지정하지 않으면 `config.json`에 이미 있는 `rerank` 섹션은 그대로 유지됩니다. 0.8.1부터는 ONNX 프리셋이나 `--provider onnx`로 실행할 때도 `--model`로 다른 모델을 지정하지 않으면 이미 설정한 ONNX 모델을 유지합니다. 입력 없이 실행하려면 `--preset <name> --non-interactive`를 함께 지정하세요. `--advanced`는 프리셋 선택을 건너뛰고 10단계 전체 설정을 엽니다.
 
 ```bash
 mm init                              # 대화형 설정 + 프리셋 선택
@@ -121,7 +121,7 @@ mm init --fresh                      # 누적 설정 일괄 정리 후 마법사
 
 ### `mm setup`
 
-설치한 패키지를 질문 없이 바로 검색할 수 있는 상태로 만듭니다(0.8.1). 저장소를 만들고, Claude Code와 Codex의 기억 파일을 찾아 인덱싱하거나 첫 노트를 하나 작성하고, 컴퓨터에 설치된 코딩 에이전트를 연결한 뒤 실제 검색으로 확인합니다. 이 검색에서 결과가 나오지 않으면 종료 코드 1을 반환합니다.
+설치한 패키지를 질문 없이 바로 검색할 수 있는 상태로 만듭니다(0.8.1). 저장소를 만들고, Claude Code와 Codex 등의 기억 파일을 인덱싱하거나, 없으면 첫 노트를 작성하고, 컴퓨터에 설치된 코딩 에이전트를 연결한 뒤 실제 검색으로 확인합니다. 이 검색에서 결과가 나오지 않으면 종료 코드 1을 반환합니다.
 
 ```bash
 mm setup                             # 저장소, 기억, 에이전트 연결, 확인
@@ -287,7 +287,7 @@ mm> quit
 
 ### `mm add`
 
-새 기억을 추가하고 인덱싱합니다. `--file`을 지정하지 않으면 선택한 계층의 메모리 디렉터리(`user`는 `indexing.memory_dirs`의 첫 번째 항목)에 있는 UTC 기준 오늘 날짜 파일(데이 파일, day file)에 덧붙입니다. 기본 네임스페이스는 `YYYY-MM-DD.md`, 그 밖의 네임스페이스는 `YYYY-MM-DD--<slug>-<digest>.md`입니다. [`--entry-files`](#mm-mem-init--rescan--rescan-files)로 설정한 저장소의 `project_shared` 쓰기는 덧붙이지 않고 새 파일을 만듭니다.
+새 기억을 추가하고 인덱싱합니다. `--file`을 지정하지 않으면 선택한 계층의 메모리 디렉터리(`user`는 `indexing.memory_dirs`의 첫 번째 항목)에 있는 UTC 기준 오늘 날짜 파일(데이 파일, day file)에 덧붙입니다. 기본 네임스페이스는 `YYYY-MM-DD.md`, 그 밖의 네임스페이스는 `YYYY-MM-DD--<slug>-<digest>.md`입니다. [`--entry-files`](#mm-mem-init--rescan--rescan-files)로 설정한 저장소의 `project_shared` 쓰기는 덧붙이지 않고 새 파일을 만들며 `--file`은 사용할 수 없습니다.
 
 ```bash
 mm add "hallway-door PR에 tree-sitter AST 파서 적용"
@@ -353,7 +353,7 @@ mm mem migrate-headers [--apply]     # 기본은 미리보기
 
 `--dry-run`(0.7.16)은 프로젝트 루트, 계층 디렉터리, 설정 파일, 등록 여부, `.gitignore` 블록 상태, 첫 거부 사유를 보고하고 아무것도 쓰지 않습니다. `project_local`에서는 Git의 무시 규칙을 확인하지 않으므로 실제 실행이 멈추는 경우에도 준비됨으로 보고할 수 있습니다. `--json`은 `--dry-run`과 함께만 사용할 수 있습니다.
 
-`--entry-files`(0.8.1)는 공유 기억마다 파일을 하나씩 두도록 저장소를 설정하여, 서로 다른 브랜치의 변경이 충돌 없이 병합되게 합니다. 이 명령이 변경한 `.memtomem/shared-memory.json`, `.gitignore`, `.gitattributes`를 커밋하세요. 저장소를 공유하는 모든 사람이 0.8.1 이상을 사용해야 합니다. 자세한 내용은 [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md)을 참고하세요.
+`--entry-files`(0.8.1)는 공유 기억마다 파일을 하나씩 두도록 저장소를 설정하여, 서로 다른 브랜치에서 새로 추가한 기억이 충돌 없이 병합되게 합니다. 이 명령이 변경한 `.memtomem/shared-memory.json`, `.gitignore`, `.gitattributes`를 커밋하세요. 저장소를 공유하는 모든 사람이 0.8.1 이상을 사용해야 합니다. 자세한 내용은 [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md)을 참고하세요.
 
 `migrate-headers`(0.8.1)는 `> created:`와 `> tags:` 줄이 `## ` 제목 위에 있는 이전 항목을 찾아 표시합니다. `--apply`를 지정하면 해당 줄을 제목 아래로 옮기고 파일을 다시 인덱싱합니다.
 
@@ -381,7 +381,7 @@ mm context export skills deploy-check --out deploy-check.json   # 다른 컴퓨�
 mm context import deploy-check.json --to user                    # 묶음 반영(미리보기)
 ```
 
-`--include` 없이 실행한 `mm context sync`는 `.memtomem/context.md`로 `CLAUDE.md`, `AGENTS.md` 같은 지침 파일을 다시 생성하며 기존 내용을 교체합니다. 0.8.1부터 `--include`를 지정하면 이 파일들을 변경하지 않습니다.
+`--include` 없이 실행한 `mm context sync`는 `.memtomem/context.md`로 `CLAUDE.md`, `AGENTS.md` 같은 기존 지침 파일을 다시 생성하며 내용을 교체합니다. 0.8.1부터 `--include`를 지정하면 이 파일들을 변경하지 않습니다.
 
 `pull`, `move`, `copy`, `import`는 기본적으로 미리보기만 실행하며 `--apply`를 지정해야 반영합니다. `pull`, `move`, `copy`를 **Project (shared)** 계층에 반영할 때는 확인을 요청합니다. 입력할 수 없는 환경에서는 `--confirm-project-shared`를 지정해야 하며 `--yes`만으로는 진행되지 않습니다. `mm context sync`는 프로젝트 밖의 설정 파일에 쓰기 전과 `--all-projects`로 일괄 Push하기 전에도 확인을 요청하며, `--yes`로 이 확인을 건너뛸 수 있습니다.
 
@@ -540,7 +540,7 @@ mm memory doctor --fix --apply       # 실제로 끊어진 링크 제거
 
 ### `mm memory verify`
 
-기억이 인용한 코드가 아직 남아 있는지 확인합니다(0.8.1). 최근 기억에서 `src/a.py:10-20` 같은 인용을 읽어, 기억을 작성한 시점의 커밋과 비교합니다. 기억과 저장소 파일은 변경하지 않습니다.
+기억이 인용한 코드가 아직 남아 있는지 확인합니다(0.8.1). 최근 기억에서 `src/a.py:10-20` 같은 인용을 읽어, 저장소의 현재 코드와 대조합니다. 기억과 저장소 파일은 변경하지 않습니다.
 
 ```bash
 mm memory verify                     # 최근 기억 50개 확인, 살펴볼 항목만 표시

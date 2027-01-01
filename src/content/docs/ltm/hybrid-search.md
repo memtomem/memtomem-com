@@ -108,7 +108,7 @@ Searches can be scoped by namespace. Folder-based derivation is disabled by defa
 
 Structured search responses identify the active `score_scale` (`rrf`, `bm25`, `dense`, `none`, or `rerank`). Do not compare one fixed threshold across different scales; clients such as STM use this metadata to gate or suspend scale-specific filtering.
 
-`mem_search`'s structured response always carries a top-level `recorded` key, empty responses included: `true` in the default recording mode and `false` under `record=false`. It reports which mode applied, not that a write happened. Compact and verbose output are unchanged, and servers before 0.6.8 omit the key. Callers with a strict turn budget can also pass `deadline_ms` (a positive integer in milliseconds) to bound server-side processing time.
+`mem_search`'s structured response always carries a top-level `recorded` key, empty responses included: `true` in the default recording mode and `false` under `record=false`. It reports which mode applied, not that a write happened. Only structured output has this key, and servers before 0.6.8 omit it. Callers with a strict turn budget can also pass `deadline_ms` (a positive integer in milliseconds) to bound server-side processing time.
 
 Since 0.8.1, compact and verbose output show up to 2,000 characters of each match instead of 500. A longer match ends with the call that returns the rest.
 

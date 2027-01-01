@@ -406,5 +406,5 @@ Maximal Marginal Relevance 리랭킹으로, 상위 결과 간 중복을 줄이�
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | 엔티티 최소 신뢰도 | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | 질의 매칭에 사용할 엔티티 유형 | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | 인덱싱 시 엔티티 추출 | `true` |
-| `MEMTOMEM_MEMORY__AUTHOR` | [`mm mem init --entry-files`](/ko/ltm/cli/#mm-mem-init--rescan--rescan-files)로 설정한 저장소에서 공유 기억의 `author:` 태그에 쓸 이름. 비어 있으면 `git config user.name`을 사용(0.8.1) | `""` |
+| `MEMTOMEM_MEMORY__AUTHOR` | [`--entry-files`](/ko/ltm/cli/#mm-mem-init--rescan--rescan-files)로 설정한 저장소에서 공유 기억의 `author:` 태그에 쓸 이름. 비어 있으면 `git config user.name`을 사용(0.8.1) | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | 리랭커 제한 시간(초) | `30` |

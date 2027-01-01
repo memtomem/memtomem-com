@@ -37,7 +37,7 @@ mm context diff --include agents,skills,commands --scope project_shared
 |---|---|
 | `detect` | 显示 memtomem 能看到的已有运行时文件 |
 | `init` | 在 `.memtomem/` 下创建规范文件 |
-| `sync` | 根据 `.memtomem/context.md` 重新生成 `CLAUDE.md` 等指令文件。使用 `--include` 时，改为把指定的类型 Push 到各运行时路径。对于智能体、技能和命令，可用 `--runtime` 限定目标 |
+| `sync` | 根据 `.memtomem/context.md` 重新生成 `CLAUDE.md` 等现有的指令文件。使用 `--include` 时，改为把指定的类型 Push 到各运行时路径。对于智能体、技能和命令，可用 `--runtime` 限定目标 |
 | `diff` | 显示规范副本与运行时副本是否仍然一致 |
 
 移动/复制、多项目和版本等全部命令，见 [CLI 参考](/zh-cn/ltm/cli/)。如果项目条目是符号链接或目录联接（例如链接形式的 `.claude` 或 `.claude/skills`），无论指向哪里，`mm context sync`、`mm mem init` 和 Web UI 的项目范围同步都不会通过它写入：项目范围的同步会打印 `<entry> is a symbolic link or junction inside the project`，跳过该运行时，完成其余运行时，然后以 1 退出。设置同步是例外：它仍会跟随链接形式的 `.claude`，并在写入项目之外前询问。如果项目有意使用这种链接，需要把它换成普通目录或文件。

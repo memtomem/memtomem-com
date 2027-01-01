@@ -113,9 +113,9 @@ At startup, the setup wizard offers a **preset picker** (Minimal / English (Reco
 
 Since 0.8.1, the connection step defaults to the Claude Code plugin when the `claude` CLI is on `PATH`; in scripts, `--mcp plugin` selects it. At the end, the wizard offers to index the notes it finds or, when there are none, to write a first note. `--non-interactive` indexes nothing.
 
-If the semantic search model cannot be downloaded, `mm init` sets up keyword search and prints the commands that turn semantic search on later. If the store already holds vectors, it stops without changing any setting (0.8.1). It does not check a model set by an environment variable or a quantized ONNX variant.
+If `mm init` finds that the chosen ONNX model is not available, it sets up keyword search and prints the commands that turn semantic search on later. If the store already holds vectors, it stops without changing any setting (0.8.1).
 
-Rerunning `mm init` with a preset leaves an existing `rerank` section in `config.json` as it is. Since 0.8.1, an ONNX preset or `--provider onnx` also keeps the ONNX model you configured unless you name another with `--model`. Pass `--preset <name> --non-interactive` to run without prompts, or `--advanced` to force the full 10-step wizard.
+Rerunning `mm init` with a preset leaves an existing `rerank` section in `config.json` as it is, unless you pass `--fresh`. Since 0.8.1, an ONNX preset or `--provider onnx` also keeps the ONNX model you configured unless you name another with `--model`. Pass `--preset <name> --non-interactive` to run without prompts, or `--advanced` to force the full 10-step wizard.
 
 ```bash
 mm init                              # interactive setup with preset picker
@@ -142,7 +142,7 @@ If `mm init` reported an embedding mismatch, run it after step 2: a Minimal stor
 
 ### `mm setup`
 
-Goes from an installed package to a searchable memory without asking questions (0.8.1). It creates the store, indexes the Claude Code and Codex memory files it finds or writes one first note, connects the coding agents on this machine, and ends with a real search. It exits 1 when that search finds nothing.
+Goes from an installed package to a searchable memory without asking questions (0.8.1). It creates the store, indexes your memory files, such as those of Claude Code and Codex, or writes a first note if there are none, connects the coding agents on this machine, and ends with a real search. It exits 1 when that search finds nothing.
 
 ```bash
 mm setup                             # store, memories, agents, check
@@ -309,7 +309,7 @@ Bare text (no command) is treated as an implicit `search`. Exit with Ctrl+D or `
 
 ### `mm add`
 
-Add a memory entry and index it. Without `--file`, the content is appended to today's day file in the memory directory of the selected tier (for `user`, the first entry of `indexing.memory_dirs`): `<today-UTC>.md` for the default namespace, or `<today-UTC>--<slug>-<digest>.md` for any other namespace. In a repository set up with [`--entry-files`](#mm-mem-init--rescan--rescan-files), a `project_shared` write creates a new file instead.
+Add a memory entry and index it. Without `--file`, the content is appended to today's day file in the memory directory of the selected tier (for `user`, the first entry of `indexing.memory_dirs`): `<today-UTC>.md` for the default namespace, or `<today-UTC>--<slug>-<digest>.md` for any other namespace. In a repository set up with [`--entry-files`](#mm-mem-init--rescan--rescan-files), a `project_shared` write creates a new file instead and does not accept `--file`.
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -381,7 +381,7 @@ mm mem migrate-headers [--apply]     # preview by default
 
 `--dry-run` (0.7.16) reports the project root, tier directory, config file, whether the tier is registered, the `.gitignore` block's state and the first refusal, and writes nothing; for `project_local` it does not ask Git, so it can report ready where a real run stops. `--json` requires `--dry-run`.
 
-`--entry-files` (0.8.1) sets the repository up to keep one file per shared memory, so changes on different branches merge without a conflict. Commit the `.memtomem/shared-memory.json`, `.gitignore`, and `.gitattributes` changes it makes. Everyone who shares the repository should use 0.8.1 or later. See [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md).
+`--entry-files` (0.8.1) sets the repository up to keep one file per shared memory, so new memories added on different branches merge without a conflict. Commit the `.memtomem/shared-memory.json`, `.gitignore`, and `.gitattributes` changes it makes. Everyone who shares the repository should use 0.8.1 or later. See [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md).
 
 `migrate-headers` (0.8.1) lists older entries whose `> created:` and `> tags:` lines sit above a `## ` heading. `--apply` moves those lines below the heading and re-indexes the files.
 
@@ -409,7 +409,7 @@ mm context export skills deploy-check --out deploy-check.json   # pack a bundle 
 mm context import deploy-check.json --to user                    # land a bundle (preview)
 ```
 
-Without `--include`, `mm context sync` regenerates instruction files such as `CLAUDE.md` and `AGENTS.md` from `.memtomem/context.md`, replacing their content. Since 0.8.1, a run with `--include` leaves those files alone.
+Without `--include`, `mm context sync` regenerates existing instruction files such as `CLAUDE.md` and `AGENTS.md` from `.memtomem/context.md`, replacing their content. Since 0.8.1, a run with `--include` leaves those files alone.
 
 `pull`, `move`, `copy`, and `import` preview by default; pass `--apply` to write. Applying a `pull`, `move` or `copy` into **Project (shared)** asks for confirmation; in non-interactive runs pass `--confirm-project-shared`, because `--yes` alone is refused. `mm context sync` also asks before writing settings files outside the project and before an `--all-projects` push; `--yes` skips those prompts.
 
@@ -575,7 +575,7 @@ Since 0.7.15, this command also checks frontmatter. `frontmatter_invalid` (a war
 
 ### `mm memory verify`
 
-Checks whether the code your memories cite is still there (0.8.1). It reads citations such as `src/a.py:10-20` from your newest memories and compares each with the commit the memory was written against. It changes no memory and no repository file.
+Checks whether the code your memories cite is still there (0.8.1). It reads citations such as `src/a.py:10-20` from your newest memories and checks them against the repository. It changes no memory and no repository file.
 
 ```bash
 mm memory verify                     # newest 50 memories; lists what needs attention

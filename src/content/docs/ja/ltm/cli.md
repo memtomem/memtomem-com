@@ -82,9 +82,9 @@ v0.8.1 では、`-y` は受け付けられますが無視されます。スク�
 
 セットアップウィザードでは、最初に**プリセットの選択**（Minimal / English (Recommended) / Korean-optimized）が表示されます。プリセットは、埋め込み、トークナイザー、名前空間のデフォルト値をまとめて適用します。Enter を押すと、その環境で完了できるものが選ばれます。`onnx` extra を読み込めない場合、プリセットのデフォルトは Minimal になり、`PATH` に `claude` CLI がない場合、MCP 登録のデフォルトは Skip になります（0.7.8）。リモートの推論エンドポイントを設定すると、メモリのテキストとクエリがそのエンドポイントに送られるという注意が表示されます（0.7.6）。リランカーを有効にするプリセットはありません。`mm config set rerank.enabled true` またはウィザードの Advanced のリランカーの手順で追加してください。0.8.1 以降、`claude` CLI が `PATH` にあれば、接続の手順のデフォルトは Claude Code プラグインです。スクリプトでは `--mcp plugin` で選びます。最後に、見つかったノートをインデックス化するかどうかを尋ね、ノートがない場合は最初のノートを書き込むかどうかを尋ねます。`--non-interactive` では何もインデックス化しません。
 
-セマンティック検索のモデルをダウンロードできない場合、`mm init` はキーワード検索を設定し、後でセマンティック検索を有効にするコマンドを表示します。ストアにすでにベクトルがある場合は、設定を変更せずに停止します（0.8.1）。環境変数で指定したモデルと、量子化された ONNX モデルは確認しません。
+選択した ONNX モデルを利用できないと判断した場合、`mm init` はキーワード検索を設定し、後でセマンティック検索を有効にするコマンドを表示します。ストアにすでにベクトルがある場合は、設定を変更せずに停止します（0.8.1）。
 
-プリセットを指定して `mm init` をもう一度実行しても、`config.json` の既存の `rerank` セクションは変わりません。0.8.1 以降は、ONNX のプリセットや `--provider onnx` を指定した場合も、`--model` で別のモデルを指定しない限り、設定済みの ONNX モデルが維持されます。確認なしで実行するには `--preset <name> --non-interactive` を、10 段階のすべての手順を実行するには `--advanced` を渡します。
+プリセットを指定して `mm init` をもう一度実行しても、`--fresh` を付けなければ、`config.json` の既存の `rerank` セクションは変わりません。0.8.1 以降は、ONNX のプリセットや `--provider onnx` を指定した場合も、`--model` で別のモデルを指定しない限り、設定済みの ONNX モデルが維持されます。確認なしで実行するには `--preset <name> --non-interactive` を、10 段階のすべての手順を実行するには `--advanced` を渡します。
 
 ```bash
 mm init                              # interactive setup with preset picker
@@ -109,7 +109,7 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 
 ### `mm setup`
 
-インストールしたパッケージを、質問なしで検索できる状態にします（0.8.1）。ストアを作成し、見つけた Claude Code と Codex のメモリファイルをインデックス化するか、最初のノートを 1 つ書き込みます。続いて、このコンピューターのコーディングエージェントを接続し、最後に実際の検索で確認します。この検索で何も見つからない場合は、終了コード 1 で終わります。
+インストールしたパッケージを、質問なしで検索できる状態にします（0.8.1）。ストアを作成し、Claude Code や Codex などのメモリファイルをインデックス化し、なければ最初のノートを書き込みます。続いて、このコンピューターのコーディングエージェントを接続し、最後に実際の検索で確認します。この検索で何も見つからない場合は、終了コード 1 で終わります。
 
 ```bash
 mm setup                             # store, memories, agents, check
@@ -272,7 +272,7 @@ mm> quit
 
 ### `mm add`
 
-メモリのエントリを追加し、インデックス化します。`--file` を指定しない場合、内容は、選択した階層のメモリディレクトリ（`user` では `indexing.memory_dirs` の最初の項目）にある今日のファイルに追加されます。デフォルトの名前空間では `<today-UTC>.md`、それ以外の名前空間では `<today-UTC>--<slug>-<digest>.md` です。[`--entry-files`](#mm-mem-init--rescan--rescan-files) で設定したリポジトリでは、`project_shared` への書き込みは追加ではなく、新しいファイルを作成します。
+メモリのエントリを追加し、インデックス化します。`--file` を指定しない場合、内容は、選択した階層のメモリディレクトリ（`user` では `indexing.memory_dirs` の最初の項目）にある今日のファイルに追加されます。デフォルトの名前空間では `<today-UTC>.md`、それ以外の名前空間では `<today-UTC>--<slug>-<digest>.md` です。[`--entry-files`](#mm-mem-init--rescan--rescan-files) で設定したリポジトリでは、`project_shared` への書き込みは追加ではなく、新しいファイルを作成し、`--file` は使えません。
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -330,7 +330,7 @@ mm mem migrate-headers [--apply]     # preview by default
 
 `init` には、プロジェクトのルートを特定できる目印が必要です。選んだメモリの階層をアトミックに登録します。`project_local` では、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層のディレクトリを作成します。0.7.17 以降は、作成後にディレクトリが Git の追跡対象から外れているか確認します（`git check-ignore`）。どの除外ルールにも該当しない場合や、階層のファイルをすでに Git が追跡している場合は、登録する前に停止します。確認を実行できない場合（`git` がない、20 秒以内に応答がない）も停止します。作成した `.gitignore` のブロックと階層のディレクトリは残り、以前の登録はそのまま変わりません。以前に登録したプロジェクトの階層を Git が無視していない場合、次の実行は拒否されます。`--dry-run`（0.7.16）は、プロジェクトのルート、階層のディレクトリ、設定ファイル、階層が登録済みかどうか、`.gitignore` のブロックの状態、最初に見つかった拒否の理由を報告し、何も書き込みません。`project_local` では Git に確認しないため、実際の実行では停止する場合でも、準備ができていると報告することがあります。`--json` には `--dry-run` が必要です。
 
-`--entry-files`（0.8.1）は、共有メモリごとに 1 つのファイルを使うようにリポジトリを設定し、別々のブランチの変更が競合せずにマージされるようにします。このコマンドが変更した `.memtomem/shared-memory.json`、`.gitignore`、`.gitattributes` をコミットしてください。リポジトリを共有する全員が 0.8.1 以降を使う必要があります。[Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md) を参照してください。
+`--entry-files`（0.8.1）は、共有メモリごとに 1 つのファイルを使うようにリポジトリを設定し、別々のブランチで新しく追加したメモリが競合せずにマージされるようにします。このコマンドが変更した `.memtomem/shared-memory.json`、`.gitignore`、`.gitattributes` をコミットしてください。リポジトリを共有する全員が 0.8.1 以降を使う必要があります。[Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md) を参照してください。
 
 `migrate-headers`（0.8.1）は、`> created:` と `> tags:` の行が `## ` 見出しの上にある以前のエントリを一覧表示します。`--apply` を付けると、これらの行を見出しの下に移し、ファイルを再インデックス化します。
 
@@ -358,7 +358,7 @@ mm context export skills deploy-check --out deploy-check.json   # pack a bundle 
 mm context import deploy-check.json --to user                    # land a bundle (preview)
 ```
 
-`--include` を指定しない `mm context sync` は、`.memtomem/context.md` から `CLAUDE.md` や `AGENTS.md` などの指示ファイルを再生成し、その内容を置き換えます。0.8.1 以降、`--include` を指定した実行ではこれらのファイルを変更しません。
+`--include` を指定しない `mm context sync` は、`.memtomem/context.md` から `CLAUDE.md` や `AGENTS.md` などの既存の指示ファイルを再生成し、その内容を置き換えます。0.8.1 以降、`--include` を指定した実行ではこれらのファイルを変更しません。
 
 `pull`、`move`、`copy`、`import` は、デフォルトでプレビューを表示します。書き込むには `--apply` を渡します。**Project (shared)** に `pull`、`move`、`copy` を適用するときは、確認を求めます。対話形式でない実行では `--confirm-project-shared` を渡してください。`--yes` だけでは拒否されます。`mm context sync` も、プロジェクトの外の設定ファイルに書き込む前と、`--all-projects` の push の前に確認を求めます。`--yes` でこれらの確認を省略できます。
 
@@ -517,7 +517,7 @@ mm memory doctor --fix --apply       # actually remove broken links
 
 ### `mm memory verify`
 
-メモリが引用しているコードがまだあるかどうかを確認します（0.8.1）。最新のメモリから `src/a.py:10-20` のような引用を読み取り、それぞれをメモリが書かれたときのコミットと比較します。メモリとリポジトリのファイルは変更しません。
+メモリが引用しているコードがまだあるかどうかを確認します（0.8.1）。最新のメモリから `src/a.py:10-20` のような引用を読み取り、リポジトリの現在のコードと照合します。メモリとリポジトリのファイルは変更しません。
 
 ```bash
 mm memory verify                     # newest 50 memories; lists what needs attention

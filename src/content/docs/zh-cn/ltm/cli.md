@@ -82,9 +82,9 @@ mm context settings-doctor --json
 
 启动时，设置向导提供**预设选择**（Minimal / English (Recommended) / Korean-optimized），会应用一组精选的嵌入、分词器和命名空间默认值。按 Enter 会选择当前环境能够完成的选项：除非可以导入 `onnx` 附加组件，否则预设提示默认为 Minimal；`claude` CLI 不在 `PATH` 中时，MCP 注册提示默认为 Skip（0.7.8）。配置远程推理端点时，会提示记忆文本和查询将发送到该端点（0.7.6）。任何预设都不会开启重排序器：请用 `mm config set rerank.enabled true`，或在 Advanced 向导的重排序器步骤中添加。自 0.8.1 起，`claude` CLI 位于 `PATH` 中时，连接步骤默认选择 Claude Code 插件；在脚本中可用 `--mcp plugin` 选择它。最后，向导会询问是否为找到的笔记建立索引；没有笔记时，则询问是否写入第一条笔记。`--non-interactive` 不会索引任何内容。
 
-如果无法下载语义搜索模型，`mm init` 会设置关键词搜索，并打印以后开启语义搜索的命令。如果存储中已有向量，它会停止，不更改任何设置（0.8.1）。它不检查由环境变量指定的模型，也不检查量化的 ONNX 模型。
+如果 `mm init` 发现所选的 ONNX 模型不可用，它会设置关键词搜索，并打印以后开启语义搜索的命令。如果存储中已有向量，它会停止，不更改任何设置（0.8.1）。
 
-以预设重新运行 `mm init` 时，`config.json` 中已有的 `rerank` 部分保持不变。自 0.8.1 起，ONNX 预设或 `--provider onnx` 也会保留你已配置的 ONNX 模型，除非用 `--model` 指定其他模型。传入 `--preset <name> --non-interactive` 可以在没有提示的情况下运行，传入 `--advanced` 则强制运行完整的 10 步向导。
+以预设重新运行 `mm init` 时，除非使用 `--fresh`，否则 `config.json` 中已有的 `rerank` 部分保持不变。自 0.8.1 起，ONNX 预设或 `--provider onnx` 也会保留你已配置的 ONNX 模型，除非用 `--model` 指定其他模型。传入 `--preset <name> --non-interactive` 可以在没有提示的情况下运行，传入 `--advanced` 则强制运行完整的 10 步向导。
 
 ```bash
 mm init                              # interactive setup with preset picker
@@ -109,7 +109,7 @@ mm init --fresh                      # bulk-clean accumulated config, then re-ru
 
 ### `mm setup`
 
-无需回答任何问题，就能把刚安装的软件包设置为可以搜索的记忆（0.8.1）。它会创建存储，为找到的 Claude Code 和 Codex 记忆文件建立索引，或写入第一条笔记，连接本机上的编码智能体，最后执行一次真实的搜索。如果该搜索没有结果，则以 1 退出。
+无需回答任何问题，就能把刚安装的软件包设置为可以搜索的记忆（0.8.1）。它会创建存储，为 Claude Code 和 Codex 等的记忆文件建立索引，没有这类文件时写入第一条笔记，连接本机上的编码智能体，最后执行一次真实的搜索。如果该搜索没有结果，则以 1 退出。
 
 ```bash
 mm setup                             # store, memories, agents, check
@@ -272,7 +272,7 @@ mm> quit
 
 ### `mm add`
 
-添加一条记忆并建立索引。没有 `--file` 时，内容会追加到所选层的记忆目录（`user` 层为 `indexing.memory_dirs` 的第一项）下当天的每日文件：默认命名空间为 `<today-UTC>.md`，其他命名空间为 `<today-UTC>--<slug>-<digest>.md`。在用 [`--entry-files`](#mm-mem-init--rescan--rescan-files) 设置的仓库中，`project_shared` 写入会改为创建新文件。
+添加一条记忆并建立索引。没有 `--file` 时，内容会追加到所选层的记忆目录（`user` 层为 `indexing.memory_dirs` 的第一项）下当天的每日文件：默认命名空间为 `<today-UTC>.md`，其他命名空间为 `<today-UTC>--<slug>-<digest>.md`。在用 [`--entry-files`](#mm-mem-init--rescan--rescan-files) 设置的仓库中，`project_shared` 写入会改为创建新文件，并且不接受 `--file`。
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -330,7 +330,7 @@ mm mem migrate-headers [--apply]     # preview by default
 
 `init` 需要能识别项目根目录的标记。所选记忆层的注册是原子操作。对于 `project_local`，如果项目的 `.gitignore` 中还没有 memtomem 配置块，系统会先补上，再创建记忆层目录。自 0.7.17 起，系统还会运行 `git check-ignore`，确认该目录已被 Git 忽略。若没有匹配的忽略规则、该层中已有文件被 Git 跟踪，或无法完成检查（找不到 `git` 或 20 秒内未收到响应），注册就会中止。已创建的 `.gitignore` 内容块和层目录会保留，先前的注册也保持不变。先前已注册、但其层未被 Git 忽略的项目，下次运行时会被拒绝。`--dry-run`（0.7.16）报告项目根目录、层目录、配置文件、该层是否已注册、`.gitignore` 内容块的状态和首个拒绝原因，不写入任何内容；对于 `project_local`，它不会询问 Git，因此可能在实际运行会停止的情况下报告已就绪。`--json` 需要 `--dry-run`。
 
-`--entry-files`（0.8.1）会把仓库设置为每条共享记忆一个文件，这样不同分支上的更改可以无冲突地合并。请提交它对 `.memtomem/shared-memory.json`、`.gitignore` 和 `.gitattributes` 所做的更改。共享该仓库的每个人都应使用 0.8.1 或更高版本。见 [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md)。
+`--entry-files`（0.8.1）会把仓库设置为每条共享记忆一个文件，这样在不同分支上新添加的记忆可以无冲突地合并。请提交它对 `.memtomem/shared-memory.json`、`.gitignore` 和 `.gitattributes` 所做的更改。共享该仓库的每个人都应使用 0.8.1 或更高版本。见 [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md)。
 
 `migrate-headers`（0.8.1）列出 `> created:` 和 `> tags:` 行位于 `## ` 标题上方的旧条目。`--apply` 会把这些行移到标题下方，并重新索引文件。
 
@@ -358,7 +358,7 @@ mm context export skills deploy-check --out deploy-check.json   # pack a bundle 
 mm context import deploy-check.json --to user                    # land a bundle (preview)
 ```
 
-不带 `--include` 时，`mm context sync` 会根据 `.memtomem/context.md` 重新生成 `CLAUDE.md`、`AGENTS.md` 等指令文件，并替换其内容。自 0.8.1 起，带 `--include` 运行时不会改动这些文件。
+不带 `--include` 时，`mm context sync` 会根据 `.memtomem/context.md` 重新生成 `CLAUDE.md`、`AGENTS.md` 等现有的指令文件，并替换其内容。自 0.8.1 起，带 `--include` 运行时不会改动这些文件。
 
 `pull`、`move`、`copy` 和 `import` 默认只预览；传入 `--apply` 才会写入。把 `pull`、`move` 或 `copy` 应用到 **Project (shared)** 时会要求确认；在非交互运行中，请传入 `--confirm-project-shared`，因为仅传入 `--yes` 会被拒绝。`mm context sync` 在把设置文件写到项目之外前，以及在 `--all-projects` 推送之前，也会询问；`--yes` 会跳过这些提示。
 
@@ -517,7 +517,7 @@ mm memory doctor --fix --apply       # actually remove broken links
 
 ### `mm memory verify`
 
-检查记忆所引用的代码是否仍然存在（0.8.1）。它从最新的记忆中读取 `src/a.py:10-20` 这样的引用，并与写入该记忆时所依据的提交进行比较。它不会更改任何记忆或仓库文件。
+检查记忆所引用的代码是否仍然存在（0.8.1）。它从最新的记忆中读取 `src/a.py:10-20` 这样的引用，并与仓库中的当前代码核对。它不会更改任何记忆或仓库文件。
 
 ```bash
 mm memory verify                     # newest 50 memories; lists what needs attention

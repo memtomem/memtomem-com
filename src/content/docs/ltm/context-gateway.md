@@ -35,7 +35,7 @@ mm context diff --include agents,skills,commands --scope project_shared
 |---|---|
 | `detect` | Shows existing runtime files memtomem can see |
 | `init` | Creates canonical files under `.memtomem/` |
-| `sync` | Regenerates instruction files such as `CLAUDE.md` from `.memtomem/context.md`. With `--include`, pushes the named kinds to each runtime path instead. For agents, skills, and commands, `--runtime` restricts fan-out |
+| `sync` | Regenerates existing instruction files such as `CLAUDE.md` from `.memtomem/context.md`. With `--include`, pushes the named kinds to each runtime path instead. For agents, skills, and commands, `--runtime` restricts fan-out |
 | `diff` | Shows whether canonical and runtime copies still match |
 
 For the full command list — move/copy, multi-project, versions — see the [CLI Reference](/ltm/cli/).

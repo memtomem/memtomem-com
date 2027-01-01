@@ -252,7 +252,7 @@ It has four modes:
 
 ### Review coverage
 
-In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) up to twice. In 0.8.1, `incremental` first checks which of the latest 10 commits were already reviewed and reads only the others, while `full` reads the commits before it checks. After all save attempts finish, it records the commits reviewed in this run, even if nothing was saved.
+In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) up to twice. In 0.8.1, `incremental` first checks which of the latest 10 commits were already reviewed and reads only the others, while `full` reads the commits before it checks. Once every save attempt has succeeded, it records the commits reviewed in this run, even if nothing was saved.
 
 If the workflow reads no commit message in full, it records nothing and reviews only the session outcomes.
 

@@ -382,5 +382,5 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | 实体置信度的最小值 | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | 用于匹配查询的实体类型 | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | 索引时提取实体 | `true` |
-| `MEMTOMEM_MEMORY__AUTHOR` | 在用 [`mm mem init --entry-files`](/zh-cn/ltm/cli/#mm-mem-init--rescan--rescan-files) 设置的仓库中，共享记忆的 `author:` 标签所用的名称。为空时使用 `git config user.name`（0.8.1） | `""` |
+| `MEMTOMEM_MEMORY__AUTHOR` | 在用 [`--entry-files`](/zh-cn/ltm/cli/#mm-mem-init--rescan--rescan-files) 设置的仓库中，共享记忆的 `author:` 标签所用的名称。为空时使用 `git config user.name`（0.8.1） | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | 重排序器超时（秒） | `30` |

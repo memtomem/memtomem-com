@@ -382,5 +382,5 @@ Maximal Marginal Relevance によるリランクです。上位の結果の重�
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | エンティティの最小信頼度 | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | クエリとの照合に使うエンティティの種類 | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | インデックス化のときにエンティティを抽出する | `true` |
-| `MEMTOMEM_MEMORY__AUTHOR` | [`mm mem init --entry-files`](/ja/ltm/cli/#mm-mem-init--rescan--rescan-files) で設定したリポジトリで、共有メモリの `author:` タグに使う名前。空の場合は `git config user.name` を使う（0.8.1） | `""` |
+| `MEMTOMEM_MEMORY__AUTHOR` | [`--entry-files`](/ja/ltm/cli/#mm-mem-init--rescan--rescan-files) で設定したリポジトリで、共有メモリの `author:` タグに使う名前。空の場合は `git config user.name` を使う（0.8.1） | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | リランカーのタイムアウト（秒） | `30` |

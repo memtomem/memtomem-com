@@ -353,5 +353,5 @@ Defaults above are schema declarations before initialization presets. `mm init` 
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | Minimum entity confidence | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | Entity types used for query matching | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | Extract entities during indexing | `true` |
-| `MEMTOMEM_MEMORY__AUTHOR` | Name for the `author:` tag on shared memories in a repository set up with [`mm mem init --entry-files`](/ltm/cli/#mm-mem-init--rescan--rescan-files). Empty uses `git config user.name` (0.8.1) | `""` |
+| `MEMTOMEM_MEMORY__AUTHOR` | Name for the `author:` tag on shared memories in a repository set up with [`--entry-files`](/ltm/cli/#mm-mem-init--rescan--rescan-files). Empty uses `git config user.name` (0.8.1) | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | Reranker timeout in seconds | `30` |
