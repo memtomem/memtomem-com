@@ -3,7 +3,7 @@ title: memtomem Python API
 description: 这里列出 memtomem.integrations 的主要公开适配器和方法。使用任一 LangGraph 存储前，请安装 memtomem[langgraph]。
 ---
 
-**memtomem 0.8.0** · [PyPI](https://pypi.org/project/memtomem/0.8.0/) · [快速上手](/zh-cn/developers/memtomem/)
+**memtomem 0.8.1** · [PyPI](https://pypi.org/project/memtomem/0.8.1/) · [快速上手](/zh-cn/developers/memtomem/)
 
 这里列出 memtomem.integrations 的主要公开适配器和方法。使用任一 LangGraph 存储前，请安装 memtomem[langgraph]。
 

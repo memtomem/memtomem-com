@@ -27,17 +27,17 @@ description: 统一管理智能体、技能和命令，并将它们同步到多�
 在项目根目录中运行：
 
 ```bash
-mm context detect
-mm context init --scope project_shared --confirm-project-shared
-mm context sync --scope project_shared
-mm context diff --scope project_shared
+mm context detect --include agents,skills,commands
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared
+mm context sync --include agents,skills,commands --scope project_shared
+mm context diff --include agents,skills,commands --scope project_shared
 ```
 
 | 命令 | 用途 |
 |---|---|
 | `detect` | 显示 memtomem 能看到的已有运行时文件 |
 | `init` | 在 `.memtomem/` 下创建规范文件 |
-| `sync` | 把 Store 文件 Push 到各运行时路径；用 `--runtime` 限定目标 |
+| `sync` | 根据 `.memtomem/context.md` 重新生成 `CLAUDE.md` 等现有的指令文件。使用 `--include` 时，改为把指定的类型 Push 到各运行时路径。对于智能体、技能和命令，可用 `--runtime` 限定目标 |
 | `diff` | 显示规范副本与运行时副本是否仍然一致 |
 
 移动/复制、多项目和版本等全部命令，见 [CLI 参考](/zh-cn/ltm/cli/)。如果项目条目是符号链接或目录联接（例如链接形式的 `.claude` 或 `.claude/skills`），无论指向哪里，`mm context sync`、`mm mem init` 和 Web UI 的项目范围同步都不会通过它写入：项目范围的同步会打印 `<entry> is a symbolic link or junction inside the project`，跳过该运行时，完成其余运行时，然后以 1 退出。设置同步是例外：它仍会跟随链接形式的 `.claude`，并在写入项目之外前询问。如果项目有意使用这种链接，需要把它换成普通目录或文件。
@@ -90,7 +90,7 @@ mm context init --include agents --scope project_local
 mm context diff --include agents --scope project_local
 ```
 
-`project_local` 的规范文件会被 git 忽略，不会同步到运行时路径。草稿准备好后，请用 `mm context move` 移到 `project_shared`，然后运行 `mm context sync --scope project_shared`。
+`project_local` 的规范文件会被 git 忽略，不会同步到运行时路径。草稿准备好后，请用 `mm context move` 移到 `project_shared`，然后运行 `mm context sync --include agents --scope project_shared`。
 
 <a id="pull-existing-runtime-files-into-the-store"></a>
 ### 把已有的运行时文件 Pull 到 Store
@@ -126,7 +126,7 @@ mm context copy agents reviewer --to-project <project> --as reviewer-v2
 - 每次传输默认只做试运行预览，传入 `--apply` 才会执行。
 - 目标位置有冲突时始终拒绝，不能用 `--force` 绕过。
 - 目标为 `project_shared` 的传输会运行密钥扫描，并在执行时要求确认。在非交互运行中，请传入 `--confirm-project-shared`，因为仅传入 `--yes` 会被拒绝。
-- 每次成功传输后，都会打印接下来要运行的 `mm context sync` 命令。
+- 每次成功传输到 `user` 或 `project_shared` 后，都会打印接下来要运行的 `mm context sync` 命令。
 
 自 0.7.9 起，Context Gateway 的写入操作（`init`、`generate`、`sync`、`pull`、`copy` / `move`、迁移和 `version`）不再通过 MCP 提供，避免以工具参数代替终端中的确认；请用 `mm context` 运行（Web UI 保留其已有路由对应的操作）。只读的 `context_detect`、`context_diff` 和 `context_compose` 仍可通过 MCP 使用。
 
@@ -154,8 +154,8 @@ mm context projects add <path>
 mm context projects pause <selector>
 mm context projects resume <selector>
 
-# Bulk-sync every registered project (one lock window)
-mm context sync --all-projects
+# Bulk-sync every eligible project
+mm context sync --include agents,skills,commands --all-projects
 
 # Read-only check of which projects drifted
 mm context status --all-projects
@@ -185,7 +185,7 @@ mm context copy mcp-servers <name> --to-project <project>
 
 ```bash
 mm context version create agents reviewer --note "initial version"
-mm context version promote agents reviewer --label production
+mm context version promote agents reviewer --version v1 --to production
 mm context version list agents reviewer
 ```
 

@@ -58,7 +58,7 @@ memtomem 的混合检索把关键词搜索和语义搜索结合在一起，一�
 
 | 引擎 | 基于 | 优势 |
 |---|---|---|
-| **BM25** | SQLite FTS5 | 精确的关键词/词语匹配。擅长查找 "FastAPI"、"mem_search" 等独特的标识符 |
+| **BM25** | SQLite FTS5 | 精确的关键词/词语匹配。擅长查找 "FastAPI"、"mem_search" 等独特的标识符。使用默认的 `unicode61` 分词器时，还能找到由 0.8.1 或更高版本索引的日文和中文文本中的词语 |
 | **向量搜索** | sqlite-vec + ONNX/Ollama/OpenAI 嵌入 | 语义相似度。可以把“如何部署”匹配到“部署检查清单” |
 | **RRF 融合** | Reciprocal Rank Fusion（倒数排名融合） | 把两个引擎的排名合并为最终分数 |
 
@@ -69,7 +69,7 @@ BM25 用路径补充检索时，只索引去掉扩展名后的文件名（`octop
 <a id="reranker-pool-tuning"></a>
 ## 调整重排序候选池
 
-启用重排序时，重排序器处理的候选池大小为 `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`。默认值（oversample `2.0`、min_pool `20`、max_pool `200`）在 `top_k=10` 时相当于常见的 2× 过采样，并随更大的 `top_k` 请求扩大。候选池不会小于所请求的 `top_k`，因此 `max_pool` 不会再截短更大的请求；响应包含的结果数仍不会超过匹配的候选数。可以用以下设置调整：
+启用重排序时，重排序器处理的候选池大小为 `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`。默认值（oversample `2.0`、min_pool `20`、max_pool `200`）在 `top_k=10` 时相当于常见的 2× 过采样，并随更大的 `top_k` 请求扩大。候选池不会小于所请求的 `top_k`，因此 `max_pool` 不会再截短更大的请求；响应包含的结果数仍不会超过匹配的候选数。如果查询中有用其他文字（例如中文）书写的词语，会跳过已知仅支持英文的模型，包括默认模型（0.8.1）。可以用以下设置调整：
 
 | 键 | 环境变量 | 默认值 | 说明 |
 |---|---|---|---|
@@ -77,7 +77,7 @@ BM25 用路径补充检索时，只索引去掉扩展名后的文件名（`octop
 | `rerank.min_pool` | `MEMTOMEM_RERANK__MIN_POOL` | `20` | 下限，重排序器处理的候选数不会低于该值 |
 | `rerank.max_pool` | `MEMTOMEM_RERANK__MAX_POOL` | `200` | 过采样候选池的上限；`top_k` 或 `min_pool` 更大时，以较大者为准 |
 
-这些键可以在运行时用 `mm config set` 更改（例如 `mm config set rerank.oversample 3.0`）。`rerank.enabled` 也可以在运行时用 `mm config set` 或 `mem_config` 更改。其余 `rerank.*` 键（包括选择重排序模型）见[配置参考](/zh-cn/ltm/configuration/)。
+`mem_config` 和 Web UI 的设置会在运行中的进程里更改这些键和 `rerank.enabled`。`mm config set`（例如 `mm config set rerank.oversample 3.0`）会保存这些值，但运行中的 MCP 服务器在重启之前仍使用当前的值。如果用这种方式关闭 Cohere 重排序，服务器在重启之前可能会继续把查询和候选文本发送给 Cohere。其余 `rerank.*` 键（包括选择重排序模型）见[配置参考](/zh-cn/ltm/configuration/)。
 
 <a id="semantic-chunking"></a>
 ## 语义分块
@@ -112,7 +112,9 @@ BM25 用路径补充检索时，只索引去掉扩展名后的文件名（`octop
 
 结构化搜索响应会标明当前的 `score_scale`（`rrf`、`bm25`、`dense`、`none` 或 `rerank`）。不要在不同尺度之间比较同一个固定阈值；STM 等客户端会根据这项元数据应用或暂停特定尺度的过滤。
 
-`mem_search` 的结构化响应始终带有顶层的 `recorded` 键，空响应也不例外：默认记录模式下为 `true`，`record=false` 时为 `false`。这个值只表示当前使用的记录模式，不能据此判断是否实际写入了数据。compact 和 verbose 输出不变，0.6.8 之前的服务器没有这个键。对每轮时间预算要求严格的调用方，还可以传入 `deadline_ms`（以毫秒计的正整数），限制服务器端的处理时间。
+`mem_search` 的结构化响应始终带有顶层的 `recorded` 键，空响应也不例外：默认记录模式下为 `true`，`record=false` 时为 `false`。这个值只表示当前使用的记录模式，不能据此判断是否实际写入了数据。只有结构化输出包含这个键，0.6.8 之前的服务器没有这个键。对每轮时间预算要求严格的调用方，还可以传入 `deadline_ms`（以毫秒计的正整数），限制服务器端的处理时间。
+
+自 0.8.1 起，compact 和 verbose 输出对每条匹配最多显示 2,000 个字符，而不是 500 个。更长的匹配会在末尾给出返回其余内容的调用。
 
 影响搜索质量的维护和融合后处理，包括近似重复检测、时间衰减、按访问/重要性/实体加权、MMR 多样性重排序（在时间衰减和分数加权之后运行）、TTL 过期和自动打标签，都与相应的环境变量一起记录在[配置参考](/zh-cn/ltm/configuration/)中。
 

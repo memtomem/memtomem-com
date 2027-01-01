@@ -15,11 +15,11 @@ description: 在示例项目中保存一项技术决策，打开新会话，让�
 请先[连接两个插件](/zh-cn/guides/connect-ai-client/)并[完成项目设置](/zh-cn/ltm/project-workflows/#before-you-start)。使用同一个 Git 工作树，并确认两个客户端的 `mem_status` 报告的是同一个数据库。
 
 1. **保存** · 在 Claude Code 中完成修改并运行测试后，执行 `/memtomem:handoff save to codex-cli`。请保留结果中完整的 `handoff_id`。
-2. **查看进度** · 打开新的 Codex CLI 会话，执行 `$memtomem-brief`。查看最近的决定，并找到对应的交接 ID。
-3. **恢复** · 把 `$memtomem-handoff resume <handoff-id>` 中的 `<handoff-id>` 换成已保存的 UUID。将提交、已改动的文件、测试结果和下一项任务与当前检出的代码对照。如有不一致，请在编辑之前先解决。
-4. **记录决策** · 补上缺少的测试，验证结果并提交。执行 `$memtomem-harvest`，检查保存了哪些决定和理由。
+2. **查看进度** · 打开新的 Codex CLI 会话，执行 `$memtomem:memtomem-brief`。查看最近的决定，并找到对应的交接 ID。
+3. **恢复** · 把 `$memtomem:memtomem-handoff resume <handoff-id>` 中的 `<handoff-id>` 换成已保存的 UUID。将提交、已改动的文件、测试结果和下一项任务与当前检出的代码对照。如有不一致，请在编辑之前先解决。
+4. **记录决策** · 补上缺少的测试，验证结果并提交。执行 `$memtomem:memtomem-harvest`，检查保存了哪些决定和理由。
 
-在另一个会话中执行 `$memtomem-brief retry`，可以查找限制重试次数的原因，例如第三次重试会使总耗时超过五秒。[按智能体复制命令](/zh-cn/ltm/project-workflows/#agent-commands)
+在另一个会话中执行 `$memtomem:memtomem-brief retry`，可以查找限制重试次数的原因，例如第三次重试会使总耗时超过五秒。[按智能体复制命令](/zh-cn/ltm/project-workflows/#agent-commands)
 
 以下示例可以单独运行。无需安装插件，就能练习保存和检索记忆。
 
@@ -45,7 +45,7 @@ description: 在示例项目中保存一项技术决策，打开新会话，让�
 <a id="try-the-sample"></a>
 ## 试用示例
 
-[打开示例项目和韩文说明](https://github.com/memtomem/memtomem/tree/v0.8.0/examples/onboarding/retry-policy)
+[打开示例项目和韩文说明](https://github.com/memtomem/memtomem/tree/v0.8.1/examples/onboarding/retry-policy)
 
 `demo.py` 在隔离环境中运行，依次检查存储是否为空、决定能否保存、检索 ADR 时能否返回来源，以及清理是否成功。它不使用 API 密钥或嵌入模型，不注册客户端，也不会改动你平时使用的记忆存储。首次安装软件包仍需要联网。
 

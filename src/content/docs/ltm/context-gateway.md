@@ -25,17 +25,17 @@ Without a canonical layer, every runtime copy drifts. With Context Gateway, you 
 From your project root:
 
 ```bash
-mm context detect
-mm context init --scope project_shared --confirm-project-shared
-mm context sync --scope project_shared
-mm context diff --scope project_shared
+mm context detect --include agents,skills,commands
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared
+mm context sync --include agents,skills,commands --scope project_shared
+mm context diff --include agents,skills,commands --scope project_shared
 ```
 
 | Command | Purpose |
 |---|---|
 | `detect` | Shows existing runtime files memtomem can see |
 | `init` | Creates canonical files under `.memtomem/` |
-| `sync` | Pushes Store files out to each runtime path; use `--runtime` to restrict fan-out |
+| `sync` | Regenerates existing instruction files such as `CLAUDE.md` from `.memtomem/context.md`. With `--include`, pushes the named kinds to each runtime path instead. For agents, skills, and commands, `--runtime` restricts fan-out |
 | `diff` | Shows whether canonical and runtime copies still match |
 
 For the full command list — move/copy, multi-project, versions — see the [CLI Reference](/ltm/cli/).
@@ -87,7 +87,7 @@ mm context init --include agents --scope project_local
 mm context diff --include agents --scope project_local
 ```
 
-`project_local` canonical files are gitignored and do not sync to runtime paths. When the draft is ready, use `mm context move` to shift it to `project_shared`, then run `mm context sync --scope project_shared`.
+`project_local` canonical files are gitignored and do not sync to runtime paths. When the draft is ready, use `mm context move` to shift it to `project_shared`, then run `mm context sync --include agents --scope project_shared`.
 
 ### Pull Existing Runtime Files Into the Store
 
@@ -121,7 +121,7 @@ mm context copy agents reviewer --to-project <project> --as reviewer-v2
 - Every transfer is a dry-run preview by default; pass `--apply` to execute.
 - Destination collisions always refuse, with no `--force` valve.
 - A transfer landing in `project_shared` runs the secret scan and, when applied, asks for confirmation. In non-interactive runs pass `--confirm-project-shared`, because `--yes` alone is refused.
-- Every successful transfer prints the follow-up `mm context sync` command to run.
+- Every successful transfer to `user` or `project_shared` prints the follow-up `mm context sync` command to run.
 
 Since 0.7.9, MCP no longer exposes Context Gateway write operations. Tool arguments cannot replace terminal confirmation. Use `mm context` for `init`, `generate`, `sync`, `pull`, `copy` / `move`, migrations, and `version`. The Web UI still supports a subset of these actions. Read-only `context_detect`, `context_diff`, and `context_compose` remain available over MCP.
 
@@ -147,8 +147,8 @@ mm context projects add <path>
 mm context projects pause <selector>
 mm context projects resume <selector>
 
-# Bulk-sync every registered project (one lock window)
-mm context sync --all-projects
+# Bulk-sync every eligible project
+mm context sync --include agents,skills,commands --all-projects
 
 # Read-only check of which projects drifted
 mm context status --all-projects
@@ -176,7 +176,7 @@ Agents and commands can carry a version history with movable labels (production 
 
 ```bash
 mm context version create agents reviewer --note "initial version"
-mm context version promote agents reviewer --label production
+mm context version promote agents reviewer --version v1 --to production
 mm context version list agents reviewer
 ```
 

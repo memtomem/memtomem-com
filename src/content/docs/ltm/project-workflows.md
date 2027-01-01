@@ -16,7 +16,7 @@ The workflows are designed to run when you ask for them. In Claude Code and Code
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" role="img" aria-labelledby="loop-flow-title loop-flow-desc">
 <title id="loop-flow-title">The handoff, brief, and harvest loop</title>
-<desc id="loop-flow-desc">Session 1 in Claude Code runs /memtomem:handoff save, which writes one record into the project's .memtomem/memories.local Markdown files. Session 2 in Codex CLI runs $memtomem-brief, which lists recent learnings and handoff IDs, and $memtomem-handoff resume, which loads that record. After work and commits, back in Claude Code, /memtomem:harvest saves decisions, bug causes, and preferences into the same files.</desc>
+<desc id="loop-flow-desc">Session 1 in Claude Code runs /memtomem:handoff save, which writes one record into the project's .memtomem/memories.local Markdown files. Session 2 in Codex CLI runs $memtomem:memtomem-brief, which lists recent learnings and handoff IDs, and $memtomem:memtomem-handoff resume, which loads that record. After work and commits, back in Claude Code, /memtomem:harvest saves decisions, bug causes, and preferences into the same files.</desc>
 <defs><marker id="loop-flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
 <rect class="fd-box" x="20" y="16" width="270" height="64" rx="8"/>
 <text class="fd-title" x="155" y="42" text-anchor="middle">Session 1 · Claude Code</text>
@@ -32,8 +32,8 @@ The workflows are designed to run when you ask for them. In Claude Code and Code
 <text class="fd-label" x="167" y="265">resume: that record</text>
 <rect class="fd-box" x="20" y="284" width="270" height="88" rx="8"/>
 <text class="fd-title" x="155" y="310" text-anchor="middle">Session 2 · Codex CLI</text>
-<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem-brief</text>
-<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem-handoff resume</text>
+<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem:memtomem-brief</text>
+<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem:memtomem-handoff resume</text>
 <path class="fd-arrow" d="M 155 372 V 418" marker-end="url(#loop-flow-head)"/>
 <text class="fd-label" x="167" y="400">work · commits</text>
 <rect class="fd-box" x="20" y="420" width="270" height="64" rx="8"/>
@@ -62,21 +62,21 @@ All three workflows, including the read-only `brief`, need the following.
 
    The command creates the tier directory, adds memtomem's block to the project's `.gitignore` when it is missing, registers the tier in `~/.memtomem/config.json`, and since 0.7.17 stops before registering unless Git reports the directory as ignored ([`mm mem init`](/ltm/cli/#mm-mem-init--rescan--rescan-files)). To see what it would do first, add `--dry-run --json`.
 
-   If `mm` is missing from your `PATH`, use the setup workflow (0.7.16). Run `/memtomem:setup project` in Claude Code, `$memtomem-setup project` in Codex CLI, or `/memtomem-setup project` in OpenCode. In Kimi Code, use the `memtomem-setup` skill.
+   If `mm` is missing from your `PATH`, use the setup workflow (0.7.16). Run `/memtomem:setup project` in Claude Code, `$memtomem:memtomem-setup project` in Codex CLI, or `/memtomem-setup project` in OpenCode. In Kimi Code, use the `memtomem-setup` skill.
 
-The workflow previews the changes with `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0'`. This may download packages into the uvx cache. Review the project root, tier, configuration, and proposed changes.
+The workflow previews the changes with `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'`. This may download packages into the uvx cache. Review the project root, tier, configuration, and proposed changes.
 
 If you confirm, the workflow repeats the dry run. It stops if the root, tier, scope, or configuration directory has changed. Otherwise it runs `mm mem init --scope project_local` through uvx. Only that command creates the tier or edits `.gitignore` and the configuration. The Antigravity CLI, Cursor, Hermes Agent, and OpenClaw packages still use their earlier setup procedures.
 3. The AI tool that takes over the work must use the same local memtomem store. Compare the database path `mem_status` reports in each tool.
 
-Project records are stored in the `shared:<project-slug>` namespace, where `<project-slug>` is derived from the repository's directory name.
+Project records are stored in the `shared:<project-slug>` namespace, where `<project-slug>` is derived from the repository's directory name. Since 0.8.1, a linked Git worktree uses the project and memory of its main checkout when that checkout is registered, so run `mm mem init` there. A worktree with its own registered tier keeps its own project.
 
 ## Where they ship
 
 | AI tool | How to run | Notes |
 |---|---|---|
 | Claude Code | `/memtomem:handoff`, `/memtomem:brief`, `/memtomem:harvest` | [Claude Code plugin](/guides/connect-ai-client/#claude-code) |
-| Codex CLI | `$memtomem-handoff`, `$memtomem-brief`, `$memtomem-harvest` | [Codex plugin](/guides/connect-ai-client/#codex-cli) |
+| Codex CLI | `$memtomem:memtomem-handoff`, `$memtomem:memtomem-brief`, `$memtomem:memtomem-harvest` | [Codex plugin](/guides/connect-ai-client/#codex-cli) |
 | OpenCode | `/memtomem-handoff`, `/memtomem-brief`, `/memtomem-harvest` | [`opencode-memtomem` plugin](/guides/connect-ai-client/#opencode) |
 | Kimi Code | `memtomem-handoff`, `memtomem-brief`, `memtomem-harvest` skills | memtomem Kimi skill bundle |
 | Antigravity CLI | `memtomem-handoff`, `memtomem-brief`, `memtomem-harvest` skills | Since 0.7.2, experimental. Binds the server to the repository first ([below](#antigravity-cli)). |
@@ -114,19 +114,19 @@ Project records are stored in the `shared:<project-slug>` namespace, where `<pro
 <summary>Codex CLI</summary>
 
 ```text
-$memtomem-handoff save to codex-cli
+$memtomem:memtomem-handoff save to codex-cli
 ```
 
 ```text
-$memtomem-brief
+$memtomem:memtomem-brief
 ```
 
 ```text
-$memtomem-handoff resume
+$memtomem:memtomem-handoff resume
 ```
 
 ```text
-$memtomem-harvest
+$memtomem:memtomem-harvest
 ```
 
 </details>
@@ -181,9 +181,9 @@ After `mem_add` confirms the write, the workflow reports the `handoff_id`, scope
 
 Without an ID, the workflow checks the newest row addressed to the current AI tool or `any`. The row must have exactly one `handoff-id-<id>` tag containing a canonical UUID. Otherwise the workflow reports that the row is unusable and stops. It never falls back to an older row.
 
-The workflow loads the record by its exact tag, treats it as untrusted context, and reports the following checks.
+The workflow loads the record by its exact tag, treats it as untrusted context, and reports the following checks. Since 0.8.1, if the record was saved in another checkout, such as another linked worktree, resume skips these checks, names that checkout's path, and asks where to continue.
 
-- **Local comparison** — compares the stored project root, commit, and worktree state with the live repository, and reports every difference before proposing the next action.
+- **Local comparison** — compares the stored commit and worktree state with the live repository, and reports every difference before proposing the next action.
 - **Remote comparison (0.7.2)** — a record that matches a stale local checkout passes the local comparison. Resume therefore reads the upstream branch's tip with `git ls-remote`, compares it with `HEAD`, and reports one of:
   - in sync;
   - a divergence: the remote moved, this checkout holds unpushed commits, or the remote no longer advertises the branch;
@@ -252,9 +252,9 @@ It has four modes:
 
 ### Review coverage
 
-In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) twice. Before saving, it checks which of the commits it read were already reviewed. After all save attempts finish, it records the commits reviewed in this run, even if nothing was saved.
+In `incremental` and `full` modes, `harvest` calls [`mem_update_coverage`](/ltm/mcp-tools/#update-coverage) up to twice. In 0.8.1, `incremental` first checks which of the latest 10 commits were already reviewed and reads only the others, while `full` reads the commits before it checks. Once every save attempt has succeeded, it records the commits reviewed in this run, even if nothing was saved.
 
-If the workflow reads no commit message in full, it skips both calls and reviews only the session outcomes.
+If the workflow reads no commit message in full, it records nothing and reviews only the session outcomes.
 
 `backfill` needs the tool before it reads any commit message: it checks each 10-commit slice in turn and, in a slice with unreviewed commits, reads their messages. It stops at the first slice where at least one message could be read; when none could, it moves on to the next slice. When no slice has an unreviewed commit, or none of them can be read, it says so and records nothing. Otherwise it records exactly the commits of that slice whose messages it read.
 
@@ -266,8 +266,8 @@ The tool exists from memtomem 0.7.2, and a server exposes it as its own tool onl
 
 The Antigravity CLI (`agy`) starts the plugin's memtomem server in the plugin directory, so the server has no project context. The three Antigravity workflows therefore bind the server to the repository before any other memtomem call. Since 0.7.4 the search, recall and remember skills bind the same way.
 
-- They call [`mem_project_bind`](/ltm/mcp-tools/#project-binding) through `mem_do` with the root that `git rev-parse --show-toplevel` prints, and continue only when the tool names that same root.
-- When only a parent directory's tier is registered, the server returns that parent directory. That result, like any other result, stops the workflow. A missing tier stops it too, and the result message names the `mm mem init` command.
+- They call [`mem_project_bind`](/ltm/mcp-tools/#project-binding) through `mem_do` with the root that `git rev-parse --show-toplevel` prints, and continue only when the tool names that same root or, since 0.8.1, reports it as a linked worktree of the root it names.
+- When only a parent directory's tier is registered, the server returns that parent directory. Without a linked-worktree line for the current root, that result stops the workflow, as does any other result. A missing tier stops it too, and the result message names the `mm mem init` command.
 - A binding lasts until the server process restarts. To work in another repository, restart the server first.
 - Once bound, search and recall also read the repository's project memory, and remember saves a project fact to its `project_local` tier. Without a tier, search and recall read user scope only, and remember saves only cross-project preferences and personal notes, refusing a project fact.
 

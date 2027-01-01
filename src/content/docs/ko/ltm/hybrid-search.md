@@ -57,7 +57,7 @@ memtomem은 키워드 검색과 의미 기반 검색을 함께 사용합니다. 
 
 | 검색 엔진 | 기반 | 강점 |
 |---|---|---|
-| **BM25** | SQLite FTS5 | 정확한 키워드/용어 매칭. "FastAPI", "mem_search" 같은 고유 명칭에 강함 |
+| **BM25** | SQLite FTS5 | 정확한 키워드/용어 매칭. "FastAPI", "mem_search" 같은 고유 명칭에 강함. 기본 `unicode61` 토크나이저에서는 0.8.1 이상이 인덱싱한 일본어·중국어 텍스트 안의 단어도 찾음 |
 | **벡터 검색** | sqlite-vec + ONNX/Ollama/OpenAI 임베딩 | 의미가 비슷한 표현 검색. "배포 방법"으로 "deployment checklist"를 찾을 수 있음 |
 | **RRF 결합** | Reciprocal Rank Fusion | 두 검색 결과의 순위를 합쳐 최종 순위 계산 |
 
@@ -69,7 +69,7 @@ BM25 경로 보조 검색은 확장자를 뺀 파일명만 인덱싱하므로(`o
 
 검색 결과를 관련성 순으로 다시 정렬해 정확도를 높이는 **리랭킹** 단계의 고급 설정입니다. 기본값으로도 충분히 동작하므로, 결과 품질을 세밀하게 조정할 때만 참고하세요.
 
-리랭킹을 활성화하면 후보 수는 `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`로 계산합니다. 기본값(oversample `2.0`, min_pool `20`, max_pool `200`)에서 `top_k=10`이면 후보 20개를 선택합니다. `top_k`가 커지면 후보 수도 함께 늘어납니다. 후보 수는 요청한 `top_k`보다 작아지지 않으므로, `max_pool` 때문에 응답이 요청보다 짧아지지 않습니다. 다만 응답에는 일치하는 후보 수만큼만 결과가 담깁니다.
+리랭킹을 활성화하면 후보 수는 `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`로 계산합니다. 기본값(oversample `2.0`, min_pool `20`, max_pool `200`)에서 `top_k=10`이면 후보 20개를 선택합니다. `top_k`가 커지면 후보 수도 함께 늘어납니다. 후보 수는 요청한 `top_k`보다 작아지지 않으므로, `max_pool` 때문에 응답이 요청보다 짧아지지 않습니다. 다만 응답에는 일치하는 후보 수만큼만 결과가 담깁니다. 기본 모델처럼 영어 전용으로 알려진 모델은 다른 문자로 쓴 단어가 있는 검색어에 적용하지 않습니다(0.8.1).
 
 | 키 | 환경 변수 | 기본값 | 비고 |
 |---|---|---|---|
@@ -77,7 +77,7 @@ BM25 경로 보조 검색은 확장자를 뺀 파일명만 인덱싱하므로(`o
 | `rerank.min_pool` | `MEMTOMEM_RERANK__MIN_POOL` | `20` | 하한선 — 리랭커가 받는 후보 수의 최소값 |
 | `rerank.max_pool` | `MEMTOMEM_RERANK__MAX_POOL` | `200` | oversample로 늘린 후보 수의 상한. `top_k`나 `min_pool`이 더 크면 그 값이 우선 |
 
-실행 중인 설정은 `mm config set rerank.oversample 3.0`처럼 바꿀 수 있으며 `rerank.enabled`도 `mm config set`이나 `mem_config`로 실행 중에 변경할 수 있습니다. 리랭커 모델을 비롯한 나머지 `rerank.*` 설정은 [설정 레퍼런스](/ko/ltm/configuration/)를 참고하세요.
+`mem_config`와 Web UI 설정은 이 키들과 `rerank.enabled`를 실행 중인 프로세스에 바로 적용합니다. `mm config set`(예: `mm config set rerank.oversample 3.0`)은 값을 저장하지만, 실행 중인 MCP 서버는 다시 시작할 때까지 기존 값을 유지합니다. 이 방법으로 Cohere 리랭킹을 끄면, 서버를 다시 시작하기 전까지 검색어와 후보 텍스트가 Cohere로 계속 전송될 수 있습니다. 리랭커 모델을 비롯한 나머지 `rerank.*` 설정은 [설정 레퍼런스](/ko/ltm/configuration/)를 참고하세요.
 
 ## 시맨틱 청킹
 
@@ -111,7 +111,9 @@ BM25 경로 보조 검색은 확장자를 뺀 파일명만 인덱싱하므로(`o
 
 `mem_search`의 구조화된 응답에는 결과가 없을 때를 포함해 항상 최상위 `recorded` 키가 있습니다. 기본 기록 모드로 실행하면 `true`, `record=false`로 실행하면 `false`입니다. 이 값은 적용된 모드를 나타냅니다.
 
-실제로 기록을 남겼는지는 이 값만으로 알 수 없습니다. compact와 verbose 출력은 바뀌지 않으며, 0.6.8 이전 서버는 이 키를 보내지 않습니다. 응답을 기다릴 수 있는 시간이 짧다면 `deadline_ms`(밀리초 단위의 양의 정수)를 지정해 서버 측 처리 시간을 제한할 수 있습니다.
+실제로 기록을 남겼는지는 이 값만으로 알 수 없습니다. 이 키는 구조화된 출력에만 있으며, 0.6.8 이전 서버는 보내지 않습니다. 응답을 기다릴 수 있는 시간이 짧다면 `deadline_ms`(밀리초 단위의 양의 정수)를 지정해 서버 측 처리 시간을 제한할 수 있습니다.
+
+0.8.1부터 compact와 verbose 출력은 결과마다 500자 대신 최대 2,000자를 표시합니다. 더 긴 결과의 끝에는 나머지를 읽는 호출 방법이 표시됩니다.
 
 유사한 중복 찾기, 시간 감쇠, 접근 빈도·중요도·엔티티 가중, MMR 다양성 리랭킹(시간 감쇠와 점수 가중 뒤에 실행), TTL 만료, 자동 태깅 설정은 [설정 레퍼런스](/ko/ltm/configuration/)에서 확인할 수 있습니다.
 

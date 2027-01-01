@@ -103,7 +103,7 @@ MCP 服务器本身以控制台脚本 `memtomem-server` 的形式提供。你无
 | English (Recommended) | 本地 ONNX 嵌入（不含重排序器） | 下载一次本地模型 | 以英文为主的项目 |
 | Korean-optimized | 多语言嵌入 + 韩语分词器（不含重排序器） | 下载一次本地模型 | 韩文或多语言笔记 |
 
-CLI 参数仍为 `--preset minimal`、`--preset english` 和 `--preset korean`。在交互式 `mm init` 中直接按 Enter，安装了 `onnx` 时默认为 **English**（`[2]`），否则为 **Minimal**（`[1]`）；在 MCP 注册提示中，`claude` CLI 位于 `PATH` 时默认为 **Claude Code**（`[1]`），否则为 **Skip**（`[3]`）。选择远程嵌入、LLM 或重排序端点时，会提示记忆文本和查询将发送到该服务。远程 Ollama 或兼容 OpenAI 的提供商始终需要显式选择。
+CLI 参数仍为 `--preset minimal`、`--preset english` 和 `--preset korean`。在交互式 `mm init` 中直接按 Enter，安装了 `onnx` 时默认为 **English**（`[2]`），否则为 **Minimal**（`[1]`）；在 MCP 注册提示中，`claude` CLI 位于 `PATH` 时默认为 **Claude Code plugin**（`[5]`），否则为 **Skip**（`[3]`）。选择远程嵌入、LLM 或重排序端点时，会提示记忆文本和查询将发送到该服务。远程 Ollama 或兼容 OpenAI 的提供商始终需要显式选择。
 
 <a id="stm-proxy-memtomem-stm"></a>
 ## STM 代理（memtomem-stm）

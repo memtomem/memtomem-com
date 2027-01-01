@@ -23,7 +23,7 @@ description: 用不到 5 分钟保存一条记忆，再开一个会话，检查�
 
 ```text
 Claude Code: /memtomem:remember Our team paused the migration this quarter because legal review is pending.
-Codex CLI: Use $memtomem-remember to save: our team paused the migration this quarter because legal review is pending.
+Codex CLI: Use $memtomem:memtomem-remember to save: our team paused the migration this quarter because legal review is pending.
 Other MCP clients: Call mem_add with that content and show the written source path.
 ```
 
@@ -59,7 +59,7 @@ mm search "migration paused"
 
 ```text
 Claude Code: /memtomem:search migration legal review
-Codex CLI: Use $memtomem-search to find "migration legal review" and show the source.
+Codex CLI: Use $memtomem:memtomem-search to find "migration legal review" and show the source.
 Other MCP clients: Call mem_search for "migration legal review" and show the source path.
 ```
 

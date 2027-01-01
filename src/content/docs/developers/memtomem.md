@@ -3,14 +3,14 @@ title: memtomem Python · Quickstart
 description: Save a note and retrieve it after reopening the store.
 ---
 
-**memtomem 0.8.0 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.8.0/) · [Choose a store](/developers/memtomem/stores/) · [Python API](/developers/memtomem/api/)
+**memtomem 0.8.1 · Python 3.12+** · [PyPI](https://pypi.org/project/memtomem/0.8.1/) · [Choose a store](/developers/memtomem/stores/) · [Python API](/developers/memtomem/api/)
 
 ## Install
 
-Use an empty directory and a fresh virtual environment. This installs LangGraph for the later lessons. The first example alone needs only `memtomem==0.8.0`.
+Use an empty directory and a fresh virtual environment. This installs LangGraph for the later lessons. The first example alone needs only `memtomem==0.8.1`.
 
 ```bash
-python -m pip install "memtomem[langgraph]==0.8.0" "langgraph==1.3.3"
+python -m pip install "memtomem[langgraph]==0.8.1" "langgraph==1.3.3"
 ```
 
 ## Write and reopen a note

@@ -14,7 +14,7 @@ memtomem 通过 MCP 工具提供 LTM 功能。初次使用时，建议保留默�
 |---|---|---|
 | `core`（默认） | 共 9 个，包括 `mem_do` | 适合大多数智能体的默认选择 |
 | `standard` | 39 个，包括 `mem_do` | 希望直接看到常用的管理工具 |
-| `full` | 当前的 96 个工具 | 用于调试、编写文档，或客户端能很好地处理较长的工具列表 |
+| `full` | 当前的 98 个工具 | 用于调试、编写文档，或客户端能很好地处理较长的工具列表 |
 
 下面的示例适用于只注册 MCP 的手动连接。如果客户端插件已经提供 memtomem，请先在[连接 AI 客户端](/zh-cn/guides/connect-ai-client/)中查看该客户端的并存规则，再添加此条目。
 
@@ -67,7 +67,7 @@ mem_do(action="version")
 
 在 MCP 客户端中使用 `mem_do(action="help")`，可以查看已安装版本的操作目录。help 接受 `category`（整个类别及其使用说明）或 `action`（单个操作的参数）之一；其他键都会被拒绝。
 
-v0.8.0 的注册表包含当前的 96 个工具和 93 个 `mem_do` 操作。0.8.0 新增 `mem_entity_graph`（[实体图](#entity-graph)）。0.7.16 新增 `collection_list` 和 `collection_search` 操作，0.7.15 新增 `mem_decision_record`，0.7.11 新增 `mem_dedup_remove`，0.7.9 从 MCP 中移除了九个 Context Gateway 写入工具（请改用 `mm context` 运行；只读的 `context_detect`、`context_diff` 和 `context_compose` 仍然保留），0.7.8 新增 `hermes_mirror_apply` 操作，0.7.2 新增 `mem_update_coverage`（[Update Coverage](#update-coverage)），0.7.1 新增 `mem_project_bind`（[项目绑定](#project-binding)）。Pinned Context 提供 `mem_pinned_list/get/set/delete` 和 `mem_context_compose`；先审核后保存的记忆提议提供 `mem_formation_scan` 和 `mem_candidate_propose/list/review/recover/evidence`。full 模式还包括用于确定性 Quality Lab 重放的 `mem_quality_replay`。对于以显式路径索引、且不在受管理的记忆根目录、已注册的项目层和 `~/.memtomem/uploads` 任何一处之内的分块，按 ID 的 `edit` 和 `delete` 会以 `source_unmanaged` 拒绝（0.7.9）。
+v0.8.1 的注册表包含当前的 98 个工具和 96 个 `mem_do` 操作。0.8.1 新增 `mem_why`（[`mm why`](/zh-cn/ltm/cli/#mm-why-question)）、`mem_verify_code`（[`mm memory verify`](/zh-cn/ltm/cli/#mm-memory-verify)）和 `surface` 操作。`surface` 供客户端钩子使用，没有单独的工具。0.8.0 新增 `mem_entity_graph`（[实体图](#entity-graph)）。0.7.16 新增 `collection_list` 和 `collection_search` 操作，0.7.15 新增 `mem_decision_record`，0.7.11 新增 `mem_dedup_remove`，0.7.9 从 MCP 中移除了九个 Context Gateway 写入工具（请改用 `mm context` 运行；只读的 `context_detect`、`context_diff` 和 `context_compose` 仍然保留），0.7.8 新增 `hermes_mirror_apply` 操作，0.7.2 新增 `mem_update_coverage`（[Update Coverage](#update-coverage)），0.7.1 新增 `mem_project_bind`（[项目绑定](#project-binding)）。Pinned Context 提供 `mem_pinned_list/get/set/delete` 和 `mem_context_compose`；先审核后保存的记忆提议提供 `mem_formation_scan` 和 `mem_candidate_propose/list/review/recover/evidence`。full 模式还包括用于确定性 Quality Lab 重放的 `mem_quality_replay`。对于以显式路径索引、且不在受管理的记忆根目录、已注册的项目层和 `~/.memtomem/uploads` 任何一处之内的分块，按 ID 的 `edit` 和 `delete` 会以 `source_unmanaged` 拒绝（0.7.9）。
 
 `mem_do(action="version")` 返回服务器版本、功能表，以及不含密钥的 `runtime_profile`，其中说明实际生效的嵌入/重排序运行时和缺少的可选依赖。
 
@@ -160,7 +160,7 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 ```
 
 - `dedup_merge` 只删除索引行。文件中仍保留文本，因此下一次索引会把它带回来。没有 `"dry_run": false` 时，它只预览合并。
-- `dedup_remove`（0.7.11）从文件中删除 `remove_id` 的各行并重新索引该文件，与 `mem_delete` 对源文件存在的分块的处理相同。两个成员的文件都必须存在；要删除源文件已不存在的分块，请使用 `mem_delete(chunk_id=...)`：自 0.7.14 起，它只删除该索引行，不影响该文件的其他分块，并保留其他拒绝条件（`project_shared` 确认，以及 memtomem 不管理或配置为只读的来源）。写入之前，`dedup_remove` 会检查两个成员：各自的文件和已存行必须仍与该文件的最近一次索引回执一致，两者必须位于不同文件，且两个文件都不能有其他硬链接名称。从 0.7.17 或更早版本升级后，请运行一次 `mm index <file>` 更新回执。拒绝时会指明成员和原因，不删除任何内容。普通的 `mm index <file>` 会写入该检查所需的回执；`mm index --force`、记忆写入时运行的重新索引，以及启用了 `indexing.enrich_chunk_context` 或 `indexing.auto_summarize` 的索引过程则不会。该检查不判断两者说的是不是同一件事，因此请先阅读两个成员。如果 `remove_id` 是 `project_shared` 分块，调用还需要 `"confirm_project_shared": true`。
+- `dedup_remove`（0.7.11）从文件中删除 `remove_id` 的各行并重新索引该文件，与 `mem_delete` 对源文件存在的分块的处理相同。两个成员的文件都必须存在；要删除源文件已不存在的分块，请使用 `mem_delete(chunk_id=...)`：自 0.7.14 起，它只删除该索引行，不影响该文件的其他分块，并保留其他拒绝条件（`project_shared` 确认，以及 memtomem 不管理或配置为只读的来源）。写入之前，`dedup_remove` 会检查两个成员：各自的文件和已存行必须仍与该文件的最近一次索引回执一致，两者必须位于不同文件，且两个文件都不能有其他硬链接名称。自 0.8.1 起，它还会拒绝内容或上下文不同的一对，以及用 `--entry-files` 设置的仓库中的共享记忆。从 0.7.17 或更早版本升级后，请运行一次 `mm index <file>` 更新回执。拒绝时会指明成员和原因，不删除任何内容。普通的 `mm index <file>` 会写入该检查所需的回执；`mm index --force`、记忆写入时运行的重新索引，以及启用了 `indexing.enrich_chunk_context` 或 `indexing.auto_summarize` 的索引过程则不会。该检查不能证明两者的意思相同，因此请先阅读两个成员。如果 `remove_id` 是 `project_shared` 分块，调用还需要 `"confirm_project_shared": true`。
 
 <a id="project-binding"></a>
 ## 项目绑定
@@ -174,7 +174,7 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 绑定后，使用项目上下文的记忆工具都会采用该项目：搜索、召回、添加、按 ID 读取和编辑，以及固定上下文。`mem_list` 仍针对整个存储，Context Gateway 的 `context_*` 操作和健康监视程序仍使用工作目录。
 
 - 它只能在 stdio 服务器上使用，因为 streamable HTTP 的多个客户端共用一个上下文。
-- `project_root` 必须是已注册层（`mm mem init --scope project_local`）的项目之内的绝对路径，否则调用会被拒绝。
+- `project_root` 必须是已注册层（`mm mem init --scope project_local`）的项目之内的绝对路径，或（自 0.8.1 起）该项目的 linked worktree 之内的绝对路径，否则调用会被拒绝。
 - 每个 MCP 会话只能绑定一次，且不能更改。独立的 stdio 服务器只服务一个会话，因此要绑定另一个项目，需要重启。在[共享守护进程](/zh-cn/ltm/cli/#shared-daemon)上，每个客户端连接都是各有绑定的独立会话，因此新连接可以绑定另一个项目，无需停止守护进程。如果服务器的工作目录已位于另一个已注册的项目中，绑定会被拒绝。
 - 如果之后取消注册该层，读取范围仍限于已绑定的项目，系统会拒绝向该层添加内容，直到服务器重启才会重新检查固定上下文。在此之前，`mem_status` 会警告 `bound_project_unregistered`；请重启服务器，或用 `mm mem init` 重新注册该层。
 
@@ -195,7 +195,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - 它需要项目上下文：请在已注册层的项目中启动服务器，或用 [`mem_project_bind`](#project-binding) 绑定。
 - coverage 只保存在 SQLite 数据库中。JSON 导出不包含它，导入也不会添加或清除它，因此把包恢复到没有该项目 coverage 的存储后，这些提交会再次审视。
 - 该工具未标记为只读，因此代理不会复用之前缓存的响应。
-- 随 Core 0.8.0 发布的插件的 `harvest` 工作流（0.7.15 之前名为 `update`）会在 `incremental`、`full` 和 `backfill` 模式下调用它，使用的是它自己的工具名称而不是 `mem_do`，见[审视覆盖记录](/zh-cn/ltm/project-workflows/#review-coverage)。
+- 随 Core 0.8.1 发布的插件的 `harvest` 工作流（0.7.15 之前名为 `update`）会在 `incremental`、`full` 和 `backfill` 模式下调用它，使用的是它自己的工具名称而不是 `mem_do`，见[审视覆盖记录](/zh-cn/ltm/project-workflows/#review-coverage)。
 
 <a id="when-to-change-modes"></a>
 ## 何时更改模式
@@ -245,7 +245,7 @@ sources 的一页为 `{"sources": [...], "page_size": N, "next": ...}`。`next` 
 <a id="full-mode-tool-names"></a>
 ## full 模式的工具名称
 
-以下是 full 模式下当前的 96 个名称，与 core 模式默认公开的九个工具不同。
+以下是 full 模式下当前的 98 个名称，与 core 模式默认公开的九个工具不同。
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -343,5 +343,7 @@ sources 的一页为 `{"sources": [...], "page_size": N, "next": ...}`。`next` 
 - `mem_timeline`
 - `mem_unlink`
 - `mem_update_coverage`
+- `mem_verify_code`
 - `mem_watchdog`
+- `mem_why`
 <!-- upstream-tool-names:end -->

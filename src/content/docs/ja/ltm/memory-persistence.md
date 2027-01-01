@@ -23,7 +23,7 @@ description: あるセッションで保存したメモリを次のセッショ�
 
 ```text
 Claude Code: /memtomem:remember 今四半期はチームの migration を一時停止する。理由は legal review の完了待ち。
-Codex CLI: $memtomem-remember を使って保存: 今四半期はチームの migration を一時停止する。理由は legal review の完了待ち。
+Codex CLI: $memtomem:memtomem-remember を使って保存: 今四半期はチームの migration を一時停止する。理由は legal review の完了待ち。
 その他の MCP クライアント: この内容で mem_add を呼び出し、書き込んだ出典のパスを表示してください。
 ```
 
@@ -59,7 +59,7 @@ mm search "migration"
 
 ```text
 Claude Code: /memtomem:search migration legal review
-Codex CLI: $memtomem-search で "migration legal review" を検索し、出典も表示してください。
+Codex CLI: $memtomem:memtomem-search で "migration legal review" を検索し、出典も表示してください。
 その他の MCP クライアント: mem_search で "migration legal review" を検索し、出典のパスも表示してください。
 ```
 

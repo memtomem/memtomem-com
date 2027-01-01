@@ -32,6 +32,10 @@ export const UNPINNED_CORE_PATHS = [
   'docs/guides/korean-keyword-search.md',
   'docs/guides/shared-daemon.md',
   'docs/guides/reference/data-config-cli.md',
+  'CHANGELOG.md',
+  'docs/guides/why.md',
+  'docs/guides/team-shared-memory.md',
+  'docs/guides/reference/organization-maintenance.md',
 ];
 
 // A ref is either shorthand (`v0.6.4`, `main`) or fully qualified

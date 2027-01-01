@@ -7,7 +7,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 解析顺序（优先级从高到低）：CLI 参数 → 环境变量 → 配置文件 → 内置默认值。
 
-本页内容覆盖 `memtomem` 0.8.0 的全部配置项。STM 设置（前缀 `MEMTOMEM_STM_`）见 [STM 环境变量](/zh-cn/stm/configuration/)。
+本页内容覆盖 `memtomem` 0.8.1 的全部配置项。STM 设置（前缀 `MEMTOMEM_STM_`）见 [STM 环境变量](/zh-cn/stm/configuration/)。
 
 <a id="ltm-memtomem--prefix-memtomem_"></a>
 ## LTM（memtomem） — 前缀 `MEMTOMEM_`
@@ -55,7 +55,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `MEMTOMEM_INDEXING__SUPPORTED_EXTENSIONS` | 要索引、并允许在 Web UI 上传的文件扩展名（JSON 列表，不区分大小写）。不能使用 `.lock`、`.tmp` 和 `.bak`。0.7.18 在默认值中加入了 17 种代码扩展名 | `[".c",".cjs",".cpp",".cs",".cts",".go",".h",".hpp",".java",".js",".json",".jsx",".kt",".md",".mjs",".mts",".py",".pyi",".rb",".rs",".sh",".swift",".toml",".ts",".tsx",".yaml",".yml"]` |
 | `MEMTOMEM_INDEXING__MAX_CHUNK_TOKENS` | 每个分块的最大 token 数 | `512` |
 | `MEMTOMEM_INDEXING__MIN_CHUNK_TOKENS` | 合并短分块的阈值 | `128` |
-| `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 已弃用的一次性迁移触发器。已有配置会把检测到的提供商目录转换为显式的 `memory_dirs` 并保存，再把该字段改为 `false`；新安装会跳过迁移。新配置请使用 `mm init --include-provider ...`。 | `true` |
+| `MEMTOMEM_INDEXING__AUTO_DISCOVER` | 已弃用的一次性迁移触发器。已有配置会把检测到的提供商目录（受 `read_only_memory_dirs` 保护的目录除外）转换为显式的 `memory_dirs` 并保存，再把该字段改为 `false`；新安装会跳过迁移。新配置请使用 `mm init --include-provider ...`。 | `true` |
 | `MEMTOMEM_INDEXING__EXCLUDE_PATTERNS` | 采用 `.gitignore` 语法的模式（JSON 列表），叠加在内置的凭据拒绝列表之上（`oauth_creds.json`、`credentials*`、`id_rsa*`、`*.pem`、`*.key`、`.ssh/**`, ...）。用户的 `!negation` 无法覆盖内置的密钥模式。 | `[]` |
 | `MEMTOMEM_INDEXING__INDEX_MASKING_MANIFEST_PATH` | 由所有者审核的遮蔽清单，指明确切的来源路径、内容 SHA-256 值和完整内容块的行范围。来源有变化或清单无效时，回退到正常的隐私防护；被遮蔽的分块为只读。它不会启用自动遮蔽。 | `""` |
 | `MEMTOMEM_INDEXING__TARGET_CHUNK_TOKENS` | 按语义依次合并同级短章节时，每个分块的目标 token 数。设为 `0` 可以关闭合并。 | `384` |
@@ -105,9 +105,9 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `MEMTOMEM_RERANK__ENABLED` | 启用对混合检索结果的重排序；可在运行时更改 | `false` |
+| `MEMTOMEM_RERANK__ENABLED` | 启用对混合检索结果的重排序。`mem_config` 会更改运行中的服务器；使用 `mm config set` 之后，请重启运行中的 MCP 服务器 | `false` |
 | `MEMTOMEM_RERANK__PROVIDER` | `fastembed`（本地 ONNX）/ `cohere`（外部 API）/ `local`（sentence-transformers `CrossEncoder`，本地）。`local` 需要另行安装 `sentence-transformers`；memtomem 的附加组件都不包含它。此时 `MEMTOMEM_RERANK__MODEL` 接受 sentence-transformers 模型名称（例如 `cross-encoder/ms-marco-MiniLM-L-6-v2`）。通常建议使用 `fastembed` | `"fastembed"` |
-| `MEMTOMEM_RERANK__MODEL` | 模型名称；其形式取决于提供商（fastembed 目录 ID、Cohere Rerank 模型或 sentence-transformers 模型名称）。使用 `fastembed` 处理非英文内容时，请使用 `onnx-community/gte-multilingual-reranker-base`（341 MB；memtomem 会自行向 fastembed 注册它，无需设置；自 0.7.17 起加载固定且经过校验和验证的修订版，见[模型下载](/zh-cn/guides/privacy/#model-downloads)）。`jinaai/jina-reranker-v2-base-multilingual` 仍可使用，但大小为 1.1 GB，且其模型许可证（CC-BY-NC-4.0）不允许商业使用。`mm init` 的任何预设都不会开启重排序，因此请同时设置 `MEMTOMEM_RERANK__ENABLED=true` | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
+| `MEMTOMEM_RERANK__MODEL` | 模型名称；其形式取决于提供商（fastembed 目录 ID、Cohere Rerank 模型或 sentence-transformers 模型名称）。使用 `fastembed` 处理非英文内容时，请使用 `onnx-community/gte-multilingual-reranker-base`（341 MB；memtomem 会自行向 fastembed 注册它，无需设置；自 0.7.17 起加载固定且经过校验和验证的修订版，见[模型下载](/zh-cn/guides/privacy/#model-downloads)）。`jinaai/jina-reranker-v2-base-multilingual` 仍可使用，但大小为 1.1 GB，且其模型许可证（CC-BY-NC-4.0）不允许商业使用。如果查询中有用其他文字（例如中文）书写的词语，会跳过已知仅支持英文的模型，包括默认模型（0.8.1）。`mm init` 的任何预设都不会开启重排序，因此请同时设置 `MEMTOMEM_RERANK__ENABLED=true` | `"Xenova/ms-marco-MiniLM-L-6-v2"` |
 | `MEMTOMEM_RERANK__API_KEY` | 仅在 `provider=cohere` 时需要 | `""` |
 | `MEMTOMEM_RERANK__OVERSAMPLE` | 候选池相对 `response_top_k` 的倍数。候选池大小为 `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`。 | `2` |
 | `MEMTOMEM_RERANK__MIN_POOL` | 下限，重排序器处理的候选数不会低于该值 | `20` |
@@ -212,7 +212,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `MEMTOMEM_TOOL_MODE` | `core`（9 个名称，包括 `mem_do`）/ `standard`（39）/ `full`（当前的 96 个工具，没有已弃用的别名） | `core` |
+| `MEMTOMEM_TOOL_MODE` | `core`（9 个名称，包括 `mem_do`）/ `standard`（39）/ `full`（当前的 98 个工具，没有已弃用的别名） | `core` |
 | `MEMTOMEM_EXTRA_TOOLS` | 在 `MEMTOMEM_TOOL_MODE` 之外单独公开的已注册工具名称，以逗号分隔，例如 `mem_update_coverage`。在服务器启动时读取；未知名称会记录到日志并忽略 | `""` |
 
 ### Web UI
@@ -361,11 +361,11 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 | 提供商 | GPU | 费用 | 说明 |
 |---|---|---|---|
-| `onnx` | 不需要 | 免费 | 通过 fastembed 内置。首次运行约 270 MB |
+| `onnx` | 不需要 | 免费 | 通过 fastembed 内置。使用默认模型时，首次运行约 490 MB |
 | `ollama` | 不需要 | 免费 | 需要 Ollama。`ollama pull nomic-embed-text` |
 | `openai` | 不需要 | 付费 | 需要 API 密钥 |
 
-> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/configuration.md)。
+> 完整列表：上游仓库中的 [configuration.md](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/configuration.md)。
 
 <a id="defaults-from-pinned-sources"></a>
 ## 取自固定版本源代码的默认值
@@ -382,4 +382,5 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 | `MEMTOMEM_ENTITY_BOOST__MIN_CONFIDENCE` | 实体置信度的最小值 | `0` |
 | `MEMTOMEM_ENTITY_BOOST__QUERY_ENTITY_TYPES` | 用于匹配查询的实体类型 | `["date","person","technology"]` |
 | `MEMTOMEM_INDEXING__EXTRACT_ENTITIES` | 索引时提取实体 | `true` |
+| `MEMTOMEM_MEMORY__AUTHOR` | 在用 [`--entry-files`](/zh-cn/ltm/cli/#mm-mem-init--rescan--rescan-files) 设置的仓库中，共享记忆的 `author:` 标签所用的名称。为空时使用 `git config user.name`（0.8.1） | `""` |
 | `MEMTOMEM_RERANK__TIMEOUT_S` | 重排序器超时（秒） | `30` |

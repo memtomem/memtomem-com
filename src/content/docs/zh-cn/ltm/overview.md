@@ -59,7 +59,7 @@ memtomem 是本地优先的 MCP 服务器。SQLite 存储和 ONNX 嵌入都在�
 | | |
 |---|---|
 | **PyPI** | [`memtomem`](https://pypi.org/project/memtomem/) |
-| **最新版本** | `0.8.0` |
+| **最新版本** | `0.8.1` |
 | **CLI** | `mm` |
 | **许可证** | Apache 2.0 |
 | **GitHub** | [memtomem/memtomem](https://github.com/memtomem/memtomem) |

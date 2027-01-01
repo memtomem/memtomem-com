@@ -5,16 +5,16 @@ description: Manage the memtomem long-term memory (LTM) server with the mm CLI.
 
 The `mm` command is installed with the `memtomem` package. It provides setup, search, indexing, session tracking, and cross-project context sync. Run `mm --help` for the full command list or `mm --version` to print the installed version (the `mm version` subcommand also works).
 
-> This page targets memtomem v0.8.0. Commands are grouped by function, but it's a single reference — scan top to bottom.
+> This page targets memtomem v0.8.1. Commands are grouped by function, but it's a single reference — scan top to bottom.
 
 ## Complete Command Index
 
-The current top-level surface is preserved here in full. Detailed task flows follow below; use `mm <command> --help` for the option types accepted by the installed 0.8.0 binary.
+The current top-level surface is preserved here in full. Detailed task flows follow below; use `mm <command> --help` for the option types accepted by the installed 0.8.1 binary.
 
 | Group | Commands |
 |---|---|
-| Setup / data | `init`, `config`, `add`, `index`, `ingest`, `mem`, `memory` |
-| Retrieval / UI | `search`, `recall`, `collection`, `tags`, `pinned`, `shell`, `web`, `serve` |
+| Setup / data | `init`, `setup`, `config`, `add`, `index`, `ingest`, `mem`, `memory` |
+| Retrieval / UI | `search`, `recall`, `why`, `collection`, `tags`, `pinned`, `shell`, `web`, `serve` |
 | Runtime context | `context`, `wiki`, `sync-doctor` |
 | Collaboration | `session`, `activity`, `agent`, `review` |
 | Evaluation / operations | `status`, `doctor`, `quality`, `warmup`, `watchdog`, `schedule`, `daemon` |
@@ -34,8 +34,8 @@ All command-group subcommands are mirrored below.
 | `daemon` | `status`, `stop` |
 | `gc` | `orphan-projects`, `orphan-sources` |
 | `ingest` | `claude-memory`, `codex-memory`, `gemini-memory` |
-| `mem` | `doctor`, `init`, `rescan`, `rescan-files` |
-| `memory` | `doctor`, `init`, `rescan`, `rescan-files` |
+| `mem` | `doctor`, `init`, `migrate-headers`, `rescan`, `rescan-files` |
+| `memory` | `doctor`, `init`, `migrate-headers`, `rescan`, `rescan-files`, `verify` |
 | `pinned` | `compose`, `delete`, `get`, `list`, `set` |
 | `quality` | `cases`, `compare`, `experiment`, `export`, `gate`, `import`, `promote`, `replay`, `show`, `status` |
 | `review` | `approve`, `evidence`, `list`, `recover`, `reject`, `scan`, `show` |
@@ -103,7 +103,7 @@ and refuses `--reconcile`. `mm init --mcp claude` also exits `2`.
 
 ## Setup
 
-In v0.8.0, `-y` is accepted but ignored. Scripts must pass `--non-interactive` explicitly. To restore search after an embedding reset, follow step 3 of the recovery list under [`mm init`](#mm-init).
+In v0.8.1, `-y` is accepted but ignored. Scripts must pass `--non-interactive` explicitly. To restore search after an embedding reset, follow step 3 of the recovery list under [`mm init`](#mm-init).
 
 ### `mm init`
 
@@ -111,7 +111,11 @@ Run the interactive setup wizard. Configures embedding provider, database path, 
 
 At startup, the setup wizard offers a **preset picker** (Minimal / English (Recommended) / Korean-optimized) that applies a curated bundle of embedding, tokenizer, and namespace defaults. Pressing Enter picks what the environment can finish: the preset prompt defaults to Minimal unless the `onnx` extra is importable, and the MCP registration prompt defaults to Skip when the `claude` CLI is not on `PATH` (0.7.8). Configuring a remote inference endpoint surfaces a notice that memory text and queries are sent to that endpoint (0.7.6). No preset turns on a reranker: add one with `mm config set rerank.enabled true` or the Advanced wizard's reranker step.
 
-Rerunning `mm init` with a preset leaves an existing `rerank` section in `config.json` as it is. Pass `--preset <name> --non-interactive` to run without prompts, or `--advanced` to force the full 10-step wizard.
+Since 0.8.1, the connection step defaults to the Claude Code plugin when the `claude` CLI is on `PATH`; in scripts, `--mcp plugin` selects it. At the end, the wizard offers to index the notes it finds or, when there are none, to write a first note. `--non-interactive` indexes nothing.
+
+If `mm init` finds that the chosen ONNX model is not available, it sets up keyword search and prints the commands that turn semantic search on later. If the store already holds vectors, it stops without changing any setting (0.8.1).
+
+Rerunning `mm init` with a preset leaves an existing `rerank` section in `config.json` as it is, unless you pass `--fresh`. Since 0.8.1, an ONNX preset or `--provider onnx` also keeps the ONNX model you configured unless you name another with `--model`. Pass `--preset <name> --non-interactive` to run without prompts, or `--advanced` to force the full 10-step wizard.
 
 ```bash
 mm init                              # interactive setup with preset picker
@@ -128,19 +132,32 @@ Applying a preset — from the picker, `--preset`, or `--non-interactive` — se
 2. Complete the reset of the vector index (`chunks_vec`) to the new settings. The interactive wizard offers to reset it right after it saves the configuration and before it registers the MCP server, and shows how many stored vectors the reset deletes. If you declined, or ran with `--non-interactive`, run `mm embedding-reset --mode apply-current` and confirm (in scripts, `--yes` skips the confirmation). The reset keeps the chunks table and deletes the vectors. Since 0.8.0, the wizard's reset also updates the stored embedding policy, so no further reset is needed after it. After a wizard reset by 0.7.18 or earlier, run `mm embedding-reset`, and if it still reports a mismatch, run `mm embedding-reset --mode apply-current`.
 3. Restore search. If the new settings use embeddings, run `mm index --force <source-path>` for each file or directory you had indexed. A reset to the keyword-only Minimal preset leaves no vectors to restore, so no forced re-index is needed. If the preset change also switched the tokenizer, check the keyword index as described below.
 
-A preset change can also switch the keyword-search tokenizer (`search.tokenizer`): Korean-optimized uses `kiwipiepy`, Minimal and English use `unicode61`. Since 0.8.0, `mm init` rebuilds the keyword (full-text) index of the active database when the tokenizer or the selected database changes, with or without an embedding mismatch. No separate command is needed when it reports the rebuild as complete.
+A preset change can also switch the keyword-search tokenizer (`search.tokenizer`): Korean-optimized uses `kiwipiepy`, Minimal and English use `unicode61`. Since 0.8.0, `mm init` rebuilds the keyword (full-text) index of the active database when the tokenizer or the selected database changes, with or without an embedding mismatch. Since 0.8.1, it also rebuilds the index when the store's record shows that another tokenizer wrote it. No separate command is needed when it reports the rebuild as complete.
 
 Rebuild it yourself if `mm init` says that the rebuild failed or that it fell back to another tokenizer, or if the change was made with 0.7.18 or earlier. First check that `mm config show` prints the `sqlite_path` of your database and the new `search.tokenizer`, and correct any override that differs. Then run `mm config set search.tokenizer <tokenizer>` with the new tokenizer (for `kiwipiepy`, with the `korean` extra installed). It rebuilds that database's keyword index from every stored chunk, even when the value is already set, and names the tokenizer it built with.
 
 If `mm init` reported an embedding mismatch, run it after step 2: a Minimal store switched to a preset that uses embeddings cannot be opened for the rebuild before the reset, and `mm init` then prints both commands in order. The forced re-index in step 3 re-tokenizes only the chunks of the sources it re-indexes. Restart memtomem servers that are already running so that they search with the new tokenizer.
 
-`--fresh` restores built-in defaults for standard settings the wizard leaves untouched. It preserves custom keys, credentials, endpoints, and lists you created. It writes a backup only if it removes keys.
+`--fresh` restores built-in defaults for standard settings the wizard leaves untouched. It preserves custom keys, credentials, endpoints, and lists you created. Since 0.8.1, it also keeps write-protection settings and, when you choose ONNX without naming another model, the configured ONNX model. If the config file is valid, it writes a backup only when it removes keys.
+
+### `mm setup`
+
+Goes from an installed package to a searchable memory without asking questions (0.8.1). It creates the store, indexes your memory files, such as those of Claude Code and Codex, or writes a first note if there are none, connects the coding agents on this machine, and ends with a real search. It exits 1 when that search finds nothing.
+
+```bash
+mm setup                             # store, memories, agents, check
+mm setup --preset minimal            # keyword search, no model download
+mm setup --no-agents                 # leave agent settings alone
+mm setup --undo                      # remove the entries it added to agent settings
+```
+
+An existing store keeps its settings, and an agent that already has memtomem is left alone. For an agent it connected through that agent's own command, `--undo` prints the command to run. To choose the settings yourself, use `mm init`.
 
 ### Running the MCP server
 
 memtomem's MCP server ships as the `memtomem-server` console script. You normally don't launch it by hand — your MCP client (Claude Desktop, Claude Code, Cursor, etc.) starts it automatically from its config file. See [Connect an AI Client](/guides/connect-ai-client/) for the per-client registration steps.
 
-To filter which tools the server advertises, set `MEMTOMEM_TOOL_MODE` (`core` / `standard` / `full`) in the client's MCP config. The default is `core` (8 core tools + the `mem_do` router, 9 total); `full` exposes 96 current tools without deprecated aliases. See the [MCP Tools](/ltm/mcp-tools/) page for modes and tool catalogs.
+To filter which tools the server advertises, set `MEMTOMEM_TOOL_MODE` (`core` / `standard` / `full`) in the client's MCP config. The default is `core` (8 core tools + the `mem_do` router, 9 total); `full` exposes 98 current tools without deprecated aliases. See the [MCP Tools](/ltm/mcp-tools/) page for modes and tool catalogs.
 
 Since v0.1.25, an MCP handshake alone no longer creates `~/.memtomem/memtomem.db` — the DB opens on the first tool call, and the server pid/flock file moved to `$XDG_RUNTIME_DIR/memtomem/server.pid` (or `$TMPDIR/memtomem-$UID/` on platforms without one). A client that connects but never calls a tool leaves the home directory untouched.
 
@@ -161,7 +178,7 @@ mm daemon stop                # every running daemon
 
 Since 0.7.17 `mm daemon stop` (like `mm web stop` and `mm upgrade`) signals a daemon only while the OS still reports the start token its pid file records; a daemon started by 0.7.16 or earlier recorded none and is refused with no signal sent (see the [upgrade checks](#mm-upgrade)). Stopping a daemon, or a daemon crash, ends every session connected to it: its `memtomem-server` exits with status 1, and whether the client starts a new one or needs a reconnect or restart depends on the client.
 
-`mm doctor` adds a `shared-daemons` check. Join reasons, what has to match, and limits are in the upstream [shared daemon guide](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/shared-daemon.md).
+`mm doctor` adds a `shared-daemons` check. Join reasons, what has to match, and limits are in the upstream [shared daemon guide](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/shared-daemon.md).
 
 ### `mm config show / set / unset`
 
@@ -196,6 +213,17 @@ mm search "캐시 무효화" --translate en   # also search the English translat
 
 With no LLM, or when the translation fails, times out (`MEMTOMEM_LLM__TIMEOUT`) or comes back empty, the command warns and shows the original query's results; a translation equal to the query after case folding and whitespace normalization is not searched again. Only the original search is recorded in search history. The option exists on `mm search` only, not on `mem_search`.
 
+### `mm why <question>`
+
+Finds the reason behind code (0.8.1). It searches your memories, then quotes up to three commits whose messages match the question. Run it inside the repository. Before `mm init`, it answers from the Git history alone.
+
+```bash
+mm why "why does the loader read its settings first"
+mm why "what breaks if I drop the retry in fetch" --format context   # Markdown for a prompt
+```
+
+Name the function, file, option, or error you ask about, because the history is searched by words. A commit message says what was true when it was written, so check it against today's code. [Ask why](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/why.md) lists what the command reads and keeps.
+
 ### `mm collection`
 
 Live search collections (0.7.16) search one connected app directly instead of the local index: Notion (your workspace) or Slack (public-channel messages). On macOS and Linux, install the `collections` extra in every environment that runs them, the CLI and the MCP server alike (`[all]` includes it); on Windows memtomem uses Credential Manager through `pywin32`, which it already installs. The plugins' bundled MCP servers do not include the extra; see [Live Search Collections](/ltm/mcp-tools/#live-search-collections).
@@ -212,7 +240,7 @@ mm collection disconnect slack        # removes the local credential only
 ```
 
 - Each search sends the query to that provider and returns up to ten matches in the provider's order, with the original URL. It bypasses local indexing, search history, reranking, caching and webhooks; the client, shell and any proxy keep their own histories.
-- memtomem requests a workspace filter for Notion searches. If the tools indicate a wider scope, memtomem rejects the connection before sending your query (`unsupported_scope`). If the filter fails, Notion AI search may still reach connected sources. memtomem blocks the connection when it detects this in the response, but detection is best effort. Once an answer has come from outside Notion, later searches also return `unsupported_scope` until you reconnect. Since 0.8.0, Notion searches run one at a time across your CLI and MCP processes; restart servers started by an older version so that they take part. The [Core reference](https://github.com/memtomem/memtomem/blob/v0.8.0/docs/guides/reference/data-config-cli.md#live-search-collections) lists each case.
+- memtomem requests a workspace filter for Notion searches. If the tools indicate a wider scope, memtomem rejects the connection before sending your query (`unsupported_scope`). If the filter fails, Notion AI search may still reach connected sources. memtomem blocks the connection when it detects this in the response, but detection is best effort. Once an answer has come from outside Notion, later searches also return `unsupported_scope` until you reconnect. Since 0.8.0, Notion searches run one at a time across your CLI and MCP processes; restart servers started by an older version so that they take part. The [Core reference](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/reference/data-config-cli.md#live-search-collections) lists each case.
 - A failed search exits nonzero and names an error code such as `not_connected`, `reauth_required`, `permission_denied` or `rate_limited`; pass `--json` for a machine-readable result. `busy` means that another search or a credential change is still running, so retry shortly. `runtime_unavailable` means that memtomem could not use its runtime directory. On Windows, `credential_conflict` means that another user name owns the credential entry.
 - `disconnect` removes the local credential; revoke the grant in the provider's settings. `mm uninstall` does not remove these credentials.
 - From MCP, the same searches are `mem_do` actions on a local stdio connection; see [Live search collections](/ltm/mcp-tools/#live-search-collections).
@@ -281,7 +309,7 @@ Bare text (no command) is treated as an implicit `search`. Exit with Ctrl+D or `
 
 ### `mm add`
 
-Add a memory entry and index it. Without `--file`, the content is appended to today's day file under `~/.memtomem/memories/`: `<today-UTC>.md` for the default namespace, or `<today-UTC>--<slug>-<digest>.md` for any other namespace.
+Add a memory entry and index it. Without `--file`, the content is appended to today's day file in the memory directory of the selected tier (for `user`, the first entry of `indexing.memory_dirs`): `<today-UTC>.md` for the default namespace, or `<today-UTC>--<slug>-<digest>.md` for any other namespace. In a repository set up with [`--entry-files`](#mm-mem-init--rescan--rescan-files), a `project_shared` write creates a new file instead and does not accept `--file`.
 
 ```bash
 mm add "apply tree-sitter AST parser to hallway-door PR"
@@ -301,7 +329,7 @@ Since 0.7.17, `source_too_large` means the file already exceeds the indexing lim
 
 Since 0.7.18, memtomem also refuses to write to a file that has more than one hard link (`source_hard_linked`). Keep one name, remove the others, and retry through the name you kept. Reading, indexing and search are not affected.
 
-If the entry text starts with its own `## ` heading, 0.8.0 and later put the `> created:` and `> tags:` lines under that heading. Entries already written are not changed.
+If the entry text starts with its own `## ` heading, 0.8.0 and later put the `> created:` and `> tags:` lines under that heading. Entries already written are not changed; [`mm mem migrate-headers`](#mm-mem-init--rescan--rescan-files) moves their headers.
 
 These checks also apply to `mem_add`, `mem_batch_add`, `mm agent share`, `mm review approve`, and the Web UI. Edits and deletions (`mem_edit`, `mem_delete`, `dedup_remove`) fail if they would enclose later entries in a code block or rewrite a file that already exceeds the size limit or would exceed it after the change.
 
@@ -343,13 +371,19 @@ Manage the explicit project-memory trust gate and audit already-stored material 
 mm mem init --scope project_local
 mm mem init --scope project_local --dry-run --json   # report what init would do; writes nothing
 mm mem init --scope project_shared --confirm-project-shared
+mm mem init --scope project_shared --entry-files --confirm-project-shared   # one file per shared memory
 mm mem rescan --scope user [--source PATH] [--json] [--quiet]
 mm mem rescan-files --json
+mm mem migrate-headers [--apply]     # preview by default
 ```
 
-`init` requires a real project marker and registers the chosen memory tier atomically. For `project_local` it appends memtomem's block to the project's `.gitignore` when the block is missing, creates the tier directory, and then, since 0.7.17, asks Git whether the directory is ignored (`git check-ignore`): unless Git confirms it is (any rule that ignores it is enough), it stops before registering, and it also stops when the check cannot run (no `git`, or no answer within 20 seconds). The `.gitignore` block and tier directory it created stay in place, and an earlier registration is left as it was. A project registered earlier whose tier Git does not ignore is refused on its next run.
+`init` requires a real project marker and registers the chosen memory tier atomically. For `project_local` it appends memtomem's block to the project's `.gitignore` when the block is missing, creates the tier directory, and then, since 0.7.17, asks Git whether the directory is ignored (`git check-ignore`): unless Git confirms it is (any rule that ignores it is enough, but a file of the tier that Git already tracks is not), it stops before registering, and it also stops when the check cannot run (no `git`, or no answer within 20 seconds). The `.gitignore` block and tier directory it created stay in place, and an earlier registration is left as it was. A project registered earlier whose tier Git does not ignore is refused on its next run.
 
-`--dry-run` (0.7.16) reports the project root, tier directory, config file, whether the tier is registered, the `.gitignore` block's state and the first refusal, and writes nothing; it does not ask Git, so it can report ready where a real run stops. `--json` requires `--dry-run`.
+`--dry-run` (0.7.16) reports the project root, tier directory, config file, whether the tier is registered, the `.gitignore` block's state and the first refusal, and writes nothing; for `project_local` it does not ask Git, so it can report ready where a real run stops. `--json` requires `--dry-run`.
+
+`--entry-files` (0.8.1) sets the repository up to keep one file per shared memory, so new memories added on different branches merge without a conflict. Commit the `.memtomem/shared-memory.json`, `.gitignore`, and `.gitattributes` changes it makes. Everyone who shares the repository should use 0.8.1 or later. See [Share project memory through git](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/team-shared-memory.md).
+
+`migrate-headers` (0.8.1) lists older entries whose `> created:` and `> tags:` lines sit above a `## ` heading. `--apply` moves those lines below the heading and re-indexes the files.
 
 `rescan` is read-only and exits 1 on a privacy finding; the scope is always explicit. `rescan-files` audits historical imported, fetched, and session files.
 
@@ -358,22 +392,24 @@ mm mem rescan-files --json
 `mm context` keeps canonical agents, skills, commands, and MCP server definitions in a Store and syncs them to each AI runtime. Tiers are addressed with `--scope user`, `--scope project_shared`, or `--scope project_local`. See the [Context Gateway guide](/ltm/context-gateway/) for tier rules and workflows, and the [complete option index](#complete-option-index-by-command) for every option.
 
 ```bash
-mm context detect                                   # runtime files memtomem can see
-mm context init --scope project_shared --confirm-project-shared   # seed the Store from runtime files
-mm context sync --scope project_shared              # push Store copies out to runtimes
-mm context diff --scope project_shared              # compare Store and runtime copies
+mm context detect --include agents,skills,commands   # runtime files memtomem can see
+mm context init --include agents,skills,commands --scope project_shared --confirm-project-shared   # seed the Store from runtime files
+mm context sync --include agents,skills,commands --scope project_shared   # push Store copies out to runtimes
+mm context diff --include agents,skills,commands --scope project_shared   # compare Store and runtime copies
 mm context pull skills reviewer --from claude --diff   # preview one runtime artifact entering the Store
 
 mm context copy skills my-skill --to-project ~/work/other-app   # transfer across projects or tiers (preview)
 mm context move commands deploy --to project_shared --confirm-project-shared --apply
 
 mm context projects add ~/work/app-a                # register a project (also list / pause / resume / remove)
-mm context sync --all-projects                      # sync Project (shared) in every registered project
+mm context sync --include agents,skills,commands --all-projects   # the same in every eligible project
 mm context status --all-projects                    # read-only: which projects drifted
 
 mm context export skills deploy-check --out deploy-check.json   # pack a bundle for another machine
 mm context import deploy-check.json --to user                    # land a bundle (preview)
 ```
+
+Without `--include`, `mm context sync` regenerates existing instruction files such as `CLAUDE.md` and `AGENTS.md` from `.memtomem/context.md`, replacing their content. Since 0.8.1, a run with `--include` leaves those files alone.
 
 `pull`, `move`, `copy`, and `import` preview by default; pass `--apply` to write. Applying a `pull`, `move` or `copy` into **Project (shared)** asks for confirmation; in non-interactive runs pass `--confirm-project-shared`, because `--yes` alone is refused. `mm context sync` also asks before writing settings files outside the project and before an `--all-projects` push; `--yes` skips those prompts.
 
@@ -537,6 +573,18 @@ Since 0.7.15, this command also checks frontmatter. `frontmatter_invalid` (a war
 
 `frontmatter_truncated` is informational. It means a `#` comment immediately follows a top-level `name` or `description`. Quote the value so YAML readers see the entire text.
 
+### `mm memory verify`
+
+Checks whether the code your memories cite is still there (0.8.1). It reads citations such as `src/a.py:10-20` from your newest memories and checks them against the repository. It changes no memory and no repository file.
+
+```bash
+mm memory verify                     # newest 50 memories; lists what needs attention
+mm memory verify --all --limit 200   # more memories, and the ones with nothing wrong
+mm memory verify --exit-code         # exit 1 when a memory is stale
+```
+
+`gone`, `moved`, and `symbol gone` count as stale; `changed` does not. [Check cited code](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/reference/organization-maintenance.md#check-cited-code--mm-memory-verify) explains each status.
+
 ### `mm quality`
 
 Manage deterministic retrieval evaluation cases, replay them, compare reports, and enforce a quality gate. Search runs and labels are also available in the dev-mode Web UI's Search Runs and Quality Lab pages.
@@ -657,7 +705,7 @@ On Windows, `mm upgrade` refuses to proceed while a server or `mm web` is runnin
 
 ```bash
 mm upgrade                           # reinstall to the latest version (extras auto-detected)
-mm upgrade --version 0.8.0          # pin a specific version
+mm upgrade --version 0.8.1          # pin a specific version
 mm upgrade --extras all              # name the extras to install (default: auto-detect)
 mm upgrade --dry-run                 # print the plan, change nothing
 ```
@@ -677,7 +725,7 @@ Checks after upgrading from an earlier release:
   `mm config set`, `mem_config`, `mm init --namespace` and `mem_policy_add` refuse such a name. A value already in `config.json` or a `config.d` fragment still loads, but `namespace.rules` is written as a whole list, so fix such an entry before editing the rules through those surfaces. A lifecycle policy already stored with such a target moves nothing and reports an error when it runs.
 
   Existing rows keep their original name even after a regular or `--force` reindex. Move them with `mem_do(action="ns_rename", ...)`, which refuses an empty source name, or fix the rule and run `mm index --reassign-namespaces`.
-- **From before 0.7.3:** If you use the [`harvest` workflow](/ltm/project-workflows/#review-coverage), check any MCP registration created manually or by an older `mm init --mcp`. Add `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` to `env` (`environment` in OpenCode). Without it, the workflow stops before writing whenever it needs the tool: in `incremental` or `full` mode once it has read at least one commit message in full, and in `backfill` mode before it reads any. `topic` mode, and a server in `full` tool mode (which exposes the tool anyway), are unaffected.
+- **From before 0.7.3:** If you use the [`harvest` workflow](/ltm/project-workflows/#review-coverage), check any MCP registration created manually or by an older `mm init --mcp`. Add `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` to `env` (`environment` in OpenCode). Without it, the workflow stops before writing whenever it needs the tool: in `incremental` and `backfill` mode before it reads any commit message, and in `full` mode once it has read at least one in full. `topic` mode, and a server in `full` tool mode (which exposes the tool anyway), are unaffected.
 
   Running `mm init --mcp kimi` again rewrites the Kimi Code entry with the variable; `mm init --mcp claude` (or `json`) leaves an existing Claude registration as it is, so add it there yourself (see the [manual registrations](/guides/connect-ai-client/#before-you-connect)). Claude plugin users who also keep a manual registration: the plugin released with 0.7.3 launches that release, so run `mm doctor --claude-mcp`, align the manual entry's launch with the plugin's or remove the entry, then reload and check `/mcp`.
 - **From before 0.7.4:** a [`MemtomemBaseStore`](/use-cases/langgraph/#do-not-confuse-the-two-adapters) moves its record files to `<root>/records.v2/` the first time 0.7.4 or later opens the store. Stop every process that runs an older memtomem on that store before you upgrade. The move is not undone automatically, and an older memtomem does not read `records.v2/`; to go back, restore a copy of the store root taken before the upgrade.
@@ -701,9 +749,9 @@ Checks after upgrading from an earlier release:
 - **From before 0.7.11:** Existing `dedup_scan` schedules now advance through the store one batch at a time (see [`mm schedule`](#mm-schedule-add--list--run-now--delete)). The first process running 0.7.11 or later to open the store adds a `job_state` column to the `schedules` table. Older memtomem versions can still use the database.
 
   Under the polling watcher (the macOS default), an edit made outside memtomem reaches the index about 10 to 15 s after the write instead of 5 to 6 s; to keep the old interval, set `indexing.watcher_poll_interval_ms` to `1000` and restart the server. A `.env` kept inside the installed package's `memtomem/server/` directory is no longer read; move it to `memtomem/` or a directory above it.
-- **From before 0.7.13:** An MCP entry that runs `uvx` with an extra (`memtomem[all]==…`, `memtomem[onnx]==…`) without specifying a Python version can fail before the server starts (`No solution found`) when uv picks a Python older than 3.12. When you update the pinned version, also put `--python 3.12` right after `uvx` (`"--python", "3.12"` first in a JSON or TOML `args` array, right after `"uvx"` in OpenCode's `command` array). If uv cannot download Python, install Python 3.12 locally first. Claude plugin users who also keep a manual registration: the plugin now launches `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0' memtomem-server`, so run `mm doctor --claude-mcp` and align the manual entry with it or remove the entry (see [Claude Code](/guides/connect-ai-client/#claude-code)).
+- **From before 0.7.13:** An MCP entry that runs `uvx` with an extra (`memtomem[all]==…`, `memtomem[onnx]==…`) without specifying a Python version can fail before the server starts (`No solution found`) when uv picks a Python older than 3.12. When you update the pinned version, also put `--python 3.12` right after `uvx` (`"--python", "3.12"` first in a JSON or TOML `args` array, right after `"uvx"` in OpenCode's `command` array). If uv cannot download Python, install Python 3.12 locally first. Claude plugin users who also keep a manual registration: the plugin now launches `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1' memtomem-server`, so run `mm doctor --claude-mcp` and align the manual entry with it or remove the entry (see [Claude Code](/guides/connect-ai-client/#claude-code)).
 - **From before 0.7.14:** the Web UI serves its OpenAPI schema at `/api/openapi.json`, behind the same Host and Origin checks as the rest of `/api/*`; `/openapi.json` now returns 404, so update any client generator or script that used the old URL. `/api/docs` is unchanged.
-- **From before 0.7.15:** the `update` workflow is renamed `harvest`, with no alias: run `/memtomem:harvest` (Claude Code), `$memtomem-harvest` (Codex CLI), `/memtomem-harvest` (OpenCode, Cursor), or the `memtomem-harvest` skill (Kimi Code, Antigravity CLI). If you copied the skills manually, delete the old `memtomem-update` folder next to the new one. Check locations such as `~/.kimi-code/skills/memtomem-update/` or a project-level copy made for Cursor or Antigravity CLI. Previously saved items still match because the `memory-update-item` tag, the `update-item:` keys and the `mem_update_coverage` tool keep their names.
+- **From before 0.7.15:** the `update` workflow is renamed `harvest`, with no alias: run `/memtomem:harvest` (Claude Code), `$memtomem:memtomem-harvest` (Codex CLI), `/memtomem-harvest` (OpenCode, Cursor), or the `memtomem-harvest` skill (Kimi Code, Antigravity CLI). If you copied the skills manually, delete the old `memtomem-update` folder next to the new one. Check locations such as `~/.kimi-code/skills/memtomem-update/` or a project-level copy made for Cursor or Antigravity CLI. Previously saved items still match because the `memory-update-item` tag, the `update-item:` keys and the `mem_update_coverage` tool keep their names.
 
   Writes and `namespace.default_namespace` also reject a namespace that contains a NUL character, and a stored policy whose destination contains one refuses to run; existing rows are not migrated.
 - **From before 0.7.16:** For MCP calls to `mem_add` or `mem_batch_add`, pass the resolved path in `file=`. Paths containing symbolic links, junctions, `..`, or aliases such as macOS `/tmp` or a symlinked home directory are rejected. `mm add --file` keeps its own path check.
@@ -716,6 +764,11 @@ Checks after upgrading from an earlier release:
   `mem_fetch` no longer uses `HTTP_PROXY`, `HTTPS_PROXY` or `ALL_PROXY`, so it cannot connect on a machine that reaches the internet only through such a proxy. It still honors `SSL_CERT_FILE` and `SSL_CERT_DIR`. Notes in a `project_shared` tier nested inside a `project_local` tier need `mm index --force <file>` once before you can edit or delete them.
 
   A script that answers `mm init` prompts in order must expect the embedding-reset question before the MCP registration. A project-scoped search from a directory that no longer exists is refused while any project is registered.
+- **From before 0.8.1:** Rebuild the keyword index once if the store uses the `kiwipiepy` tokenizer or holds Japanese or Chinese notes. Upgrade every process that opens the store first, then follow [the rebuild steps](https://github.com/memtomem/memtomem/blob/v0.8.1/docs/guides/configuration.md#rebuild-the-keyword-index).
+
+  Version 8 of the `croniter` library refuses some cron expressions and reads others as different dates, mainly those that combine a day of the month with a day of the week or `#`. `mm schedule list` marks the refused ones. The [changelog](https://github.com/memtomem/memtomem/blob/v0.8.1/CHANGELOG.md) explains how to check the others.
+
+  In `embedding.base_url` and `llm.base_url`, write an `@` after the host as `%40`. If you relied on `mm context sync --include` to refresh instruction files such as `CLAUDE.md`, also run it without `--include`. Move exact pins in MCP entries to 0.8.1, and upgrade the Claude Code automation plugin and the `mm` CLI together.
 
 Since 0.6.5 the database uses schema version 3. The first newer process to open it migrates it; an earlier binary then stops with `This database has schema version 3, but this memtomem binary only supports up to 2` and exit code 1, without touching the data. Any client that launches its own server pinned to an earlier `memtomem==` version, such as an MCP entry, has to move too.
 
@@ -817,14 +870,17 @@ Public long options from the pinned source. Short aliases and the common `--help
 | `mm init` | `--advanced`, `--api-key`, `--auto-ns`, `--db-path`, `--decay`, `--fresh`, `--include-provider`, `--mcp`, `--memory-dir`, `--model`, `--namespace`, `--non-interactive`, `--preset`, `--provider`, `--tokenizer`, `--top-k` |
 | `mm mem` | — |
 | `mm mem doctor` | `--apply`, `--fix`, `--json` |
-| `mm mem init` | `--confirm-project-shared`, `--dry-run`, `--json`, `--scope` |
+| `mm mem init` | `--confirm-project-shared`, `--dry-run`, `--entry-files`, `--json`, `--scope` |
+| `mm mem migrate-headers` | `--apply`, `--json` |
 | `mm mem rescan` | `--json`, `--quiet`, `--scope`, `--source` |
 | `mm mem rescan-files` | `--json` |
 | `mm memory` | — |
 | `mm memory doctor` | `--apply`, `--fix`, `--json` |
-| `mm memory init` | `--confirm-project-shared`, `--dry-run`, `--json`, `--scope` |
+| `mm memory init` | `--confirm-project-shared`, `--dry-run`, `--entry-files`, `--json`, `--scope` |
+| `mm memory migrate-headers` | `--apply`, `--json` |
 | `mm memory rescan` | `--json`, `--quiet`, `--scope`, `--source` |
 | `mm memory rescan-files` | `--json` |
+| `mm memory verify` | `--all`, `--exit-code`, `--json`, `--limit`, `--namespace`, `--scope`, `--source-filter`, `--tag-filter` |
 | `mm pinned` | — |
 | `mm pinned compose` | `--agent`, `--agent-id`, `--max-chars`, `--no-rerank`, `--top-k` |
 | `mm pinned delete` | `--agent`, `--agent-id`, `--confirm-project-shared`, `--scope` |
@@ -866,6 +922,7 @@ Public long options from the pinned source. Short aliases and the common `--help
 | `mm session list` | `--agent-id`, `--json`, `--limit`, `--since` |
 | `mm session start` | `--agent-id`, `--auto-end-stale`, `--idempotent`, `--json`, `--namespace`, `--title` |
 | `mm session wrap` | `--agent-id`, `--title` |
+| `mm setup` | `--agents`, `--memory-dir`, `--no-agents`, `--preset`, `--undo` |
 | `mm shell` | — |
 | `mm status` | `--format`, `--json` |
 | `mm sync-doctor` | — |
@@ -885,6 +942,7 @@ Public long options from the pinned source. Short aliases and the common `--help
 | `mm web` | `--allow-remote-ui`, `--background`, `--dev`, `--host`, `--log-file`, `--mode`, `--open`, `--port`, `--timeout`, `--trusted-host`, `--trusted-origin` |
 | `mm web status` | — |
 | `mm web stop` | — |
+| `mm why` | `--format`, `--json`, `--namespace`, `--scope`, `--top-k` |
 | `mm wiki` | — |
 | `mm wiki agent` | — |
 | `mm wiki agent commit` | `--canonical`, `--message`, `--vendor` |

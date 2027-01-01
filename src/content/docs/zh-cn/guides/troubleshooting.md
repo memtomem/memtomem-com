@@ -123,7 +123,7 @@ Claude Code 和 Codex 有本站所述的官方插件安装方式。其他客户�
 [可选的自动化插件](/zh-cn/guides/connect-ai-client/#optional-automation-plugin)只在 `mm --version` 报告的版本恰好是其经过审核的 Core 版本时才运行钩子，而更新插件并不会升级 CLI。请升级 CLI 并确认版本，然后启动新的 Claude Code 会话：
 
 ```bash
-mm upgrade --version 0.8.0
+mm upgrade --version 0.8.1
 mm --version
 ```
 
@@ -147,7 +147,7 @@ command -v memtomem-server
 
 重复的是 MCP 服务器命名空间和工具，插件的斜杠命令或技能不一定重复。请根据客户端处理：
 
-- **Claude Code**：运行 `/mcp`。插件的启动命令是 `uvx --python 3.12 --from memtomem[onnx]==0.8.0 memtomem-server`；手动指定的命令和参数与之完全一致时只运行一个服务器，命令不同则 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 都会运行。可以用 `claude mcp remove memtomem` 保留插件，或用 `/plugin uninstall memtomem@memtomem` 保留手动服务器。手动注册时使用与插件完全相同的命令和参数，也能继续使用插件命令。
+- **Claude Code**：运行 `/mcp`。插件的启动命令是 `uvx --python 3.12 --from memtomem[onnx]==0.8.1 memtomem-server`；手动指定的命令和参数与之完全一致时只运行一个服务器，命令不同则 `mcp__memtomem__mem_*` 和 `mcp__plugin_memtomem_memtomem__mem_*` 都会运行。可以用 `claude mcp remove memtomem` 保留插件，或用 `/plugin uninstall memtomem@memtomem` 保留手动服务器。手动注册时使用与插件完全相同的命令和参数，也能继续使用插件命令。
 - **Codex**：运行 `codex mcp list`。`[mcp_servers.memtomem]` 优先于插件，只运行一个服务器。`[mcp_servers.memtomem-local]` 等不同名称会让两个都运行；请改名为 `memtomem`，或删除它以使用插件的服务器。
 - **OpenCode**：手动注册时，键名必须是 `mcp.memtomem`。要使用插件的服务器，请删除手动添加的配置。`mcp."memtomem-local"` 等不同的键会导致两个服务器同时启动。
 - **Antigravity CLI**：插件的服务器名为 `memtomem_memtomem`，因此手动注册的 `memtomem` 条目总会与它同时运行。请用 `agy mcp remove memtomem` 删除手动添加的条目；或者保留它，并用 `mm doctor --mcp-client agy --reconcile keep-manual --apply` 停用插件的服务器。

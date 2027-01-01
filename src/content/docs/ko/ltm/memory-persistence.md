@@ -21,7 +21,7 @@ memtomem에 저장한 메모는 디스크에 남습니다. 같은 저장소와 �
 
 ```text
 Claude Code: /memtomem:remember 이번 분기에 법무 검토를 기다리느라 마이그레이션을 중단했다.
-Codex CLI: $memtomem-remember로 다음 내용을 저장해줘: 이번 분기에 법무 검토를 기다리느라 마이그레이션을 중단했다.
+Codex CLI: $memtomem:memtomem-remember로 다음 내용을 저장해줘: 이번 분기에 법무 검토를 기다리느라 마이그레이션을 중단했다.
 기타 MCP 클라이언트: 이 내용으로 mem_add를 호출하고 작성한 출처 경로를 보여줘.
 ```
 
@@ -56,7 +56,7 @@ AI 도구가 기억 검색 도구를 호출하지 않거나 이전 대화를 바
 
 ```text
 Claude Code: /memtomem:search 마이그레이션 법무 검토
-Codex CLI: $memtomem-search로 "마이그레이션 법무 검토"를 찾고 출처도 보여줘.
+Codex CLI: $memtomem:memtomem-search로 "마이그레이션 법무 검토"를 찾고 출처도 보여줘.
 기타 MCP 클라이언트: "마이그레이션 법무 검토"로 mem_search를 호출하고 출처 경로를 보여줘.
 ```
 

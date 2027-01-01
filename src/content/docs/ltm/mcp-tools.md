@@ -13,7 +13,7 @@ Set the mode with `MEMTOMEM_TOOL_MODE` in your MCP client config.
 |---|---|---|
 | `core` (default) | 9 total, including `mem_do` | Best default for most agents |
 | `standard` | 39, including `mem_do` | You want common management tools directly visible |
-| `full` | 96 current tools | You are debugging, documenting, or using a client that handles large tool lists well |
+| `full` | 98 current tools | You are debugging, documenting, or using a client that handles large tool lists well |
 
 The following example is for a manual MCP-only connection. If a client plugin
 already supplies memtomem, check that client's coexistence rule in
@@ -67,8 +67,9 @@ mem_do(action="version")
 
 Use `mem_do(action="help")` from your MCP client to see the action catalog for the installed version. Help takes either `category` (a whole category with its usage notes) or `action` (one action's parameters); any other key is refused.
 
-The v0.8.0 registry has 96 current tools and 93 `mem_do` actions.
+The v0.8.1 registry has 98 current tools and 96 `mem_do` actions.
 
+- 0.8.1 added `mem_why` ([`mm why`](/ltm/cli/#mm-why-question)), `mem_verify_code` ([`mm memory verify`](/ltm/cli/#mm-memory-verify)), and the `surface` action. `surface` is for client hooks and has no tool of its own.
 - 0.8.0 added `mem_entity_graph` ([Entity Graph](#entity-graph)).
 - 0.7.16 added the `collection_list` and `collection_search` actions.
 - 0.7.15 added `mem_decision_record`.
@@ -183,9 +184,9 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 - `dedup_merge` deletes index rows only. The file still holds the text, so the next index pass brings it back. Without `"dry_run": false`, it only previews the merge.
 - `dedup_remove` (0.7.11) removes `remove_id`'s lines from its file and re-indexes the file, as `mem_delete` does for a chunk whose file exists. Both files must exist. To drop a chunk whose source file is gone, use `mem_delete(chunk_id=...)`, which since 0.7.14 removes only that index row, leaves the other chunks of the file alone, and keeps its other refusals (the `project_shared` confirmation, and sources that memtomem does not manage or that are configured read-only).
 
-  Before writing, `dedup_remove` checks both members — each member's file and stored rows must still match that file's last index receipt, the two must be in different files, and neither file may have another hard-linked name. After an upgrade from 0.7.17 or earlier, run `mm index <file>` once to renew the receipt. A refusal names the member and the reason and removes nothing.
+  Before writing, `dedup_remove` checks both members — each member's file and stored rows must still match that file's last index receipt, the two must be in different files, and neither file may have another hard-linked name. Since 0.8.1, it also refuses a pair whose content or context differs, and shared memories in a repository set up with `--entry-files`. After an upgrade from 0.7.17 or earlier, run `mm index <file>` once to renew the receipt. A refusal names the member and the reason and removes nothing.
 
-  A plain `mm index <file>` writes the receipt the check needs; `mm index --force`, the re-index a memory write runs, and index passes with `indexing.enrich_chunk_context` or `indexing.auto_summarize` on do not. The check does not decide whether the two say the same thing, so read both members first. When `remove_id` is a `project_shared` chunk, the call also needs `"confirm_project_shared": true`.
+  A plain `mm index <file>` writes the receipt the check needs; `mm index --force`, the re-index a memory write runs, and index passes with `indexing.enrich_chunk_context` or `indexing.auto_summarize` on do not. The check does not prove that the two mean the same thing, so read both members first. When `remove_id` is a `project_shared` chunk, the call also needs `"confirm_project_shared": true`.
 
 ## Project Binding
 
@@ -198,7 +199,7 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 After binding, the memory tools that use the project context use that project: search, recall, add, read and edit by id, and pinned context. `mem_list` stays store-wide, and the Context Gateway `context_*` actions and the health watchdog keep using the working directory.
 
 - It works only on a stdio server, because streamable HTTP shares one context across clients.
-- `project_root` must be an absolute path inside a project whose tier is registered (`mm mem init --scope project_local`); otherwise the call is refused.
+- `project_root` must be an absolute path inside a project whose tier is registered (`mm mem init --scope project_local`) or, since 0.8.1, inside a linked worktree of one; otherwise the call is refused.
 - The binding is set once per MCP session and cannot be changed. A standalone stdio server serves one session, so binding another project needs a restart. On a [shared daemon](/ltm/cli/#shared-daemon), each client connection is its own session with its own binding, so a new connection can bind another project without stopping the daemon. It is refused when the server's working directory already lies in another registered project.
 - If the tier is unregistered later, reads stay on the bound project, adds to the tier are refused, and pinned context is not re-checked until the server restarts. Until then `mem_status` warns `bound_project_unregistered`; restart the server or register the tier again with `mm mem init`.
 
@@ -219,7 +220,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - It needs a project context: start the server inside a project with a registered tier, or bind one with [`mem_project_bind`](#project-binding).
 - Coverage is stored only in the SQLite database. A JSON export does not carry it, and an import neither adds nor clears it, so after a bundle is restored into a store without that project's coverage, those commits are reviewed again.
 - The tool is marked as not read-only, so a caching proxy does not replay an earlier answer.
-- The `harvest` workflow of the plugins released with Core 0.8.0 (named `update` before 0.7.15) calls it in `incremental`, `full`, and `backfill` mode, through its own tool name rather than `mem_do`; see [Review coverage](/ltm/project-workflows/#review-coverage).
+- The `harvest` workflow of the plugins released with Core 0.8.1 (named `update` before 0.7.15) calls it in `incremental`, `full`, and `backfill` mode, through its own tool name rather than `mem_do`; see [Review coverage](/ltm/project-workflows/#review-coverage).
 
 ## When to Change Modes
 
@@ -265,7 +266,7 @@ A sources page is `{"sources": [...], "page_size": N, "next": ...}`. `next` is t
 
 ## Full-mode tool names
 
-These are the 96 current names in full mode, distinct from the nine tools exposed by default in core mode.
+These are the 98 current names in full mode, distinct from the nine tools exposed by default in core mode.
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -363,5 +364,7 @@ These are the 96 current names in full mode, distinct from the nine tools expose
 - `mem_timeline`
 - `mem_unlink`
 - `mem_update_coverage`
+- `mem_verify_code`
 - `mem_watchdog`
+- `mem_why`
 <!-- upstream-tool-names:end -->

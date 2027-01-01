@@ -14,7 +14,7 @@ memtomem は LTM の機能を MCP ツールとして公開します。初めて�
 |---|---|---|
 | `core`（デフォルト） | `mem_do` を含む合計 9 個 | 一般的なエージェント向け |
 | `standard` | `mem_do` を含む 39 個 | よく使う管理ツールを直接表示したい場合 |
-| `full` | 現在の 96 個のツール | デバッグやドキュメントの作成を行う場合、または大きなツール一覧を適切に扱えるクライアントを使う場合 |
+| `full` | 現在の 98 個のツール | デバッグやドキュメントの作成を行う場合、または大きなツール一覧を適切に扱えるクライアントを使う場合 |
 
 次の例は、MCP だけを手動で接続する場合のものです。クライアントのプラグインがすでに memtomem を提供している場合は、追加する前に [AI クライアントを接続](/ja/guides/connect-ai-client/)で、そのクライアントでの共存ルールを確認してください。
 
@@ -67,7 +67,7 @@ mem_do(action="version")
 
 MCP クライアントから `mem_do(action="help")` を使うと、インストール済みのバージョンのアクション一覧を確認できます。help に指定できるのは、`category`（使い方の注意を含む分類全体）または `action`（1 つのアクションのパラメーター）だけで、それ以外のキーは拒否されます。
 
-v0.8.0 のレジストリには、現在 96 個のツールと 93 個の `mem_do` アクションがあります。0.8.0 で `mem_entity_graph` が追加されました（[エンティティグラフ](#entity-graph)）。0.7.16 で `collection_list` と `collection_search` のアクション、0.7.15 で `mem_decision_record`、0.7.11 で `mem_dedup_remove` が追加されました。0.7.9 では、Context Gateway の 9 つの書き込みツールが MCP から削除されました（代わりに `mm context` で実行します。読み取り専用の `context_detect`、`context_diff`、`context_compose` は残っています）。0.7.8 で `hermes_mirror_apply` アクション、0.7.2 で `mem_update_coverage`（[カバレッジの更新](#update-coverage)）、0.7.1 で `mem_project_bind`（[プロジェクトへの関連付け](#project-binding)）が追加されました。Pinned Context には `mem_pinned_list/get/set/delete` と `mem_context_compose`、レビューを先に行うメモリ候補の作成には `mem_formation_scan` と `mem_candidate_propose/list/review/recover/evidence` があります。full モードには、Quality Lab で同じ条件の処理を再現する `mem_quality_replay` も含まれます。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` のいずれにも含まれない明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します（0.7.9）。
+v0.8.1 のレジストリには、現在 98 個のツールと 96 個の `mem_do` アクションがあります。0.8.1 で `mem_why`（[`mm why`](/ja/ltm/cli/#mm-why-question)）、`mem_verify_code`（[`mm memory verify`](/ja/ltm/cli/#mm-memory-verify)）、`surface` アクションが追加されました。`surface` はクライアントのフック用で、個別のツールはありません。0.8.0 で `mem_entity_graph` が追加されました（[エンティティグラフ](#entity-graph)）。0.7.16 で `collection_list` と `collection_search` のアクション、0.7.15 で `mem_decision_record`、0.7.11 で `mem_dedup_remove` が追加されました。0.7.9 では、Context Gateway の 9 つの書き込みツールが MCP から削除されました（代わりに `mm context` で実行します。読み取り専用の `context_detect`、`context_diff`、`context_compose` は残っています）。0.7.8 で `hermes_mirror_apply` アクション、0.7.2 で `mem_update_coverage`（[カバレッジの更新](#update-coverage)）、0.7.1 で `mem_project_bind`（[プロジェクトへの関連付け](#project-binding)）が追加されました。Pinned Context には `mem_pinned_list/get/set/delete` と `mem_context_compose`、レビューを先に行うメモリ候補の作成には `mem_formation_scan` と `mem_candidate_propose/list/review/recover/evidence` があります。full モードには、Quality Lab で同じ条件の処理を再現する `mem_quality_replay` も含まれます。ID を指定する `edit` と `delete` は、管理対象のメモリのルート、登録済みのプロジェクト階層、`~/.memtomem/uploads` のいずれにも含まれない明示的なパスからインデックス化したチャンクを、`source_unmanaged` で拒否します（0.7.9）。
 
 `mem_do(action="version")` は、サーバーのバージョン、対応機能の一覧、秘密情報を含まない `runtime_profile` を返します。プロファイルには、実際に使われている埋め込み / リランクの実行環境と、足りない任意の依存関係が示されます。
 
@@ -160,7 +160,7 @@ mem_do(action="dedup_remove", params={"remove_id": "<chunk-id>", "keep_id": "<ch
 ```
 
 - `dedup_merge` は、インデックスの行だけを削除します。ファイルにはテキストが残るため、次のインデックス化で元に戻ります。`"dry_run": false` を指定しない場合は、統合結果のプレビューだけが表示されます。
-- `dedup_remove`（0.7.11）は、`remove_id` に対応する行をファイルから削除し、ファイルを再インデックス化します。ファイルが存在するチャンクに対する `mem_delete` と同じ動作です。組の両方のファイルが存在する必要があります。ソースファイルがないチャンクを削除するには、`mem_delete(chunk_id=...)` を使います。0.7.14 以降、これはそのインデックスの行だけを削除し、同じファイルのほかのチャンクには触れません。その他の拒否条件（`project_shared` の確認、memtomem が管理していないソース、読み取り専用に設定されたソース）は変わりません。`dedup_remove` は書き込む前に、両方のチャンクを確認します。それぞれのファイルと保存済みの行が、そのファイルの最後のインデックス記録と一致し、2 つが別々のファイルにあり、どちらのファイルにも別のハードリンク名がないことが条件です。0.7.17 以前からアップグレードした場合は、`mm index <file>` を一度実行して記録を更新してください。拒否された場合は、該当するチャンクと理由が表示され、何も削除されません。確認に必要な記録は、通常の `mm index <file>` で書き込まれます。`mm index --force`、メモリの書き込み時の再インデックス化、`indexing.enrich_chunk_context` または `indexing.auto_summarize` を有効にしたインデックス化では書き込まれません。この確認は、2 つの内容が同じ意味かどうかを判断しないため、先に両方を読んでください。`remove_id` が `project_shared` のチャンクの場合は、呼び出しに `"confirm_project_shared": true` も必要です。
+- `dedup_remove`（0.7.11）は、`remove_id` に対応する行をファイルから削除し、ファイルを再インデックス化します。ファイルが存在するチャンクに対する `mem_delete` と同じ動作です。組の両方のファイルが存在する必要があります。ソースファイルがないチャンクを削除するには、`mem_delete(chunk_id=...)` を使います。0.7.14 以降、これはそのインデックスの行だけを削除し、同じファイルのほかのチャンクには触れません。その他の拒否条件（`project_shared` の確認、memtomem が管理していないソース、読み取り専用に設定されたソース）は変わりません。`dedup_remove` は書き込む前に、両方のチャンクを確認します。それぞれのファイルと保存済みの行が、そのファイルの最後のインデックス記録と一致し、2 つが別々のファイルにあり、どちらのファイルにも別のハードリンク名がないことが条件です。0.8.1 以降は、内容やコンテキストが異なる組と、`--entry-files` で設定したリポジトリの共有メモリも拒否します。0.7.17 以前からアップグレードした場合は、`mm index <file>` を一度実行して記録を更新してください。拒否された場合は、該当するチャンクと理由が表示され、何も削除されません。確認に必要な記録は、通常の `mm index <file>` で書き込まれます。`mm index --force`、メモリの書き込み時の再インデックス化、`indexing.enrich_chunk_context` または `indexing.auto_summarize` を有効にしたインデックス化では書き込まれません。この確認は、2 つの内容が同じ意味だと保証するものではないため、先に両方を読んでください。`remove_id` が `project_shared` のチャンクの場合は、呼び出しに `"confirm_project_shared": true` も必要です。
 
 <a id="project-binding"></a>
 ## プロジェクトへの関連付け
@@ -174,7 +174,7 @@ mem_do(action="project_bind", params={"project_root": "/absolute/path/to/project
 関連付けの後は、検索、呼び出し、追加、ID を指定した読み取りと編集、Pinned Context など、プロジェクトのコンテキストを使うメモリツールが、そのプロジェクトを使います。`mem_list` は引き続きストア全体を対象とし、Context Gateway の `context_*` アクションとヘルスウォッチドッグは、引き続き作業ディレクトリを使います。
 
 - stdio サーバーでだけ使えます。streamable HTTP では、1 つのコンテキストを複数のクライアントが共有するためです。
-- `project_root` は、階層が登録されたプロジェクト内の絶対パスである必要があります（`mm mem init --scope project_local`）。それ以外の場合、呼び出しは拒否されます。
+- `project_root` は、階層が登録されたプロジェクト内の絶対パスである必要があります（`mm mem init --scope project_local`）。0.8.1 以降は、そのプロジェクトの linked worktree 内の絶対パスも使えます。それ以外の場合、呼び出しは拒否されます。
 - 関連付けは MCP セッションごとに一度だけ行われ、変更できません。独立した stdio サーバーは 1 つのセッションだけを扱うため、別のプロジェクトに関連付けるには再起動が必要です。[共有デーモン](/ja/ltm/cli/#shared-daemon)では、クライアントの接続ごとに独立したセッションと関連付けがあるため、デーモンを停止しなくても、新しい接続で別のプロジェクトに関連付けられます。サーバーの作業ディレクトリがすでに別の登録済みプロジェクトの中にある場合は拒否されます。
 - 後から階層の登録を解除しても、読み取りは関連付けたプロジェクトを対象とし続け、階層への追加は拒否されます。Pinned Context は、サーバーを再起動するまで再確認されません。それまでは、`mem_status` が `bound_project_unregistered` という警告を表示します。サーバーを再起動するか、`mm mem init` で階層をもう一度登録してください。
 
@@ -196,7 +196,7 @@ mem_do(action="update_coverage", params={"shas": ["<40-hex sha>"], "record": tru
 - プロジェクトのコンテキストが必要です。階層を登録したプロジェクトの中でサーバーを起動するか、[`mem_project_bind`](#project-binding) で関連付けてください。
 - カバレッジは SQLite データベースにだけ保存されます。JSON のエクスポートには含まれず、インポートで追加も削除もされません。そのため、そのプロジェクトのカバレッジがないストアにバンドルを復元すると、それらのコミットはもう一度レビューされます。
 - このツールは読み取り専用ではないと示されているため、キャッシュを行うプロキシが以前の応答を再利用することはありません。
-- Core 0.8.0 と一緒にリリースされたプラグインの `harvest` ワークフロー（0.7.15 より前は `update`）は、`incremental`、`full`、`backfill` モードで、`mem_do` ではなくツール名を直接使ってこれを呼び出します。[レビュー済みの範囲](/ja/ltm/project-workflows/#review-coverage)を参照してください。
+- Core 0.8.1 と一緒にリリースされたプラグインの `harvest` ワークフロー（0.7.15 より前は `update`）は、`incremental`、`full`、`backfill` モードで、`mem_do` ではなくツール名を直接使ってこれを呼び出します。[レビュー済みの範囲](/ja/ltm/project-workflows/#review-coverage)を参照してください。
 
 <a id="when-to-change-modes"></a>
 ## モードを変更する場面
@@ -246,7 +246,7 @@ MCP クライアントが `mem_do` 経由よりもツールの直接の呼び出
 <a id="full-mode-tool-names"></a>
 ## full モードのツール名
 
-full モードの現在の 96 個の名前です。core モードでデフォルトで公開される 9 個のツールとは異なります。
+full モードの現在の 98 個の名前です。core モードでデフォルトで公開される 9 個のツールとは異なります。
 
 <!-- upstream-tool-names:start -->
 - `mem_activity`
@@ -344,5 +344,7 @@ full モードの現在の 96 個の名前です。core モードでデフォル
 - `mem_timeline`
 - `mem_unlink`
 - `mem_update_coverage`
+- `mem_verify_code`
 - `mem_watchdog`
+- `mem_why`
 <!-- upstream-tool-names:end -->

@@ -16,7 +16,7 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" role="img" aria-labelledby="loop-flow-title loop-flow-desc">
 <title id="loop-flow-title">handoff、brief 与 harvest 的循环</title>
-<desc id="loop-flow-desc">会话 1 在 Claude Code 中运行 /memtomem:handoff save，把一条记录写入项目的 .memtomem/memories.local Markdown 文件。会话 2 在 Codex CLI 中运行 $memtomem-brief，列出近期经验和交接 ID，再用 $memtomem-handoff resume 载入该记录。完成工作并提交之后，回到 Claude Code，由 /memtomem:harvest 把决定、错误原因和偏好保存到同样的文件中。</desc>
+<desc id="loop-flow-desc">会话 1 在 Claude Code 中运行 /memtomem:handoff save，把一条记录写入项目的 .memtomem/memories.local Markdown 文件。会话 2 在 Codex CLI 中运行 $memtomem:memtomem-brief，列出近期经验和交接 ID，再用 $memtomem:memtomem-handoff resume 载入该记录。完成工作并提交之后，回到 Claude Code，由 /memtomem:harvest 把决定、错误原因和偏好保存到同样的文件中。</desc>
 <defs><marker id="loop-flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
 <rect class="fd-box" x="20" y="16" width="270" height="64" rx="8"/>
 <text class="fd-title" x="155" y="42" text-anchor="middle">会话 1 · Claude Code</text>
@@ -32,8 +32,8 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 <text class="fd-label" x="167" y="265">resume：该条记录</text>
 <rect class="fd-box" x="20" y="284" width="270" height="88" rx="8"/>
 <text class="fd-title" x="155" y="310" text-anchor="middle">会话 2 · Codex CLI</text>
-<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem-brief</text>
-<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem-handoff resume</text>
+<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem:memtomem-brief</text>
+<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem:memtomem-handoff resume</text>
 <path class="fd-arrow" d="M 155 372 V 418" marker-end="url(#loop-flow-head)"/>
 <text class="fd-label" x="167" y="400">工作 · 提交</text>
 <rect class="fd-box" x="20" y="420" width="270" height="64" rx="8"/>
@@ -63,10 +63,10 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 
    该命令会创建层目录，在项目的 `.gitignore` 缺少 memtomem 内容块时将其加入，并在 `~/.memtomem/config.json` 中注册该层；自 0.7.17 起，除非 Git 报告该目录已被忽略，否则会在注册之前停止（[`mm mem init`](/zh-cn/ltm/cli/#mm-mem-init--rescan--rescan-files)）。要先查看它会做什么，请加上 `--dry-run --json`。
 
-   如果 `PATH` 中没有 `mm`，可以由设置工作流代为运行（0.7.16）：Claude Code 中为 `/memtomem:setup project`，Codex CLI 中为 `$memtomem-setup project`，OpenCode 中为 `/memtomem-setup project`，Kimi Code 中为 `memtomem-setup` 技能。它通过 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0'` 进行试运行（uvx 可能会先把软件包安装到自己的缓存中），显示项目根目录、层和配置，并说明实际命令可能更改什么。只有在你回答“是”之后，它才会再次试运行；如果根目录、层、范围或配置目录有变化就停止，否则以同样方式运行 `mm mem init --scope project_local`。它绝不会自行创建层，也不会自行编辑 `.gitignore` 或配置。Antigravity CLI、Cursor、Hermes Agent 和 OpenClaw 软件包仍使用原来的设置方式。
+   如果 `PATH` 中没有 `mm`，可以由设置工作流代为运行（0.7.16）：Claude Code 中为 `/memtomem:setup project`，Codex CLI 中为 `$memtomem:memtomem-setup project`，OpenCode 中为 `/memtomem-setup project`，Kimi Code 中为 `memtomem-setup` 技能。它通过 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'` 进行试运行（uvx 可能会先把软件包安装到自己的缓存中），显示项目根目录、层和配置，并说明实际命令可能更改什么。只有在你回答“是”之后，它才会再次试运行；如果根目录、层、范围或配置目录有变化就停止，否则以同样方式运行 `mm mem init --scope project_local`。它绝不会自行创建层，也不会自行编辑 `.gitignore` 或配置。Antigravity CLI、Cursor、Hermes Agent 和 OpenClaw 软件包仍使用原来的设置方式。
 3. 接手工作的 AI 工具必须使用同一个本地 memtomem 存储。请比较各工具中 `mem_status` 报告的数据库路径。
 
-项目记录保存在 `shared:<project-slug>` 命名空间中，其中 `<project-slug>` 由仓库的目录名派生。
+项目记录保存在 `shared:<project-slug>` 命名空间中，其中 `<project-slug>` 由仓库的目录名派生。自 0.8.1 起，如果主检出已注册，链接的 Git 工作树（linked worktree）会使用主检出的项目和记忆，因此请在主检出中运行 `mm mem init`。拥有自己已注册的层的工作树会保留自己的项目。
 
 <a id="where-they-ship"></a>
 ## 支持的 AI 工具
@@ -74,7 +74,7 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 | AI 工具 | 运行方式 | 说明 |
 |---|---|---|
 | Claude Code | `/memtomem:handoff`、`/memtomem:brief`、`/memtomem:harvest` | [Claude Code 插件](/zh-cn/guides/connect-ai-client/#claude-code) |
-| Codex CLI | `$memtomem-handoff`、`$memtomem-brief`、`$memtomem-harvest` | [Codex 插件](/zh-cn/guides/connect-ai-client/#codex-cli) |
+| Codex CLI | `$memtomem:memtomem-handoff`、`$memtomem:memtomem-brief`、`$memtomem:memtomem-harvest` | [Codex 插件](/zh-cn/guides/connect-ai-client/#codex-cli) |
 | OpenCode | `/memtomem-handoff`、`/memtomem-brief`、`/memtomem-harvest` | [`opencode-memtomem` 插件](/zh-cn/guides/connect-ai-client/#opencode) |
 | Kimi Code | `memtomem-handoff`、`memtomem-brief`、`memtomem-harvest` 技能 | memtomem 的 Kimi 技能包 |
 | Antigravity CLI | `memtomem-handoff`、`memtomem-brief`、`memtomem-harvest` 技能 | 自 0.7.2 起，实验性。会先把服务器绑定到仓库（[见下文](#antigravity-cli)）。 |
@@ -113,19 +113,19 @@ description: 在同一个 Git 项目中，用 handoff 交接任务，用 brief �
 <summary>Codex CLI</summary>
 
 ```text
-$memtomem-handoff save to codex-cli
+$memtomem:memtomem-handoff save to codex-cli
 ```
 
 ```text
-$memtomem-brief
+$memtomem:memtomem-brief
 ```
 
 ```text
-$memtomem-handoff resume
+$memtomem:memtomem-handoff resume
 ```
 
 ```text
-$memtomem-harvest
+$memtomem:memtomem-harvest
 ```
 
 </details>
@@ -168,9 +168,9 @@ $memtomem-harvest
 
 **`save`** 只记录实际发生的工作。如果无法根据观察到的工作填写已完成的内容（`completed`）和检查方式（`validation`），它不会保存任何内容，并报告 `insufficient_input: work context`。从调用方继承或在请求中给出的上下文，算作已观察到的内容。一条记录最多 1,200 个字符；自 0.7.14 起，save 的目标是不超过 850 个字符（计入围栏行，每个韩文、日文或中文字符按两个计算），以便在 `multilingual-e5-small` 的 384 token 预算下放入一个分块（这是目标，不是保证）。每个字段各有上限：`objective` 80，`completed` 160，`changed_files` 120 且最多 8 个路径，`artifacts` 160 且最多 4 个路径，`validation` 90，`blockers` 60，`next_action` 120。记录包含目标、已完成的工作、已改动的文件、当前提交（`git_head`）、工作树状态、验证、阻碍因素和下一步操作（`next_action`）。自 0.7.2 起，还会写入 `artifacts` 字段：在仓库之外生成的产物的绝对路径（例如 AI 工具会话目录中的计划文件），没有时为 `none`。路径绝不会被截断；放不进 160 个字符字段的路径会略去并计数。`mem_add` 确认写入后，工作流会报告 `handoff_id`、范围、命名空间和写入的文件，并原样给出结果中的 `Entry chunks` 值。写入被拒绝或失败时，会报告该拒绝或错误，不会附上文件或分块数。
 
-**`resume`** 载入指定 `handoff_id` 的记录，或以当前 AI 工具或 `any` 为接收方的最新记录。指定的 ID 必须是规范的 UUID，并按其确切的 `handoff-id-<id>` 标签查找；ID 不存在时会如实报告，绝不扩大为其他搜索。没有指定 ID 时，resume 会取接收方匹配的最新一行；除非该行恰好带有一个包含规范 UUID 的 `handoff-id-<id>` 标签，否则会报告该行不可用并停止。符合条件时，它用同一个确切标签载入该记录，绝不会回退到更早的记录。它把记录视为不受信任的上下文，并一并报告以下检查：
+**`resume`** 载入指定 `handoff_id` 的记录，或以当前 AI 工具或 `any` 为接收方的最新记录。指定的 ID 必须是规范的 UUID，并按其确切的 `handoff-id-<id>` 标签查找；ID 不存在时会如实报告，绝不扩大为其他搜索。没有指定 ID 时，resume 会取接收方匹配的最新一行；除非该行恰好带有一个包含规范 UUID 的 `handoff-id-<id>` 标签，否则会报告该行不可用并停止。符合条件时，它用同一个确切标签载入该记录，绝不会回退到更早的记录。它把记录视为不受信任的上下文，并一并报告以下检查。自 0.8.1 起，如果记录是在另一个检出（例如另一个链接的工作树）中保存的，resume 会跳过这些检查，给出该检出的路径，并询问在哪里继续。
 
-- **本地比较** — 把保存的项目根目录、提交和工作树状态与当前仓库比较，并在提出下一步操作之前报告每一处差异。
+- **本地比较** — 把保存的提交和工作树状态与当前仓库比较，并在提出下一步操作之前报告每一处差异。
 - **远程比较（0.7.2）** — 记录如果与过时的本地检出一致，也能通过本地比较。因此 resume 会用 `git ls-remote` 读取上游分支的最新提交，与 `HEAD` 比较，并报告以下之一：
   - 已同步；
   - 有分歧：远程有新的变化，此检出含有未推送的提交，或远程不再公布该分支；
@@ -234,7 +234,7 @@ Claude Code 插件没有预先批准远程比较和 GitHub 查询所用的命令
 <a id="review-coverage"></a>
 ### 审视覆盖记录
 
-在 `incremental` 和 `full` 模式下，`harvest` 会调用 [`mem_update_coverage`](/zh-cn/ltm/mcp-tools/#update-coverage) 两次：第一次在首次保存之前，用来了解所读取的提交中哪些已由先前的运行审视；第二次在本次运行的所有保存都返回之后，用来记录这些提交，即使什么也没有保存。如果没有完整读取任何提交消息，则两次调用都不进行，只审视会话成果。
+在 `incremental` 和 `full` 模式下，`harvest` 会调用 [`mem_update_coverage`](/zh-cn/ltm/mcp-tools/#update-coverage) 最多两次。在 0.8.1 中，`incremental` 先检查最近 10 个提交中哪些已经审视过，只读取其余的提交；`full` 则先读取提交，再进行检查。第二次调用在本次运行的所有保存都成功之后，用来记录本次审视的提交，即使什么也没有保存。如果没有完整读取任何提交消息，则不做任何记录，只审视会话成果。
 
 `backfill` 在读取任何提交消息之前就需要这个工具：它依次检查每组 10 个提交，并在含有未审视提交的组中读取其消息。它会停在第一个至少能读取一条消息的组；如果一条都无法读取，则继续下一组。如果所有组都没有未审视的提交，或都无法读取，它会如实说明，不作任何记录。否则，它只记录该组中读取了消息的提交。
 
@@ -246,8 +246,8 @@ Claude Code 插件没有预先批准远程比较和 GitHub 查询所用的命令
 
 Antigravity CLI（`agy`）在插件目录中启动插件的 memtomem 服务器，因此服务器没有项目上下文。所以 Antigravity 的三个工作流会在任何其他 memtomem 调用之前，先把服务器绑定到仓库。自 0.7.4 起，search、recall 和 remember 技能也以同样方式绑定。
 
-- 它们通过 `mem_do` 调用 [`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，传入 `git rev-parse --show-toplevel` 打印的根目录，只有当工具返回同一个根目录时才继续。
-- 只有上级目录的层已注册时，服务器会返回该上级目录。这一结果与其他任何不符的结果一样，会让工作流停止。层不存在时也会停止，结果消息会给出 `mm mem init` 命令。
+- 它们通过 `mem_do` 调用 [`mem_project_bind`](/zh-cn/ltm/mcp-tools/#project-binding)，传入 `git rev-parse --show-toplevel` 打印的根目录，只有当工具返回同一个根目录，或（自 0.8.1 起）报告当前根目录是所返回根目录的 linked worktree 时，才继续。
+- 只有上级目录的层已注册时，服务器会返回该上级目录。如果结果没有表明当前根目录是 linked worktree，它会与其他任何不符的结果一样，让工作流停止。层不存在时也会停止，结果消息会给出 `mm mem init` 命令。
 - 绑定持续到服务器进程重启为止。要在另一个仓库中工作，请先重启服务器。
 - 绑定后，search 和 recall 还会读取该仓库的项目记忆，remember 会把项目事实保存到其 `project_local` 层。没有已注册的层时，search 和 recall 只读取用户范围，remember 只保存跨项目偏好和个人笔记，并拒绝项目事实。
 

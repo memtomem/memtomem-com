@@ -20,10 +20,10 @@ description: 韓国語の 2 つのノートブックで、スレッドの状態�
 | 05: メモリの基礎 | `compile(store=...)` に渡したストアに設定を保存する | 同じユーザーの新しいスレッドからは読み取れ、別の名前空間からは読み取れない。新しいストアオブジェクトでファイルを開き直せる |
 | 06: 検索メモリ | 検索 → 下書き → 承認 → 保存 | 未承認の下書きは出力メモリを作成しない。承認した結果には Markdown の出典があり、開き直した後も検索できる |
 
-- [韓国語ノートブック 05 を読む](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [ノートブック 05 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [韓国語ノートブック 06 を読む](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
-- [ノートブック 06 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [韓国語ノートブック 05 を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [ノートブック 05 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [韓国語ノートブック 06 を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [ノートブック 06 をダウンロード](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
 
 ブラウザに JSON が表示される場合は、「リンク先を別名で保存」を使って raw ファイルをダウンロードしてください。各ノートブックには、入力、コード、アサーション、説明、復旧手順、演習が含まれています。非公開のリポジトリや、前のノートブックの実行は必要ありません。
 
@@ -34,7 +34,7 @@ description: 韓国語の 2 つのノートブックで、スレッドの状態�
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.0" jupyterlab ipykernel
+uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.1" jupyterlab ipykernel
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 
@@ -53,7 +53,7 @@ SQLite の検索と TTL については、[4 つの Python アダプターとフ
 memtomem 0.7.4 以降で `MemtomemBaseStore` を初めて開くと、ロックファイル（`<root>/.layout.lock`）を使ってレコードファイルを `<root>/records.v2/` に移動します。これにより、macOS と Windows でも、大文字と小文字だけが異なる名前を別々のファイルとして扱えます。先に、そのストアで古い memtomem を実行しているプロセスをすべて停止してください。その後、古いプロセスが旧レイアウトで書き込んだレコードは、キーが新しければ次に開いたときに移動されます。内容の異なる既存のレコードと競合した場合は、古いプロセスのコピーが `<root>/quarantine.v2/` に入り、手動で解決する必要があります。移動は自動的には取り消されません。元に戻すには、アップグレード前に取ったストアのルートのコピーを復元します。
 :::
 
-`MemtomemStore` は、Core の Markdown の書き込み、インデックス化、検索の操作、セッション、ワーキングメモリを公開する非同期アダプターです。`compile(store=...)` に渡すのではなく、ノードの中で明示的に使います。`file=` を指定しない場合、`add()` は書き込み先の名前空間の[日別ファイル](/ja/ltm/cli/#mm-add)に追記します。書き込み先に別の名前空間のエントリがすでにある場合や、0.7.5 以降で日別ファイルの名前が別の名前空間を表す場合、`add()` は `{"error": "namespace_mix_refused", ...}` を返し、これを無視するオプションはありません。別のファイルに書き込むか、そのファイルの名前空間で書き込んでください。ノートブック 06 はキーワード検索だけを使います。2 つのサンプルは、互いに、あるいはコーディングクライアントと、自動的にデータベースを共有することはありません。
+`MemtomemStore` は、Core の Markdown の書き込み、インデックス化、検索の操作、セッション、ワーキングメモリを公開する非同期アダプターです。`compile(store=...)` に渡すのではなく、ノードの中で明示的に使います。`file=` を指定しない場合、`add()` は書き込み先の名前空間の[日別ファイル](/ja/ltm/cli/#mm-add)に追記します。[`--entry-files`](/ja/ltm/cli/#mm-mem-init--rescan--rescan-files) で設定したリポジトリでは、`project_shared` への書き込みは新しいファイルを作成し、`file=` は使えません。書き込み先に別の名前空間のエントリがすでにある場合や、0.7.5 以降で日別ファイルの名前が別の名前空間を表す場合、`add()` は `{"error": "namespace_mix_refused", ...}` を返し、これを無視するオプションはありません。別のファイルに書き込むか、そのファイルの名前空間で書き込んでください。ノートブック 06 はキーワード検索だけを使います。2 つのサンプルは、互いに、あるいはコーディングクライアントと、自動的にデータベースを共有することはありません。
 
 `MemtomemStore` の `config_overrides` は、環境の設定より後に適用されます。グラフに専用のデータベースを指定し、テストの書き込みがユーザーのデフォルトのストアに入らないようにするために使ってください。不明なセクションやキーを指定すると、デフォルトのストアに戻るのではなく、最初の呼び出しでエラーになります。
 

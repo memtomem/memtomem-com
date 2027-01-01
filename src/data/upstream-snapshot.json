@@ -27,6 +27,7 @@
         "search",
         "serve",
         "session",
+        "setup",
         "shell",
         "status",
         "sync-doctor",
@@ -37,6 +38,7 @@
         "warmup",
         "watchdog",
         "web",
+        "why",
         "wiki"
       ],
       "activity": [
@@ -116,14 +118,17 @@
       "mem": [
         "doctor",
         "init",
+        "migrate-headers",
         "rescan",
         "rescan-files"
       ],
       "memory": [
         "doctor",
         "init",
+        "migrate-headers",
         "rescan",
-        "rescan-files"
+        "rescan-files",
+        "verify"
       ],
       "pinned": [
         "compose",
@@ -216,7 +221,7 @@
         "promote"
       ]
     },
-    "commit": "921fe660d50f6a4bcfaabd8861ce5d717be28b14",
+    "commit": "282aa20628630f31eb76e3edd43617f21def6023",
     "environment": {
       "MEMTOMEM_ACCESS__ENABLED": false,
       "MEMTOMEM_ACCESS__MAX_BOOST": 1.5,
@@ -337,6 +342,7 @@
       "MEMTOMEM_LLM__PROVIDER": "ollama",
       "MEMTOMEM_LLM__TIMEOUT": 60.0,
       "MEMTOMEM_MAINTENANCE__EXPERIMENTAL_DUPLICATE_BRIEF": false,
+      "MEMTOMEM_MEMORY__AUTHOR": "",
       "MEMTOMEM_MMR__ENABLED": false,
       "MEMTOMEM_MMR__LAMBDA_PARAM": 0.7,
       "MEMTOMEM_NAMESPACE__DEFAULT_NAMESPACE": "default",
@@ -732,8 +738,13 @@
       "mem init": [
         "--confirm-project-shared",
         "--dry-run",
+        "--entry-files",
         "--json",
         "--scope"
+      ],
+      "mem migrate-headers": [
+        "--apply",
+        "--json"
       ],
       "mem rescan": [
         "--json",
@@ -753,8 +764,13 @@
       "memory init": [
         "--confirm-project-shared",
         "--dry-run",
+        "--entry-files",
         "--json",
         "--scope"
+      ],
+      "memory migrate-headers": [
+        "--apply",
+        "--json"
       ],
       "memory rescan": [
         "--json",
@@ -764,6 +780,16 @@
       ],
       "memory rescan-files": [
         "--json"
+      ],
+      "memory verify": [
+        "--all",
+        "--exit-code",
+        "--json",
+        "--limit",
+        "--namespace",
+        "--scope",
+        "--source-filter",
+        "--tag-filter"
       ],
       "pinned": [],
       "pinned compose": [
@@ -943,6 +969,13 @@
         "--agent-id",
         "--title"
       ],
+      "setup": [
+        "--agents",
+        "--memory-dir",
+        "--no-agents",
+        "--preset",
+        "--undo"
+      ],
       "shell": [],
       "status": [
         "--format",
@@ -1005,6 +1038,13 @@
       ],
       "web status": [],
       "web stop": [],
+      "why": [
+        "--format",
+        "--json",
+        "--namespace",
+        "--scope",
+        "--top-k"
+      ],
       "wiki": [],
       "wiki agent": [],
       "wiki agent commit": [
@@ -1173,6 +1213,7 @@
       "mem_session_end",
       "mem_session_list",
       "mem_session_start",
+      "mem_surface",
       "mem_tag_delete",
       "mem_tag_list",
       "mem_tag_merge",
@@ -1180,8 +1221,10 @@
       "mem_timeline",
       "mem_unlink",
       "mem_update_coverage",
+      "mem_verify_code",
       "mem_version",
-      "mem_watchdog"
+      "mem_watchdog",
+      "mem_why"
     ],
     "tools": [
       "mem_activity",
@@ -1279,7 +1322,9 @@
       "mem_timeline",
       "mem_unlink",
       "mem_update_coverage",
-      "mem_watchdog"
+      "mem_verify_code",
+      "mem_watchdog",
+      "mem_why"
     ]
   },
   "stm": {

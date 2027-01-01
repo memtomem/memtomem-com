@@ -18,10 +18,10 @@ These are synthetic learning examples. The default responses are deterministic t
 | 05: Memory basics | Store a preference through `compile(store=...)` | Same-user new thread reads it; another namespace does not; a new store object reopens the file |
 | 06: Retrieval memory | Retrieve → compose → approve → save | Unapproved draft creates no output memory; approved result has a Markdown source and can be searched after reopening |
 
-- [Read Korean notebook 05](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [Download notebook 05](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [Read Korean notebook 06](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
-- [Download notebook 06](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [Read Korean notebook 05](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [Download notebook 05](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [Read Korean notebook 06](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [Download notebook 06](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
 
 Download each raw file using “Save link as” if your browser displays JSON. Each notebook includes its own input, code, assertions, explanation, recovery steps, and exercise. No private repository or previous notebook run is required.
 
@@ -31,7 +31,7 @@ Use Python 3.12 or newer in an isolated environment:
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.0" jupyterlab ipykernel
+uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.1" jupyterlab ipykernel
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 
@@ -51,7 +51,7 @@ Stop all older memtomem processes that use this store before upgrading. When ver
 If an older process later writes to the old layout, the next open moves records with new keys. If a record conflicts with a different existing record, the older process’s copy goes to `<root>/quarantine.v2/` for manual review. To undo the migration, restore a backup of the store root from before the upgrade.
 :::
 
-`MemtomemStore` is an async adapter that exposes Core's Markdown write/index/search operations, sessions, and working memory, and is used explicitly inside nodes, not passed as `compile(store=...)`. Without `file=`, its `add()` appends to the [day file](/ltm/cli/#mm-add) of the write's namespace. An `add()` whose target already holds entries in another namespace, or, since 0.7.5, has a day-file name that decodes to another namespace, returns `{"error": "namespace_mix_refused", ...}` and has no override: write to another file or under that file's namespace.
+`MemtomemStore` is an async adapter that exposes Core's Markdown write/index/search operations, sessions, and working memory, and is used explicitly inside nodes, not passed as `compile(store=...)`. Without `file=`, its `add()` appends to the [day file](/ltm/cli/#mm-add) of the write's namespace. In a repository set up with [`--entry-files`](/ltm/cli/#mm-mem-init--rescan--rescan-files), a `project_shared` write creates a new file instead and does not accept `file=`. An `add()` whose target already holds entries in another namespace, or, since 0.7.5, has a day-file name that decodes to another namespace, returns `{"error": "namespace_mix_refused", ...}` and has no override: write to another file or under that file's namespace.
 
 Notebook 06 uses keyword-only search. The two examples do not automatically share a database with each other or with a coding client.
 

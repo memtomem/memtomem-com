@@ -400,7 +400,7 @@ for (const file of pairedGuideFiles('guides/connect-ai-client')) {
   assertSectionContains(
     file,
     hermesSection,
-    `uvx --python 3.12 --from 'memtomem[onnx]==${contract.core.version}' --with 'huggingface-hub>=1.20' memtomem-server`,
+    `uvx --python 3.12 --from 'memtomem[onnx]==${contract.core.version}' memtomem-server`,
     'Hermes plugin server requirement'
   );
 

@@ -18,10 +18,10 @@ description: LLM 없이 대화 상태·표준 Store·Core 검색을 구분하는
 | 05: 기억 기초 | `compile(store=...)`로 사용자 선호 저장 | 같은 사용자의 새 스레드에서 조회, 다른 네임스페이스에서는 검색되지 않는지 확인, 새 저장소 객체로 파일 다시 열기 |
 | 06: 검색 기반 기억 | 검색 → 초안 → 승인 → 저장 | 미승인 초안은 결과 기억을 저장하지 않음, 승인 결과의 Markdown 원본과 재개방 후 검색 |
 
-- [한국어 노트북 05 읽기](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [노트북 05 다운로드](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/05_langgraph_memory_basics.ipynb)
-- [한국어 노트북 06 읽기](https://github.com/memtomem/memtomem/blob/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
-- [노트북 06 다운로드](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.0/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [한국어 노트북 05 읽기](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [노트북 05 다운로드](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/05_langgraph_memory_basics.ipynb)
+- [한국어 노트북 06 읽기](https://github.com/memtomem/memtomem/blob/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
+- [노트북 06 다운로드](https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/examples/notebooks/06_langgraph_retrieval_memory.ipynb)
 
 브라우저에서 JSON이 표시되면 링크를 “다른 이름으로 저장”하세요. 각 파일에 입력·코드·검증·해석·복구·연습이 모두 포함되어 있습니다. 비공개 저장소에 접근하거나 이전 노트북을 먼저 실행할 필요는 없습니다.
 
@@ -31,7 +31,7 @@ Python 3.12 이상에서 격리 환경을 만듭니다.
 
 ```bash
 uv venv .venv
-uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.0" jupyterlab ipykernel
+uv pip install --python .venv/bin/python "memtomem[langgraph]==0.8.1" jupyterlab ipykernel
 uv run --python .venv/bin/python --no-project jupyter lab
 ```
 
@@ -49,7 +49,7 @@ SQLite 검색과 TTL도 필요하다면 [Python 저장소 4종 비교와 검색 
 0.7.4 이상이 `MemtomemBaseStore`를 처음 열면 잠금 파일(`<root>/.layout.lock`)으로 잠근 뒤 레코드 파일을 `<root>/records.v2/`로 옮깁니다. 그러면 macOS와 Windows처럼 대소문자를 구분하지 않는 파일 시스템에서도 대소문자만 다른 이름이 같은 파일로 충돌하지 않습니다. 먼저 같은 저장소를 사용하는 이전 버전 memtomem 프로세스를 모두 중지하세요. 이전 버전 프로세스가 나중에 구형 형식으로 쓴 레코드는 키가 새로우면 다음에 열 때 옮겨지고, 내용이 다른 기존 레코드와 충돌하면 이전 프로세스의 사본을 `<root>/quarantine.v2/`로 격리하므로 직접 정리해야 합니다. 마이그레이션은 자동으로 되돌릴 수 없으며, 되돌리려면 업그레이드 전에 백업한 저장소 루트 사본을 복원합니다.
 :::
 
-`MemtomemStore`는 Core의 Markdown 작성·인덱싱·검색과 세션·작업 기억을 노드에서 명시적으로 호출하는 비동기 어댑터입니다. `compile(store=...)`에 전달하지 않습니다. `file=`을 지정하지 않으면 `add()`는 저장 대상 네임스페이스의 날짜별 기억 파일([데이 파일](/ko/ltm/cli/#mm-add), day file)에 덧붙입니다. 대상 파일에 다른 네임스페이스의 항목이 있거나, 0.7.5부터는 파일 이름이 다른 네임스페이스의 데이 파일 규칙으로 해석되는 경우 `add()`가 `{"error": "namespace_mix_refused", ...}`를 반환하며, 이를 우회하는 옵션은 없습니다. 다른 파일에 쓰거나 해당 파일의 네임스페이스로 씁니다.
+`MemtomemStore`는 Core의 Markdown 작성·인덱싱·검색과 세션·작업 기억을 노드에서 명시적으로 호출하는 비동기 어댑터입니다. `compile(store=...)`에 전달하지 않습니다. `file=`을 지정하지 않으면 `add()`는 저장 대상 네임스페이스의 날짜별 기억 파일([데이 파일](/ko/ltm/cli/#mm-add), day file)에 덧붙입니다. [`--entry-files`](/ko/ltm/cli/#mm-mem-init--rescan--rescan-files)로 설정한 저장소의 `project_shared` 쓰기는 새 파일을 만들며 `file=`은 사용할 수 없습니다. 대상 파일에 다른 네임스페이스의 항목이 있거나, 0.7.5부터는 파일 이름이 다른 네임스페이스의 데이 파일 규칙으로 해석되는 경우 `add()`가 `{"error": "namespace_mix_refused", ...}`를 반환하며, 이를 우회하는 옵션은 없습니다. 다른 파일에 쓰거나 해당 파일의 네임스페이스로 씁니다.
 
 06에서는 키워드 검색만 사용합니다. 두 예제는 각각 별도의 DB를 사용하며 코딩 클라이언트와도 DB를 자동으로 공유하지 않습니다.
 

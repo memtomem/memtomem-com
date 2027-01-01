@@ -3,7 +3,7 @@ title: memtomem Python API
 description: memtomem.integrations の主な公開アダプターとメソッドです。どちらの LangGraph ストアを使う場合も、memtomem[langgraph] をインストールしてください。
 ---
 
-**memtomem 0.8.0** · [PyPI](https://pypi.org/project/memtomem/0.8.0/) · [クイックスタート](/ja/developers/memtomem/)
+**memtomem 0.8.1** · [PyPI](https://pypi.org/project/memtomem/0.8.1/) · [クイックスタート](/ja/developers/memtomem/)
 
 memtomem.integrations の主な公開アダプターとメソッドです。どちらの LangGraph ストアを使う場合も、memtomem[langgraph] をインストールしてください。
 

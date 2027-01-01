@@ -16,7 +16,7 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" role="img" aria-labelledby="loop-flow-title loop-flow-desc">
 <title id="loop-flow-title">handoff, brief, harvest로 이어지는 흐름</title>
-<desc id="loop-flow-desc">세션 1의 Claude Code에서 /memtomem:handoff save를 실행하면 프로젝트의 .memtomem/memories.local Markdown 파일에 기록 하나가 저장됩니다. 세션 2의 Codex CLI에서 $memtomem-brief는 최근 저장 항목과 handoff ID를 보여 주고, $memtomem-handoff resume은 그 기록을 불러옵니다. 작업하고 커밋한 뒤 다시 Claude Code에서 /memtomem:harvest를 실행하면 결정, 버그 원인, 선호가 같은 파일에 저장됩니다.</desc>
+<desc id="loop-flow-desc">세션 1의 Claude Code에서 /memtomem:handoff save를 실행하면 프로젝트의 .memtomem/memories.local Markdown 파일에 기록 하나가 저장됩니다. 세션 2의 Codex CLI에서 $memtomem:memtomem-brief는 최근 저장 항목과 handoff ID를 보여 주고, $memtomem:memtomem-handoff resume은 그 기록을 불러옵니다. 작업하고 커밋한 뒤 다시 Claude Code에서 /memtomem:harvest를 실행하면 결정, 버그 원인, 선호가 같은 파일에 저장됩니다.</desc>
 <defs><marker id="loop-flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
 <rect class="fd-box" x="20" y="16" width="270" height="64" rx="8"/>
 <text class="fd-title" x="155" y="42" text-anchor="middle">세션 1 · Claude Code</text>
@@ -32,8 +32,8 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 <text class="fd-label" x="167" y="265">resume: 그 기록</text>
 <rect class="fd-box" x="20" y="284" width="270" height="88" rx="8"/>
 <text class="fd-title" x="155" y="310" text-anchor="middle">세션 2 · Codex CLI</text>
-<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem-brief</text>
-<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem-handoff resume</text>
+<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem:memtomem-brief</text>
+<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem:memtomem-handoff resume</text>
 <path class="fd-arrow" d="M 155 372 V 418" marker-end="url(#loop-flow-head)"/>
 <text class="fd-label" x="167" y="400">작업 · 커밋</text>
 <rect class="fd-box" x="20" y="420" width="270" height="64" rx="8"/>
@@ -62,19 +62,19 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 
    이 명령은 계층 디렉터리를 만들고, 프로젝트의 `.gitignore`에 memtomem 블록이 없으면 추가하고, `~/.memtomem/config.json`에 계층을 등록합니다. 0.7.17부터는 Git이 해당 디렉터리를 무시 대상으로 보고하지 않으면 등록하기 전에 멈춥니다([`mm mem init`](/ko/ltm/cli/#mm-mem-init--rescan--rescan-files) 참고). 실행 결과를 먼저 보려면 `--dry-run --json`을 붙입니다.
 
-   `PATH`에 `mm`이 없으면 설정 워크플로가 대신 실행할 수 있습니다(0.7.16). Claude Code에서는 `/memtomem:setup project`, Codex CLI에서는 `$memtomem-setup project`, OpenCode에서는 `/memtomem-setup project`, Kimi Code에서는 `memtomem-setup` 스킬을 사용합니다. 먼저 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0'`로 미리 보기(dry run)를 실행하고(uvx가 자체 캐시에 패키지를 먼저 설치할 수 있습니다), 프로젝트 루트·계층·설정 파일과 실제 명령이 바꿀 수 있는 내용을 보여 줍니다.
+   `PATH`에 `mm`이 없으면 설정 워크플로가 대신 실행할 수 있습니다(0.7.16). Claude Code에서는 `/memtomem:setup project`, Codex CLI에서는 `$memtomem:memtomem-setup project`, OpenCode에서는 `/memtomem-setup project`, Kimi Code에서는 `memtomem-setup` 스킬을 사용합니다. 먼저 `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'`로 미리 보기(dry run)를 실행하고(uvx가 자체 캐시에 패키지를 먼저 설치할 수 있습니다), 프로젝트 루트·계층·설정 파일과 실제 명령이 바꿀 수 있는 내용을 보여 줍니다.
 
 사용자가 실행을 승인해야만 미리 보기를 한 번 더 실행해 루트·계층·범위·설정 디렉터리가 바뀌지 않았는지 확인한 뒤, 같은 방식으로 `mm mem init --scope project_local`을 실행합니다. 워크플로가 직접 계층을 만들거나 `.gitignore`·설정을 고치지는 않습니다. Antigravity CLI, Cursor, Hermes Agent, OpenClaw 패키지는 이전 설정 방식을 유지합니다.
 3. 작업을 넘겨받을 AI 도구도 같은 로컬 memtomem 저장소를 사용해야 합니다. 각 도구에서 `mem_status`가 보고하는 데이터베이스 경로를 비교하세요.
 
-프로젝트 기록은 `shared:<project-slug>` 네임스페이스에 저장됩니다. `<project-slug>`는 저장소 디렉터리 이름에서 만들어집니다.
+프로젝트 기록은 `shared:<project-slug>` 네임스페이스에 저장됩니다. `<project-slug>`는 저장소 디렉터리 이름에서 만들어집니다. 0.8.1부터 본 체크아웃이 등록되어 있으면 연결된 Git 작업 트리(linked worktree)도 본 체크아웃의 프로젝트와 기억을 사용하므로, `mm mem init`은 본 체크아웃에서 실행합니다. 계층을 따로 등록한 작업 트리는 자체 프로젝트를 유지합니다.
 
 ## 제공 위치
 
 | AI 도구 | 실행 방법 | 비고 |
 |---|---|---|
 | Claude Code | `/memtomem:handoff`, `/memtomem:brief`, `/memtomem:harvest` | [Claude Code 플러그인](/ko/guides/connect-ai-client/#claude-code) |
-| Codex CLI | `$memtomem-handoff`, `$memtomem-brief`, `$memtomem-harvest` | [Codex 플러그인](/ko/guides/connect-ai-client/#codex-cli) |
+| Codex CLI | `$memtomem:memtomem-handoff`, `$memtomem:memtomem-brief`, `$memtomem:memtomem-harvest` | [Codex 플러그인](/ko/guides/connect-ai-client/#codex-cli) |
 | OpenCode | `/memtomem-handoff`, `/memtomem-brief`, `/memtomem-harvest` | [`opencode-memtomem` 플러그인](/ko/guides/connect-ai-client/#opencode) |
 | Kimi Code | `memtomem-handoff`, `memtomem-brief`, `memtomem-harvest` 스킬 | memtomem Kimi 스킬 묶음 |
 | Antigravity CLI | `memtomem-handoff`, `memtomem-brief`, `memtomem-harvest` 스킬 | 0.7.2부터 제공, 실험 기능. 먼저 서버를 저장소에 바인딩합니다([아래](#antigravity-cli)). |
@@ -112,19 +112,19 @@ description: 한 Git 프로젝트에서 handoff로 작업을 다른 세션이나
 <summary>Codex CLI</summary>
 
 ```text
-$memtomem-handoff save to codex-cli
+$memtomem:memtomem-handoff save to codex-cli
 ```
 
 ```text
-$memtomem-brief
+$memtomem:memtomem-brief
 ```
 
 ```text
-$memtomem-handoff resume
+$memtomem:memtomem-handoff resume
 ```
 
 ```text
-$memtomem-harvest
+$memtomem:memtomem-harvest
 ```
 
 </details>
@@ -173,9 +173,9 @@ $memtomem-harvest
 
 경로 문자열은 자르지 않으며, 필드 길이(160자)를 초과하는 경로는 제외하고 제외된 개수를 함께 기록합니다. `mem_add`가 저장을 확인하면 `handoff_id`, 범위, 네임스페이스, 저장한 파일과 결과의 `Entry chunks` 값을 그대로 보고합니다. 저장이 거부되거나 실패하면 그 거부나 오류를 그대로 보고하며, 파일이나 청크 개수를 덧붙이지 않습니다.
 
-**불러오기**(`resume`)는 지정한 `handoff_id`의 기록을, 또는 현재 AI 도구나 `any`를 대상으로 한 가장 최근 기록을 불러옵니다. 지정한 id는 표준 UUID 형식이어야 하며 정확한 `handoff-id-<id>` 태그로 조회합니다. 없는 id는 없다고 보고하며 다른 검색으로 범위를 넓히지 않습니다. id를 지정하지 않으면 대상이 일치하는 가장 최근 행을 가져오며, 이 행에 표준 UUID를 담은 `handoff-id-<id>` 태그가 정확히 하나 있을 때만 같은 방식으로 그 태그로 기록을 불러옵니다. 그렇지 않으면 이 행을 사용할 수 없다고 보고하고 중단하며, 이전 기록으로 대신하지 않습니다. 기록 내용은 신뢰하지 않는 맥락으로 다루고, 다음을 확인한 결과를 함께 보고합니다.
+**불러오기**(`resume`)는 지정한 `handoff_id`의 기록을, 또는 현재 AI 도구나 `any`를 대상으로 한 가장 최근 기록을 불러옵니다. 지정한 id는 표준 UUID 형식이어야 하며 정확한 `handoff-id-<id>` 태그로 조회합니다. 없는 id는 없다고 보고하며 다른 검색으로 범위를 넓히지 않습니다. id를 지정하지 않으면 대상이 일치하는 가장 최근 행을 가져오며, 이 행에 표준 UUID를 담은 `handoff-id-<id>` 태그가 정확히 하나 있을 때만 같은 방식으로 그 태그로 기록을 불러옵니다. 그렇지 않으면 이 행을 사용할 수 없다고 보고하고 중단하며, 이전 기록으로 대신하지 않습니다. 기록 내용은 신뢰하지 않는 맥락으로 다루고, 다음을 확인한 결과를 함께 보고합니다. 0.8.1부터는 연결된 다른 worktree처럼 다른 checkout에서 저장한 기록이면 이 확인을 건너뛰고, 그 checkout의 경로를 알린 뒤 어디에서 이어갈지 묻습니다.
 
-- **로컬 비교** — 저장된 프로젝트 루트, 커밋, 작업 트리 상태를 현재 저장소와 비교합니다. 다르면 다음 작업을 제안하기 전에 차이를 먼저 보고합니다.
+- **로컬 비교** — 저장된 커밋과 작업 트리 상태를 현재 저장소와 비교합니다. 다르면 다음 작업을 제안하기 전에 차이를 먼저 보고합니다.
 - **원격 비교(0.7.2)** — 로컬 checkout이 뒤처져 있으면 로컬 비교만으로는 차이를 발견할 수 없습니다. 그래서 `git ls-remote`로 업스트림 브랜치의 최신 커밋을 읽어 `HEAD`와 비교하고 다음 중 하나를 보고합니다.
   - 동기화됨(in sync)
   - 차이 있음: 원격이 앞서 있거나, 이 checkout에 push하지 않은 커밋이 있거나, 원격이 해당 브랜치를 더 이상 제공하지 않는 경우
@@ -244,7 +244,7 @@ Claude Code 플러그인은 원격 비교와 GitHub 조회에 쓰는 명령을 �
 
 ### 검토 기록
 
-`incremental`과 `full` 모드에서 `harvest`는 [`mem_update_coverage`](/ko/ltm/mcp-tools/#update-coverage)를 두 번 호출합니다. 첫 저장 전에 한 번 호출해 조회한 커밋 중 이전 실행에서 이미 검토한 커밋을 확인하고, 이번 실행의 저장 호출이 모두 결과를 돌려준 뒤에 다시 호출해 해당 커밋들을 검토 완료로 기록합니다. 저장한 항목이 없어도 기록합니다. 전체 메시지를 읽은 커밋이 없으면 두 호출을 모두 건너뛰고 세션 결과만 검토합니다.
+`incremental`과 `full` 모드에서 `harvest`는 [`mem_update_coverage`](/ko/ltm/mcp-tools/#update-coverage)를 최대 두 번 호출합니다. 0.8.1의 `incremental`은 먼저 최근 커밋 10개 중 이미 검토한 커밋을 확인한 뒤 나머지만 읽고, `full`은 커밋을 읽은 뒤에 확인합니다. 이번 실행의 저장이 모두 성공하면 다시 호출해 해당 커밋들을 검토 완료로 기록합니다. 저장한 항목이 없어도 기록합니다. 전체 메시지를 읽은 커밋이 없으면 아무것도 기록하지 않고 세션 결과만 검토합니다.
 
 `backfill`은 커밋 메시지를 읽기 전부터 이 도구가 필요합니다. 10개 단위 구간을 차례로 확인하고, 미검토 커밋이 있는 구간에서는 그 커밋들의 메시지를 읽습니다. 메시지를 하나라도 읽은 첫 구간에서 멈추며, 하나도 읽지 못하면 다음 구간으로 넘어갑니다. 미검토 커밋이 있는 구간이 없거나 그 커밋을 하나도 읽지 못하면 그 사실을 보고하고 아무것도 기록하지 않습니다. 그 밖의 경우에는 해당 구간에서 메시지를 읽은 커밋만 정확히 기록합니다.
 
@@ -256,8 +256,8 @@ Claude Code 플러그인은 원격 비교와 GitHub 조회에 쓰는 명령을 �
 
 Antigravity CLI(`agy`)는 플러그인의 memtomem 서버를 플러그인 디렉터리에서 시작하므로 서버에 프로젝트 컨텍스트가 없습니다. 그래서 Antigravity용 세 워크플로는 다른 memtomem 호출보다 먼저 서버를 저장소에 바인딩합니다. 0.7.4부터는 `search`, `recall`, `remember` 스킬도 같은 방식으로 바인딩합니다.
 
-- `git rev-parse --show-toplevel`이 출력한 루트로 `mem_do`를 통해 [`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding)를 호출하고, 도구가 같은 루트를 반환할 때만 계속 진행합니다.
-- 상위 디렉터리의 계층만 등록되어 있으면 서버가 상위 디렉터리를 반환합니다. 반환된 경로가 현재 저장소의 루트와 다르면 워크플로가 중단됩니다. 등록된 계층이 없을 때도 중단되며, 이때 결과 메시지에 `mm mem init` 명령이 표시됩니다.
+- `git rev-parse --show-toplevel`이 출력한 루트로 `mem_do`를 통해 [`mem_project_bind`](/ko/ltm/mcp-tools/#project-binding)를 호출하고, 도구가 같은 루트를 반환하거나, 0.8.1부터는 현재 루트가 반환된 루트의 linked worktree라고 보고할 때만 계속 진행합니다.
+- 상위 디렉터리의 계층만 등록되어 있으면 서버가 상위 디렉터리를 반환합니다. 현재 루트가 linked worktree라는 표시 없이 다른 경로가 반환되면 워크플로가 중단됩니다. 등록된 계층이 없을 때도 중단되며, 이때 결과 메시지에 `mm mem init` 명령이 표시됩니다.
 - 서버를 다시 시작할 때까지 같은 저장소에 연결됩니다. 다른 저장소에서 작업하려면 먼저 서버를 다시 시작하세요.
 - 바인딩한 뒤 `search`와 `recall`은 해당 저장소의 프로젝트 기억도 함께 조회하고, `remember`는 프로젝트 사실을 저장소의 `project_local` 계층에 저장합니다. 등록된 계층이 없으면 `search`와 `recall`은 사용자 범위만 조회하고, `remember`는 프로젝트와 무관한 선호와 개인 메모만 저장하며 프로젝트 사실은 거부합니다.
 

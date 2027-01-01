@@ -23,7 +23,7 @@ If the agent does not choose the write tool, use the explicit path for your clie
 
 ```text
 Claude Code: /memtomem:remember Our team paused the migration this quarter because legal review is pending.
-Codex CLI: Use $memtomem-remember to save: our team paused the migration this quarter because legal review is pending.
+Codex CLI: Use $memtomem:memtomem-remember to save: our team paused the migration this quarter because legal review is pending.
 Other MCP clients: Call mem_add with that content and show the written source path.
 ```
 
@@ -57,7 +57,7 @@ If it answers from the conversation or does not call memory search, ask explicit
 
 ```text
 Claude Code: /memtomem:search migration legal review
-Codex CLI: Use $memtomem-search to find "migration legal review" and show the source.
+Codex CLI: Use $memtomem:memtomem-search to find "migration legal review" and show the source.
 Other MCP clients: Call mem_search for "migration legal review" and show the source path.
 ```
 

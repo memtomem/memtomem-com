@@ -7,7 +7,7 @@ const t = (en: string, ko: string, zh: string, ja: string) => ({ en, ko, 'zh-cn'
 const { install: { copy } } = await landingCopy(locale);
 const agents = [
 	{ name: 'Claude Code', id: 'claude-code', prefix: '/memtomem:' },
-	{ name: 'Codex CLI', id: 'codex-cli', prefix: '$memtomem-' },
+	{ name: 'Codex CLI', id: 'codex-cli', prefix: '$memtomem:memtomem-' },
 	{ name: 'OpenCode', id: 'opencode', prefix: '/memtomem-' },
 ];
 const steps = handoffSteps(locale);
@@ -41,7 +41,7 @@ const steps = handoffSteps(locale);
 					<strong>{s.key}</strong>
 					{i < 3 && <small> · ID 7e2d91ac…</small>}
 					<p>{s.result}</p>
-					{i === 3 && <p>{t('Find it next time with', '다음 세션에서 찾기', '下次用这条命令查找', '次回はこのコマンドで検索')} <code class="followup">$memtomem-brief retry</code></p>}
+					{i === 3 && <p>{t('Find it next time with', '다음 세션에서 찾기', '下次用这条命令查找', '次回はこのコマンドで検索')} <code class="followup">$memtomem:memtomem-brief retry</code></p>}
 				</div>
 			</article>
 		))}

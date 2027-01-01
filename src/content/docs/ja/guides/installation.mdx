@@ -103,7 +103,7 @@ MCP サーバー本体は、コンソールスクリプト `memtomem-server` と
 | English (Recommended) | ローカルの ONNX 埋め込み（リランカーなし） | ローカルモデルを一度だけダウンロード | 主に英語のプロジェクト |
 | Korean-optimized | 多言語の埋め込み + 韓国語トークナイザー（リランカーなし） | ローカルモデルを一度だけダウンロード | 韓国語または多言語のノート |
 
-CLI で指定する値は `--preset minimal`、`--preset english`、`--preset korean` です。対話形式の `mm init` で Enter を押した場合の初期値は、`onnx` がインストール済みなら **English**（`[2]`）、それ以外は **Minimal**（`[1]`）です。MCP 登録の質問では、`claude` CLI が `PATH` にあれば **Claude Code**（`[1]`）、それ以外は **Skip**（`[3]`）が初期値です。リモートの埋め込み、LLM、リランカーのエンドポイントを選ぶと、メモリのテキストとクエリがそのサービスに送られるという注意が表示されます。リモートの Ollama や OpenAI 互換プロバイダーは、明示的に選んだ場合にだけ使われます。
+CLI で指定する値は `--preset minimal`、`--preset english`、`--preset korean` です。対話形式の `mm init` で Enter を押した場合の初期値は、`onnx` がインストール済みなら **English**（`[2]`）、それ以外は **Minimal**（`[1]`）です。MCP 登録の質問では、`claude` CLI が `PATH` にあれば **Claude Code plugin**（`[5]`）、それ以外は **Skip**（`[3]`）が初期値です。リモートの埋め込み、LLM、リランカーのエンドポイントを選ぶと、メモリのテキストとクエリがそのサービスに送られるという注意が表示されます。リモートの Ollama や OpenAI 互換プロバイダーは、明示的に選んだ場合にだけ使われます。
 
 <a id="stm-proxy-memtomem-stm"></a>
 ## STM プロキシ（memtomem-stm）

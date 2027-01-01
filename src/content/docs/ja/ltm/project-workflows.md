@@ -16,7 +16,7 @@ description: Git プロジェクトの作業を handoff で引き継ぎ、brief 
 <figure class="flow-diagram">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 500" role="img" aria-labelledby="loop-flow-title loop-flow-desc">
 <title id="loop-flow-title">handoff、brief、harvest の流れ</title>
-<desc id="loop-flow-desc">Claude Code のセッション 1 が /memtomem:handoff save を実行し、プロジェクトの .memtomem/memories.local にある Markdown ファイルに 1 件の記録を書き込みます。Codex CLI のセッション 2 は $memtomem-brief で最近わかったことと引き継ぎ ID を一覧表示し、$memtomem-handoff resume でその記録を読み込みます。作業とコミットの後、Claude Code に戻って /memtomem:harvest を実行すると、決定事項、バグの原因、設定が同じファイルに保存されます。</desc>
+<desc id="loop-flow-desc">Claude Code のセッション 1 が /memtomem:handoff save を実行し、プロジェクトの .memtomem/memories.local にある Markdown ファイルに 1 件の記録を書き込みます。Codex CLI のセッション 2 は $memtomem:memtomem-brief で最近わかったことと引き継ぎ ID を一覧表示し、$memtomem:memtomem-handoff resume でその記録を読み込みます。作業とコミットの後、Claude Code に戻って /memtomem:harvest を実行すると、決定事項、バグの原因、設定が同じファイルに保存されます。</desc>
 <defs><marker id="loop-flow-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fd-head" d="M 0 0 L 10 5 L 0 10 z"/></marker></defs>
 <rect class="fd-box" x="20" y="16" width="270" height="64" rx="8"/>
 <text class="fd-title" x="155" y="42" text-anchor="middle">セッション 1 · Claude Code</text>
@@ -32,8 +32,8 @@ description: Git プロジェクトの作業を handoff で引き継ぎ、brief 
 <text class="fd-label" x="167" y="265">resume: その記録</text>
 <rect class="fd-box" x="20" y="284" width="270" height="88" rx="8"/>
 <text class="fd-title" x="155" y="310" text-anchor="middle">セッション 2 · Codex CLI</text>
-<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem-brief</text>
-<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem-handoff resume</text>
+<text class="fd-cmd" x="155" y="334" text-anchor="middle">$memtomem:memtomem-brief</text>
+<text class="fd-cmd" x="155" y="356" text-anchor="middle">$memtomem:memtomem-handoff resume</text>
 <path class="fd-arrow" d="M 155 372 V 418" marker-end="url(#loop-flow-head)"/>
 <text class="fd-label" x="167" y="400">作業 · コミット</text>
 <rect class="fd-box" x="20" y="420" width="270" height="64" rx="8"/>
@@ -63,10 +63,10 @@ description: Git プロジェクトの作業を handoff で引き継ぎ、brief 
 
    このコマンドは、階層のディレクトリを作成し、プロジェクトの `.gitignore` に memtomem のブロックがなければ追加し、階層を `~/.memtomem/config.json` に登録します。0.7.17 以降は、ディレクトリが Git の無視対象だと確認できない場合、登録する前に停止します（[`mm mem init`](/ja/ltm/cli/#mm-mem-init--rescan--rescan-files)）。実行内容を先に確認するには、`--dry-run --json` を付けてください。
 
-   `PATH` に `mm` がない場合は、setup ワークフローで代わりに実行できます（0.7.16）。Claude Code では `/memtomem:setup project`、Codex CLI では `$memtomem-setup project`、OpenCode では `/memtomem-setup project`、Kimi Code では `memtomem-setup` スキルを使います。まず `uvx --python 3.12 --from 'memtomem[onnx]==0.8.0'` を通してドライランを行い（uvx が先にパッケージを自身のキャッシュにインストールすることがあります）、プロジェクトのルート、階層、設定を表示し、実際のコマンドで何が変わる可能性があるかを説明します。yes と答えた場合にだけ、もう一度ドライランで確認します。ルート、階層、スコープ、設定ディレクトリのいずれかが変わっていれば停止し、変わっていなければ同じ方法で `mm mem init --scope project_local` を実行します。setup 自体が階層を作成したり、`.gitignore` や設定を編集したりすることはありません。Antigravity CLI、Cursor、Hermes Agent、OpenClaw のパッケージは、従来の setup のままです。
+   `PATH` に `mm` がない場合は、setup ワークフローで代わりに実行できます（0.7.16）。Claude Code では `/memtomem:setup project`、Codex CLI では `$memtomem:memtomem-setup project`、OpenCode では `/memtomem-setup project`、Kimi Code では `memtomem-setup` スキルを使います。まず `uvx --python 3.12 --from 'memtomem[onnx]==0.8.1'` を通してドライランを行い（uvx が先にパッケージを自身のキャッシュにインストールすることがあります）、プロジェクトのルート、階層、設定を表示し、実際のコマンドで何が変わる可能性があるかを説明します。yes と答えた場合にだけ、もう一度ドライランで確認します。ルート、階層、スコープ、設定ディレクトリのいずれかが変わっていれば停止し、変わっていなければ同じ方法で `mm mem init --scope project_local` を実行します。setup 自体が階層を作成したり、`.gitignore` や設定を編集したりすることはありません。Antigravity CLI、Cursor、Hermes Agent、OpenClaw のパッケージは、従来の setup のままです。
 3. 作業を引き継ぐ AI ツールは、同じローカルの memtomem ストアを使う必要があります。各ツールの `mem_status` に表示されるデータベースのパスを比較してください。
 
-プロジェクトの記録は `shared:<project-slug>` 名前空間に保存されます。`<project-slug>` は、リポジトリのディレクトリ名から作られます。
+プロジェクトの記録は `shared:<project-slug>` 名前空間に保存されます。`<project-slug>` は、リポジトリのディレクトリ名から作られます。0.8.1 以降、メインのチェックアウトが登録されていれば、リンクされた Git ワークツリー（linked worktree）もそのプロジェクトとメモリを使うため、`mm mem init` はメインのチェックアウトで実行してください。独自に階層を登録したワークツリーは、自分のプロジェクトを使い続けます。
 
 <a id="where-they-ship"></a>
 ## 対応する AI ツール
@@ -74,7 +74,7 @@ description: Git プロジェクトの作業を handoff で引き継ぎ、brief 
 | AI ツール | 実行方法 | 備考 |
 |---|---|---|
 | Claude Code | `/memtomem:handoff`, `/memtomem:brief`, `/memtomem:harvest` | [Claude Code プラグイン](/ja/guides/connect-ai-client/#claude-code) |
-| Codex CLI | `$memtomem-handoff`, `$memtomem-brief`, `$memtomem-harvest` | [Codex プラグイン](/ja/guides/connect-ai-client/#codex-cli) |
+| Codex CLI | `$memtomem:memtomem-handoff`, `$memtomem:memtomem-brief`, `$memtomem:memtomem-harvest` | [Codex プラグイン](/ja/guides/connect-ai-client/#codex-cli) |
 | OpenCode | `/memtomem-handoff`, `/memtomem-brief`, `/memtomem-harvest` | [`opencode-memtomem` プラグイン](/ja/guides/connect-ai-client/#opencode) |
 | Kimi Code | `memtomem-handoff`、`memtomem-brief`、`memtomem-harvest` スキル | memtomem の Kimi 用スキルバンドル |
 | Antigravity CLI | `memtomem-handoff`、`memtomem-brief`、`memtomem-harvest` スキル | 0.7.2 以降、実験的。先にサーバーをリポジトリに関連付ける（[下の説明](#antigravity-cli)）。 |
@@ -113,19 +113,19 @@ description: Git プロジェクトの作業を handoff で引き継ぎ、brief 
 <summary>Codex CLI</summary>
 
 ```text
-$memtomem-handoff save to codex-cli
+$memtomem:memtomem-handoff save to codex-cli
 ```
 
 ```text
-$memtomem-brief
+$memtomem:memtomem-brief
 ```
 
 ```text
-$memtomem-handoff resume
+$memtomem:memtomem-handoff resume
 ```
 
 ```text
-$memtomem-harvest
+$memtomem:memtomem-harvest
 ```
 
 </details>
@@ -168,9 +168,9 @@ $memtomem-harvest
 
 **`save`** は、実際に行われた作業だけを記録します。完了した内容（`completed`）と確認方法（`validation`）を、観察した作業から埋められない場合は、何も保存せず `insufficient_input: work context` と報告します。呼び出し元から引き継いだコンテキストや、依頼の中で与えられたコンテキストも、観察した内容とみなします。1 件の記録は最大 1,200 文字です。0.7.14 以降、save は最大 850 文字を目標とし、フェンスの行を含め、韓国語、日本語、中国語の文字は 1 文字を 2 文字として数えます。`multilingual-e5-small` の 384 トークンの上限内で、1 つのチャンクに収めるためです（目標であり、保証ではありません）。各フィールドにも上限があります。`objective` は 80、`completed` は 160、`changed_files` は 120 で最大 8 件のパス、`artifacts` は 160 で最大 4 件のパス、`validation` は 90、`blockers` は 60、`next_action` は 120 です。記録には、目的、完了した作業、変更したファイル、現在のコミット（`git_head`）、ワークツリーの状態、検証、妨げになっていること、次の作業（`next_action`）が含まれます。0.7.2 以降は `artifacts` フィールドも書き込みます。AI ツールのセッションディレクトリにある計画ファイルなど、リポジトリの外に作成した成果物の絶対パス、または `none` が入ります。パスを途中で切ることはありません。160 文字のフィールドに収まらないパスは省略し、その件数を記録します。`mem_add` が書き込みを確認すると、ワークフローは `handoff_id`、スコープ、名前空間、書き込んだファイルと、結果の `Entry chunks` の値をそのまま報告します。書き込みが拒否または失敗した場合は、ファイルやチャンク数を加えずに、拒否やエラーの内容をそのまま報告します。
 
-**`resume`** は、指定された `handoff_id` の記録、または現在の AI ツールか `any` 宛ての最新の記録を読み込みます。指定する ID は標準形式の UUID である必要があり、`handoff-id-<id>` タグとの完全一致で検索します。ID が存在しない場合は、その旨を報告し、検索範囲を広げません。ID を指定しない場合、resume は宛先が一致する最新の行だけを調べます。その行に、標準形式の UUID を持つ `handoff-id-<id>` タグがちょうど 1 つなければ、使用できないと報告して停止します。あれば、同じタグとの完全一致で記録を読み込み、より古い記録に切り替えることはありません。読み込んだ記録は信頼できないコンテキストとして扱い、次の確認結果と一緒に報告します。
+**`resume`** は、指定された `handoff_id` の記録、または現在の AI ツールか `any` 宛ての最新の記録を読み込みます。指定する ID は標準形式の UUID である必要があり、`handoff-id-<id>` タグとの完全一致で検索します。ID が存在しない場合は、その旨を報告し、検索範囲を広げません。ID を指定しない場合、resume は宛先が一致する最新の行だけを調べます。その行に、標準形式の UUID を持つ `handoff-id-<id>` タグがちょうど 1 つなければ、使用できないと報告して停止します。あれば、同じタグとの完全一致で記録を読み込み、より古い記録に切り替えることはありません。読み込んだ記録は信頼できないコンテキストとして扱い、次の確認結果と一緒に報告します。0.8.1 以降は、リンクされた別のワークツリーなど、別のチェックアウトで保存された記録の場合、これらの確認を省略し、そのチェックアウトのパスを示して、どこで続けるかを尋ねます。
 
-- **ローカルとの比較** — 保存されたプロジェクトのルート、コミット、ワークツリーの状態を、現在のリポジトリと比較します。すべての違いを報告してから、次の作業を提案します。
+- **ローカルとの比較** — 保存されたコミットとワークツリーの状態を、現在のリポジトリと比較します。すべての違いを報告してから、次の作業を提案します。
 - **リモートとの比較（0.7.2）** — 記録が、更新されていないローカルのチェックアウトと一致すると、ローカルとの比較を通過してしまいます。そのため resume は、上流ブランチの先頭を `git ls-remote` で読み取り、`HEAD` と比較して、次のいずれかを報告します。
   - 同期している。
   - 差がある。リモートが進んだ、このチェックアウトにプッシュしていないコミットがある、またはリモートにそのブランチがなくなった。
@@ -234,7 +234,7 @@ Claude Code プラグインは、リモートとの比較や GitHub への問い
 <a id="review-coverage"></a>
 ### レビュー済みの範囲
 
-`incremental` と `full` モードでは、`harvest` が [`mem_update_coverage`](/ja/ltm/mcp-tools/#update-coverage) を 2 回呼び出します。1 回目は最初の保存の前で、読み取ったコミットのうち以前の実行でレビュー済みのものを調べます。2 回目は、その実行のすべての保存が終わった後で、何も保存しなかった場合も含めて、それらのコミットを記録します。メッセージ全体を読み取れたコミットがない場合は、どちらの呼び出しも行わず、セッションの成果だけを確認します。
+`incremental` と `full` モードでは、`harvest` が [`mem_update_coverage`](/ja/ltm/mcp-tools/#update-coverage) を最大 2 回呼び出します。0.8.1 の `incremental` は、まず最新の 10 コミットのうちレビュー済みのものを調べ、残りだけを読み取ります。`full` は、コミットを読み取ってから調べます。2 回目の呼び出しは、その実行のすべての保存が成功した後で、何も保存しなかった場合も含めて、今回レビューしたコミットを記録します。メッセージ全体を読み取れたコミットがない場合は、何も記録せず、セッションの成果だけを確認します。
 
 `backfill` では、コミットメッセージを読む前にこのツールが必要です。10 件ずつの区切りを順に確認し、未レビューのコミットがある区切りでメッセージを読みます。1 件以上のメッセージを読み取れた最初の区切りで止まり、1 件も読み取れなければ次の区切りに進みます。未レビューのコミットを含む区切りがない場合や、どれも読み取れない場合は、その旨を報告し、何も記録しません。それ以外の場合は、その区切りでメッセージを読んだコミットだけを記録します。
 
@@ -246,8 +246,8 @@ Claude Code プラグインは、リモートとの比較や GitHub への問い
 
 Antigravity CLI（`agy`）は、プラグインの memtomem サーバーをプラグインのディレクトリで起動するため、サーバーにはプロジェクトのコンテキストがありません。そのため、Antigravity の 3 つのワークフローは、ほかの memtomem の呼び出しより先に、サーバーをリポジトリに関連付けます。0.7.4 以降は、search、recall、remember スキルも同じ方法で関連付けます。
 
-- `git rev-parse --show-toplevel` が出力するルートを指定し、`mem_do` を通して [`mem_project_bind`](/ja/ltm/mcp-tools/#project-binding) を呼び出します。ツールが同じルートを返した場合にだけ続行します。
-- 親ディレクトリの階層だけが登録されている場合、サーバーはその親ディレクトリを返します。この場合も、ほかの異なる結果と同じく、ワークフローを停止します。階層がない場合も停止し、結果のメッセージに `mm mem init` コマンドが示されます。
+- `git rev-parse --show-toplevel` が出力するルートを指定し、`mem_do` を通して [`mem_project_bind`](/ja/ltm/mcp-tools/#project-binding) を呼び出します。ツールが同じルートを返した場合か、0.8.1 以降では、現在のルートが返されたルートの linked worktree だと報告した場合にだけ続行します。
+- 親ディレクトリの階層だけが登録されている場合、サーバーはその親ディレクトリを返します。現在のルートが linked worktree だと示されていなければ、ほかの異なる結果と同じく、ワークフローを停止します。階層がない場合も停止し、結果のメッセージに `mm mem init` コマンドが示されます。
 - 関連付けは、サーバーのプロセスを再起動するまで続きます。別のリポジトリで作業するには、先にサーバーを再起動してください。
 - 関連付けた後は、search と recall がリポジトリのプロジェクトメモリも読み取り、remember がプロジェクトに関する事実を `project_local` 階層に保存します。階層がない場合、search と recall はユーザースコープだけを読み取ります。remember が保存するのはプロジェクト共通の設定と個人のメモだけで、プロジェクトに関する事実は拒否します。
 

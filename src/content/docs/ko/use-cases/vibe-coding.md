@@ -14,11 +14,11 @@ description: 코딩 에이전트 사용자를 위한 가상 프로젝트 실습.
 먼저 [두 도구에 플러그인을 연결](/ko/guides/connect-ai-client/)하고 [프로젝트 설정](/ko/ltm/project-workflows/#시작하기-전에)을 마치세요. 같은 Git 작업 트리에서 두 도구의 `mem_status`가 같은 데이터베이스를 가리켜야 합니다.
 
 1. **저장** · Claude Code에서 실제 변경과 테스트 결과를 확인한 뒤 `/memtomem:handoff save to codex-cli`를 실행합니다. 반환된 `handoff_id` 전체를 보관하세요.
-2. **확인** · 새 Codex CLI 세션에서 `$memtomem-brief`로 최근 결정과 인계 ID를 읽습니다. 저장한 ID를 확인한 뒤 다음 단계로 진행하세요.
-3. **이어받기** · `$memtomem-handoff resume <handoff-id>`의 꺾쇠 부분을 저장한 UUID로 바꿉니다. 커밋, 변경 파일, 검증 결과와 다음 작업을 대조하세요. 차이가 있으면 먼저 원인을 확인합니다.
-4. **지식 축적** · 남은 테스트를 추가하고 검증·커밋한 뒤 `$memtomem-harvest`를 실행합니다. 다음 세션에 남길 결정과 근거가 저장됐는지 확인하세요.
+2. **확인** · 새 Codex CLI 세션에서 `$memtomem:memtomem-brief`로 최근 결정과 인계 ID를 읽습니다. 저장한 ID를 확인한 뒤 다음 단계로 진행하세요.
+3. **이어받기** · `$memtomem:memtomem-handoff resume <handoff-id>`의 꺾쇠 부분을 저장한 UUID로 바꿉니다. 커밋, 변경 파일, 검증 결과와 다음 작업을 대조하세요. 차이가 있으면 먼저 원인을 확인합니다.
+4. **지식 축적** · 남은 테스트를 추가하고 검증·커밋한 뒤 `$memtomem:memtomem-harvest`를 실행합니다. 다음 세션에 남길 결정과 근거가 저장됐는지 확인하세요.
 
-다음 세션에서 `$memtomem-brief retry`로 관련 결정을 찾아보세요. 예를 들어 “세 번째 재시도는 제한 시간 5초를 넘긴다”는 근거를 다시 확인할 수 있습니다. [도구별 명령 복사](/ko/ltm/project-workflows/#agent-commands)
+다음 세션에서 `$memtomem:memtomem-brief retry`로 관련 결정을 찾아보세요. 예를 들어 “세 번째 재시도는 제한 시간 5초를 넘긴다”는 근거를 다시 확인할 수 있습니다. [도구별 명령 복사](/ko/ltm/project-workflows/#agent-commands)
 
 다음 샘플은 플러그인 없이 저장과 검색을 따로 연습하는 방법입니다.
 
@@ -41,7 +41,7 @@ description: 코딩 에이전트 사용자를 위한 가상 프로젝트 실습.
 
 ## 샘플 실행
 
-[샘플 프로젝트와 한국어 실행 안내 열기](https://github.com/memtomem/memtomem/tree/v0.8.0/examples/onboarding/retry-policy)
+[샘플 프로젝트와 한국어 실행 안내 열기](https://github.com/memtomem/memtomem/tree/v0.8.1/examples/onboarding/retry-policy)
 
 격리된 `demo.py`는 빈 저장소, 결정 저장, 출처 있는 ADR 검색, 정리를 검증합니다. API 키·임베딩 모델이 필요하지 않고, 클라이언트를 등록하지 않으며, 평소 사용하는 기억 저장소를 변경하지 않습니다. 최초 패키지 설치에는 인터넷이 필요합니다.
 

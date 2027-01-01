@@ -80,11 +80,11 @@ for (const locale of Object.keys(locales)) {
     assert.ok(hrefs(selectAll('a', await page(locale, 'use-cases/vibe-coding'))).includes(workflow));
     assert.equal(selectAll('#handoff select option', tree).length, 6);
     assert.deepEqual(selectAll('#handoff .command code', tree).map(c => c.children[0].value), [
-      '/memtomem:handoff save to codex-cli', '$memtomem-brief', '$memtomem-handoff resume', '$memtomem-harvest',
+      '/memtomem:handoff save to codex-cli', '$memtomem:memtomem-brief', '$memtomem:memtomem-handoff resume', '$memtomem:memtomem-harvest',
     ]);
     const guide = await page(locale, 'ltm/project-workflows');
     const commands = selectAll('details button[data-code]', guide).map(b => b.properties.dataCode);
-    for (const [prefix, target] of [['/memtomem:', 'claude-code'], ['$memtomem-', 'codex-cli'], ['/memtomem-', 'opencode']]) {
+    for (const [prefix, target] of [['/memtomem:', 'claude-code'], ['$memtomem:memtomem-', 'codex-cli'], ['/memtomem-', 'opencode']]) {
       for (const op of ['handoff save to ' + target, 'brief', 'handoff resume', 'harvest']) {
         assert.ok(commands.includes(prefix + op), prefix + op);
       }

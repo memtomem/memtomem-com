@@ -56,7 +56,7 @@ With an embedding provider enabled, BM25 and vector retrieval run in parallel, f
 
 | Engine | Based on | Strength |
 |---|---|---|
-| **BM25** | SQLite FTS5 | Exact keyword/term matching. Strong for unique identifiers like "FastAPI", "mem_search" |
+| **BM25** | SQLite FTS5 | Exact keyword/term matching. Strong for unique identifiers like "FastAPI", "mem_search". With the default `unicode61` tokenizer, it also finds words inside Japanese and Chinese text indexed by 0.8.1 or later |
 | **Vector search** | sqlite-vec + ONNX/Ollama/OpenAI embeddings | Semantic similarity. Can match "how to deploy" → "deployment checklist" |
 | **RRF fusion** | Reciprocal Rank Fusion | Combines rankings from both engines into a final score |
 
@@ -68,7 +68,7 @@ A search of session summaries may still return vector matches, so the results ca
 
 ## Reranker Pool Tuning
 
-When reranking is enabled, the reranker sees a candidate pool of size `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`. The defaults (oversample `2.0`, min_pool `20`, max_pool `200`) give the classic 2× oversample at `top_k=10` and scale up with larger `top_k` requests. The pool is never smaller than the requested `top_k`, so `max_pool` no longer cuts a larger request short; the response still holds only as many results as there are matching candidates. Tune with:
+When reranking is enabled, the reranker sees a candidate pool of size `max(response_top_k, min_pool, min(max_pool, int(oversample * response_top_k)))`. The defaults (oversample `2.0`, min_pool `20`, max_pool `200`) give the classic 2× oversample at `top_k=10` and scale up with larger `top_k` requests. The pool is never smaller than the requested `top_k`, so `max_pool` no longer cuts a larger request short; the response still holds only as many results as there are matching candidates. A known English-only model, including the default, is skipped for a query with words in another script (0.8.1). Tune with:
 
 | Key | Env var | Default | Notes |
 |---|---|---|---|
@@ -76,7 +76,7 @@ When reranking is enabled, the reranker sees a candidate pool of size `max(respo
 | `rerank.min_pool` | `MEMTOMEM_RERANK__MIN_POOL` | `20` | Floor — reranker never sees fewer candidates |
 | `rerank.max_pool` | `MEMTOMEM_RERANK__MAX_POOL` | `200` | Cap on the oversampled pool; a larger `top_k` or `min_pool` still wins |
 
-These keys can be changed at runtime with `mm config set` (for example `mm config set rerank.oversample 3.0`). You can also change `rerank.enabled` at runtime with `mm config set` or `mem_config`. The remaining `rerank.*` keys, including reranker model selection, are covered in the [configuration reference](/ltm/configuration/).
+`mem_config` and the Web UI settings change these keys and `rerank.enabled` in the running process. `mm config set` (for example `mm config set rerank.oversample 3.0`) saves them, but a running MCP server keeps its current values until you restart it. If you turn off Cohere reranking this way, the server can keep sending queries and candidate text to Cohere until then. The remaining `rerank.*` keys, including reranker model selection, are covered in the [configuration reference](/ltm/configuration/).
 
 ## Semantic Chunking
 
@@ -108,7 +108,9 @@ Searches can be scoped by namespace. Folder-based derivation is disabled by defa
 
 Structured search responses identify the active `score_scale` (`rrf`, `bm25`, `dense`, `none`, or `rerank`). Do not compare one fixed threshold across different scales; clients such as STM use this metadata to gate or suspend scale-specific filtering.
 
-`mem_search`'s structured response always carries a top-level `recorded` key, empty responses included: `true` in the default recording mode and `false` under `record=false`. It reports which mode applied, not that a write happened. Compact and verbose output are unchanged, and servers before 0.6.8 omit the key. Callers with a strict turn budget can also pass `deadline_ms` (a positive integer in milliseconds) to bound server-side processing time.
+`mem_search`'s structured response always carries a top-level `recorded` key, empty responses included: `true` in the default recording mode and `false` under `record=false`. It reports which mode applied, not that a write happened. Only structured output has this key, and servers before 0.6.8 omit it. Callers with a strict turn budget can also pass `deadline_ms` (a positive integer in milliseconds) to bound server-side processing time.
+
+Since 0.8.1, compact and verbose output show up to 2,000 characters of each match instead of 500. A longer match ends with the call that returns the rest.
 
 The [configuration reference](/ltm/configuration/) lists the environment variables for near-duplicate detection, time decay, score boosts for access, importance and entities, MMR diversity reranking, TTL expiration, and automatic tagging. MMR runs after time decay and score boosts.
 
