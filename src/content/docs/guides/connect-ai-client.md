@@ -32,7 +32,7 @@ It prints one line per agent:
 - `failed`: the line says how to fix it.
 - `not installed`: setup did not find this agent.
 
-To disconnect, run `mm setup --undo`. It removes the entries that setup wrote to settings files. For an agent connected through its own command, it prints the command for you to run.
+To disconnect, run `mm setup --undo`. It removes the entries that setup wrote to settings files, except entries that were edited since. For an agent connected through its own command, it prints the command for you to run.
 
 ### Connect One Client
 

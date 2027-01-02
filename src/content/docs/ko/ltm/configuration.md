@@ -51,7 +51,7 @@ memtomem(LTM)은 [pydantic-settings](https://docs.pydantic.dev/latest/concepts/p
 
 | 변수 | 설명 | 기본값 |
 |---|---|---|
-| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 장기 실행 중인 `memtomem-server`가 파일 변경을 감지해 다시 인덱싱할 디렉터리(JSON 목록). 감시기가 시작될 때 이미 있던 파일은 기본적으로 인덱싱하지 않으므로 `mm index <dir>`로 최초 1회 인덱싱하거나 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`을 켜세요. 나중에 생기거나 다시 만들어진 경로는 감시와 스캔 대상이 됩니다(0.7.16). 한 줄 설치나 `mm setup`을 실행하거나, `mm init`에서 AI 에이전트 기억 등록을 선택하면 이 경로가 채워집니다. | `["~/.memtomem/memories"]` |
+| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 장기 실행 중인 `memtomem-server`가 파일 변경을 감지해 다시 인덱싱할 디렉터리(JSON 목록). 감시기가 시작될 때 이미 있던 파일은 기본적으로 인덱싱하지 않으므로 `mm index <dir>`로 최초 1회 인덱싱하거나 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`을 켜세요. 나중에 생기거나 다시 만들어진 경로는 감시와 스캔 대상이 됩니다(0.7.16). 한 줄 설치나 `mm setup`으로 저장소를 만들거나, `mm init`에서 AI 에이전트 기억 등록을 선택하면 이 경로가 채워집니다. | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | `.memtomem/memories` 또는 `.memtomem/memories.local` 아래에 있는 프로젝트 계층 기억의 루트 | `[]` |
 | `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | 인덱싱과 검색에는 사용하지만 memtomem이 절대 다시 쓰지 않는 루트. 쓰기 가능한 루트와 겹치지 않아야 합니다. 0.7.18부터 `.lock` 파일을 만들지 않으므로 읽기 전용 마운트에서도 사용할 수 있습니다. | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 다른 도구가 파일을 스스로 지우는 디렉터리(Claude Code plan, Codex memories 등). 인덱싱된 청크가 유일한 사본이므로, 이 디렉터리 아래이면서 인덱스 루트 아래에 있는 원본 파일이 사라져도 보류(hold)되지 않고 계속 검색되며 삭제 대상으로도 제시되지 않습니다. 인덱스 루트 자체는 아니며, `redaction_blocked`나 `scan_unavailable`처럼 다른 이유로 보류된 출처는 그대로 보류됩니다. (JSON 목록, APPEND 병합) | `[]` |

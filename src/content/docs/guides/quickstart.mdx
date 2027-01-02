@@ -23,13 +23,15 @@ One command installs memtomem and creates your local store. Before you run it, k
 
 It does not change your coding agents' settings. You can [connect them](/guides/connect-ai-client/) later.
 
-If you do not want those files indexed, use the [step-by-step setup](#2-run-setup). You can also [read the script](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh) first.
+If you do not want those files indexed, use the [step-by-step setup](#2-run-setup). It leaves out the Claude Code and Codex files, but its notes folder is also `~/memories`. To keep existing notes there out of the store, add `--memory-dir` with an empty folder to `mm init`.
+
+You can also [read the script](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh) first.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh | sh -s -- --no-agents
 ```
 
-The output ends with a memory that setup found. If the shell cannot find `mm`, open a new terminal.
+Near the end, the output shows a memory that search found. If the shell cannot find `mm`, open a new terminal.
 
 - **Keyword search only:** add `--preset minimal` to the end of the command to skip the search model.
 - **Existing store:** it keeps its settings, so `--preset` has no effect.

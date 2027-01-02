@@ -9,7 +9,7 @@ description: AI クライアントを接続する前に、10 分で memtomem を
 
 この手順で使うのは LTM だけです。既存のノートフォルダ、クラウドアカウント、MCP クライアント、STM プロキシは必要ありません。
 
-<a id="1-install"></a><a id="1-check-the-prerequisites"></a><a id="1-install-and-set-up"></a>
+<a id="1-install"></a><a id="1-check-the-prerequisites"></a><a id="1-install-and-set-up"></a><a id="1-前提条件を確認する"></a>
 ## 1. インストールと初期設定
 
 <a id="macos-and-linux"></a>
@@ -24,13 +24,15 @@ description: AI クライアントを接続する前に、10 分で memtomem を
 
 コーディングエージェントの設定は変更しません。エージェントは後から[接続](/ja/guides/connect-ai-client/)できます。
 
-これらのファイルをインデックス化したくない場合は、[手順ごとのインストール](#2-run-setup)を使ってください。先に[スクリプトの内容を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)こともできます。
+これらのファイルをインデックス化したくない場合は、[手順ごとのインストール](#2-run-setup)を使ってください。この方法では Claude Code と Codex のファイルは対象になりませんが、ノートのフォルダは同じ `~/memories` です。このフォルダにある既存のノートも対象から外すには、`mm init` の `--memory-dir` で空のフォルダを指定します。
+
+先に[スクリプトの内容を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)こともできます。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh | sh -s -- --no-agents
 ```
 
-出力の最後に、検索で見つかったメモリが表示されます。シェルで `mm` が見つからない場合は、新しいターミナルを開いてください。
+出力の終わり近くに、検索で見つかったメモリが表示されます。シェルで `mm` が見つからない場合は、新しいターミナルを開いてください。
 
 - **キーワード検索だけを使う場合**: コマンドの末尾に `--preset minimal` を付けると、検索モデルをダウンロードしません。
 - **すでにストアがある場合**: 既存の設定を維持するため、`--preset` は適用されません。
@@ -38,7 +40,7 @@ curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh
 
 Alpine など、musl を使う Linux には対応していません。
 
-<a id="2-run-setup"></a><a id="2-install-and-initialize"></a>
+<a id="2-run-setup"></a><a id="2-install-and-initialize"></a><a id="2-インストールして初期化する"></a>
 <a id="windows-or-step-by-step"></a>
 ### Windows、または手順ごとのインストール
 
@@ -69,7 +71,7 @@ Minimal プリセットはキーワード検索を使い、埋め込みモデル
 uv tool install 'memtomem[all]' --refresh
 ```
 
-<a id="3-verify-a-memory-round-trip"></a><a id="2-verify-a-memory-round-trip"></a>
+<a id="3-verify-a-memory-round-trip"></a><a id="2-verify-a-memory-round-trip"></a><a id="3-メモリの保存と検索を確認する"></a>
 ## 2. メモリの保存と検索を確認する
 
 <a id="3-local-check"></a>

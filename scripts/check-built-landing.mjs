@@ -237,7 +237,11 @@ function checkInstaller(all, locale, command) {
   } else if (text(codes[0]) !== command) {
     errors.push(`${locale}: #install-cmd is "${text(codes[0])}"; expected "${command}"`);
   }
-  const targets = inPanel.filter((el) => el.properties.dataCopy !== undefined).map((el) => el.properties.dataCopy);
+  const buttons = inPanel.filter((el) => el.properties.dataCopy !== undefined);
+  const targets = buttons.map((el) => el.properties.dataCopy);
+  if (buttons.some((el) => el.tagName !== 'button' || el.properties.disabled)) {
+    errors.push(`${locale}: the #install-panel-cli copy control must be an enabled <button>`);
+  }
   if (targets.length !== 1 || targets[0] !== 'install-cmd') {
     errors.push(`${locale}: #install-panel-cli needs one copy button, for #install-cmd; found ${targets.join(', ') || 'none'}`);
   }

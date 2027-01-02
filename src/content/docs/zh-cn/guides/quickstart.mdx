@@ -9,7 +9,7 @@ description: 先用 10 分钟安装 memtomem，保存并检索一条记忆，再
 
 本教程只使用 LTM，不需要现成的笔记文件夹、云账号、MCP 客户端或 STM 代理。
 
-<a id="1-install"></a><a id="1-check-the-prerequisites"></a><a id="1-install-and-set-up"></a>
+<a id="1-install"></a><a id="1-check-the-prerequisites"></a><a id="1-install-and-set-up"></a><a id="1-检查前提条件"></a>
 ## 1. 安装与初始设置
 
 <a id="macos-and-linux"></a>
@@ -24,13 +24,15 @@ description: 先用 10 分钟安装 memtomem，保存并检索一条记忆，再
 
 它不会更改编码智能体的设置。你可以稍后再[连接智能体](/zh-cn/guides/connect-ai-client/)。
 
-如果不希望索引这些文件，请使用[分步安装](#2-run-setup)。你也可以先[阅读脚本内容](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)。
+如果不希望索引这些文件，请使用[分步安装](#2-run-setup)。分步安装不包含 Claude Code 和 Codex 的文件，但笔记文件夹同样是 `~/memories`。如果也不想纳入其中已有的笔记，请在 `mm init` 中用 `--memory-dir` 指定一个空文件夹。
+
+你也可以先[阅读脚本内容](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)。
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh | sh -s -- --no-agents
 ```
 
-输出的末尾会显示搜索到的一条记忆。如果 shell 找不到 `mm`，请打开新的终端。
+输出接近末尾处会显示搜索到的一条记忆。如果 shell 找不到 `mm`，请打开新的终端。
 
 - **仅使用关键词搜索**：在命令末尾加上 `--preset minimal`，就不会下载搜索模型。
 - **已有存储**：存储会保留原来的设置，因此 `--preset` 不起作用。
@@ -38,7 +40,7 @@ curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh
 
 不支持 Alpine 等基于 musl 的 Linux 系统。
 
-<a id="2-run-setup"></a><a id="2-install-and-initialize"></a>
+<a id="2-run-setup"></a><a id="2-install-and-initialize"></a><a id="2-安装并初始化"></a>
 <a id="windows-or-step-by-step"></a>
 ### Windows 或分步安装
 
@@ -69,7 +71,7 @@ Minimal 预设使用关键词检索，不会下载嵌入模型。`--mcp skip` �
 uv tool install 'memtomem[all]' --refresh
 ```
 
-<a id="3-verify-a-memory-round-trip"></a><a id="2-verify-a-memory-round-trip"></a>
+<a id="3-verify-a-memory-round-trip"></a><a id="2-verify-a-memory-round-trip"></a><a id="3-验证记忆的保存与找回"></a>
 ## 2. 验证记忆的保存与找回
 
 <a id="3-local-check"></a>

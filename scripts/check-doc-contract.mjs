@@ -323,6 +323,10 @@ for (const prefix of ['', 'ko/', 'zh-cn/', 'ja/']) {
     for (const command of commands) {
       if (!lines.has(command)) errors.push(`${relative(file)}: no code line equal to ${command}`);
     }
+    // A correct line elsewhere on the page does not excuse a wrong one.
+    for (const line of lines) {
+      if (line.includes('install.sh') && line !== installerCommand) errors.push(`${relative(file)}: another installer command: ${line}`);
+    }
   }
 }
 

@@ -48,7 +48,7 @@ memtomem（LTM）使用 [pydantic-settings](https://docs.pydantic.dev/latest/con
 
 | 变量 | 说明 | 默认值 |
 |---|---|---|
-| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 由长期运行的 `memtomem-server` 文件监视器在变化时重新索引的目录（JSON 列表）。监视器启动时已存在的文件默认不会索引，请先用 `mm index <dir>` 索引一次，或开启 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`；之后出现或重新创建的根目录会被发现并扫描（0.7.16）。由安装脚本和 `mm setup` 填写；在 `mm init` 中选择纳入 AI 智能体记忆时，也会由它填写。 | `["~/.memtomem/memories"]` |
+| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 由长期运行的 `memtomem-server` 文件监视器在变化时重新索引的目录（JSON 列表）。监视器启动时已存在的文件默认不会索引，请先用 `mm index <dir>` 索引一次，或开启 `MEMTOMEM_INDEXING__STARTUP_BACKFILL`；之后出现或重新创建的根目录会被发现并扫描（0.7.16）。由安装脚本或 `mm setup` 在创建存储时填写；在 `mm init` 中选择纳入 AI 智能体记忆时，也会由它填写。 | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | 位于 `.memtomem/memories` 或 `.memtomem/memories.local` 下的项目层记忆根目录 | `[]` |
 | `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem 会索引和搜索、但绝不改写的根目录。不能与可写的根目录重叠。自 0.7.18 起不在其中创建 `.lock` 文件，因此可用于只读挂载。 | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | 指定其他工具可能自动清理的目录，例如保存 Claude Code 计划或 Codex 记忆的目录。文件被清理后，已索引的分块可能是唯一的副本。缺失的来源如果位于这类目录，同时也位于某个索引根目录之下，则仍可搜索而不会被隔离，也不会提供清除选项。此设置不会将这些目录添加为索引根目录；因其他原因（`redaction_blocked`、`scan_unavailable`）被隔离的来源仍保持隔离。（JSON 列表，APPEND 合并） | `[]` |
