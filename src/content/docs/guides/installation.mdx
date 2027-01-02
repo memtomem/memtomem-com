@@ -28,7 +28,7 @@ When a `uv tool install` or `uvx` command specifies `--python 3.12`, uv looks fo
 
 If you have only a newer version, uv reports `No interpreter found for Python 3.12` when offline or when `python-downloads = "never"` or `"manual"`. Install Python 3.12 first or change `3.12` in the command to your installed version, for example `--python 3.13`. The command `uv python install 3.12` can download Python with `"manual"` but not with `"never"`.
 
-To try keyword search without downloading a model, follow [Quick Start](/guides/quickstart/) and add `--preset minimal` to the installer command.
+To try keyword search without downloading a model, follow [Quick Start](/guides/quickstart/) and add `--preset minimal` to the installer command. On Windows, the `mm init` command there already uses it.
 
 ## LTM Server (memtomem)
 

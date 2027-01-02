@@ -24,7 +24,7 @@ description: AI クライアントを接続する前に、10 分で memtomem を
 
 コーディングエージェントの設定は変更しません。エージェントは後から[接続](/ja/guides/connect-ai-client/)できます。
 
-これらのファイルをインデックス化したくない場合は、[手順ごとのインストール](#2-run-setup)を使ってください。この方法では Claude Code と Codex のファイルは対象になりませんが、ノートのフォルダは同じ `~/memories` です。このフォルダにある既存のノートも対象から外すには、`mm init` の `--memory-dir` で空のフォルダを指定します。
+これらのファイルをインデックス化したくない場合は、[手順ごとのインストール](#2-run-setup)を使ってください。この方法では Claude Code と Codex のファイルは対象にならず、ノートのフォルダも自分で選べます。
 
 先に[スクリプトの内容を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)こともできます。
 
@@ -56,6 +56,8 @@ uv python find 3.12   # uv が使える Python 3.12 がすでにあれば、そ�
 このサイトで `--python 3.12` を指定している `uv tool install` と `uvx` のコマンドは、Python 3.12 で動作します。uv は見つかった 3.12 を使い、なければデフォルトで自動的にダウンロードします。uv による Python のダウンロードが設定で禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、新しいバージョンの Python しかないコンピューターでは、`No interpreter found for Python 3.12` と表示されて停止します。その場合は、先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` ならダウンロードできますが、`"never"` ではできません）、コマンドの `3.12` を手元の Python のバージョンに変更してください（例: `--python 3.13`）。
 
 `uv` がない場合は、[uv の公式インストールガイド](https://docs.astral.sh/uv/getting-started/installation/)に従ってインストールし、ターミナルを開き直してから、もう一度 `uv --version` を実行します。
+
+次のコマンドは、ノートのフォルダとして `~/memories` を使います。ストアに入れたくないノートがすでにある場合は、`mm init` の `--memory-dir` で空のフォルダを指定してください。指定しないと、後で `mm setup` を実行したときに、それらのノートがインデックス化されます。
 
 ```bash
 uv tool install --python 3.12 'memtomem[all]'

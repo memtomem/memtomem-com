@@ -27,7 +27,7 @@ mm setup
 
 It prints one line per agent:
 
-- `connected` or `already connected`: skip the install commands below and go to [Verify the Connection](#verify-the-connection).
+- `connected` or `already connected`: skip the install commands below, start a new session in the agent, and go to [Verify the Connection](#verify-the-connection).
 - `tools only`: the plugin could not be installed, so the agent has the memory tools but not the workflow skills.
 - `failed`: the line says how to fix it.
 - `not installed`: setup did not find this agent.

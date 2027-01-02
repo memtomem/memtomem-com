@@ -29,7 +29,7 @@ mm setup
 
 它会为每个智能体输出一行结果：
 
-- `connected` 或 `already connected`：跳过下方的安装命令，直接前往[验证连接](#verify-the-connection)。
+- `connected` 或 `already connected`：跳过下方的安装命令，在该智能体中新建会话，然后前往[验证连接](#verify-the-connection)。
 - `tools only`：插件未能安装，因此该智能体可以使用记忆工具，但没有工作流技能。
 - `failed`：该行会说明解决方法。
 - `not installed`：没有找到该智能体。

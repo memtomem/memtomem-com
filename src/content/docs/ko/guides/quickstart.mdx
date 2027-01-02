@@ -23,7 +23,7 @@ description: AI 클라이언트를 연결하기 전에 10분 안에 memtomem을 
 
 코딩 에이전트의 설정은 바꾸지 않습니다. 에이전트는 나중에 [연결](/ko/guides/connect-ai-client/)할 수 있습니다.
 
-위 파일을 인덱싱하고 싶지 않다면 [단계별 설치](#2-초기-설정)를 이용하세요. 단계별 설치는 Claude Code와 Codex 파일을 제외하지만, 노트 폴더는 똑같이 `~/memories`입니다. 이 폴더의 기존 노트도 제외하려면 `mm init`에 `--memory-dir`로 빈 폴더를 지정하세요.
+위 파일을 인덱싱하고 싶지 않다면 [단계별 설치](#2-초기-설정)를 이용하세요. 단계별 설치는 Claude Code와 Codex 파일을 제외하며, 노트 폴더를 직접 정할 수 있습니다.
 
 실행하기 전에 [스크립트 내용](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)을 읽어 볼 수도 있습니다.
 
@@ -54,6 +54,8 @@ uv python find 3.12   # uv가 이미 가진 Python 3.12가 있으면 그 경로�
 이 사이트에서 `--python 3.12`를 지정하는 `uv tool install`·`uvx` 명령은 Python 3.12로 실행됩니다. uv는 찾은 3.12를 사용하고, 없으면 기본 설정에서 내려받습니다. uv가 Python을 직접 내려받을 수 없는 설정(`python-downloads = "never"` 또는 `"manual"`)이거나 오프라인이면, 더 새로운 Python만 있는 컴퓨터에서 `No interpreter found for Python 3.12`로 멈춥니다. 이때는 Python 3.12를 먼저 설치하거나(`uv python install 3.12`는 `"manual"`에서는 동작하지만 `"never"`에서는 동작하지 않습니다), 명령의 `3.12`를 설치된 Python 버전으로 바꿉니다(예: `--python 3.13`).
 
 `uv`가 없으면 [uv 공식 설치 안내](https://docs.astral.sh/uv/getting-started/installation/)에 따라 설치한 뒤, 터미널을 다시 열고 `uv --version`으로 확인합니다.
+
+아래 명령은 `~/memories`를 노트 폴더로 사용합니다. 이 폴더에 저장소에 넣고 싶지 않은 노트가 이미 있다면 `mm init`에 `--memory-dir`로 빈 폴더를 지정하세요. 지정하지 않으면 나중에 `mm setup`을 실행할 때 그 노트가 인덱싱됩니다.
 
 ```bash
 uv tool install --python 3.12 'memtomem[all]'
