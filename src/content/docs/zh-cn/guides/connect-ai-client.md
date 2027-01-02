@@ -18,6 +18,27 @@ mm status
 
 记下显示的数据库路径，稍后要与客户端的结果对照。
 
+<a id="connect-every-agent-at-once"></a>
+### 一次连接所有智能体
+
+[`mm setup`](/zh-cn/ltm/cli/#mm-setup)（0.8.1）会连接在本机找到的以下智能体：Claude Code、Codex CLI、Cursor、Antigravity CLI、OpenCode、Kimi Code、Hermes Agent 和 OpenClaw。连接之前，它会重新索引已配置的记忆文件夹。
+
+```bash
+mm setup
+```
+
+它会为每个智能体输出一行结果：
+
+- `connected` 或 `already connected`：跳过下方的安装命令，在该智能体中新建会话，然后前往[验证连接](#verify-the-connection)。
+- `tools only`：插件未能安装，因此该智能体可以使用记忆工具，但没有工作流技能。
+- `failed`：该行会说明解决方法。
+- `not installed`：没有找到该智能体。
+
+要断开连接，请运行 `mm setup --undo`。它会移除 `mm setup` 写入设置文件的条目，但之后被修改过的条目会保留。对于通过智能体自身命令建立的连接，它会输出需要你自行运行的移除命令。
+
+<a id="connect-one-client"></a>
+### 只连接一个客户端
+
 不使用插件、手动注册 MCP 服务器时，请使用 `memtomem-server` 命令。`memtomem` 和 `mm` 是终端 CLI，不能用作 MCP 服务器命令。官方插件可能自带固定版本的启动命令。
 
 对于运行 memtomem [`harvest` 工作流](/zh-cn/ltm/project-workflows/#harvest)的客户端（Claude Code、Codex CLI、OpenCode、Kimi Code、Antigravity CLI），下方的手动配置示例还设置了 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`。这个环境变量会让客户端看到该工作流在 `topic` 模式之外需要的工具。服务器在启动时、读取任何配置之前就会读取它，因此无法在 `~/.memtomem/config.json` 中设置。其他设置仍来自该文件。其余客户端的条目不包含这个变量。[Cursor 插件](#cursor-plugin)也运行该工作流，其随附的服务器已经设置了这个变量。

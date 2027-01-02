@@ -16,13 +16,14 @@ const copy = { 'data-label': install.copy.label, 'data-done': install.copy.done,
 		<p class="install-label">CLI</p>
 		<div class="hero-install">
 			<span class="dollar" aria-hidden="true">$</span>
-			<code id="install-cmd">uv tool install --python 3.12 'memtomem[all]'</code>
+			<code id="install-cmd">{docsContract.guides.installerCommand}</code>
 			<button type="button" class="copy-btn" data-copy="install-cmd" {...copy} hidden>{install.copy.label}</button>
 		</div>
 		<p class="install-steps">
-			<span>{install.cliLead}</span><span class="step-sep" aria-hidden="true"></span><code>mm init</code><span class="step-sep" aria-hidden="true"></span><code>mm add</code><span class="step-sep" aria-hidden="true"></span><code>mm search</code>
+			<span>{install.cliLead}</span><span class="step-sep" aria-hidden="true"></span><code>mm add</code><span class="step-sep" aria-hidden="true"></span><code>mm search</code>
 			<a href={route(locale, '/guides/quickstart/')}>{install.quickStartLink}</a>
 		</p>
+		<p class="install-note" set:html={install.cliNoteHtml} />
 	</div>
 	<div class="install-panel" id="install-panel-claude" data-tab-label="Claude Code">
 		<p class="install-label">Claude Code</p>

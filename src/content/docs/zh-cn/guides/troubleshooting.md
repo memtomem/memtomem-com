@@ -59,6 +59,8 @@ mm status
 
 Minimal 只使用 BM25，不下载嵌入模型。确认关键词搜索可用后，再切换到 English (Recommended) 或 Korean-optimized 预设来启用语义搜索。
 
+如果安装脚本或 `mm setup` 提示语义搜索已关闭（`Semantic search is off`），请运行它一并输出的命令。重新运行安装脚本或 `mm setup` 不会改变仅支持关键词搜索的存储。
+
 <a id="configuration-or-database-is-not-created"></a>
 ### 没有创建配置或数据库
 

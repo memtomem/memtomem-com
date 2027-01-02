@@ -17,6 +17,25 @@ mm status
 
 출력에 표시된 데이터베이스 경로를 기억해 두세요. 클라이언트 연결 결과와 비교할 때 사용합니다.
 
+### 모든 에이전트를 한 번에 연결
+
+[`mm setup`](/ko/ltm/cli/#mm-setup)(0.8.1)은 Claude Code, Codex CLI, Cursor, Antigravity CLI, OpenCode, Kimi Code, Hermes Agent, OpenClaw 중 컴퓨터에서 찾은 에이전트를 모두 연결합니다. 연결하기 전에 설정된 기억 폴더를 다시 인덱싱합니다.
+
+```bash
+mm setup
+```
+
+에이전트마다 결과를 한 줄씩 출력합니다.
+
+- `connected` 또는 `already connected`: 아래의 설치 명령을 건너뛰고, 에이전트에서 새 세션을 시작한 뒤 [연결 확인](#연결-확인)으로 이동하세요.
+- `tools only`: 플러그인을 설치하지 못해 기억 도구만 쓸 수 있고 워크플로 스킬은 없습니다.
+- `failed`: 해결 방법이 함께 표시됩니다.
+- `not installed`: 컴퓨터에서 찾지 못한 에이전트입니다.
+
+연결을 해제하려면 `mm setup --undo`를 실행하세요. `mm setup`이 설정 파일에 추가한 항목은 자동으로 제거되지만, 그 뒤에 수정된 항목은 그대로 남습니다. 에이전트의 자체 명령으로 연결한 경우에는 직접 실행할 제거 명령을 출력합니다.
+
+### 클라이언트 하나만 연결
+
 MCP 서버만 수동으로 등록할 때는 `memtomem-server` 명령을 사용합니다. `memtomem`과 `mm`은 터미널용 CLI이므로 MCP 서버 명령으로 사용하면 안 됩니다. 공식 플러그인은 자체적으로 고정한 실행 명령을 사용할 수 있습니다.
 
 Claude Code, Codex CLI, OpenCode, Kimi Code, Antigravity CLI에서 memtomem의 [`harvest` 워크플로](/ko/ltm/project-workflows/#harvest)를 사용한다면 수동으로 등록한 MCP 항목에 `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`를 추가하세요. `topic` 이외의 모드에서 필요한 도구를 켜는 환경 변수입니다.

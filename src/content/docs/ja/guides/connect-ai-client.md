@@ -18,6 +18,27 @@ mm status
 
 表示されたデータベースのパスを控えておきます。後でクライアントの結果と比較します。
 
+<a id="connect-every-agent-at-once"></a>
+### すべてのエージェントを一度に接続する
+
+[`mm setup`](/ja/ltm/cli/#mm-setup)（0.8.1）は、次のエージェントのうちコンピューターで見つかったものをすべて接続します: Claude Code、Codex CLI、Cursor、Antigravity CLI、OpenCode、Kimi Code、Hermes Agent、OpenClaw。接続の前に、設定済みのメモリフォルダをもう一度インデックス化します。
+
+```bash
+mm setup
+```
+
+エージェントごとに結果を 1 行ずつ表示します。
+
+- `connected` または `already connected`: 下のインストールコマンドを飛ばし、エージェントで新しいセッションを開始してから、[接続を確認する](#verify-the-connection)に進みます。
+- `tools only`: プラグインをインストールできなかったため、メモリツールは使えますが、ワークフローのスキルは使えません。
+- `failed`: 対処法が同じ行に表示されます。
+- `not installed`: エージェントが見つかりませんでした。
+
+接続を解除するには、`mm setup --undo` を実行します。`mm setup` が設定ファイルに書き込んだエントリは自動的に削除されますが、その後に編集されたエントリは残ります。エージェント自身のコマンドで接続した場合は、手動で実行する削除用のコマンドを表示します。
+
+<a id="connect-one-client"></a>
+### クライアントを 1 つだけ接続する
+
 プラグインを使わずに MCP サーバーを手動で登録する場合は、`memtomem-server` コマンドを使います。`memtomem` と `mm` はターミナル用の CLI なので、MCP サーバーのコマンドには使わないでください。公式プラグインは、バージョンを固定した独自の起動コマンドを使うことがあります。
 
 memtomem の [`harvest` ワークフロー](/ja/ltm/project-workflows/#harvest)を使うクライアント（Claude Code、Codex CLI、OpenCode、Kimi Code、Antigravity CLI）では、以下の手動登録用の設定例に `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage` も設定しています。これは設定項目ではなく、`topic` モード以外のワークフローに必要な 1 つのツールを公開するための変数です。サーバーが起動時に、設定より先に読み取るため、`~/.memtomem/config.json` では指定できません。その他の設定は、引き続きこのファイルから読み込まれます。ほかのクライアントのエントリでは省略しています。[Cursor プラグイン](#cursor-plugin)もこのワークフローを使いますが、付属のサーバーにはすでにこの変数が設定されています。

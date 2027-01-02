@@ -54,6 +54,8 @@ JSON、YAML、TOML と、Python、JavaScript、TypeScript、Go、Rust、Java、C
 <a id="path-b-import-built-in-ai-memory"></a>
 ## 方法 B: AI の組み込みメモリを取り込む
 
+インストールスクリプトまたは `mm setup` でストアを作成した場合、そのときに見つかった Claude Code と Codex のフォルダはすでにインデックス化されています。先に `mm status` の `User sources` を確認してください。`mm ingest` は、これらのファイルのコピーを別に追加します。
+
 必ず先にプレビューしてください。例のパスは、実際に手元にあるソースのパスに置き換えます。
 
 ### Claude Code

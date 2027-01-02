@@ -22,6 +22,8 @@ memtomem 默认将记忆和搜索索引保存在本机。只有配置了外部�
 <a id="model-downloads"></a>
 ### 模型下载
 
+[安装脚本](/zh-cn/guides/quickstart/#1-install)会在缺少 uv 时从 GitHub 下载 uv；此外，还会从 PyPI 下载 memtomem 及其依赖，通过 uv 下载 Python 3.12，并从 Hugging Face 下载搜索模型。
+
 本地 ONNX 嵌入和重排序在你的机器上运行，但模型文件来自网络。
 
 - **固定版本的模型**。`fp32` 嵌入模型 `intfloat/multilingual-e5-small` 和 `sentence-transformers/all-MiniLM-L6-v2`，以及多语言重排序器 `onnx-community/gte-multilingual-reranker-base`（0.7.17），都从固定的 Hugging Face 修订版获取：只下载 fastembed 会打开的文件，并用 SHA-256 摘要校验每个运行时文件（GTE 重排序器的下载还包括模型卡和许可证文件，这些不校验）。它们没有 fastembed 的备用 URL。如果该修订版已有经过验证的缓存，加载时不需要连接 Hub；设置 `HF_HUB_OFFLINE=1` 时不会下载任何内容。GTE 重排序器无法加载或未通过校验时，会记录到日志，搜索在不重排序的情况下继续。

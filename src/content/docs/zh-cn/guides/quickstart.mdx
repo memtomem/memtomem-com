@@ -5,12 +5,46 @@ description: 先用 10 分钟安装 memtomem，保存并检索一条记忆，再
 
 **预计用时**： 10 分钟
 
-**目标**：初始化本地存储，添加一条记忆，然后在终端中搜索这条记忆。
+**目标**：安装 memtomem，添加一条记忆，然后在终端中搜索这条记忆。
 
-本教程只使用 LTM，不需要现成的笔记文件夹、嵌入模型、云账号、MCP 客户端或 STM 代理。
+本教程只使用 LTM，不需要现成的笔记文件夹、云账号、MCP 客户端或 STM 代理。
 
-<a id="1-install"></a><a id="1-check-the-prerequisites"></a>
-## 1. 检查前提条件
+<a id="1-install"></a><a id="1-check-the-prerequisites"></a><a id="1-install-and-set-up"></a><a id="1-检查前提条件"></a>
+## 1. 安装与初始设置
+
+<a id="macos-and-linux"></a>
+### macOS 和 Linux
+
+一条命令即可安装 memtomem 并创建本地存储。运行之前，请先了解它会做什么：
+
+- **安装**：如果没有 uv，就安装 uv；如果 uv 找不到 Python 3.12，就安装 Python 3.12；然后安装包含全部功能的 memtomem。我们在一台未安装上述任何软件的 Mac 上测试时，共占用约 1.8 GB 磁盘空间，其中包括约 490 MB 的搜索模型。
+- **索引现有文件**：`~/memories` 中的笔记、Claude Code 的记忆文件和计划文件，以及 Codex CLI 的记忆文件。memtomem 服务器运行期间，这些文件之后的变更也会被索引。
+- **输出**：在终端中显示一条已存储记忆的开头几行，以表明搜索可用。
+- **PATH**：可能会把命令所在的目录添加到 shell 的 `PATH`。
+
+它不会更改编程智能体的设置。你可以稍后再[连接智能体](/zh-cn/guides/connect-ai-client/)。
+
+如果不希望索引这些文件，请使用[分步安装](#2-run-setup)。分步安装不会索引 Claude Code 和 Codex 的文件，并且可以自行选择笔记文件夹。
+
+你也可以先[阅读脚本内容](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh | sh -s -- --no-agents
+```
+
+输出接近末尾处会显示搜索到的一条记忆。如果 shell 找不到 `mm`，请打开新的终端。
+
+- **仅使用关键词搜索**：在命令末尾加上 `--preset minimal`，就不会下载搜索模型。
+- **已有存储**：存储会保留原来的设置，因此 `--preset` 不起作用。
+- **模型不可用**：会创建仅支持关键词搜索的存储，并输出以后启用语义搜索所需的命令。
+
+不支持 Alpine 等基于 musl 的 Linux 系统。
+
+<a id="2-run-setup"></a><a id="2-install-and-initialize"></a><a id="2-安装并初始化"></a>
+<a id="windows-or-step-by-step"></a>
+### Windows 或分步安装
+
+如果已经运行了上面的命令，请跳过这一部分。
 
 memtomem 需要 Python 3.12 或更高版本。这里用 `uv` 安装 CLI，以便在以后的会话中继续使用。
 
@@ -23,8 +57,7 @@ uv python find 3.12   # 如果 uv 已有可用的 Python 3.12，会显示其路�
 
 如果没有 `uv`，请按照 [uv 官方安装指南](https://docs.astral.sh/uv/getting-started/installation/)安装，重新打开终端，然后再次运行 `uv --version`。
 
-<a id="2-run-setup"></a><a id="2-install-and-initialize"></a>
-## 2. 安装并初始化
+下面的命令使用 `~/memories` 作为笔记文件夹。如果其中已有不想纳入存储的笔记，请在 `mm init` 中用 `--memory-dir` 指定一个空文件夹。否则，以后运行 `mm setup` 时会索引这些笔记。
 
 ```bash
 uv tool install --python 3.12 'memtomem[all]'
@@ -40,25 +73,25 @@ Minimal 预设使用关键词检索，不会下载嵌入模型。`--mcp skip` �
 uv tool install 'memtomem[all]' --refresh
 ```
 
-<a id="3-verify-a-memory-round-trip"></a>
-## 3. 验证记忆的保存与找回
+<a id="3-verify-a-memory-round-trip"></a><a id="2-verify-a-memory-round-trip"></a><a id="3-验证记忆的保存与找回"></a>
+## 2. 验证记忆的保存与找回
 
 <a id="3-local-check"></a>
 
-在添加任何内容之前，先检查新建的存储：
+先检查存储的状态：
 
 ```bash
 mm status
 ```
 
-输出中应显示存储路径和数据库路径。新存储的分块（chunk）数量为 0 属于正常情况。现在添加一条记忆并检索它：
+输出中应显示存储路径和数据库路径。如果是分步安装，分块（chunk）数量为 0 属于正常情况。现在添加一条记忆并检索它：
 
 ```bash
 mm add "切换流量之前先运行发布 smoke test" --tags release,decision
 mm search "smoke test"
 ```
 
-结果中应包含刚才保存的句子及其 Markdown 来源路径。看到这两项就说明本地存储、写入、索引和关键词检索都正常。
+结果中应包含刚才保存的句子及其 Markdown 来源路径。看到这两项就说明本地存储、写入、索引和检索都正常。
 
 :::tip[首次验证完成]
 到这里就可以停下了。MCP 和 STM 是后续的可选项，持久存储和检索并不依赖它们。
@@ -71,7 +104,7 @@ mm search "smoke test"
 
 首次验证成功后，如果想更换嵌入提供方，请重新运行 `mm init`。更改现有索引的嵌入模型之前，请先阅读[安装](/zh-cn/guides/installation/)。
 
-如果计划使用 STM 的[自动附上相关记忆](/zh-cn/stm/surfacing/)功能，请切换到带嵌入模型的预设：在默认设置下，STM 不会自动附上 Minimal 存储中普通的关键词检索结果。由于本教程已经创建了 Minimal 存储，切换时还需要重建向量，具体步骤请参阅 [`mm init`](/zh-cn/ltm/cli/#mm-init)。
+如果你的存储使用 Minimal，并且计划使用 STM 的[自动附上相关记忆](/zh-cn/stm/surfacing/)功能，请切换到带嵌入模型的预设：在默认设置下，STM 不会自动附上 Minimal 存储中普通的关键词检索结果。切换时还需要重建存储的向量，具体步骤请参阅 [`mm init`](/zh-cn/ltm/cli/#mm-init)。
 
 <a id="optional-practice--your-first-handoff"></a>
 ## 可选练习 · 第一次任务交接

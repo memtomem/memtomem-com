@@ -3,9 +3,9 @@
 The website and Core assets are separate deliveries. No deployment is implied
 by a successful local build.
 
-1. Review and publish the Core notebook and retry-policy example files in the
-   release tag `v<core.version>` from `src/data/docs-contract.json` first.
-2. Run `node scripts/check-onboarding-assets.mjs`. It fetches the seven raw
+1. Review and publish the Core notebook and retry-policy example files and
+   `install.sh` in the release tag `v<core.version>` from `src/data/docs-contract.json` first.
+2. Run `node scripts/check-onboarding-assets.mjs`. It fetches the listed raw
    GitHub assets from that release tag and compares SHA-256 against
    `src/data/onboarding-assets.json`,
    and checks that every Core file the site links is either pinned in that
@@ -16,8 +16,10 @@ by a successful local build.
    with every source page that holds it. Missing files, drift, and
    network errors stop deployment; they do not prove an asset itself is broken.
    On a Core version bump, review and test the tagged source, then update the
-   contract version, EN/KO Core links, and any changed hashes in the same pull
-   request.
+   contract version, Core links in every language, and any changed hashes in the
+   same pull request. `install.sh` changes with every release, because it pins
+   the Core version: move its hash and `guides.installerCommand`, and run the
+   command once with a temporary home directory.
 
    Unpinned prose (`UNPINNED_CORE_PATHS`, currently the upstream
    configuration guide) is linked at the release tag too, but is not

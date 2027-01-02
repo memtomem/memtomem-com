@@ -35,6 +35,7 @@
 			"fail": "직접 선택하세요"
 		},
 		"cliLead": "설치",
+		"cliNoteHtml": "macOS·Linux용입니다. 검색 모델(약 490MB)을 내려받고, 기존 노트와 Claude Code·Codex의 기억 파일을 인덱싱합니다. Windows 설치와 자세한 내용은 빠른 시작에 있습니다.",
 		"quickStartLink": "10분 빠른 시작 →",
 		"codexLead": "새 스레드",
 		"prerequisiteLink": "시작하기 전에 →",

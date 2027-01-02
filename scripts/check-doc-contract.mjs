@@ -305,6 +305,31 @@ for (const file of quickstartPairs) {
   }
 }
 
+// Readers pipe this command to a shell. Its form is checked here as well as in
+// the contract, so an edit that changes the contract and every page together
+// still fails: the release tag, and no change to agent settings.
+const installerCommand = `curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v${contract.core.version}/install.sh | sh -s -- --no-agents`;
+if (contract.guides.installerCommand !== installerCommand) {
+  errors.push(`docs-contract.json: guides.installerCommand is ${contract.guides.installerCommand}; expected ${installerCommand}`);
+}
+const manualSetup = ["uv tool install --python 3.12 'memtomem[all]'", 'mm init --preset minimal --non-interactive --mcp skip'];
+for (const prefix of ['', 'ko/', 'zh-cn/', 'ja/']) {
+  for (const [slug, commands] of [
+    ['guides/quickstart.mdx', [installerCommand, ...manualSetup]],
+    ['guides/installation.mdx', [installerCommand]]
+  ]) {
+    const file = path.join(docsRoot, prefix + slug);
+    const lines = new Set(codeLines(fromMarkdown(sourceText.get(file) ?? '')));
+    for (const command of commands) {
+      if (!lines.has(command)) errors.push(`${relative(file)}: no code line equal to ${command}`);
+    }
+    // A correct line elsewhere on the page does not excuse a wrong one.
+    for (const line of lines) {
+      if (line.includes('install.sh') && line !== installerCommand) errors.push(`${relative(file)}: another installer command: ${line}`);
+    }
+  }
+}
+
 function pairedGuideFiles(slug) {
   return [
     path.join(docsRoot, `${slug}.md`),

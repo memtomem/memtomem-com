@@ -5,12 +5,44 @@ description: Install memtomem, save a memory, and find it again in 10 minutes. Y
 
 **Estimated time:** 10 minutes
 
-**Goal:** initialize local storage, add one memory, and find it again from the terminal.
+**Goal:** install memtomem, add one memory, and find it again from the terminal.
 
-This path uses LTM only. You do not need an existing notes folder, embedding model, cloud account, MCP client, or STM proxy.
+This path uses LTM only. You do not need an existing notes folder, cloud account, MCP client, or STM proxy.
 
-<a id="1-install"></a>
-## 1. Check the Prerequisites
+<a id="1-install"></a><a id="1-check-the-prerequisites"></a>
+## 1. Install and Set Up
+
+### macOS and Linux
+
+One command installs memtomem and creates your local store. Before you run it, know what it does:
+
+- **Installs** uv if it is missing, Python 3.12 if uv finds none, and memtomem with all features. In our test on a Mac with none of these, it used about 1.8 GB of disk space, including a search model of about 490 MB.
+- **Indexes existing files:** notes in `~/memories`, Claude Code memory and plan files, and Codex CLI memory files. While a memtomem server runs, it also picks up later changes to them.
+- **Prints** the opening lines of one stored memory, to show that search works.
+- **Can add** its command directory to your shell's `PATH`.
+
+It does not change your coding agents' settings. You can [connect them](/guides/connect-ai-client/) later.
+
+If you do not want those files indexed, use the [step-by-step setup](#2-run-setup). It leaves out the Claude Code and Codex files, and lets you choose the notes folder.
+
+You can also [read the script](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh) first.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh | sh -s -- --no-agents
+```
+
+Near the end, the output shows a memory that search found. If the shell cannot find `mm`, open a new terminal.
+
+- **Keyword search only:** add `--preset minimal` to the end of the command to skip the search model.
+- **Existing store:** it keeps its settings, so `--preset` has no effect.
+- **Model not available:** setup creates a keyword-only store and prints the commands that turn on semantic search later.
+
+Alpine and other musl-based Linux systems are not supported.
+
+<a id="2-run-setup"></a><a id="2-install-and-initialize"></a>
+### Windows, or Step by Step
+
+Skip this part if you ran the command above.
 
 memtomem requires Python 3.12 or later. This guide recommends `uv` for a persistent CLI installation.
 
@@ -25,8 +57,7 @@ If you have only a newer version, uv reports `No interpreter found for Python 3.
 
 If `uv` is missing, install it from the [official uv installation guide](https://docs.astral.sh/uv/getting-started/installation/), reopen the terminal, and rerun `uv --version`.
 
-<a id="2-run-setup"></a>
-## 2. Install and Initialize
+The commands below use `~/memories` as the notes folder. If it already holds notes that you do not want in the store, add `--memory-dir` with an empty folder to `mm init`. Otherwise, a later `mm setup` indexes them.
 
 ```bash
 uv tool install --python 3.12 'memtomem[all]'
@@ -42,24 +73,25 @@ If the shell cannot find `mm`, run `uv tool update-shell` and reopen the termina
 uv tool install 'memtomem[all]' --refresh
 ```
 
-## 3. Verify a Memory Round Trip
+<a id="3-verify-a-memory-round-trip"></a>
+## 2. Verify a Memory Round Trip
 
 <a id="3-local-check"></a>
 
-Check the new store before adding anything:
+Check the store first:
 
 ```bash
 mm status
 ```
 
-Storage and database paths should be visible. A zero chunk count is normal in a new store. Now add and search one memory:
+Storage and database paths should be visible. After the step-by-step setup, a zero chunk count is normal. Now add and search one memory:
 
 ```bash
 mm add "Release smoke tests run before traffic cutover" --tags release,decision
 mm search "release smoke tests"
 ```
 
-The result should contain the saved sentence and its Markdown source path. This proves that the local store, write path, index, and keyword search all work.
+The result should contain the saved sentence and its Markdown source path. This proves that the local store, write path, index, and search all work.
 
 :::tip[First success complete]
 You can stop here. MCP and STM are separate follow-up choices; they are not required for durable storage and search.
@@ -71,7 +103,7 @@ The interactive preset picker offers Minimal, English (Recommended), and Korean-
 
 To switch providers, run `mm init` again. Before changing the embedding model for an existing index, read [Installation](/guides/installation/).
 
-If you plan to use STM's [proactive surfacing](/stm/surfacing/), switch to an embedding preset: with the default settings, it does not surface ordinary keyword hits from a Minimal store. Quick Start has already built one, so switching also means rebuilding its vectors; follow [`mm init`](/ltm/cli/#mm-init).
+If your store uses Minimal and you plan to use STM's [proactive surfacing](/stm/surfacing/), switch to an embedding preset: with the default settings, it does not surface ordinary keyword hits from a Minimal store. Switching also means rebuilding the store's vectors; follow [`mm init`](/ltm/cli/#mm-init).
 
 <a id="6-open-the-web-ui"></a>
 ## Optional practice · Your first handoff

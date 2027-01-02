@@ -17,7 +17,7 @@ memtomem-stm（STM）は、MCP サーバーとエージェントの間に入る�
 <a id="the-working-example"></a>
 ## 実際に試す例
 
-1. [クイックスタート](/ja/guides/quickstart/)を完了します。ただし、Minimal プリセットの代わりに `mm init --preset english --non-interactive --mcp skip` で初期化してください。プリセットの違いは[プリセットの選択](/ja/guides/installation/#preset-choice)で比較しています。検証では、キーワード検索だけの Minimal プリセットの場合、最も関連する結果でもスコアが 0.0164 で、自動提示のデフォルトのしきい値（`min_score` 0.017）を下回ったため、何も添えられませんでした。すでに Minimal で作成したストアを変更する前に、[インストール](/ja/guides/installation/)を確認してください。
+1. [クイックスタート](/ja/guides/quickstart/)を、Minimal プリセットを使わずに完了します。手動でインストールする場合は、代わりに `mm init --preset english --non-interactive --mcp skip` で初期化してください。`mm status` の `Embedding` の行が `none` でないことを確認します。プリセットの違いは[プリセットの選択](/ja/guides/installation/#preset-choice)で比較しています。検証では、キーワード検索だけの Minimal プリセットの場合、最も関連する結果でもスコアが 0.0164 で、自動提示のデフォルトのしきい値（`min_score` 0.017）を下回ったため、何も添えられませんでした。すでに Minimal で作成したストアを変更する前に、[インストール](/ja/guides/installation/)を確認してください。
 2. [MCP サーバーに STM を追加](/ja/stm/first-proxy/)に従って STM をインストールし、AI クライアントに登録します。そのガイドでは LTM の警告があっても成功とみなしますが、この例では LTM への接続が必要です。`mms health` で確認してください。このコマンドは CLI の設定と環境で動作するため、クライアントが STM を起動するときの `PATH`、LTM コマンド、ストアも一致していることを確認します。接続オプションは [LTM への接続方式](/ja/stm/surfacing/#ltm-transport)にあります。
 3. 次のサンプルサーバーを `docs_fixture.py` として保存します。検証に使ったこのサーバーには、読み取り専用のツールが 1 つあります。ツールは 8 つのセクションからなる手順書を、1 つの Markdown テキストブロックとして返します。最後のセクションの末尾には目印があります。
 

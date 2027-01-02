@@ -23,6 +23,7 @@ export const landingSchema = z.strictObject({
 		tablistLabel: text,
 		copy: z.strictObject({ label: text, done: text, fail: text }),
 		cliLead: text,
+		cliNoteHtml: text,
 		quickStartLink: text,
 		codexLead: text,
 		prerequisiteLink: text,

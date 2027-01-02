@@ -412,7 +412,7 @@ for (const scenario of ['published', 'version bump', 'stale hash', 'invalid vers
       const failed = scenario === 'stale hash' || preflightFailure;
       assert.equal(result.status, failed ? 1 : 0, result.stdout + result.stderr);
       const fetches = result.stdout.split('\n').filter(line => line.startsWith('FETCH '));
-      assert.equal(fetches.length, preflightFailure || local ? 0 : scenario === 'stale hash' ? 1 : 7);
+      assert.equal(fetches.length, preflightFailure || local ? 0 : scenario === 'stale hash' ? 1 : REQUIRED_ASSET_PATHS.length);
       if (failed) {
         const expectedError = scenario === 'stale hash' ? /hash mismatch/ :
           scenario.includes('invalid version') ? /core.version/ :
@@ -423,7 +423,7 @@ for (const scenario of ['published', 'version bump', 'stale hash', 'invalid vers
         }
         assert.doesNotMatch(result.stdout, /Onboarding assets verified/);
       } else {
-        assert.ok(result.stdout.includes(`Onboarding assets verified (7, ${local ? 'local only' : 'published v' + version}).`));
+        assert.ok(result.stdout.includes(`Onboarding assets verified (${REQUIRED_ASSET_PATHS.length}, ${local ? 'local only' : 'published v' + version}).`));
       }
     } finally {
       await rm(root, { recursive: true, force: true });

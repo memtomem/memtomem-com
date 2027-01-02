@@ -26,5 +26,9 @@
   {
     "path": "examples/onboarding/retry-policy/docs/auth-callback-adr.md",
     "sha256": "cfa6261449a5edf52114af0c06d7e19c5e456ed81330401f5ff5f2418631f842"
+  },
+  {
+    "path": "install.sh",
+    "sha256": "7aa2d2f970dba2e57ad8b7c854c4a0503ed089ca6cc8499fce5dc136ef1f7907"
   }
 ]

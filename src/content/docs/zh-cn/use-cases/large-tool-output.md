@@ -17,7 +17,7 @@ memtomem-stm（STM）是位于 MCP 服务器和智能体之间的代理。对于
 <a id="the-working-example"></a>
 ## 操作示例
 
-1. 完成[快速上手](/zh-cn/guides/quickstart/)，但初始化时用 `mm init --preset english --non-interactive --mcp skip` 代替其中的 Minimal 预设。各预设的比较见[选择预设](/zh-cn/guides/installation/#preset-choice)。在验证运行中，仅关键词搜索的 Minimal 预设对最相关的结果也只给出 0.0164 分，低于记忆提示的默认阈值（`min_score` 0.017），因此没有附上任何内容。如果要更改已用 Minimal 创建的存储，请先阅读[安装](/zh-cn/guides/installation/)。
+1. 完成[快速上手](/zh-cn/guides/quickstart/)，但不要使用 Minimal 预设。如果是分步安装，请改用 `mm init --preset english --non-interactive --mcp skip` 初始化。请确认 `mm status` 中的 `Embedding` 一行不是 `none`。各预设的比较见[选择预设](/zh-cn/guides/installation/#preset-choice)。在验证运行中，仅关键词搜索的 Minimal 预设对最相关的结果也只给出 0.0164 分，低于记忆提示的默认阈值（`min_score` 0.017），因此没有附上任何内容。如果要更改已用 Minimal 创建的存储，请先阅读[安装](/zh-cn/guides/installation/)。
 2. 按照[把 STM 接入 MCP 服务器](/zh-cn/stm/first-proxy/)安装 STM，并注册到 AI 客户端。该指南把带有 LTM 警告的运行也算作成功，但本场景需要 LTM 链接，请用 `mms health` 确认。该命令使用 CLI 的设置和环境运行，因此还要检查客户端启动 STM 时的 `PATH`、LTM 命令和存储是否与之一致。连接选项见 [LTM 传输](/zh-cn/stm/surfacing/#ltm-transport)。
 3. 把下面的示例服务器保存为 `docs_fixture.py`。这就是验证时使用的服务器：它只有一个只读工具，把八个章节的运维手册作为单个 Markdown 文本块返回，并在最后一节的末尾放置一个标记。
 
