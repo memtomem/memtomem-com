@@ -51,6 +51,8 @@ Use the same `mm index` flow for JSON, YAML, TOML, and source code in Python, Ja
 
 ## Path B: Import Built-In AI Memory
 
+The installer and `mm setup` already index the Claude Code and Codex folders they find. Check `User sources` in `mm status` first. `mm ingest` adds a separate copy of those files.
+
 Preview the changes first. Replace the example paths with paths to files or folders on your machine.
 
 ### Claude Code

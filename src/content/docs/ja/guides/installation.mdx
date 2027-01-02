@@ -8,6 +8,8 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 <a id="requirements"></a>
 ## 必要なもの
 
+macOS と Linux の[インストールスクリプト](#ltm-server-memtomem)では、事前に何もインストールする必要はありません。その他の方法では、次のものが必要です。
+
 - **Python 3.12 以降**（下の `uv` コマンドでは 3.12 に固定しています。表の下の注記を参照）
 - **pip**、**uv**、**pipx** のいずれか
 - セマンティック検索用の埋め込みプロバイダー：`mm init` の実行中に選びます（下の[埋め込みプロバイダー](#embedding-providers)を参照）。後から選ぶこともできます。それまではキーワード検索のみ利用できます。
@@ -17,14 +19,23 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 | 状況 | 推奨 | 理由 |
 |---|---|---|
-| 初めてのインストール | `uv tool install --python 3.12 'memtomem[all]'` | 専用の環境に CLI をインストールし、このサイトで紹介する機能をすべて使える |
+| macOS または Linux での初めてのインストール | [インストールスクリプト](#ltm-server-memtomem) | 何もない状態から検索できるストアの作成まで、1 つのコマンドで完了する |
+| Windows の場合、または各手順を自分で選ぶ場合 | `uv tool install --python 3.12 'memtomem[all]'` | 専用の環境に CLI をインストールし、このサイトで紹介する機能をすべて使える |
 | すでに pipx で CLI 環境を管理している | `pipx install 'memtomem[all]'` | 同じツール管理の流れを続けられる |
 | プロジェクトの依存関係、または管理された仮想環境 | `pip install 'memtomem[all]'` | パッケージのバージョンをその環境の中に固定できる |
 
-インストールの前に `uv --version` を確認します。pipx または pip の場合は `python --version` を確認してください（Windows で `python` が使えない場合は `py --version`）。このサイトで `--python 3.12` を指定している `uv tool install` と `uvx` のコマンドは、Python 3.12 で動作します。uv は見つかった 3.12 を使い、なければデフォルトで自動的にダウンロードします。uv による Python のダウンロードが設定で禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、新しいバージョンの Python しかないコンピューターでは、`No interpreter found for Python 3.12` と表示されて停止します。その場合は、先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` ならダウンロードできますが、`"never"` ではできません）、コマンドの `3.12` を手元の Python のバージョンに変更してください（例: `--python 3.13`）。モデルをダウンロードせずに最短で始めるには、先に Minimal プリセットで[クイックスタート](/ja/guides/quickstart/)を完了してください。
+uv でインストールする前に `uv --version` を確認します。pipx または pip の場合は `python --version` を確認してください（Windows で `python` が使えない場合は `py --version`）。このサイトで `--python 3.12` を指定している `uv tool install` と `uvx` のコマンドは、Python 3.12 で動作します。uv は見つかった 3.12 を使い、なければデフォルトで自動的にダウンロードします。uv による Python のダウンロードが設定で禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、新しいバージョンの Python しかないコンピューターでは、`No interpreter found for Python 3.12` と表示されて停止します。その場合は、先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` ならダウンロードできますが、`"never"` ではできません）、コマンドの `3.12` を手元の Python のバージョンに変更してください（例: `--python 3.13`）。モデルをダウンロードせずにキーワード検索を試すには、[クイックスタート](/ja/guides/quickstart/)のインストールコマンドの末尾に `--preset minimal` を付けてください。
 
 <a id="ltm-server-memtomem"></a>
 ## LTM サーバー（memtomem）
+
+**macOS と Linux**: 1 つのコマンドで memtomem（uv がなければ uv も）をインストールし、ストアを作成して、既存のノートとエージェントのメモリファイルをインデックス化します。x86_64 と arm64 に対応していますが、Alpine など、musl を使う Linux には対応していません。このコマンドが行うことの全体は、[クイックスタート](/ja/guides/quickstart/#1-install)を参照してください。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh | sh -s -- --no-agents
+```
+
+**すべてのシステムで手順ごとに**: パッケージをインストールしてから、[`mm init`](/ja/ltm/cli/#mm-init) を実行します。
 
 <Tabs syncKey="pkg-manager">
   <TabItem label="uv (recommended)">

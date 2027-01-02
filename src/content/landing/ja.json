@@ -35,6 +35,7 @@
 			"fail": "選択してコピーしてください"
 		},
 		"cliLead": "インストール",
+		"cliNoteHtml": "macOS と Linux 用です。検索モデル（約 490 MB）をダウンロードし、既存のノートと、Claude Code と Codex のメモリファイルをインデックス化します。Windows での手順と詳細は、クイックスタートを参照してください。",
 		"quickStartLink": "10 分で試す →",
 		"codexLead": "新しいスレッド",
 		"prerequisiteLink": "始める前に →",

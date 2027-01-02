@@ -15,7 +15,7 @@ memtomem-stm(STM)은 MCP 서버와 에이전트 사이의 프록시입니다. `s
 
 ## 직접 확인할 사용 흐름
 
-1. [빠른 시작](/ko/guides/quickstart/)을 완료하되, 초기화는 `mm init --preset english --non-interactive --mcp skip`으로 합니다(빠른 시작의 Minimal 프리셋 대신). 프리셋별 차이는 [프리셋 선택](/ko/guides/installation/#프리셋-선택)에 있습니다. 검증 실행에서 키워드 검색만 쓰는 Minimal 프리셋은 관련성이 가장 높은 결과도 점수가 0.0164로 서피싱 기본 기준(`min_score` 0.017)보다 낮아, 아무것도 붙지 않았습니다. 이미 Minimal로 만든 저장소를 바꾸기 전에는 [설치](/ko/guides/installation/) 안내를 확인하세요.
+1. [빠른 시작](/ko/guides/quickstart/)을 Minimal 프리셋 없이 완료합니다. 단계별로 설치한다면 초기화는 `mm init --preset english --non-interactive --mcp skip`으로 합니다. `mm status`의 `Embedding` 줄이 `none`이 아닌지 확인하세요. 프리셋별 차이는 [프리셋 선택](/ko/guides/installation/#프리셋-선택)에 있습니다. 검증 실행에서 키워드 검색만 쓰는 Minimal 프리셋은 관련성이 가장 높은 결과도 점수가 0.0164로 서피싱 기본 기준(`min_score` 0.017)보다 낮아, 아무것도 붙지 않았습니다. 이미 Minimal로 만든 저장소를 바꾸기 전에는 [설치](/ko/guides/installation/) 안내를 확인하세요.
 2. [MCP 서버에 STM 추가](/ko/stm/first-proxy/) 안내에 따라 STM을 설치하고 AI 클라이언트에 등록합니다. 프록시 설정은 LTM 경고가 있어도 완료할 수 있습니다. 이 예제에서는 LTM에도 연결해야 합니다. `mms health`로 LTM 연결을 확인합니다. 이 명령은 CLI의 설정과 환경으로 점검하므로, 클라이언트가 STM을 시작할 때의 `PATH`·LTM 명령·저장소가 같은지도 확인합니다. 연결 방식은 [LTM 연결](/ko/stm/surfacing/#ltm-연결)에 있습니다.
 3. 아래 샘플 서버를 `docs_fixture.py`로 저장합니다. 검증에 쓴 서버이며, 읽기 전용 도구 하나가 8개 섹션짜리 runbook을 Markdown 텍스트 블록 하나로 돌려줍니다. 마지막 섹션의 맨 끝에 표식이 있습니다.
 

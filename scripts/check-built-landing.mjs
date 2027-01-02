@@ -59,6 +59,7 @@ export function checkLanding(html, locale, contract, copy) {
   const tree = fromHtml(html);
   const all = elements(tree);
   return [
+    ...checkInstaller(all, locale, contract.guides.installerCommand),
     ...checkInstallPanels(tree, all, locale, contract.guides.landingPluginInstall),
     ...checkStmTrial(tree, all, locale, contract.guides.landingStmTrial, copy.install.copy),
     ...checkTaskRoutes(all, locale, contract.guides.landingTaskSlugs),
@@ -220,6 +221,25 @@ function checkStmTrial(tree, all, locale, trial, labels) {
     .map((el) => decode(String(el.properties.href)));
   if (links.length !== 1 || links[0] !== trial.guideRoute[locale]) {
     errors.push(`${locale}: #try-stm needs exactly one link, to ${trial.guideRoute[locale]}; found ${links.join(', ') || 'none'}`);
+  }
+  return errors;
+}
+
+// The CLI panel shows the installer, and its one copy button copies it.
+function checkInstaller(all, locale, command) {
+  const errors = [];
+  const onPage = all.filter((el) => el.properties.id === 'install-cmd');
+  const panel = all.find((el) => el.properties.id === 'install-panel-cli');
+  const inPanel = panel ? elements(panel) : [];
+  const codes = inPanel.filter((el) => el.tagName === 'code' && el.properties.id === 'install-cmd');
+  if (onPage.length !== 1 || codes.length !== 1) {
+    errors.push(`${locale}: expected one <code id="install-cmd"> in #install-panel-cli, found ${codes.length} (page ${onPage.length})`);
+  } else if (text(codes[0]) !== command) {
+    errors.push(`${locale}: #install-cmd is "${text(codes[0])}"; expected "${command}"`);
+  }
+  const targets = inPanel.filter((el) => el.properties.dataCopy !== undefined).map((el) => el.properties.dataCopy);
+  if (targets.length !== 1 || targets[0] !== 'install-cmd') {
+    errors.push(`${locale}: #install-panel-cli needs one copy button, for #install-cmd; found ${targets.join(', ') || 'none'}`);
   }
   return errors;
 }

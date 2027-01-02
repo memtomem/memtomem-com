@@ -35,6 +35,7 @@
 			"fail": "Select it"
 		},
 		"cliLead": "Install",
+		"cliNoteHtml": "macOS and Linux. Downloads a search model (about 490 MB) and indexes existing notes and Claude Code and Codex memory files. Quick Start covers Windows and the details.",
 		"quickStartLink": "10-minute Quick Start →",
 		"codexLead": "New thread",
 		"prerequisiteLink": "Before you start →",

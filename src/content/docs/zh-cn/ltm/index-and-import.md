@@ -54,6 +54,8 @@ JSON、YAML、TOML，以及 Python、JavaScript、TypeScript、Go、Rust、Java�
 <a id="path-b-import-built-in-ai-memory"></a>
 ## 方法 B：导入 AI 内置记忆
 
+安装脚本和 `mm setup` 已经会索引它们找到的 Claude Code 和 Codex 文件夹。请先查看 `mm status` 中的 `User sources`。`mm ingest` 会另外添加这些文件的一份副本。
+
 请务必先预览，并把每个示例路径换成你机器上实际存在的来源。
 
 ### Claude Code

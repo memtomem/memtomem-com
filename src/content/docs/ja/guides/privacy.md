@@ -22,6 +22,8 @@ description: どのデータが手元に残るか、秘密情報をどう保護�
 <a id="model-downloads"></a>
 ### モデルのダウンロード
 
+[インストールスクリプト](/ja/guides/quickstart/#1-install)は、uv がない場合は GitHub から uv を、PyPI から memtomem とその依存パッケージを、uv を通じて Python 3.12 を、Hugging Face から検索モデルをダウンロードします。
+
 ローカルの ONNX 埋め込みとリランクは手元のコンピューターで動作しますが、モデルファイルはネットワークから取得します。
 
 - **バージョンを固定したモデル**: `fp32` の埋め込みモデル `intfloat/multilingual-e5-small` と `sentence-transformers/all-MiniLM-L6-v2`、および多言語リランカー `onnx-community/gte-multilingual-reranker-base`（0.7.17）は、Hugging Face の固定リビジョンから取得します。取得するのは fastembed が開くファイルだけで、実行時に使う各ファイルを SHA-256 ダイジェストと照合します（GTE リランカーのダウンロードには、照合しないモデルカードとライセンスのファイルも含まれます）。これらのモデルには、fastembed の代替 URL はありません。検証済みのキャッシュは Hub に接続せずに読み込まれ、`HF_HUB_OFFLINE=1` を指定すると何もダウンロードされません。GTE リランカーを読み込めない、または照合に失敗した場合は、ログに記録し、リランクなしで検索を続けます。

@@ -5,12 +5,44 @@ description: AI クライアントを接続する前に、10 分で memtomem を
 
 **所要時間**: 10 分
 
-**目標**: ローカルストレージを初期化し、メモリを 1 件追加して、ターミナルから検索します。
+**目標**: memtomem をインストールし、メモリを 1 件追加して、ターミナルから検索します。
 
-この手順で使うのは LTM だけです。既存のノートフォルダ、埋め込みモデル、クラウドアカウント、MCP クライアント、STM プロキシは必要ありません。
+この手順で使うのは LTM だけです。既存のノートフォルダ、クラウドアカウント、MCP クライアント、STM プロキシは必要ありません。
 
-<a id="1-install"></a><a id="1-check-the-prerequisites"></a>
-## 1. 前提条件を確認する
+<a id="1-install"></a><a id="1-check-the-prerequisites"></a><a id="1-install-and-set-up"></a>
+## 1. インストールと初期設定
+
+<a id="macos-and-linux"></a>
+### macOS と Linux
+
+1 つのコマンドで memtomem をインストールし、ローカルストアを作成します。実行する前に、このコマンドが行うことを確認してください。
+
+- **インストール**: uv がなければ uv を、uv が Python 3.12 を見つけられなければ Python 3.12 をインストールし、すべての機能を含む memtomem をインストールします。いずれも入っていない Mac で試したところ、約 490 MB の検索モデルを含めて約 1.8 GB のディスク容量を使用しました。
+- **既存ファイルのインデックス化**: `~/memories` のノート、Claude Code のメモリファイルとプランファイル、Codex CLI のメモリファイルをインデックス化します。memtomem サーバーの動作中は、その後の変更も反映します。
+- **表示**: 検索できることを示すため、保存されているメモリ 1 件の冒頭をターミナルに表示します。
+- **PATH**: コマンドのあるディレクトリをシェルの `PATH` に追加することがあります。
+
+コーディングエージェントの設定は変更しません。エージェントは後から[接続](/ja/guides/connect-ai-client/)できます。
+
+これらのファイルをインデックス化したくない場合は、[手順ごとのインストール](#2-run-setup)を使ってください。先に[スクリプトの内容を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)こともできます。
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh | sh -s -- --no-agents
+```
+
+出力の最後に、検索で見つかったメモリが表示されます。シェルで `mm` が見つからない場合は、新しいターミナルを開いてください。
+
+- **キーワード検索だけを使う場合**: コマンドの末尾に `--preset minimal` を付けると、検索モデルをダウンロードしません。
+- **すでにストアがある場合**: 既存の設定を維持するため、`--preset` は適用されません。
+- **モデルを利用できない場合**: キーワード検索だけのストアを作成し、後からセマンティック検索を有効にするコマンドを表示します。
+
+Alpine など、musl を使う Linux には対応していません。
+
+<a id="2-run-setup"></a><a id="2-install-and-initialize"></a>
+<a id="windows-or-step-by-step"></a>
+### Windows、または手順ごとのインストール
+
+上のコマンドを実行した場合は、この部分を飛ばしてください。
 
 memtomem には Python 3.12 以降が必要です。ここでは `uv` を使って CLI をインストールします。
 
@@ -22,9 +54,6 @@ uv python find 3.12   # uv が使える Python 3.12 がすでにあれば、そ�
 このサイトで `--python 3.12` を指定している `uv tool install` と `uvx` のコマンドは、Python 3.12 で動作します。uv は見つかった 3.12 を使い、なければデフォルトで自動的にダウンロードします。uv による Python のダウンロードが設定で禁止されている場合（`python-downloads = "never"` または `"manual"`）やオフラインの場合、新しいバージョンの Python しかないコンピューターでは、`No interpreter found for Python 3.12` と表示されて停止します。その場合は、先に Python 3.12 をインストールするか（`uv python install 3.12` は `"manual"` ならダウンロードできますが、`"never"` ではできません）、コマンドの `3.12` を手元の Python のバージョンに変更してください（例: `--python 3.13`）。
 
 `uv` がない場合は、[uv の公式インストールガイド](https://docs.astral.sh/uv/getting-started/installation/)に従ってインストールし、ターミナルを開き直してから、もう一度 `uv --version` を実行します。
-
-<a id="2-run-setup"></a><a id="2-install-and-initialize"></a>
-## 2. インストールして初期化する
 
 ```bash
 uv tool install --python 3.12 'memtomem[all]'
@@ -40,25 +69,25 @@ Minimal プリセットはキーワード検索を使い、埋め込みモデル
 uv tool install 'memtomem[all]' --refresh
 ```
 
-<a id="3-verify-a-memory-round-trip"></a>
-## 3. メモリの保存と検索を確認する
+<a id="3-verify-a-memory-round-trip"></a><a id="2-verify-a-memory-round-trip"></a>
+## 2. メモリの保存と検索を確認する
 
 <a id="3-local-check"></a>
 
-何も追加しないうちに、新しいストアの状態を確認します。
+まず、ストアの状態を確認します。
 
 ```bash
 mm status
 ```
 
-ストレージとデータベースのパスが表示されます。新しいストアでは、チャンク数が 0 でも正常です。続いて、メモリを 1 件追加して検索します。
+ストレージとデータベースのパスが表示されます。手順ごとにインストールした場合は、チャンク数が 0 でも正常です。続いて、メモリを 1 件追加して検索します。
 
 ```bash
 mm add "トラフィックを切り替える前にリリースの smoke test を実行する" --tags release,decision
 mm search "smoke test"
 ```
 
-保存した文と、その出典である Markdown ファイルのパスが結果に表示されれば成功です。ローカルストア、書き込み、インデックス、キーワード検索がすべて動作していることを確認できました。
+保存した文と、その出典である Markdown ファイルのパスが結果に表示されれば成功です。ローカルストア、書き込み、インデックス、検索がすべて動作していることを確認できました。
 
 :::tip[最初の動作確認が完了]
 ここまででメモリの保存と検索ができます。MCP と STM は必要になったときに追加してください。
@@ -71,7 +100,7 @@ mm search "smoke test"
 
 埋め込みプロバイダーを変更する場合は、最初の動作確認を終えてから `mm init` を再実行します。既存のインデックスの埋め込みモデルを変更する前に、[インストール](/ja/guides/installation/)を確認してください。
 
-STM の[関連メモリの自動提示](/ja/stm/surfacing/)を使う予定がある場合は、埋め込みを使うプリセットに切り替えてください。デフォルト設定では、Minimal ストアで通常のキーワード検索に一致しただけのメモリは提示されません。このクイックスタートですでに Minimal ストアを作成しているため、切り替えにはベクトルの再構築も必要です。手順は [`mm init`](/ja/ltm/cli/#mm-init) を参照してください。
+Minimal のストアで STM の[関連メモリの自動提示](/ja/stm/surfacing/)を使う予定がある場合は、埋め込みを使うプリセットに切り替えてください。デフォルト設定では、Minimal ストアで通常のキーワード検索に一致しただけのメモリは提示されません。切り替えには、ストアのベクトルの再構築も必要です。手順は [`mm init`](/ja/ltm/cli/#mm-init) を参照してください。
 
 <a id="optional-practice--your-first-handoff"></a>
 ## 任意の練習 · はじめての引き継ぎ

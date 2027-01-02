@@ -24,6 +24,8 @@ Collection calls skip memtomem's own search history, caching and webhooks; the M
 
 ### Model Downloads
 
+The [installer](/guides/quickstart/#1-install) downloads uv from GitHub if it is missing, memtomem and its dependencies from PyPI, Python 3.12 through uv, and the search model from Hugging Face.
+
 Local ONNX embedding and reranking run on your machine, but their model files come from the network.
 
 - **Pinned models.** The `fp32` embedding models `intfloat/multilingual-e5-small` and `sentence-transformers/all-MiniLM-L6-v2`, and the multilingual reranker `onnx-community/gte-multilingual-reranker-base` (0.7.17), come from fixed Hugging Face revisions. memtomem fetches the files fastembed opens and checks each runtime file against a SHA-256 digest. The GTE download also includes the model card and license files, which are not checked. There is no fastembed fallback URL for them. A verified cache of that revision loads without a Hub connection, and with `HF_HUB_OFFLINE=1` nothing is downloaded. A GTE reranker that cannot be loaded or fails its check is logged, and search continues without reranking.

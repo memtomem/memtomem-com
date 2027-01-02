@@ -54,6 +54,8 @@ JSON, YAML, TOML과 Python, JavaScript, TypeScript, Go, Rust, Java, C, C++, C#, 
 
 ## 경로 B: AI 도구 내장 기억 가져오기
 
+한 줄 설치와 `mm setup`은 찾은 Claude Code와 Codex 폴더를 이미 인덱싱합니다. 먼저 `mm status`의 `User sources`를 확인하세요. `mm ingest`는 이 파일들의 사본을 별도로 추가합니다.
+
 항상 미리보기부터 실행하세요. 예시 경로는 로컬 환경에 실제로 존재하는 경로로 바꾸어 실행하세요.
 
 ### Claude Code

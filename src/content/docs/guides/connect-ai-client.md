@@ -17,6 +17,25 @@ mm status
 
 Keep the displayed database path. You will compare it with the client result.
 
+### Connect Every Agent at Once
+
+[`mm setup`](/ltm/cli/#mm-setup) (0.8.1) connects each of these agents that it finds on your computer: Claude Code, Codex CLI, Cursor, Antigravity CLI, OpenCode, Kimi Code, Hermes Agent, and OpenClaw. Before that, it indexes your configured memory folders again.
+
+```bash
+mm setup
+```
+
+It prints one line per agent:
+
+- `connected` or `already connected`: skip the install commands below and go to [Verify the Connection](#verify-the-connection).
+- `tools only`: the plugin could not be installed, so the agent has the memory tools but not the workflow skills.
+- `failed`: the line says how to fix it.
+- `not installed`: setup did not find this agent.
+
+To disconnect, run `mm setup --undo`. It removes the entries that setup wrote to settings files. For an agent connected through its own command, it prints the command for you to run.
+
+### Connect One Client
+
 Manual MCP-only entries use the `memtomem-server` command. `memtomem` and `mm` are terminal CLIs and must not be used as MCP server commands. Official plugins may supply their own pinned launch command.
 
 The manual entries for Claude Code, Codex CLI, OpenCode, Kimi Code, and Antigravity CLI set `MEMTOMEM_EXTRA_TOOLS=mem_update_coverage`. This makes the tool available to the [`harvest` workflow](/ltm/project-workflows/#harvest) outside `topic` mode.

@@ -14,6 +14,8 @@ export const REQUIRED_ASSET_PATHS = [
   'examples/onboarding/retry-policy/retry_policy.py',
   'examples/onboarding/retry-policy/test_policy.py',
   'examples/onboarding/retry-policy/docs/auth-callback-adr.md',
+  // Readers pipe this one to a shell.
+  'install.sh',
 ];
 
 // Core files the site links but deliberately does not pin by digest: upstream

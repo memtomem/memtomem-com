@@ -59,6 +59,8 @@ mm status
 
 Minimal は BM25 だけを使い、埋め込みモデルをダウンロードしません。この手順が動作してから、English (Recommended) または Korean-optimized のセマンティック検索を追加してください。
 
+インストールスクリプトまたは `mm setup` で、セマンティック検索が無効である（`Semantic search is off`）と表示された場合は、一緒に表示されたコマンドを実行してください。セットアップを再実行しても、キーワード検索だけのストアのままです。
+
 <a id="configuration-or-database-is-not-created"></a>
 ### 設定またはデータベースが作成されない
 

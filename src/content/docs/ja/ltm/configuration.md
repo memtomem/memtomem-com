@@ -48,7 +48,7 @@ memtomem（LTM）は、[pydantic-settings](https://docs.pydantic.dev/latest/conc
 
 | 変数 | 説明 | デフォルト |
 |---|---|---|
-| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 常時動作する `memtomem-server` のファイル監視が、変更に応じて再インデックス化するディレクトリ（JSON リスト）。監視の開始時にすでにあるファイルは、デフォルトではインデックス化されない。`mm index <dir>` で一度取り込むか、`MEMTOMEM_INDEXING__STARTUP_BACKFILL` を有効にする。後から現れた、または再作成されたルートは検出され、スキャンされる（0.7.16）。AI エージェントのメモリの登録を選ぶと、`mm init` が設定する | `["~/.memtomem/memories"]` |
+| `MEMTOMEM_INDEXING__MEMORY_DIRS` | 常時動作する `memtomem-server` のファイル監視が、変更に応じて再インデックス化するディレクトリ（JSON リスト）。監視の開始時にすでにあるファイルは、デフォルトではインデックス化されない。`mm index <dir>` で一度取り込むか、`MEMTOMEM_INDEXING__STARTUP_BACKFILL` を有効にする。後から現れた、または再作成されたルートは検出され、スキャンされる（0.7.16）。インストールスクリプトと `mm setup` が設定する。`mm init` では、AI エージェントのメモリの登録を選んだ場合に設定される | `["~/.memtomem/memories"]` |
 | `MEMTOMEM_INDEXING__PROJECT_MEMORY_DIRS` | `.memtomem/memories` または `.memtomem/memories.local` にあるプロジェクト階層のメモリのルート | `[]` |
 | `MEMTOMEM_INDEXING__READ_ONLY_MEMORY_DIRS` | memtomem がインデックス化と検索にのみ使う読み取り専用のルート。書き込み可能なルートと重複できない。0.7.18 以降は `.lock` ファイルを作成しないため、読み取り専用のマウントでも使える | `[]` |
 | `MEMTOMEM_INDEXING__RETAIN_MISSING_DIRS` | ほかのツールが自動的にファイルを削除し、インデックス化したチャンクだけが残るディレクトリ（Claude Code の計画、Codex のメモリ）。インデックスのルートにも含まれ、ファイルがなくなったソースは、保留にならず検索可能なままになり、削除の候補にもならない。これ自体はインデックスのルートではなく、別の理由（`redaction_blocked`、`scan_unavailable`）で保留中のソースは保留のまま（JSON リスト、APPEND 統合） | `[]` |

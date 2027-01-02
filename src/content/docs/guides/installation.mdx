@@ -7,6 +7,8 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Requirements
 
+On macOS and Linux, the [one-command installer](#ltm-server-memtomem) needs nothing installed first. The other methods need:
+
 - **Python 3.12+** (the `uv` commands below pin 3.12; see the note under the table)
 - **pip**, **uv**, or **pipx**
 - An embedding provider for semantic search — pick one during `mm init` (see [Embedding Providers](#embedding-providers) below). You can skip this at first; memtomem uses keyword-only search until you choose one.
@@ -15,19 +17,28 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 | Situation | Recommended choice | Why |
 |---|---|---|
-| First installation | `uv tool install --python 3.12 'memtomem[all]'` | isolated persistent CLI, with every feature used by this site |
+| First installation on macOS or Linux | [the installer](#ltm-server-memtomem) | one command, from nothing to a store that you can search |
+| Windows, or choosing each step yourself | `uv tool install --python 3.12 'memtomem[all]'` | isolated persistent CLI, with every feature used by this site |
 | Existing pipx-managed CLI environment | `pipx install 'memtomem[all]'` | keeps the same tool-management workflow |
 | Project dependency or controlled virtual environment | `pip install 'memtomem[all]'` | keeps the package version inside that environment |
 
-Before installing, run `uv --version`. For pipx or pip, check `python --version` (on Windows, try `py --version` if `python` is unavailable).
+Before installing with uv, run `uv --version`. For pipx or pip, check `python --version` (on Windows, try `py --version` if `python` is unavailable).
 
 When a `uv tool install` or `uvx` command specifies `--python 3.12`, uv looks for Python 3.12 and downloads it by default if needed.
 
 If you have only a newer version, uv reports `No interpreter found for Python 3.12` when offline or when `python-downloads = "never"` or `"manual"`. Install Python 3.12 first or change `3.12` in the command to your installed version, for example `--python 3.13`. The command `uv python install 3.12` can download Python with `"manual"` but not with `"never"`.
 
-To try keyword search without downloading a model, follow [Quick Start](/guides/quickstart/) and choose Minimal.
+To try keyword search without downloading a model, follow [Quick Start](/guides/quickstart/) and add `--preset minimal` to the installer command.
 
 ## LTM Server (memtomem)
+
+**macOS and Linux:** one command installs uv if it is missing and memtomem, creates a store, and indexes existing notes and agent memory files. It supports x86_64 and arm64, but not Alpine or other musl-based Linux systems. See [Quick Start](/guides/quickstart/#1-install) for everything it does.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/memtomem/memtomem/v0.8.1/install.sh | sh -s -- --no-agents
+```
+
+**Any system, step by step:** install the package, then run [`mm init`](/ltm/cli/#mm-init).
 
 <Tabs syncKey="pkg-manager">
   <TabItem label="uv (recommended)">

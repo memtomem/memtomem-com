@@ -35,6 +35,7 @@
 			"fail": "请选中文本后手动复制"
 		},
 		"cliLead": "安装",
+		"cliNoteHtml": "适用于 macOS 和 Linux。会下载搜索模型（约 490 MB），并索引现有笔记以及 Claude Code 和 Codex 的记忆文件。Windows 安装方法和详细说明见快速上手。",
 		"quickStartLink": "10 分钟快速上手 →",
 		"codexLead": "新建会话",
 		"prerequisiteLink": "开始之前 →",

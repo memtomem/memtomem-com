@@ -60,6 +60,8 @@ mm status
 
 Minimal is BM25-only and does not download an embedding model. Add English (Recommended) or Korean-optimized semantic search only after this path works.
 
+If the installer or `mm setup` reported that semantic search is off, run the commands it printed. Running setup again keeps the keyword-only store.
+
 ### Configuration or database is not created
 
 Run `mm status` and read the configuration and database paths it reports. Confirm the current user can write to the parent directory and that `~/.memtomem/` is not owned by another account. Retry initialization; do not delete the directory or database as a first recovery step.

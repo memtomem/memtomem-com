@@ -26,6 +26,8 @@ Notion의 워크스페이스 필터가 작동하지 않으면 검색어가 워�
 
 ### 모델 다운로드
 
+[한 줄 설치](/ko/guides/quickstart/#1-설치)는 uv가 없으면 GitHub에서, memtomem과 의존 패키지는 PyPI에서, Python 3.12는 uv를 통해, 검색 모델은 Hugging Face에서 내려받습니다.
+
 로컬 ONNX 임베딩과 리랭킹은 로컬에서 실행되지만, 모델 파일은 네트워크에서 내려받습니다.
 
 - **고정된 모델** — `fp32` 임베딩 모델 `intfloat/multilingual-e5-small`과 `sentence-transformers/all-MiniLM-L6-v2`, 다국어 리랭커 `onnx-community/gte-multilingual-reranker-base`(0.7.17)는 고정된 Hugging Face 리비전에서 fastembed가 여는 파일만 내려받고, 실행에 쓰는 각 파일을 SHA-256 다이제스트로 검사합니다(GTE 리랭커는 모델 카드와 라이선스 파일도 함께 내려받지만 이 파일들은 검사하지 않습니다). 이 모델에는 fastembed 대체 주소를 사용하지 않습니다.
