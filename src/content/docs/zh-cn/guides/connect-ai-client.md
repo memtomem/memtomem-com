@@ -21,7 +21,7 @@ mm status
 <a id="connect-every-agent-at-once"></a>
 ### 一次连接所有智能体
 
-[`mm setup`](/zh-cn/ltm/cli/#mm-setup)（0.8.1）会连接它在你的电脑上找到的以下智能体：Claude Code、Codex CLI、Cursor、Antigravity CLI、OpenCode、Kimi Code、Hermes Agent 和 OpenClaw。连接之前，它会重新索引已配置的记忆文件夹。
+[`mm setup`](/zh-cn/ltm/cli/#mm-setup)（0.8.1）会连接在本机找到的以下智能体：Claude Code、Codex CLI、Cursor、Antigravity CLI、OpenCode、Kimi Code、Hermes Agent 和 OpenClaw。连接之前，它会重新索引已配置的记忆文件夹。
 
 ```bash
 mm setup

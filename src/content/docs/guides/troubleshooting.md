@@ -60,7 +60,7 @@ mm status
 
 Minimal is BM25-only and does not download an embedding model. Add English (Recommended) or Korean-optimized semantic search only after this path works.
 
-If the installer or `mm setup` reported that semantic search is off, run the commands it printed. Running setup again keeps the keyword-only store.
+If the installer or `mm setup` reported that semantic search is off, run the commands it printed. Running the installer or `mm setup` again keeps the keyword-only store.
 
 ### Configuration or database is not created
 

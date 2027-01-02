@@ -29,7 +29,7 @@ mm setup
 
 エージェントごとに結果を 1 行ずつ表示します。
 
-- `connected` または `already connected`: 下のインストールコマンドを飛ばし、エージェントで新しいセッションを開始してから、[接続の確認](#verify-the-connection)に進みます。
+- `connected` または `already connected`: 下のインストールコマンドを飛ばし、エージェントで新しいセッションを開始してから、[接続を確認する](#verify-the-connection)に進みます。
 - `tools only`: プラグインをインストールできなかったため、メモリツールは使えますが、ワークフローのスキルは使えません。
 - `failed`: 対処法が同じ行に表示されます。
 - `not installed`: エージェントが見つかりませんでした。

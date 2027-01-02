@@ -24,7 +24,7 @@ description: AI クライアントを接続する前に、10 分で memtomem を
 
 コーディングエージェントの設定は変更しません。エージェントは後から[接続](/ja/guides/connect-ai-client/)できます。
 
-これらのファイルをインデックス化したくない場合は、[手順ごとのインストール](#2-run-setup)を使ってください。この方法では Claude Code と Codex のファイルは対象にならず、ノートのフォルダも自分で選べます。
+これらのファイルをインデックス化したくない場合は、[手動インストール](#2-run-setup)を使ってください。この方法では Claude Code と Codex のファイルは対象にならず、ノートのフォルダも自分で選べます。
 
 先に[スクリプトの内容を読む](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)こともできます。
 
@@ -42,7 +42,7 @@ Alpine など、musl を使う Linux には対応していません。
 
 <a id="2-run-setup"></a><a id="2-install-and-initialize"></a><a id="2-インストールして初期化する"></a>
 <a id="windows-or-step-by-step"></a>
-### Windows、または手順ごとのインストール
+### Windows、または手動インストール
 
 上のコマンドを実行した場合は、この部分を飛ばしてください。
 
@@ -84,7 +84,7 @@ uv tool install 'memtomem[all]' --refresh
 mm status
 ```
 
-ストレージとデータベースのパスが表示されます。手順ごとにインストールした場合は、チャンク数が 0 でも正常です。続いて、メモリを 1 件追加して検索します。
+ストレージとデータベースのパスが表示されます。手動でインストールした場合は、チャンク数が 0 でも正常です。続いて、メモリを 1 件追加して検索します。
 
 ```bash
 mm add "トラフィックを切り替える前にリリースの smoke test を実行する" --tags release,decision

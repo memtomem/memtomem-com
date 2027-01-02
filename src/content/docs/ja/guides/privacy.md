@@ -22,7 +22,7 @@ description: どのデータが手元に残るか、秘密情報をどう保護�
 <a id="model-downloads"></a>
 ### モデルのダウンロード
 
-[インストールスクリプト](/ja/guides/quickstart/#1-install)は、uv がない場合は GitHub から uv を、PyPI から memtomem とその依存パッケージを、uv を通じて Python 3.12 を、Hugging Face から検索モデルをダウンロードします。
+[インストールスクリプト](/ja/guides/quickstart/#1-install)は、uv がない場合に GitHub から uv をダウンロードするほか、PyPI から memtomem とその依存パッケージを、uv を通じて Python 3.12 を、Hugging Face から検索モデルをダウンロードします。
 
 ローカルの ONNX 埋め込みとリランクは手元のコンピューターで動作しますが、モデルファイルはネットワークから取得します。
 

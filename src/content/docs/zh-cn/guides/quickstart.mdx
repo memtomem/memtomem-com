@@ -17,14 +17,14 @@ description: 先用 10 分钟安装 memtomem，保存并检索一条记忆，再
 
 一条命令即可安装 memtomem 并创建本地存储。运行之前，请先了解它会做什么：
 
-- **安装**：如果没有 uv，就安装 uv；如果 uv 找不到 Python 3.12，就安装 Python 3.12；然后安装包含全部功能的 memtomem。我们在一台以上软件均未安装的 Mac 上测试时，共占用约 1.8 GB 磁盘空间，其中包括约 490 MB 的搜索模型。
+- **安装**：如果没有 uv，就安装 uv；如果 uv 找不到 Python 3.12，就安装 Python 3.12；然后安装包含全部功能的 memtomem。我们在一台未安装上述任何软件的 Mac 上测试时，共占用约 1.8 GB 磁盘空间，其中包括约 490 MB 的搜索模型。
 - **索引现有文件**：`~/memories` 中的笔记、Claude Code 的记忆文件和计划文件，以及 Codex CLI 的记忆文件。memtomem 服务器运行期间，这些文件之后的变更也会被索引。
 - **输出**：在终端中显示一条已存储记忆的开头几行，以表明搜索可用。
 - **PATH**：可能会把命令所在的目录添加到 shell 的 `PATH`。
 
-它不会更改编码智能体的设置。你可以稍后再[连接智能体](/zh-cn/guides/connect-ai-client/)。
+它不会更改编程智能体的设置。你可以稍后再[连接智能体](/zh-cn/guides/connect-ai-client/)。
 
-如果不希望索引这些文件，请使用[分步安装](#2-run-setup)。分步安装不包含 Claude Code 和 Codex 的文件，并且可以自行选择笔记文件夹。
+如果不希望索引这些文件，请使用[分步安装](#2-run-setup)。分步安装不会索引 Claude Code 和 Codex 的文件，并且可以自行选择笔记文件夹。
 
 你也可以先[阅读脚本内容](https://github.com/memtomem/memtomem/blob/v0.8.1/install.sh)。
 

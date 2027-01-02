@@ -22,7 +22,7 @@ memtomem 默认将记忆和搜索索引保存在本机。只有配置了外部�
 <a id="model-downloads"></a>
 ### 模型下载
 
-[安装脚本](/zh-cn/guides/quickstart/#1-install)会在没有 uv 时从 GitHub 下载 uv，从 PyPI 下载 memtomem 及其依赖，通过 uv 下载 Python 3.12，并从 Hugging Face 下载搜索模型。
+[安装脚本](/zh-cn/guides/quickstart/#1-install)会在缺少 uv 时从 GitHub 下载 uv；此外，还会从 PyPI 下载 memtomem 及其依赖，通过 uv 下载 Python 3.12，并从 Hugging Face 下载搜索模型。
 
 本地 ONNX 嵌入和重排序在你的机器上运行，但模型文件来自网络。
 

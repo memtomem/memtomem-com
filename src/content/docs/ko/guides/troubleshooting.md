@@ -54,7 +54,7 @@ mm status
 
 Minimal은 BM25 키워드 검색만 사용하므로 임베딩 모델을 내려받지 않습니다. 키워드 검색이 정상적으로 작동하면 English (Recommended) 또는 Korean-optimized 의미 검색을 추가하세요.
 
-한 줄 설치나 `mm setup`에서 의미 검색이 꺼져 있다고(`Semantic search is off`) 표시되었다면 함께 출력된 명령을 실행하세요. 설정을 다시 실행해도 키워드 검색 저장소는 그대로 유지됩니다.
+한 줄 설치나 `mm setup`에서 의미 검색이 꺼져 있다고(`Semantic search is off`) 표시되었다면 함께 출력된 명령을 실행하세요. 한 줄 설치나 `mm setup`을 다시 실행해도 키워드 검색 전용 저장소는 그대로 유지됩니다.
 
 ### 설정이나 데이터베이스가 만들어지지 않음
 

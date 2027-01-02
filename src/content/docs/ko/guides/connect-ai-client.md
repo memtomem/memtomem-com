@@ -19,7 +19,7 @@ mm status
 
 ### 모든 에이전트를 한 번에 연결
 
-[`mm setup`](/ko/ltm/cli/#mm-setup)(0.8.1)은 Claude Code, Codex CLI, Cursor, Antigravity CLI, OpenCode, Kimi Code, Hermes Agent, OpenClaw 중 컴퓨터에서 찾은 에이전트를 모두 연결합니다. 연결하기 전에 설정된 메모리 폴더를 다시 인덱싱합니다.
+[`mm setup`](/ko/ltm/cli/#mm-setup)(0.8.1)은 Claude Code, Codex CLI, Cursor, Antigravity CLI, OpenCode, Kimi Code, Hermes Agent, OpenClaw 중 컴퓨터에서 찾은 에이전트를 모두 연결합니다. 연결하기 전에 설정된 기억 폴더를 다시 인덱싱합니다.
 
 ```bash
 mm setup

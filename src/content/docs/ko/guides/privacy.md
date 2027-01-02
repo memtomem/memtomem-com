@@ -26,7 +26,7 @@ Notion의 워크스페이스 필터가 작동하지 않으면 검색어가 워�
 
 ### 모델 다운로드
 
-[한 줄 설치](/ko/guides/quickstart/#1-설치)는 uv가 없으면 GitHub에서, memtomem과 의존 패키지는 PyPI에서, Python 3.12는 uv를 통해, 검색 모델은 Hugging Face에서 내려받습니다.
+[한 줄 설치](/ko/guides/quickstart/#1-설치)는 uv가 없을 때 GitHub에서 uv를 내려받고, memtomem과 의존 패키지는 PyPI에서, Python 3.12는 uv를 통해, 검색 모델은 Hugging Face에서 내려받습니다.
 
 로컬 ONNX 임베딩과 리랭킹은 로컬에서 실행되지만, 모델 파일은 네트워크에서 내려받습니다.
 
